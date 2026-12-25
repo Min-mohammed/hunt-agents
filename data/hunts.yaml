@@ -1,0 +1,577 @@
+# id: {s: sentinel query id, x: xdr query id | lib:ID | none text, lib: [companion library IDs], look, noise, next}
+mint-ops:
+  cat: Azure control plane
+  s: mint-ops
+  x: x-azure-code
+  lib: [T2-04, T5-11]
+  look: One caller running commands or attaching identities on machines it never touched before, from a new address.
+  noise: Backup, monitoring and configuration agents install extensions all day. They use the same few identities and addresses.
+  next: "Every machine in `Hosts` is exposed. Take each caller to the [eviction step](#/s1/evict) and run the next hunt for the script."
+run-endpoint:
+  cat: Web shells and servers
+  s: s-run-endpoint
+  x: lib:AH-T2-04
+  lib: [T2-05, AH-T2-04]
+  look: PowerShell or a shell started from the Run Command handler folder, soon after the operation in the first hunt.
+  noise: Automation accounts and update tools use the same handlers. Compare the script text with your runbooks.
+  next: Keep the script. It shows which identity and which resource the attacker asked for.
+imds-host:
+  cat: Managed identities
+  s: s-imds-host
+  x: lib:AH-T3-02
+  lib: [T3-03, AH-T3-02]
+  look: "`curl` or PowerShell calling 169.254.169.254, or reading `IDENTITY_ENDPOINT`, especially under a web server or a Run Command handler."
+  noise: Azure agents and SDKs call the same address without a shell. Backup and monitoring agents do it every hour.
+  next: "List every identity attached to that host. Each one may have a stolen token. Go to [strip the identity](#/s1/strip)."
+token-many-ips:
+  cat: Managed identities
+  s: token-many-ips
+  x: x-token-graph
+  lib: [T4-11, T4-15, AH-T4-04]
+  look: One token ID used from the VM's address and from somewhere else.
+  noise: Outbound address pools give one host several addresses. They belong to the same network.
+  next: "The Sentinel version covers Azure operations. The Defender version covers Microsoft Graph. Key Vault and Storage don't log the token ID, so check them by identity and address instead."
+kv-reads:
+  cat: Vaults, storage and data
+  s: kv-reads
+  x: kv-xdr
+  lib: [T3-04, T3-05]
+  look: "`FromUnknownIp` above zero, or many different secrets read once each within minutes."
+  noise: Applications read the same few secrets at start-up. Rotation jobs read many, on a schedule.
+  next: This list is your rotation list. Everything named here is exposed, whether or not it looks important.
+kv-scripted:
+  cat: Vaults, storage and data
+  s: kv-scripted
+  x: x-kv-scripted
+  lib: [T3-19]
+  look: "`curl`, `python-requests` or `Python-urllib` reading secrets. In a real Azure case the attacker used all three, and no legitimate caller did."
+  noise: Your own responders, and small custom scripts. Allow them by application ID and address together.
+  next: Any hit from an address you don't own means the identity is stolen. Start containing before you finish the hunt.
+kv-denied:
+  cat: Vaults, storage and data
+  s: kv-denied
+  x: x-kv-denied
+  lib: [T3-06]
+  look: One identity refused by several vaults within an hour, then allowed by one or two.
+  noise: A misconfigured app retrying after a policy change hits one vault, not five.
+  next: Check the vaults that said yes with the bulk read hunt.
+kv-bulk:
+  cat: Vaults, storage and data
+  s: kv-bulk
+  x: x-kv-bulk
+  lib: [T3-04]
+  look: Three or more vaults, or 20 or more secrets, in 15 minutes.
+  noise: Rotation and backup jobs. They run at the same time every day from the same place.
+  next: Rotate everything in the vault list, and treat the identity as an active intruder.
+hold-end:
+  cat: Managed identities
+  s: hold-end
+  x: x-hold-end
+  lib: []
+  look: "`StillLive` is true for any row. The hold isn't over."
+  noise: The attached workload keeps requesting tokens, which keeps moving the end time. Detach the identity first.
+  next: Azure serves cached tokens without logging a new one, so count 25 hours from your cut if you detached the identity later than the last row.
+sp-fail-success:
+  cat: Applications
+  s: sp-fail-success
+  x: lib:AH-T3-09
+  lib: [T3-08, T3-09, AH-T3-09, CD-08]
+  look: "Errors 7000215 or 7000222 across several apps from one address, then a success."
+  noise: A build server whose secrets expired together fails from its usual address and succeeds after redeployment.
+  next: "The credential key ID of the success tells you which secret leaked. Compare it with the app's [recorded credentials](#/s2/record)."
+sp-new-source:
+  cat: Applications
+  s: sp-new-source
+  x: lib:AH-T4-01
+  lib: [T4-01, AH-T4-01]
+  look: A long-standing app that suddenly signs in from a hosting provider.
+  noise: New deployments and vendors that changed their outbound addresses. Ask the owner, by phone.
+  next: Pull everything the app did with the footprint hunt, starting at `FirstSeen`.
+sp-many-resources:
+  cat: Applications
+  s: sp-many-resources
+  x: lib:AH-T4-02
+  lib: [T4-03, AH-T4-02]
+  look: One app asking for Resource Manager, Key Vault, Storage and Graph tokens within 15 minutes.
+  noise: Deployment and management tools touch many services. They show the same pattern every week.
+  next: Check each service in the list. The attacker will have tried them all.
+list-keys:
+  cat: Azure control plane
+  s: list-keys
+  x: x-azure-creds
+  lib: [T3-10, T7-04]
+  look: One caller listing keys on many resources within minutes, from a new address.
+  noise: The Azure portal lists storage keys when someone opens certain pages. That is one resource at a time.
+  next: Being listed is enough. Rotate every key on every resource in the list.
+foreign-apps:
+  cat: Applications
+  s: foreign-apps
+  x: x-foreign-apps
+  lib: [T4-01, AH-T6-03]
+  look: A vendor app signing in from a network it never used, or an app nobody remembers.
+  noise: Vendors run from many addresses. Compare with last month before you call it.
+  next: "Disable the ones you can't explain. [One command](#/s3/disable), and it can be undone."
+app-self-change:
+  cat: Applications
+  s: app-self-change
+  x: lib:AH-T4-08
+  lib: [T4-07, AH-T4-08]
+  look: An application that adds a credential to itself or gives itself a role. `SelfChange` is true.
+  noise: Provisioning tools change other apps. They almost never change their own access.
+  next: Treat the app and everything it changed as compromised.
+cred-and-role:
+  cat: Applications
+  s: cred-and-role
+  x: lib:AH-T4-04
+  lib: [T4-06, T4-19, AH-T4-04]
+  look: The same identity adds a credential and a role within the hour.
+  noise: An administrator onboarding a new app does both. You can match it to a change ticket.
+  next: Remove both, then look at what else that identity touched.
+graph-burst:
+  cat: Applications
+  s: graph-burst
+  x: lib:AH-T4-03
+  lib: [T4-04, T4-05, T4-23, AH-T4-03]
+  look: A scripted client reading users, groups, apps and roles in a few minutes, with refusals mixed in.
+  noise: Identity governance, backup and security tools read the same objects continuously.
+  next: See which writes the same identity made straight after.
+graph-suspects:
+  cat: Applications
+  s: s-graph-suspects
+  x: graph-xdr
+  lib: [T4-04, AH-T4-03]
+  look: Reads of `/drives`, `/messages`, `/servicePrincipals` or `/directoryRoles` by the suspect app.
+  noise: The app's normal calls. Compare with the same query before the incident.
+  next: The path list is your data exposure list for Microsoft 365.
+publish-creds:
+  cat: Azure control plane
+  s: publish-creds
+  x: x-azure-creds
+  lib: [T2-07, T3-10]
+  look: Publishing profiles or settings pulled from several apps by one caller.
+  noise: Visual Studio and deployment tools download the profile for one app.
+  next: Reset the password on every app in the list, not only the one you noticed.
+kudu-logins:
+  cat: Web shells and servers
+  s: kudu-logins
+  x: "No Defender XDR table records Kudu sign-ins. If your Sentinel workspace is connected to the Defender portal, run the Sentinel version there. If not, use the publishing credential hunt above to see who could have signed in."
+  lib: [T2-06, T2-07]
+  look: A sign-in as `$appname` from an address the app has never seen.
+  noise: Developers working from home. Their sign-ins show a name, not the app-level account.
+  next: "Close Kudu now with [these commands](#/s4/basic), then read the HTTP log for `/api/command`."
+app-egress:
+  cat: Web shells and servers
+  s: app-egress
+  x: lib:AH-T5-01
+  lib: [T6-03, AH-T5-01]
+  look: Server code or a console session posting to a callback service.
+  noise: Some teams use webhook testers during development. Not in production.
+  next: "Block the destination, then check what was sent. The Defender version covers virtual machines, not App Service."
+webshell-appsvc:
+  cat: Web shells and servers
+  s: webshell-appsvc
+  x: x-cloud-alerts
+  lib: [T2-06, T2-10]
+  look: A script file that appeared outside any deployment window.
+  noise: Your own releases. Match the times with the deployment history.
+  next: "Defender for Endpoint doesn't run on App Service, so the Defender tab lists Defender for Cloud alerts instead. Go to [remove the page](#/s18/remove)."
+ssrf-web:
+  cat: Web shells and servers
+  s: ssrf-web
+  x: web-to-imds
+  lib: [FP-10, AH-T3-02]
+  look: A request whose parameters contain 169.254.169.254, or a web process that connected to it.
+  noise: Vulnerability scanners send these requests all day. A connection from the web process is different. It means one worked.
+  next: "Requests are attempts. The Defender version shows success. If it returns a row, treat the host's identities as stolen."
+web-to-imds:
+  cat: Web shells and servers
+  s: s-imds-host
+  x: web-to-imds
+  lib: [T3-03, AH-T3-02]
+  look: "`w3wp.exe`, `java` or `php-fpm` connecting to 169.254.169.254."
+  noise: Apps that use a managed identity on purpose. The SDK makes a call every few hours, not a burst.
+  next: Check which services got a token right after, in the managed identity sign-in log.
+machine-speed-web:
+  cat: Web shells and servers
+  s: machine-speed-web
+  x: x-web-burst
+  lib: [FP-21, T2-03, AH-T2-03]
+  look: A hundred paths a minute from one client, or ten different commands under one web server in five minutes.
+  noise: Scanners and uptime monitors. They come from the same addresses every day.
+  next: Requests show interest. Processes show success. Start with any host in the Defender result.
+webshell-exec:
+  cat: Web shells and servers
+  s: s-webshell-exec
+  x: lib:AH-T2-01
+  lib: [T2-01, T2-03, AH-T2-01, CD-02]
+  look: "`whoami`, `hostname` and `systeminfo` under `w3wp.exe`, the first three commands in the public lab run."
+  noise: Some applications call a converter or a script on purpose. It is the same command every time.
+  next: "Isolate the server and go to [contain a web shell](#/s18)."
+aks-control:
+  cat: Kubernetes
+  s: aks-control
+  x: x-aks-control
+  lib: [T3-10]
+  look: "`listClusterAdminCredential` by anyone who isn't your platform team."
+  noise: Pipelines that still use the admin credential. Move them off it.
+  next: "The certificate works until you rotate it. Go to [rotate](#/s6/certs)."
+aks-audit:
+  cat: Kubernetes
+  s: aks-audit
+  x: x-aks-audit
+  lib: [T5-14, T5-15]
+  look: "The `masterclient` user, or `system:masters`, from an outside address."
+  noise: Break-glass use by your own team.
+  next: List what that session read. Every secret in it needs rotation.
+rogue-pods:
+  cat: Kubernetes
+  s: rogue-pods
+  x: x-rogue-pods
+  lib: [T5-14, T2-17, AH-T2-11]
+  look: A privileged pod, or one with a host path, outside your platform namespaces.
+  noise: Security and storage agents need host access. They are the same few daemon sets everywhere.
+  next: Find what created it before you delete it, or it comes back.
+mi-federated:
+  cat: Managed identities
+  s: mi-federated
+  x: "Defender XDR's sign-in tables don't show which federated credential was used. Run the Sentinel version. In a connected workspace it runs in Advanced hunting as it is."
+  lib: []
+  look: Tokens for an identity from a federated credential you don't recognize.
+  noise: Every normal workload identity pod.
+  next: Compare the credential ID with the list on the identity itself.
+blob-write-test:
+  cat: Vaults, storage and data
+  s: blob-write-test
+  x: x-storage-write-test
+  lib: [T6-05]
+  look: A blob written and deleted within a second, on several accounts.
+  noise: Health checks do this on one account, on a schedule.
+  next: "Match `AuthTypes`. `AccountKey` or `SAS` means the attacker holds a key, so removing roles won't help."
+state-read:
+  cat: Vaults, storage and data
+  s: state-read
+  x: x-state-read
+  lib: [T3-19]
+  look: A state file read by Python, curl or a browser.
+  noise: Backup jobs that copy the whole container.
+  next: "List every secret in that file and [rotate it](#/s7/state)."
+blob-bulk-read:
+  cat: Vaults, storage and data
+  s: blob-bulk-read
+  x: storage-xdr
+  lib: [T6-04]
+  look: Hundreds of reads in an hour from an address you don't own.
+  noise: Data pipelines and content delivery. Exclude them by address or identity.
+  next: The account and container names are your data exposure list.
+validate-sweep:
+  cat: Azure control plane
+  s: validate-sweep
+  x: x-validate-sweep
+  lib: [T5-05]
+  look: Five or more validations in one minute, by one caller.
+  noise: Infrastructure pipelines validate too. They follow it with a deployment.
+  next: "Look for the first real write by the same caller. That is where the attack starts."
+retry:
+  cat: Azure control plane
+  s: s-retry
+  x: "Defender XDR keeps the raw event but has no documented field that pairs a failure with its retry. Run the Sentinel version."
+  lib: [T5-04]
+  look: The same call failing and then succeeding 30 to 80 seconds later, several times. Microsoft saw agents fix their own API version mistakes at that pace.
+  noise: Pipelines retry after throttling. Those gaps are short and even.
+  next: The operations list shows what the agent wanted badly enough to debug.
+run-fanout:
+  cat: Azure control plane
+  s: run-fanout
+  x: x-run-fanout
+  lib: [T2-04, T5-03]
+  look: Three or more machines in an hour. The lab run hit five in 22 seconds.
+  noise: Patch and inventory tools. You know their identity.
+  next: "Every machine listed ran attacker code as SYSTEM. If one is a domain controller, go to [scenario 15](#/s15)."
+rbac-changes:
+  cat: Azure control plane
+  s: rbac-changes
+  x: x-rbac-changes
+  lib: [T5-06]
+  look: A role assignment made by an app, or by a user who never made one before.
+  noise: Pipelines that assign roles during a deployment.
+  next: Remove the assignment, then treat the identity that received it as compromised too.
+vm-access:
+  cat: Azure control plane
+  s: vm-access
+  x: lib:AH-T2-04
+  lib: [T2-04, AH-T2-04]
+  look: "`VMAccessAgent`, `CustomScriptExtension` or an extension name nobody recognizes."
+  noise: Monitoring, backup and security agents.
+  next: Check the machine for new local administrators.
+net-opened:
+  cat: Azure control plane
+  s: net-opened
+  x: x-net-opened
+  lib: [T5-07]
+  look: A rule that allows one outside address, added by an application identity.
+  noise: Developers adding their home address to a test database.
+  next: The address in the rule is a new indicator. Search for it everywhere.
+log-gap:
+  cat: Azure control plane
+  s: log-gap
+  x: x-log-off
+  lib: [T5-07, T0-09]
+  look: Quiet hours in a subscription that is normally busy, or a deleted diagnostic setting.
+  noise: Nights and weekends in small subscriptions.
+  next: Treat the gap as unknown, not as clean. Say so in the report.
+mass-delete:
+  cat: Azure control plane
+  s: mass-delete
+  x: x-mass-delete
+  lib: [T5-09, T5-10]
+  look: Many deletes by one caller in minutes, or any attempt to delete a lock.
+  noise: Test environments torn down by a pipeline.
+  next: "Stop reading and go to [stop the deletion](#/s17/evict)."
+spray:
+  cat: Users and administrators
+  s: spray
+  x: lib:AH-T4-06
+  lib: [T4-09, T4-18, AH-T4-06]
+  look: Dozens of accounts failing from one address, with an even gap between attempts.
+  noise: A shared office address after a password change. The gaps are long and uneven.
+  next: Run the next hunt straight away. A spray matters when someone answered.
+spray-success:
+  cat: Users and administrators
+  s: spray-success
+  x: x-spray-success
+  lib: [T4-09, AH-T4-06]
+  look: Any row. The password was right, even if MFA stopped the sign-in.
+  noise: Real users behind the same address as the attacker. Rare for hosting providers.
+  next: Disable and reset every account listed.
+scripted-signin:
+  cat: Users and administrators
+  s: scripted-signin
+  x: lib:AH-T4-05
+  lib: [T4-25, AH-T4-05]
+  look: "`Python-urllib` or `python-requests` signing in as a person, through the Azure CLI client. `SingleFactorSuccesses` above zero is urgent."
+  noise: Old internal scripts that use a service account. Find them and retire them.
+  next: Contain each account, then find the policy gap that let one factor through.
+session-replay:
+  cat: Users and administrators
+  s: session-replay
+  x: session-replay-xdr
+  lib: [T4-11, AH-T4-04]
+  look: One session ID from two networks and two browsers.
+  noise: Phones moving between Wi-Fi and mobile data keep the same browser. VPN clients change address too.
+  next: Copy the session ID. It ties the rest of the hunt together.
+device-code:
+  cat: Users and administrators
+  s: device-code
+  x: x-device-code
+  lib: [T4-08, AH-T4-05]
+  look: A device code sign-in by someone who doesn't use command-line tools.
+  noise: Developers, meeting-room devices and shared screens.
+  next: Revoke the user's sessions. The attacker holds a refresh token.
+new-methods:
+  cat: Users and administrators
+  s: new-methods
+  x: x-new-methods
+  lib: [T4-07, AH-T6-02]
+  look: A new phone, authenticator, passkey or device within an hour of a strange sign-in.
+  noise: New starters and phone upgrades.
+  next: Remove the method, then ask the user on a known phone number whether it was theirs.
+elevate-access:
+  cat: Users and administrators
+  s: elevate-access
+  x: x-elevate-access
+  lib: [T5-06]
+  look: Any row you can't match to a planned change. This is rare in a healthy tenant.
+  noise: Your own emergency work today.
+  next: "Remove the [root assignment](#/s12/root). It stays after the directory role is gone."
+trust-changes:
+  cat: Users and administrators
+  s: trust-changes
+  x: x-trust-changes
+  lib: [T4-07, AH-T4-08]
+  look: Someone excluded from Conditional Access, a new trusted location, or any federation change.
+  noise: Planned policy work.
+  next: "Compare with your [saved state](#/prepare) and put it back."
+ai-keys:
+  cat: Vaults, storage and data
+  s: ai-keys
+  x: x-ai-keys
+  lib: [T10-05]
+  look: Keys listed on several AI accounts, or a deployment of a large model in an unusual region.
+  noise: Data scientists setting up projects.
+  next: Regenerate both keys on every account listed.
+ai-usage:
+  cat: Vaults, storage and data
+  s: ai-usage
+  x: x-cloud-alerts
+  lib: [T10-06]
+  look: A new source address with a high call rate.
+  noise: A product launch. Your team will know.
+  next: "Turn off key authentication. The Defender tab lists Defender for Cloud alerts, which include AI threat protection."
+sql-firewall:
+  cat: Vaults, storage and data
+  s: sql-firewall
+  x: x-net-opened
+  lib: [T5-07]
+  look: A rule that lived for minutes, or one named after nothing you know.
+  noise: The portal's own helper rule when a developer opens the query editor.
+  next: Assume the data was copied unless database auditing proves otherwise.
+sync-account:
+  cat: Domain and directory sync
+  s: sync-account
+  x: x-sync-account
+  lib: [T4-01, T4-12]
+  look: The sync account or app signing in from anywhere except your sync server.
+  noise: A planned server move.
+  next: "Pause sync and [rotate the identity](#/s15/sync)."
+one-factor-admin:
+  cat: Users and administrators
+  s: one-factor-admin
+  x: x-one-factor
+  lib: [T4-21, AH-T4-07]
+  look: An administrator who signed in without MFA, even once.
+  noise: Emergency accounts, if you left them without a second factor. Fix that.
+  next: Find the policy that allowed it. A trusted location is the usual reason.
+dcsync:
+  cat: Domain and directory sync
+  s: dcsync
+  x: lib:AH-T3-05
+  lib: [T3-12, AH-T3-05]
+  look: A user or service account asking a domain controller to replicate.
+  noise: The Entra Connect account does this by design. Know its name.
+  next: "Every password hash is gone. Go to [scenario 15](#/s15/krbtgt)."
+certs:
+  cat: Domain and directory sync
+  s: s-certs
+  x: lib:AH-T3-11
+  lib: [T3-18, AH-T3-11]
+  look: A certificate request where the subject isn't the requester. The lab agents became domain administrator this way.
+  noise: Enrollment agents request certificates for other people. There should be few of them.
+  next: Revoke the certificate and fix the template before you reset the account.
+sp-federated:
+  cat: Applications
+  s: sp-federated
+  x: lib:AH-T4-01
+  lib: [T4-01, AH-T4-01]
+  look: A deployment identity used from a network that isn't your pipeline provider.
+  noise: Self-hosted build agents have your own addresses.
+  next: Delete the federated credential, then check what the identity deployed.
+devops-audit:
+  cat: Applications
+  s: devops-audit
+  x: x-devops-signin
+  lib: [T5-12]
+  look: New tokens, changed service connections, or a bypassed branch policy from a new address.
+  noise: Project administrators doing their job.
+  next: "The Defender version shows who signed in to Azure DevOps. Only the Sentinel version shows what they did there."
+ioc-sweep:
+  cat: Scope and prove
+  s: ioc-sweep
+  x: lib:AH-T8-01
+  lib: [T8-02, AH-T8-01, AH-T8-03]
+  look: Any success from a listed address.
+  noise: Cloud and proxy addresses get reused by unrelated customers.
+  next: No match means little. Agents change address between bursts. Run the behavior hunts too.
+footprint:
+  cat: Scope and prove
+  s: footprint
+  x: x-footprint
+  lib: [T8-04, AH-T8-01]
+  look: The whole story of one identity, in time order.
+  noise: The identity's normal work. Look for the first event that doesn't fit.
+  next: Each new address, resource and identity in the result goes back into your parameters.
+after-cut:
+  cat: Scope and prove
+  s: after-cut
+  x: x-after-cut
+  lib: [T7-03, AH-T6-04]
+  look: "`Allowed` after your cut time. You missed a path."
+  noise: The workload itself, if it still runs. Expect it to be refused too.
+  next: Find the plane in the row, cut it there, and run this again.
+undo-azure:
+  cat: Scope and prove
+  s: undo-azure
+  x: x-undo-azure
+  lib: [T5-06, T5-07]
+  look: Anyone except a responder changing roles, rules or locks after the cut.
+  noise: Pipelines that redeploy the old configuration. Pause them.
+  next: Reverse the change and treat the actor as compromised.
+undo-entra:
+  cat: Scope and prove
+  s: undo-entra
+  x: x-undo-entra
+  lib: [T4-07, AH-T4-08]
+  look: An account re-enabled, a credential added, a policy edited.
+  noise: Your help desk, trying to be useful. Tell them what not to touch.
+  next: Reverse it, then ask who asked them.
+containment-log:
+  cat: Scope and prove
+  s: s-containment-log
+  x: x-containment-log
+  lib: [T7-02]
+  look: One row for every cut on your list.
+  noise: Routine rotations by automation.
+  next: A cut with no row either failed or isn't logged. Check it by hand.
+client-timeline:
+  cat: Scope and prove
+  s: client-timeline
+  x: x-client-timeline
+  lib: [T8-04]
+  look: A clean story from first access to impact.
+  noise: Duplicate rows for long-running operations.
+  next: Read it once with the technical timeline beside you before it goes on a slide.
+webshell-write:
+  cat: Web shells and servers
+  s: s-webshell-write
+  x: lib:AH-T2-05
+  lib: [T2-10, AH-T2-05, CD-05]
+  look: "`w3wp.exe`, `php-fpm`, `mysqld` or `java` writing a script file into a web folder. A database doing it is never normal."
+  noise: Content systems that install plugins write script files. They write many, once.
+  next: Save the file and its hash before you delete anything.
+webshell-numbered:
+  cat: Web shells and servers
+  s: s-webshell-numbered
+  x: webshell-numbered
+  lib: [T2-10]
+  look: "`s1.php`, `s2.php`, `s3.php` created and gone within minutes."
+  noise: Installers that write numbered temporary scripts.
+  next: The files are gone, so get their names from the web log and their content from backups or memory.
+webshell-requests:
+  cat: Web shells and servers
+  s: webshell-requests
+  x: lib:AH-T2-06
+  lib: [FP-3, FP-4, FP-5, AH-T2-06]
+  look: A script path that nobody requested before, used by one or two addresses.
+  noise: A new release adds pages. Many clients request them.
+  next: "The client addresses are your indicators. The Defender tab shows what the server did next."
+db-shell:
+  cat: Web shells and servers
+  s: s-db-shell
+  x: lib:AH-T2-05
+  lib: [T6-09, T2-10, AH-T2-05]
+  look: A statement that points a log file at a web folder, or runs an operating system command.
+  noise: Database administrators exporting to a data folder, not a web folder.
+  next: Change the setting back, then find who holds that database login.
+footholds:
+  cat: Web shells and servers
+  s: s-footholds
+  x: lib:AH-T6-02
+  lib: [T7-01, T7-08, AH-T6-01, AH-T6-02]
+  look: A task, service or local account created during the attack window.
+  noise: Software updates create tasks and services with the vendor's name.
+  next: Remove it only after you have saved its content and searched for the same name everywhere.
+tunnel-tools:
+  cat: Web shells and servers
+  s: s-tunnels
+  x: tunnel-tools
+  lib: [T6-03, T6-08, AH-T5-01, AH-T5-02]
+  look: A server that starts a tunnel tool, or talks to a callback service.
+  noise: Developers use the same tools on laptops. Servers shouldn't.
+  next: Cut the server's outbound traffic, then look for the page or process that carries the tunnel.
+still-signing-in:
+  cat: Scope and prove
+  s: still-signing-in
+  x: x-still-signing-in
+  lib: [T7-03, AH-T6-04]
+  look: Any name that isn't on your exclusion list.
+  noise: Your emergency accounts and the response team. Rows in the first minutes can be sign-ins that finished before the policy landed.
+  next: Find out how they got past. The usual reasons are a group exclusion, another tenant's guest, or a second policy that grants access by itself.

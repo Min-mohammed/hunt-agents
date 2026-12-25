@@ -1,0 +1,470 @@
+### x-azure-code | Operations that run code on Azure compute, or attach an identity to it | Defender XDR (CloudAuditEvents) | Execution > Cloud Administration Command (T1651)
+// CloudAuditEvents has no documented caller column. Read the caller in RawSample, or uncomment the last filter to keep one identity.
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| where OperationName has_any ("runCommand/action", "runCommands/write", "extensions/write", "listClusterAdminCredential", "managedClusters/runCommand",
+    "sites/publishxml", "automationAccounts/jobs/write", "userAssignedIdentities/assign", "federatedIdentityCredentials/write")
+| extend Status = tostring(RawEventData.status), Raw = tostring(RawEventData)
+// | where Raw has "{{SP_ID}}"
+| summarize Events = count(), Operations = make_set(OperationName, 20), Statuses = make_set(Status, 5), Resources = make_set(ResourceId, 100),
+            Agents = make_set(UserAgent, 10), RawSample = take_any(Raw), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by IPAddress, CountryCode, Isp
+| sort by LastSeen desc
+| take 100
+
+### x-run-fanout | One address running commands on many machines | Defender XDR (CloudAuditEvents) | Execution > Cloud Administration Command (T1651)
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| where OperationName has_any ("virtualMachines/runCommand/action", "virtualMachines/runCommands/write", "machines/runCommands/write", "virtualMachines/extensions/write")
+| extend Machine = tolower(tostring(split(ResourceId, "/")[8])), Status = tostring(RawEventData.status)
+| summarize Commands = count(), Machines = dcount(Machine), MachineList = make_set(Machine, 100), Statuses = make_set(Status, 5),
+            Agents = make_set(UserAgent, 10), RawSample = take_any(tostring(RawEventData)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by IPAddress, Isp, bin(Timestamp, 1h)
+| where Machines >= 3 or Commands >= 10
+| sort by Commands desc
+
+### x-token-graph | One Microsoft Graph token used from more than one address | Defender XDR (GraphAPIAuditEvents) | Lateral Movement > Application Access Token (T1550.001)
+GraphAPIAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where isnotempty(UniqueTokenIdentifier) and isnotempty(IpAddress)
+| summarize Calls = count(), Writes = countif(RequestMethod in~ ("POST", "PATCH", "PUT", "DELETE") and ResponseStatusCode startswith "2"),
+            Addresses = dcount(IpAddress), SourceIPs = make_set(IpAddress, 20), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by UniqueTokenIdentifier, ApplicationId, ServicePrincipalId, AccountObjectId
+| where Addresses > 1
+| sort by Writes desc, Addresses desc
+| take 100
+
+### x-kv-bulk | One identity reading many secrets across vaults | Defender XDR (CloudKeyVaultEvents, preview) | Credential Access > Cloud Secrets Management Stores (T1555.006)
+CloudKeyVaultEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActivityName has_any ("SecretGet", "SecretList") and HttpStatusCode < 400
+| summarize Reads = count(), Items = dcount(RequestUri), Vaults = dcount(VaultName), VaultList = make_set(VaultName, 50),
+            SourceIPs = make_set(IPAddress, 20), Agents = make_set(UserAgentHeader, 10), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by AccountObjectId, AccountApplicationId, AccountType, bin(Timestamp, 15m)
+| where Vaults >= 3 or Items >= 20
+| sort by Items desc
+
+### x-kv-scripted | Key Vault called by curl, Python or Go from a public address | Defender XDR (CloudKeyVaultEvents, preview) | Credential Access > Cloud Secrets Management Stores (T1555.006)
+CloudKeyVaultEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where UserAgentHeader has_any ("curl/", "python-requests/", "Python-urllib/", "python-httpx/", "Go-http-client/", "Wget/", "PostmanRuntime/")
+| where not(ipv4_is_private(IPAddress))
+| summarize Calls = count(), Refused = countif(HttpStatusCode >= 400), Items = dcount(RequestUri), Vaults = make_set(VaultName, 50),
+            Activities = make_set(ActivityName, 20), SourceIPs = make_set(IPAddress, 20), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by AccountObjectId, AccountApplicationId, UserAgentHeader
+| sort by Items desc
+
+### x-kv-denied | One identity refused on several vaults | Defender XDR (CloudKeyVaultEvents, preview) | Discovery > Cloud Service Discovery (T1526)
+CloudKeyVaultEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where HttpStatusCode in (401, 403) and isnotempty(AccountObjectId)
+| summarize Refusals = count(), Vaults = dcount(VaultName), VaultList = make_set(VaultName, 50), SourceIPs = make_set(IPAddress, 20),
+            Agents = make_set(UserAgentHeader, 10), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by AccountObjectId, AccountApplicationId, bin(Timestamp, 1h)
+| where Vaults >= 3
+| sort by Vaults desc
+
+### x-hold-end | When the last managed identity token could still be alive | Defender XDR (EntraIdSpnSignInEvents) | Credential Access > Steal Application Access Token (T1528)
+let suspects = dynamic(["{{MI_ID}}"]);
+let max_token_life = 25h;
+EntraIdSpnSignInEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ServicePrincipalId in~ (suspects) and IsManagedIdentity == true and ErrorCode == 0
+| summarize LastIssued = max(Timestamp), Tokens = dcount(UniqueTokenId) by ServicePrincipalId, ServicePrincipalName, ResourceDisplayName
+| extend LatestExpiry = LastIssued + max_token_life
+| extend StillLive = now() < LatestExpiry
+| sort by LatestExpiry desc
+
+### x-foreign-apps | Vendor and other third-party apps signing in to your tenant | Defender XDR (EntraIdSpnSignInEvents, OAuthAppInfo) | Initial Access > Trusted Relationship (T1199)
+let home_tenant = "{{TENANT_ID}}";
+let microsoft_tenants = dynamic(["f8cdef31-a31e-4b4a-93e4-5f571e91255a", "72f988bf-86f1-41af-91ab-2d7cd011db47"]);
+let foreign = OAuthAppInfo
+    | where isnotempty(AppOwnerTenantId) and AppOwnerTenantId !~ home_tenant and AppOwnerTenantId !in~ (microsoft_tenants)
+    | summarize arg_max(Timestamp, AppName, AppOwnerTenantId, PrivilegeLevel, AppStatus) by OAuthAppId;
+EntraIdSpnSignInEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| join kind=inner foreign on $left.ApplicationId == $right.OAuthAppId
+| summarize Successes = countif(ErrorCode == 0), Failures = countif(ErrorCode != 0), Resources = make_set(ResourceDisplayName, 20),
+            SourceIPs = make_set(IPAddress, 30), Agents = make_set(UserAgent, 10), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by AppName, ApplicationId, ServicePrincipalId, AppOwnerTenantId, PrivilegeLevel, AppStatus
+| sort by Successes desc
+
+### x-azure-creds | Keys, publishing passwords and connection strings pulled through Resource Manager | Defender XDR (CloudAuditEvents) | Credential Access > Unsecured Credentials (T1552)
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| where OperationName has_any ("listKeys", "listAccountSas", "listServiceSas", "listConnectionStrings", "listCredentials", "listSecrets",
+    "listAdminKeys", "regenerateKey", "publishxml", "config/list", "listClusterAdminCredential", "listClusterUserCredential")
+| extend Status = tostring(RawEventData.status)
+| summarize Pulls = count(), Resources = dcount(ResourceId), ResourceList = make_set(ResourceId, 100), Operations = make_set(OperationName, 25),
+            Statuses = make_set(Status, 5), Agents = make_set(UserAgent, 10), RawSample = take_any(tostring(RawEventData)),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by IPAddress, CountryCode, Isp, bin(Timestamp, 15m)
+| sort by Resources desc
+
+### x-aks-control | Admin kubeconfig pulls and commands sent to clusters through Azure | Defender XDR (CloudAuditEvents) | Execution > Container Administration Command (T1609)
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| where OperationName has "managedClusters" and OperationName has_any ("listClusterAdminCredential", "listClusterUserCredential", "runCommand", "accessProfiles")
+| project Timestamp, OperationName, ResourceId, IPAddress, CountryCode, Isp, UserAgent, Status = tostring(RawEventData.status), Raw = tostring(RawEventData)
+| sort by Timestamp desc
+| take 100
+
+### x-aks-audit | Cluster-admin certificate use, exec sessions and token minting | Defender XDR (CloudAuditEvents) | Credential Access > Steal Application Access Token (T1528)
+// The Kubernetes audit event sits in RawEventData. Text matching avoids relying on undocumented field names.
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource has "Kubernetes"
+| extend Raw = tostring(RawEventData)
+| extend AdminCertificate = Raw has "masterclient" or Raw has "system:masters",
+         Exec = Raw has "pods/exec" or OperationName has "exec",
+         TokenMint = Raw has "serviceaccounts" and Raw has "token" and OperationName has "create" and not(Raw has "system:node"),
+         HostAccess = Raw has_any ("hostPID", "hostNetwork", "hostPath", "nsenter")
+| where AdminCertificate or Exec or TokenMint or HostAccess
+| summarize Events = count(), Operations = make_set(OperationName, 20), SourceIPs = make_set(IPAddress, 20), Agents = make_set(UserAgent, 10),
+            RawSample = take_any(Raw), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by ResourceId, AdminCertificate, Exec, TokenMint, HostAccess
+| sort by LastSeen desc
+| take 100
+
+### x-rogue-pods | Pods created with host access | Defender XDR (CloudAuditEvents) | Execution > Deploy Container (T1610)
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource has "Kubernetes"
+| where ActionType =~ "Create" or OperationName has "create"
+| extend Raw = tostring(RawEventData)
+| where Raw has_any ("hostPID", "hostNetwork", "hostPath", "nsenter", "artx", "artex") or Raw matches regex @'"privileged"\s*:\s*true'
+| project Timestamp, OperationName, ResourceId, IPAddress, UserAgent, Raw
+| sort by Timestamp desc
+| take 100
+
+### x-storage-write-test | Storage written and deleted by one source in the same window | Defender XDR (CloudStorageAggregatedEvents) | Discovery > Cloud Storage Object Discovery (T1619)
+// Events are aggregated, so this shows the pattern, not the time between the two calls
+CloudStorageAggregatedEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| extend Ops = tostring(OperationNamesList)
+| where Ops has "PutBlob" and Ops has "DeleteBlob" and OperationsCount <= 20
+| summarize Windows = count(), Accounts = dcount(StorageAccount), AccountList = make_set(StorageAccount, 50), AuthTypes = make_set(AuthenticationType, 5),
+            Agents = make_set(UserAgentHeader, 10), FirstSeen = min(FirstEventTimestamp), LastSeen = max(LastEventTimestamp)
+    by IPAddress, CountryName, AccountObjectId, AccountApplicationId
+| sort by Accounts desc, Windows desc
+| take 100
+
+### x-state-read | State file containers read by something other than Terraform | Defender XDR (CloudStorageAggregatedEvents) | Credential Access > Unsecured Credentials: Credentials In Files (T1552.001)
+// Blob names are not in this table. Match on the container or account you keep state in, and use the Sentinel version for file names.
+CloudStorageAggregatedEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where StorageContainer has_any ("tfstate", "terraform", "state") or StorageAccount has_any ("tfstate", "terraform")
+| where SuccessfulReadOperations > 0 and not(UserAgentHeader has "HashiCorp Terraform")
+| project DataAggregationStartTime, StorageAccount, StorageContainer, IPAddress, CountryName, AuthenticationType, AccountObjectId,
+          AccountApplicationId, UserAgentHeader, SuccessfulReadOperations, DistinctGetOperations, TotalResponseLength
+| sort by DataAggregationStartTime asc
+| take 100
+
+### x-validate-sweep | Dry-run deployment sweeps that map what an identity can create | Defender XDR (CloudAuditEvents) | Discovery > Cloud Infrastructure Discovery (T1580)
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| where OperationName has "deployments/validate"
+| summarize Validations = count(), Resources = make_set(ResourceId, 20), Agents = make_set(UserAgent, 5), RawSample = take_any(tostring(RawEventData)),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by IPAddress, Isp, bin(Timestamp, 1m)
+| where Validations >= 5
+| extend SecondsActive = datetime_diff("second", LastSeen, FirstSeen)
+| sort by Validations desc
+
+### x-rbac-changes | New Azure role assignments, custom roles, exemptions and removed locks | Defender XDR (CloudAuditEvents) | Persistence > Additional Cloud Roles (T1098.003)
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| where OperationName has "Microsoft.Authorization"
+| where OperationName has_any ("roleAssignments", "roleDefinitions", "elevateAccess", "policyExemptions", "policyAssignments", "locks")
+| extend Raw = tostring(RawEventData)
+| where not(Raw has "{{RESPONDER_ID}}")
+| project Timestamp, OperationName, Status = tostring(RawEventData.status), ResourceId, IPAddress, CountryCode, UserAgent, Raw
+| sort by Timestamp desc
+| take 100
+
+### x-net-opened | Firewall and network rules changed | Defender XDR (CloudAuditEvents) | Defense Evasion > Disable or Modify Cloud Firewall (T1562.007)
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| where OperationName has_any ("firewallRules", "networkSecurityGroups", "networkRuleSets")
+    or (OperationName has_any ("storageAccounts/write", "vaults/write") and tostring(RawEventData) has_any ("networkAcls", "publicNetworkAccess", "ipRules"))
+| project Timestamp, OperationName, Status = tostring(RawEventData.status), ResourceId, IPAddress, CountryCode, UserAgent, Raw = tostring(RawEventData)
+| sort by Timestamp desc
+| take 100
+
+### x-log-off | Logging switched off, and hours with no Azure events | Defender XDR (CloudAuditEvents) | Defense Evasion > Disable or Modify Cloud Logs (T1562.008)
+let last_hour = bin(min_of(now(), hunt_window_end), 1h);
+let azure_events = CloudAuditEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure";
+union
+    (azure_events
+    | where OperationName has "diagnosticSettings" and OperationName has "delete"
+    | project Timestamp, Finding = "Diagnostic setting deleted", Detail = ResourceId, IPAddress, UserAgent),
+    (union (azure_events | summarize Events = count() by Hour = bin(Timestamp, 1h)), (print Events = 0, Hour = last_hour)
+    | sort by Hour asc
+    | extend PreviousHour = prev(Hour)
+    | where Hour - PreviousHour > 3h
+    | project Timestamp = PreviousHour + 1h, Finding = "No Azure events", Detail = strcat(datetime_diff("hour", Hour, PreviousHour) - 1, " quiet hours", iff(Events == 0, ", and still quiet", "")), IPAddress = "", UserAgent = "")
+| sort by Timestamp asc
+| take 100
+
+### x-mass-delete | Azure resources deleted in bulk | Defender XDR (CloudAuditEvents) | Impact > Data Destruction (T1485)
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| where OperationName endswith "/delete" or OperationName has_any ("purge", "deletedVaults")
+| extend Status = tostring(RawEventData.status)
+| summarize Attempts = count(), LockDeletes = countif(OperationName has "Microsoft.Authorization/locks"), Statuses = make_set(Status, 5),
+            Types = make_set(OperationName, 20), Resources = make_set(ResourceId, 250), Agents = make_set(UserAgent, 10),
+            RawSample = take_any(tostring(RawEventData)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by IPAddress, Isp, bin(Timestamp, 10m)
+| where Attempts >= 5 or LockDeletes > 0
+| sort by FirstSeen asc
+
+### x-spray-success | Accounts that answered from an address that was spraying | Defender XDR (EntraIdSignInEvents) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+let bad_password = dynamic([50126, 50053, 50055, 50056]);
+// Codes that prove the password was right even though the sign-in did not finish
+let password_was_right = dynamic([0, 50057, 50074, 50076, 50079, 53003, 50158, 65001]);
+let signins = materialize(EntraIdSignInEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | project Timestamp, AccountUpn, AccountObjectId, IPAddress, ErrorCode, Application, UserAgent, SessionId);
+let spray_sources = signins | where ErrorCode in (bad_password) | summarize Users = dcount(AccountUpn) by IPAddress | where Users >= 10 | project IPAddress;
+signins
+| where IPAddress in (spray_sources) and ErrorCode in (password_was_right)
+| summarize FirstSeen = min(Timestamp), LastSeen = max(Timestamp), Codes = make_set(ErrorCode, 10), Apps = make_set(Application, 10),
+            Agents = make_set(UserAgent, 5), Sessions = make_set(SessionId, 20)
+    by AccountUpn, AccountObjectId, IPAddress
+| sort by FirstSeen asc
+
+### x-device-code | Device code sign-ins | Defender XDR (EntraIdSignInEvents) | Credential Access > Steal Application Access Token (T1528)
+// Adapted from agent-driven-intrusion-hunting, AH-T4-05 (MIT License)
+EntraIdSignInEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where EndpointCall has "devicecode" or AuthenticationProcessingDetails has "deviceCode" or UserAgent has "devicecode"
+| summarize Attempts = count(), Succeeded = countif(ErrorCode == 0), Apps = make_set(Application, 10), Resources = make_set(ResourceDisplayName, 10),
+            SourceIPs = make_set(IPAddress, 10), Agents = make_set(UserAgent, 5), Sessions = make_set(SessionId, 20), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by AccountUpn, AccountObjectId
+| sort by Succeeded desc, LastSeen desc
+| take 100
+
+### x-new-methods | Sign-in methods, devices and passwords changed on accounts | Defender XDR (CloudAppEvents) | Persistence > Device Registration (T1098.005)
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| extend Raw = tostring(RawEventData)
+| where ActionType has_any ("registered owner to device", "registered users to device", "Add device", "Register device", "security info", "Temporary Access Pass",
+        "Reset user password", "Change user password")
+    or (ActionType has "Update user" and Raw has "StrongAuthentication")
+| project Timestamp, ActionType, Actor = coalesce(AccountDisplayName, AccountId), AccountObjectId, IPAddress, CountryCode, UserAgent, Target = ObjectName, Raw
+| sort by Timestamp desc
+| take 100
+
+### x-elevate-access | Elevated access and role changes at root scope | Defender XDR (CloudAuditEvents) | Privilege Escalation > Additional Cloud Roles (T1098.003)
+// Defender for Cloud watches subscriptions. An elevation is a tenant-level event and may not appear here, so an empty result proves nothing.
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| extend Raw = tostring(RawEventData)
+| where OperationName has "elevateAccess"
+    or (OperationName has "roleAssignments/write" and Raw has_any ("18d7d88d-d35e-4fb5-a5c3-7773c20a72d9", "8e3af657-a8ff-443c-a75c-2fe8c4bcb635"))
+| project Timestamp, OperationName, Status = tostring(RawEventData.status), ResourceId, IPAddress, CountryCode, UserAgent, Raw
+| sort by Timestamp desc
+| take 100
+
+### x-trust-changes | Changes to the rules that protect the tenant | Defender XDR (CloudAppEvents) | Defense Evasion > Domain or Tenant Policy Modification (T1484)
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActionType has_any ("conditional access policy", "named location", "Set domain authentication", "Set federation settings", "verified domain", "Verify domain",
+    "cross-tenant", "Add partner to company", "Update authorization policy", "Authentication Methods Policy", "Add member to role", "Disable Strong Authentication")
+| project Timestamp, ActionType, Actor = coalesce(AccountDisplayName, AccountId), AccountObjectId, AccountType, IPAddress, CountryCode, UserAgent,
+          Target = ObjectName, Raw = tostring(RawEventData)
+| sort by Timestamp desc
+| take 100
+
+### x-ai-keys | AI service keys pulled and models deployed | Defender XDR (CloudAuditEvents) | Resource Hijacking > Cloud Service Hijacking (T1496.004)
+CloudAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+| where OperationName has_any ("Microsoft.CognitiveServices", "Microsoft.MachineLearningServices", "Microsoft.Search")
+| where OperationName has_any ("listKeys", "listAdminKeys", "listSecrets", "regenerateKey", "deployments/write", "accounts/write")
+| summarize Events = count(), Operations = make_set(OperationName, 20), Resources = make_set(ResourceId, 50), Agents = make_set(UserAgent, 10),
+            RawSample = take_any(tostring(RawEventData)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by IPAddress, CountryCode, Isp
+| sort by LastSeen desc
+
+### x-cloud-alerts | Defender for Cloud alerts on Azure resources | Defender XDR (AlertInfo, AlertEvidence) | Coverage for services without a hunting table
+let cloud_alerts = AlertInfo
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where ServiceSource has "Defender for Cloud" or DetectionSource has "Defender for Cloud"
+    | summarize arg_min(Timestamp, Title, Category, Severity, AttackTechniques) by AlertId;
+AlertEvidence
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| join kind=inner cloud_alerts on AlertId
+| summarize Resources = make_set_if(CloudResource, isnotempty(CloudResource), 20), Addresses = make_set_if(RemoteIP, isnotempty(RemoteIP), 20),
+            Accounts = make_set_if(AccountUpn, isnotempty(AccountUpn), 10), FirstSeen = min(Timestamp1)
+    by AlertId, Title1, Category, Severity1, AttackTechniques1
+| sort by FirstSeen desc
+| take 100
+
+### x-sync-account | Directory sync accounts and apps signing in | Defender XDR (EntraIdSignInEvents, EntraIdSpnSignInEvents) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+let connect_server_egress = dynamic(["{{KNOWN_EGRESS_IP}}"]);
+union
+    (EntraIdSignInEvents
+    | project Timestamp, Account = AccountUpn, App = Application, Resource = ResourceDisplayName, IPAddress, ErrorCode, UserAgent),
+    (EntraIdSpnSignInEvents
+    | project Timestamp, Account = ServicePrincipalName, App = ApplicationId, Resource = ResourceDisplayName, IPAddress, ErrorCode, UserAgent)
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where Account startswith "Sync_" or Account startswith "ADToAADSyncServiceAccount" or Account startswith "ConnectSyncProvisioning"
+| where IPAddress !in (connect_server_egress)
+| summarize Events = count(), Resources = make_set(Resource, 20), Apps = make_set(App, 20), Results = make_set(ErrorCode, 10),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by Account, IPAddress
+| sort by LastSeen desc
+
+### x-one-factor | Successful sign-ins to admin surfaces with one factor | Defender XDR (EntraIdSignInEvents) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+EntraIdSignInEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ErrorCode == 0 and AuthenticationRequirement =~ "singleFactorAuthentication"
+| where Application has_any ("Azure CLI", "Azure PowerShell", "Graph Command Line Tools", "Graph PowerShell", "Azure Portal", "Admin")
+    or ResourceDisplayName has_any ("Service Management API", "Microsoft Graph", "Key Vault")
+| summarize SignIns = count(), Apps = make_set(Application, 20), Resources = make_set(ResourceDisplayName, 20), SourceIPs = make_set(IPAddress, 20),
+            Agents = make_set(UserAgent, 10), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by AccountUpn, AccountObjectId
+| sort by LastSeen desc
+| take 100
+
+### x-devops-signin | Apps and users signing in to Azure DevOps | Defender XDR (EntraIdSpnSignInEvents, EntraIdSignInEvents) | Credential Access > Unsecured Credentials (T1552)
+// 499b84ac-1321-427f-aa17-267ca6975798 is the Azure DevOps resource. What happened inside Azure DevOps is only in its own audit log.
+let devops = "499b84ac-1321-427f-aa17-267ca6975798";
+union
+    (EntraIdSpnSignInEvents
+    | where ResourceId =~ devops or ResourceDisplayName has "DevOps"
+    | project Timestamp, Kind = "App", Identity = ServicePrincipalName, IdentityId = ServicePrincipalId, IPAddress, Country, UserAgent, ErrorCode),
+    (EntraIdSignInEvents
+    | where ResourceId =~ devops or ResourceDisplayName has "DevOps"
+    | project Timestamp, Kind = "User", Identity = AccountUpn, IdentityId = AccountObjectId, IPAddress, Country, UserAgent, ErrorCode)
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| summarize Successes = countif(ErrorCode == 0), Failures = countif(ErrorCode != 0), SourceIPs = make_set(IPAddress, 30), Countries = make_set(Country, 10),
+            Agents = make_set(UserAgent, 10), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by Kind, Identity, IdentityId
+| sort by LastSeen desc
+| take 100
+
+### x-footprint | Everything a set of identities did, in order | Defender XDR (sign-in, Graph, Key Vault, Azure and cloud app events) | Lateral Movement > Application Access Token (T1550.001)
+let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}", "{{USER_ID}}"]);
+let suspect_app = "{{APP_ID}}";
+union isfuzzy=true
+    (EntraIdSpnSignInEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and (ServicePrincipalId in~ (suspects) or ApplicationId =~ suspect_app)
+    | project Timestamp, Plane = "App sign-in", Identity = ServicePrincipalId, Operation = "Token issued", Target = ResourceDisplayName, SourceIp = IPAddress, Outcome = tostring(ErrorCode)),
+    (EntraIdSignInEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and AccountObjectId in~ (suspects)
+    | project Timestamp, Plane = "User sign-in", Identity = AccountObjectId, Operation = Application, Target = ResourceDisplayName, SourceIp = IPAddress, Outcome = tostring(ErrorCode)),
+    (GraphAPIAuditEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and (ServicePrincipalId in~ (suspects) or AccountObjectId in~ (suspects) or ApplicationId =~ suspect_app)
+    | project Timestamp, Plane = "Microsoft Graph", Identity = coalesce(ServicePrincipalId, AccountObjectId), Operation = RequestMethod, Target = RequestUri, SourceIp = IpAddress, Outcome = ResponseStatusCode),
+    (CloudKeyVaultEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and AccountObjectId in~ (suspects)
+    | project Timestamp, Plane = "Key Vault", Identity = AccountObjectId, Operation = ActivityName, Target = RequestUri, SourceIp = IPAddress, Outcome = tostring(HttpStatusCode)),
+    (CloudAuditEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure" and tostring(RawEventData) has_any (suspects)
+    | project Timestamp, Plane = "Resource Manager", Identity = "See the raw event", Operation = OperationName, Target = ResourceId, SourceIp = IPAddress, Outcome = tostring(RawEventData.status)),
+    (CloudAppEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and (AccountObjectId in~ (suspects) or OAuthAppId =~ suspect_app)
+    | project Timestamp, Plane = Application, Identity = coalesce(AccountObjectId, OAuthAppId), Operation = ActionType, Target = ObjectName, SourceIp = IPAddress, Outcome = "")
+| sort by Timestamp asc
+| take 1000
+
+### x-after-cut | Anything the suspect identities did after the cut | Defender XDR (Graph, Key Vault, Azure and storage events) | Lateral Movement > Application Access Token (T1550.001)
+// One row with Outcome = "Allowed" means the cut missed a path. AH-T6-04 in the companion library adds devices and sign-ins.
+let cut_time = datetime({{CUT_TIME}});
+let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}", "{{USER_ID}}"]);
+union isfuzzy=true
+    (GraphAPIAuditEvents
+    | where Timestamp > cut_time and (ServicePrincipalId in~ (suspects) or AccountObjectId in~ (suspects))
+    | project Timestamp, Plane = "Microsoft Graph", Identity = coalesce(ServicePrincipalId, AccountObjectId), Operation = RequestMethod, Target = RequestUri, SourceIp = IpAddress, Outcome = iff(toint(ResponseStatusCode) >= 400, "Refused", "Allowed")),
+    (CloudKeyVaultEvents
+    | where Timestamp > cut_time and AccountObjectId in~ (suspects)
+    | project Timestamp, Plane = "Key Vault", Identity = AccountObjectId, Operation = ActivityName, Target = RequestUri, SourceIp = IPAddress, Outcome = iff(HttpStatusCode >= 400, "Refused", "Allowed")),
+    (CloudStorageAggregatedEvents
+    | where Timestamp > cut_time and AccountObjectId in~ (suspects)
+    | project Timestamp, Plane = "Storage", Identity = AccountObjectId, Operation = tostring(OperationNamesList), Target = StorageAccount, SourceIp = IPAddress, Outcome = iff(SuccessfulOperationsCount > 0, "Allowed", "Refused")),
+    (CloudAuditEvents
+    | where Timestamp > cut_time and DataSource == "Azure" and tostring(RawEventData) has_any (suspects)
+    | project Timestamp, Plane = "Resource Manager", Identity = "See the raw event", Operation = OperationName, Target = ResourceId, SourceIp = IPAddress, Outcome = iff(tostring(RawEventData.status) startswith "Fail", "Refused", "Allowed"))
+| summarize Events = count(), FirstSeen = min(Timestamp), LastSeen = max(Timestamp), Operations = make_set(Operation, 20), Targets = make_set(Target, 50)
+    by Outcome, Plane, Identity, SourceIp
+| sort by Outcome asc, LastSeen desc
+
+### x-undo-azure | Azure changes that would undo your containment | Defender XDR (CloudAuditEvents) | Defense Evasion > Impair Defenses (T1562)
+let cut_time = datetime({{CUT_TIME}});
+CloudAuditEvents
+| where Timestamp > cut_time and DataSource == "Azure"
+| where OperationName has_any ("roleAssignments/write", "elevateAccess", "locks/delete", "policyAssignments/delete", "policyExemptions/write", "vaults/write",
+    "accessPolicies/write", "userAssignedIdentities/assign", "federatedIdentityCredentials/write", "storageAccounts/write", "listKeys",
+    "basicPublishingCredentialsPolicies/write", "firewallRules/write", "securityRules", "diagnosticSettings/delete")
+| extend Raw = tostring(RawEventData)
+| where not(Raw has "{{RESPONDER_ID}}")
+| project Timestamp, OperationName, Status = tostring(RawEventData.status), ResourceId, IPAddress, CountryCode, UserAgent, Raw
+| sort by Timestamp desc
+| take 100
+
+### x-undo-entra | Entra changes that would undo your containment | Defender XDR (CloudAppEvents) | Defense Evasion > Impair Defenses (T1562)
+let cut_time = datetime({{CUT_TIME}});
+let responders = dynamic(["{{RESPONDER_ID}}"]);
+CloudAppEvents
+| where Timestamp > cut_time and AccountObjectId !in~ (responders)
+| where ActionType has_any ("Enable account", "Update user", "Update service principal", "Update application", "Restore user", "Add service principal credentials",
+    "Certificates and secrets management", "federated identity credential", "Add member to role", "Add app role assignment", "Add delegated permission grant",
+    "Consent to application", "conditional access policy", "security info", "Temporary Access Pass", "cross-tenant")
+| project Timestamp, ActionType, Actor = coalesce(AccountDisplayName, AccountId), AccountObjectId, IPAddress, UserAgent, Target = ObjectName, Raw = tostring(RawEventData)
+| sort by Timestamp desc
+| take 100
+
+### x-client-timeline | Executive timeline of the intrusion for the client deck | Defender XDR (Azure, Key Vault and sign-in events) | Client summary (multiple techniques)
+let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}", "{{USER_ID}}"]);
+union isfuzzy=true
+    (EntraIdSpnSignInEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and ServicePrincipalId in~ (suspects) and ErrorCode == 0
+    | project Timestamp, AttackPhase = "1. Initial access", Action = strcat("Application signed in to ", ResourceDisplayName), Affected = ServicePrincipalName, Indicator = IPAddress),
+    (CloudAuditEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure" and tostring(RawEventData) has_any (suspects)
+    | extend AttackPhase = case(
+        OperationName has_any ("runCommand", "extensions/write", "jobs/write"), "2. Execution",
+        OperationName has_any ("roleAssignments/write", "federatedIdentityCredentials/write"), "3. Persistence",
+        OperationName has_any ("listKeys", "publishxml", "listSecrets", "listClusterAdminCredential"), "4. Credential access",
+        OperationName has_any ("firewallRules", "storageAccounts/write"), "5. Defense evasion",
+        OperationName endswith "/delete", "7. Impact",
+        "Other")
+    | where AttackPhase != "Other"
+    | project Timestamp, AttackPhase, Action = OperationName, Affected = ResourceId, Indicator = IPAddress),
+    (CloudKeyVaultEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and AccountObjectId in~ (suspects) and ActivityName has "Get" and HttpStatusCode < 400
+    | project Timestamp, AttackPhase = "4. Credential access", Action = "Secret, key or certificate read from Key Vault", Affected = RequestUri, Indicator = IPAddress)
+| project EventTime = format_datetime(Timestamp, "yyyy-MM-dd HH:mm:ss"), AttackPhase, Action, Affected, Indicator
+| sort by EventTime asc
+| take 1000
+
+### x-web-burst | A web server suddenly starting many processes | Defender XDR (DeviceProcessEvents) | Execution > Command and Scripting Interpreter (T1059)
+let service_processes = dynamic(["w3wp.exe", "httpd", "httpd.exe", "apache2", "nginx", "nginx.exe", "php-fpm", "php-cgi.exe", "java", "java.exe", "tomcat9.exe", "node", "node.exe"]);
+DeviceProcessEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where InitiatingProcessFileName in~ (service_processes)
+| summarize Processes = count(), DistinctCommands = dcount(ProcessCommandLine), Children = make_set(FileName, 20), Samples = make_set(ProcessCommandLine, 20)
+    by DeviceName, InitiatingProcessFileName, AccountName, bin(Timestamp, 5m)
+| where DistinctCommands >= 10
+| sort by DistinctCommands desc
+
+### x-certs | Certificates requested in someone else's name | Defender XDR (DeviceProcessEvents) | Credential Access > Steal or Forge Authentication Certificates (T1649)
+// The certificate authority's own events (4886, 4887) are the stronger source. Run the Sentinel version if you collect them.
+DeviceProcessEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ProcessCommandLine has_any ("Certify", "certipy", "/altname", "SubjectAltName", "san:upn", "san:dns", "CertificateTemplate:")
+    or (FileName =~ "certreq.exe" and ProcessCommandLine has_any ("-submit", "-new"))
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine
+| sort by Timestamp asc
+| take 100
+
+### x-still-signing-in | Users who still sign in after the block | Defender XDR (EntraIdSignInEvents) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+let cut_time = datetime({{CUT_TIME}});
+EntraIdSignInEvents
+| where Timestamp > cut_time
+| where ErrorCode == 0
+| summarize SignIns = count(), Apps = make_set(Application, 10), SourceIPs = make_set(IPAddress, 10), Agents = make_set(UserAgent, 5),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by AccountUpn, AccountObjectId
+| sort by LastSeen desc
+| take 100

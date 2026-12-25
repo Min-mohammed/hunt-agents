@@ -1,0 +1,193 @@
+import { guard, isRead } from './safety';
+import type { Call, Me, Method, Mode, Row, Table, Workspace } from './types';
+
+export class ApiError extends Error {
+  override name = 'ApiError';
+  constructor(public status: number, public code: string, message: string, public rid = '') {
+    super(message);
+  }
+}
+/** The browser never got an answer. For a change, that means we don't know whether it happened. */
+export class NoAnswer extends Error {
+  override name = 'NoAnswer';
+}
+/** The session ended, or Microsoft wants one more step such as MFA. `claims` is what it asks for. */
+export class SignInNeeded extends Error {
+  override name = 'SignInNeeded';
+  constructor(message: string, public claims?: string) {
+    super(message);
+  }
+}
+/** Reads the claims challenge out of a 401, if the browser lets us see it. */
+export function challenge(header: string | null): string | undefined {
+  const raw = /claims="([^"]+)"/.exec(header ?? '')?.[1];
+  if (!raw) return undefined;
+  try { const t = raw.trim().startsWith('{') ? raw : atob(raw.replace(/-/g, '+').replace(/_/g, '/')); JSON.parse(t); return t; } catch { return undefined; }
+}
+export interface Answer<T> { body: T; status: number; rid: string }
+export interface Api {
+  kind: 'live' | 'demo';
+  me: Me;
+  mode: Mode;
+  send<T>(c: Call, who?: string): Promise<Answer<T>>;
+  /** Azure Resource Graph, over every subscription this person can see, with roles from above included */
+  rg<T extends Row>(kql: string): Promise<T[]>;
+  /** `span` is needed only for a window that starts more than 30 days ago, which Microsoft Graph would cut short */
+  logs(ws: Workspace, kql: string, hunt: string, span?: string): Promise<Table>;
+  xdr(kql: string, hunt: string, span?: string): Promise<Table>;
+}
+
+export const get = async <T>(api: Api, plane: Call['plane'], u: string) => (await api.send<T>({ plane, m: 'GET', u })).body;
+/** Follows every page of a list. */
+export async function list<T>(api: Api, plane: Call['plane'], u: string, max = 5000): Promise<T[]> {
+  const out: T[] = [];
+  for (let next: string | undefined = u; next && out.length < max; ) {
+    const r: { value?: T[]; '@odata.nextLink'?: string; nextLink?: string } = await get(api, plane, next);
+    out.push(...(r.value ?? []));
+    next = (r['@odata.nextLink'] ?? r.nextLink)?.replace(/^https:\/\/[^/]+/, '');
+  }
+  return out;
+}
+
+/** Subscription IDs and what people call them */
+export const subNames = new Map<string, string>();
+const HOST = { graph: 'https://graph.microsoft.com', arm: 'https://management.azure.com' } as const;
+export const SCOPE = {
+  graph: 'https://graph.microsoft.com/.default',
+  arm: 'https://management.azure.com/user_impersonation',
+  logs: 'https://api.loganalytics.io/Data.Read',
+} as const;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const BUSY = new Set([429, 500, 502, 503, 504]);
+const RETRY_409 = /AnotherOperationInProgress|OperationNotAllowed.*in progress|RetryableError|ConcurrentUpdate|OperationPreempted|Conflict.*try again/i;
+
+export type Token = (scope: string) => Promise<string>;
+export class LiveApi implements Api {
+  kind = 'live' as const;
+  private subs?: Promise<string[]>;
+  private logsDown = false;
+  /** told when the person has to sign in again */
+  lost?: (claims?: string) => void;
+  constructor(public me: Me, public mode: Mode, private token: Token) {}
+
+  private async raw(url: string, scope: string, m: Method, b: unknown, h: Record<string, string> = {}, retries = 5): Promise<{ r: Response; text: string }> {
+    for (let n = 0; ; n++) {
+      let r: Response;
+      try {
+        r = await fetch(url, { method: m, headers: { Authorization: `Bearer ${await this.token(scope)}`, ...(b !== undefined ? { 'Content-Type': 'application/json' } : {}), ...h }, body: b !== undefined ? JSON.stringify(b) : undefined, cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(180_000) });
+      } catch (e) {
+        if (e instanceof SignInNeeded) { this.lost?.(e.claims); throw e; }
+        // a read can simply be tried again. A change can't, because it may have gone through
+        if (m === 'GET' && n < 2) { await wait(800 * (n + 1)); continue; }
+        throw new NoAnswer(`No answer from ${new URL(url).host}`);
+      }
+      const text = await r.text();
+      if (r.status === 401) {
+        const claims = challenge(r.headers.get('www-authenticate'));
+        this.lost?.(claims);
+        throw new SignInNeeded('Microsoft wants you to sign in again. Nothing was changed.', claims);
+      }
+      if ((BUSY.has(r.status) || (r.status === 409 && RETRY_409.test(text))) && n < retries) {
+        const after = Number(r.headers.get('retry-after'));
+        await wait(after > 0 ? Math.min(after, 60) * 1000 : Math.min(30_000, 1000 * 2 ** n) + Math.random() * 400);
+        continue;
+      }
+      return { r, text };
+    }
+  }
+  private fail(r: Response, text: string): never {
+    let code = String(r.status), msg = r.statusText || 'The request failed';
+    try {
+      const e = JSON.parse(text).error ?? JSON.parse(text);
+      code = e.innererror?.code && e.code === 'BadArgumentError' ? e.innererror.code : (e.code ?? code);
+      msg = e.message?.value ?? e.message ?? msg;
+      // Resource Graph says “asking for support” and keeps the reason in the details
+      if (Array.isArray(e.details) && e.details.length && /asking for support|multiple|details/i.test(msg)) { code = e.details[0].code ?? code; msg = e.details.map((d: { message?: string }) => d.message).filter(Boolean).join(' ').replace(/\s+/g, ' ') || msg; }
+    } catch {}
+    throw new ApiError(r.status, code, String(msg).split('\r\n')[0].slice(0, 600), r.headers.get('request-id') ?? r.headers.get('x-ms-request-id') ?? '');
+  }
+
+  async send<T>(c: Call, who?: string): Promise<Answer<T>> {
+    guard(c, who);
+    if (!isRead(c) && this.mode !== 'contain') throw new ApiError(403, 'HuntOnly', 'You signed in for hunting only.');
+    if (c.u === '/v1.0/$batch') return this.batch(c) as Promise<Answer<T>>;
+    const { r, text } = await this.raw(HOST[c.plane] + c.u, SCOPE[c.plane], c.m, c.b, c.h);
+    if (!r.ok) this.fail(r, text);
+    return { body: (text ? JSON.parse(text) : {}) as T, status: r.status, rid: r.headers.get('request-id') ?? r.headers.get('x-ms-request-id') ?? '' };
+  }
+
+  /** In a batch, Microsoft slows down single requests while the batch itself succeeds. Only those are sent again. */
+  private async batch(c: Call): Promise<Answer<unknown>> {
+    type One = { id: string; status: number; headers?: Record<string, string> };
+    let left = (c.b as { requests: { id: string }[] }).requests, rid = '';
+    const done: One[] = [];
+    for (let n = 0; ; n++) {
+      const { r, text } = await this.raw(HOST.graph + c.u, SCOPE.graph, 'POST', { requests: left });
+      if (!r.ok) this.fail(r, text);
+      rid = r.headers.get('request-id') ?? rid;
+      const all = (JSON.parse(text) as { responses: One[] }).responses, busy = n < 6 ? all.filter((x) => BUSY.has(x.status)) : [];
+      done.push(...all.filter((x) => !busy.includes(x)));
+      if (!busy.length) return { body: { responses: done }, status: 200, rid };
+      const after = Math.max(...busy.map((x) => Number(Object.entries(x.headers ?? {}).find(([k]) => k.toLowerCase() === 'retry-after')?.[1] ?? 0)));
+      await wait(after > 0 ? Math.min(after, 60) * 1000 : 1000 * 2 ** n);
+      left = left.filter((q) => busy.some((x) => x.id === q.id));
+    }
+  }
+
+  private subscriptions() {
+    return (this.subs ??= list<{ subscriptionId: string; displayName: string; state: string }>(this, 'arm', '/subscriptions?api-version=2022-12-01').then((l) => (l.forEach((s) => subNames.set(s.subscriptionId.toLowerCase(), s.displayName)), l).filter((s) => s.state !== 'Deleted').map((s) => s.subscriptionId)));
+  }
+  async rg<T extends Row>(kql: string): Promise<T[]> {
+    const subscriptions = await this.subscriptions(), out: T[] = [];
+    if (!subscriptions.length) return out;
+    for (let skip: string | undefined, first = true; first || skip; first = false) {
+      const r: { data: T[]; $skipToken?: string } = (await this.send<{ data: T[]; $skipToken?: string }>({ plane: 'arm', m: 'POST', u: '/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01', b: { subscriptions, query: kql, options: { resultFormat: 'objectArray', authorizationScopeFilter: 'AtScopeAboveAndBelow', $top: 1000, ...(skip ? { $skipToken: skip } : {}) } } })).body;
+      out.push(...r.data);
+      skip = r.$skipToken;
+    }
+    return out;
+  }
+
+  /** Sentinel has two doors. The first is the Log Analytics API. If the browser can't use it, Microsoft Graph can query the same workspace. */
+  async logs(ws: Workspace, kql: string, _hunt = '', span?: string): Promise<Table> {
+    if (!this.logsDown) {
+      try {
+        const { r, text } = await this.raw(`https://api.loganalytics.azure.com/v1/workspaces/${ws.guid}/query`, SCOPE.logs, 'POST', { query: kql }, { Prefer: 'wait=170' }, 3);
+        if (!r.ok) this.fail(r, text);
+        const j = JSON.parse(text) as { tables: { name: string; columns: { name: string }[]; rows: unknown[][] }[]; error?: { message: string } }, t = j.tables[0], cols = t.columns.map((c) => c.name);
+        return { cols, rows: t.rows.map((row) => Object.fromEntries(row.map((v, i) => [cols[i], v]))), cut: !!j.error };
+      } catch (e) {
+        if (!(e instanceof NoAnswer) && !(e instanceof SignInNeeded)) throw e;
+        this.logsDown = true;
+      }
+    }
+    return this.hunting(kql, ws.guid, span);
+  }
+  xdr = (kql: string, _hunt = '', span?: string) => this.hunting(kql, undefined, span);
+  private async hunting(kql: string, workspaceId?: string, timespan?: string): Promise<Table> {
+    const { body } = await this.send<{ schema: { name: string }[]; results: Row[] }>({ plane: 'graph', m: 'POST', u: '/v1.0/security/runHuntingQuery', b: { query: kql, ...(timespan ? { timespan } : {}), ...(workspaceId ? { workspaceId } : {}) } });
+    const cols = body.schema.map((c) => c.name);
+    // the rows don't always spell a column the way the schema does
+    return { cols, rows: body.results.map((r) => { const by = new Map(Object.entries(r).map(([k, v]) => [k.toLowerCase(), v])); return Object.fromEntries(cols.map((c) => [c, by.get(c.toLowerCase())])); }) };
+  }
+}
+/** What to tell a person when a call fails. Plain words first, the code after. */
+const SIGN_IN: [RegExp, string][] = [
+  [/AADSTS65001|consent_required/, 'Nobody has approved this app’s permissions yet. Run the setup script again, or ask an administrator to approve them.'],
+  [/AADSTS9002326/, 'The sign-in address is registered as a web app. It has to be registered as a single-page application, which the setup script does.'],
+  [/AADSTS53003|AADSTS53000/, 'A Conditional Access policy blocked your sign-in. Use a device or a network that your policies allow.'],
+  [/AADSTS50(076|079|072)/, 'Microsoft wants multifactor authentication. Sign in again and finish that step.'],
+  [/user_cancelled|access_denied/, 'The sign-in was cancelled.'],
+];
+export function explain(e: unknown): string {
+  const known = e instanceof Error && !(e instanceof ApiError) ? SIGN_IN.find(([r]) => r.test(e.message)) : undefined;
+  if (known) return `${known[1]} (${/AADSTS\d+/.exec((e as Error).message)?.[0] ?? (e as Error).name})`;
+  if (e instanceof NoAnswer) return `${e.message}. Check whether the change happened before you try again.`;
+  if (!(e instanceof ApiError)) return e instanceof Error ? e.message : String(e);
+  const c = `${e.code}: ${e.message}`;
+  if (e.status === 403 && e.code !== 'HuntOnly') return `Your account isn't allowed to do this. ${c}`;
+  if (e.status === 404) return `It no longer exists. ${c}`;
+  if (e.status === 429) return `Microsoft asked us to slow down, and it didn't clear. Try again in a minute. ${c}`;
+  if (e.status === 409 && /lock/i.test(c)) return `A lock on the resource stops this change. ${c}`;
+  return c;
+}

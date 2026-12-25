@@ -1,0 +1,104 @@
+/** Everything the console keeps about one incident. It is plain data, so a case can be saved, shared and merged. */
+export type Kind = 'user' | 'app' | 'mi' | 'ip' | 'vm' | 'vault' | 'storage' | 'webapp' | 'resource';
+export type Verdict = 'confirmed' | 'suspected' | 'cleared';
+export interface Entity {
+  /** kind plus reference, so the same thing found twice is one entry */
+  id: string;
+  kind: Kind;
+  name: string;
+  /** object ID for identities, resource ID for Azure resources, the address for an IP */
+  ref: string;
+  /** application (client) ID, for apps and managed identities */
+  appId?: string;
+  verdict: Verdict;
+  why: string[];
+  facts: [string, string][];
+  added: string;
+  checked?: string;
+  /** picked to be cut to be safe, without proof that the attacker has it */
+  caution?: boolean;
+}
+
+export type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+export interface Call { plane: 'graph' | 'arm'; m: Method; u: string; b?: unknown; h?: Record<string, string> }
+/** One thing that will change. `was` and `now` are what the reader sees, `call` is what is sent. */
+export interface Change {
+  id: string;
+  t: string;
+  was?: string;
+  now?: string;
+  call: Call;
+  /** the identity that loses something, so protected accounts can be refused */
+  who?: string;
+  /** calls that put it back. Missing means it can't be undone, and an empty list that there is nothing to put back. {id} stands for the ID that Microsoft gave the new object */
+  undo?: Call[];
+  /** shown but not sent, until the reader switches it on */
+  off?: boolean;
+  /** planned every time, whatever the state is, such as signing somebody out. Sent again only when something came back */
+  always?: boolean;
+}
+export type ChangeState = 'waiting' | 'running' | 'done' | 'gone' | 'failed' | 'unknown';
+export interface Check { t: string; ok: boolean | null; d?: string }
+export interface Cut {
+  id: string;
+  action: string;
+  target: string;
+  t: string;
+  /** who will notice */
+  feels: string;
+  /** how long until it works */
+  lands: string;
+  /** what this doesn't stop */
+  leaves?: string;
+  warn?: string[];
+  changes: Change[];
+  on: boolean;
+  state: 'ready' | 'nothing' | 'running' | 'done' | 'partly' | 'failed' | 'undone';
+  results: Record<string, { s: ChangeState; e?: string; at?: string; rid?: string; made?: string }>;
+  checks: Check[];
+  planned: string;
+  ran?: string;
+  owner?: string;
+  /** came in with a case file, so its requests were not made here */
+  file?: boolean;
+}
+export interface Row { [col: string]: unknown }
+export interface Table { cols: string[]; rows: Row[]; cut?: boolean }
+export interface Finding {
+  hunt: string;
+  src: 'sentinel' | 'defender';
+  state: 'hit' | 'none' | 'blind' | 'error';
+  n: number;
+  table?: Table;
+  note?: string;
+  at: string;
+  verdict?: 'real' | 'harmless' | 'unsure';
+  names: { kind: Kind; ref: string; name: string }[];
+}
+export type EventKind = 'case' | 'hunt' | 'finding' | 'board' | 'cut' | 'change' | 'check' | 'undo' | 'watch' | 'note';
+export interface LogEvent { id: string; at: string; k: EventKind; t: string; d?: string; who: string; bad?: boolean; call?: string; rid?: string }
+export interface Task { id: string; t: string; who: string; done: boolean }
+export interface Workspace { id: string; guid: string; name: string }
+export interface Case {
+  v: 1;
+  id: string;
+  name: string;
+  opened: string;
+  demo: boolean;
+  tenant: string;
+  tenantName: string;
+  emergency: { id: string; name: string }[];
+  entities: Entity[];
+  findings: Finding[];
+  cuts: Cut[];
+  log: LogEvent[];
+  tasks: Task[];
+  cutAt?: string;
+  lastUpdate?: string;
+  from: string;
+  to: string;
+  /** the hunt window follows the clock and covers this many days. Missing means from and to were typed in */
+  days?: number;
+}
+export interface Me { id: string; upn: string; name: string; tenant: string; tenantName: string; domain: string; appId: string }
+export type Mode = 'hunt' | 'contain';

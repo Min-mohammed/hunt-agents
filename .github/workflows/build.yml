@@ -1,0 +1,71 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+# Every action is pinned to a commit, so that nobody can change what runs here without a change in this file
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Compare the files in built/ with the ones just made
+        run: node scripts/release.mjs --check
+      - run: node scripts/site.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: hunt-agents, path: built }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: site, path: dist-site }
+
+  # GitHub signs which code the files were built from. Check it with: gh attestation verify FILE --repo OWNER/REPO
+  sign:
+    needs: build
+    # GitHub offers this for public repositories
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write, attestations: write }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: hunt-agents, path: built }
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with: { subject-path: 'built/*.html' }
+
+  # Until scripts/azure.sh has been run, there is no key, and the next job is skipped
+  azure-ready:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs: { key: '${{ steps.key.outputs.key }}' }
+    steps:
+      - id: key
+        env: { KEY: '${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}' }
+        run: |
+          if [ -n "$KEY" ]; then echo "key=yes" >> "$GITHUB_OUTPUT"; else echo "::notice::Azure isn't set up yet, so nothing was sent there. Run scripts/azure.sh in Azure Cloud Shell."; fi
+
+  azure:
+    needs: azure-ready
+    if: needs.azure-ready.outputs.key == 'yes'
+    runs-on: ubuntu-latest
+    permissions: {}
+    environment: { name: production, url: '${{ steps.send.outputs.static_web_app_url }}' }
+    concurrency: { group: azure }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: site, path: site }
+      - id: send
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          action: upload
+          app_location: site
+          skip_app_build: true
+          skip_api_build: true
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}

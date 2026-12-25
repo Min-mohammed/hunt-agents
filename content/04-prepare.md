@@ -1,0 +1,152 @@
+---
+id: prepare
+path: /playbook/prepare
+title: Prepare your responder session
+nav: Prepare your responder session
+group: Get started
+desc: Roles, sign-in, and a state export you can restore from.
+---
+
+> [!CAUTION]
+> **You are responsible for what you run.** From here on the pages hold scripts that lock accounts, delete rules and stop services. Read each one, test it outside production, and get approval. The author accepts no responsibility for the result. See the [disclaimer](#/disclaimer).
+
+Do this before the cut window opens. Set your [incident parameters](#params) first and every command on every page fills itself in.
+
+## Roles you need
+
+Hold these on a clean account, not on one the attacker may have touched.
+
+| To do this | Entra role or Azure role |
+| --- | --- |
+| Disable users, revoke sessions, reset passwords from Defender | Entra SOC Identity Responder, a role in preview since June 2026 for exactly this[^entra-roles][^entra-new] |
+| Disable administrators | Privileged Authentication Administrator[^revoke-user] |
+| Disable devices | Cloud Device Administrator[^revoke-user] |
+| Disable apps, deactivate app registrations | Cloud Application Administrator or Application Administrator[^deactivate] |
+| Block sign-ins with policy | Conditional Access Administrator[^ca-flows] |
+| Block app identities with policy | Conditional Access Administrator, plus Workload Identities Premium licenses to create or change the policy[^ca-wi] |
+| Remove directory roles | Privileged Role Administrator |
+| Restrict other tenants | Security Administrator[^xtap] |
+| Change app credential restrictions | Security Administrator with Cloud Application Administrator, or Global Administrator[^app-policy] |
+| Remove Azure roles and create locks | Owner or User Access Administrator at that scope[^locks] |
+| Act on every subscription | Global Administrator who elevates access to root scope[^elevate] |
+| Cancel a subscription | Owner, with no condition on the role assignment[^sub-cancel] |
+
+## Check your way back in
+
+Before any tenant-wide block, prove that two emergency access accounts work. Microsoft's guidance is two or more cloud-only accounts, with Global Administrator assigned as permanently active, a passkey or certificate, and exclusion from blocking Conditional Access policies.[^emergency]
+
+```powershell risk=readonly title="Confirm both emergency accounts exist and are enabled"
+'{{BREAKGLASS_1}}', '{{BREAKGLASS_2}}' | ForEach-Object {
+    Get-MgUser -UserId $_ -Property Id, UserPrincipalName, AccountEnabled, OnPremisesSyncEnabled |
+        Select-Object UserPrincipalName, AccountEnabled, OnPremisesSyncEnabled, Id
+}
+```
+
+Then sign in with each one. An object that exists is not the same as a key that still works. If you aren't sure who had access to the keys, register new ones.
+
+Set an alert on every sign-in by these two accounts, failed ones included. Match on the object ID, not on the name. During a lockdown they are the only door left, so an attempt that isn't yours is an emergency.
+
+## Connect
+
+> [!IMPORTANT]
+> Run the Bash scripts in Bash: Azure Cloud Shell, Linux or WSL. A Mac opens zsh by default, and zsh stumbles over comments in pasted scripts, so type `bash` first. You also need `jq`, and `kubectl` for clusters. The PowerShell scripts need PowerShell 7.
+
+#### [Entra ID (PowerShell 7)](#tab/ps)
+
+```powershell risk=readonly title="Sign in to Microsoft Graph with the scopes this playbook uses"
+$scopes = @(
+    'User.ReadWrite.All', 'User.EnableDisableAccount.All', 'User.RevokeSessions.All', 'Directory.AccessAsUser.All',
+    'UserAuthenticationMethod.ReadWrite.All', 'Device.ReadWrite.All', 'Application.ReadWrite.All',
+    'AppRoleAssignment.ReadWrite.All', 'DelegatedPermissionGrant.ReadWrite.All',
+    'RoleManagement.ReadWrite.Directory', 'Policy.Read.All', 'Policy.ReadWrite.ConditionalAccess',
+    'Policy.ReadWrite.Authorization', 'Policy.ReadWrite.CrossTenantAccess',
+    'Policy.ReadWrite.ApplicationConfiguration', 'Domain.ReadWrite.All', 'Domain-InternalFederation.ReadWrite.All', 'Synchronization.ReadWrite.All', 'Organization.ReadWrite.All',
+    'IdentityRiskyUser.ReadWrite.All', 'IdentityRiskyServicePrincipal.ReadWrite.All', 'AuditLog.Read.All'
+)
+Connect-MgGraph -TenantId '{{TENANT_ID}}' -Scopes $scopes -NoWelcome
+Get-MgContext | Select-Object Account, TenantId, AuthType
+```
+
+#### [Azure (Bash)](#tab/bash)
+
+```azurecli risk=readonly title="Sign in to Azure and pick the subscription"
+az login --tenant "{{TENANT_ID}}"
+az account set --subscription "{{SUB_ID}}"
+az account show --query "{user:user.name, tenant:tenantId, subscription:name}" -o table
+```
+
+---
+
+> [!WARNING]
+> `Connect-MgGraph` asks for tenant-wide write permissions and leaves a consent grant behind. Review and remove that grant when the incident closes.
+
+## Save the state before you change it
+
+These exports are your evidence and your rollback. Store them outside the tenant.
+
+#### [Entra ID (PowerShell 7)](#tab/ps)
+
+```powershell risk=readonly title="Export the Entra ID configuration that containment touches"
+$out = New-Item -ItemType Directory -Force -Path ".\ir-state-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+function Save-State($Name, $Data) { $Data | ConvertTo-Json -Depth 20 | Out-File -FilePath (Join-Path $out "$Name.json") -Encoding utf8 }
+
+Save-State 'ca-policies'          (Get-MgIdentityConditionalAccessPolicy -All)
+Save-State 'ca-named-locations'   (Get-MgIdentityConditionalAccessNamedLocation -All)
+Save-State 'authorization-policy' (Get-MgPolicyAuthorizationPolicy)
+Save-State 'xtap-default'         (Get-MgPolicyCrossTenantAccessPolicyDefault)
+Save-State 'xtap-partners'        (Get-MgPolicyCrossTenantAccessPolicyPartner -All)
+Save-State 'domains'              (Get-MgDomain -All)
+Save-State 'role-assignments'     (Get-MgRoleManagementDirectoryRoleAssignment -All)
+Save-State 'role-eligibility'     (Get-MgRoleManagementDirectoryRoleEligibilitySchedule -All)
+Save-State 'oauth-grants'         (Get-MgOauth2PermissionGrant -All)
+Save-State 'applications'         (Get-MgApplication -All)
+Save-State 'service-principals'   (Get-MgServicePrincipal -All)
+Save-State 'users'                (Get-MgUser -All -Property Id, UserPrincipalName, AccountEnabled, UserType, OnPremisesSyncEnabled)
+
+Get-ChildItem $out -Filter *.json | Get-FileHash -Algorithm SHA256 | Export-Csv -Path (Join-Path $out 'hashes.csv') -NoTypeInformation
+```
+
+#### [Azure (Bash)](#tab/bash)
+
+```azurecli risk=readonly title="Export roles, locks and network rules for every subscription"
+STATE="ir-state-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$STATE"
+az account list --refresh --all -o json > "$STATE/subscriptions.json"
+for SUB in $(az account list --refresh --query "[?state=='Enabled'].id" -o tsv); do
+  echo "Exporting $SUB"
+  az role assignment list --all --include-inherited --subscription "$SUB" -o json > "$STATE/roles-$SUB.json"
+  az lock list --subscription "$SUB" -o json                      > "$STATE/locks-$SUB.json"
+  az policy assignment list --subscription "$SUB" -o json         > "$STATE/policy-$SUB.json"
+  az network nsg list --subscription "$SUB" -o json               > "$STATE/nsg-$SUB.json"
+  az storage account list --subscription "$SUB" -o json           > "$STATE/storage-$SUB.json"
+  for KV in $(az keyvault list --subscription "$SUB" --query "[].name" -o tsv); do
+    az keyvault show --name "$KV" --subscription "$SUB" -o json   > "$STATE/kv-$KV.json"
+  done
+done
+( cd "$STATE" && { sha256sum *.json 2>/dev/null || shasum -a 256 *.json; } > hashes.txt )
+```
+
+---
+
+Microsoft Entra Backup and Recovery also keeps a daily copy of users, groups, apps, service principals and Conditional Access policies. It keeps 7 days with Entra ID P1 or P2, or up to 30 days with the Premium plan in preview, and nobody in the tenant can turn off or delete the Standard backups.[^entra-backup] It does not cover everything: group ownership, managers and app credentials are not on the recoverable list.[^entra-backup-scope]
+
+## Turn on the logs you will need
+
+Logs are not retroactive.[^saf-app] If a source is off, turn it on now and treat everything before that moment as unknown.
+
+| Log | Tells you | Off by default? |
+| --- | --- | --- |
+| Service principal and managed identity sign-ins | Which app or identity got a token, and when | Kept 7 or 30 days in Entra ID. Needs a diagnostic setting to reach Sentinel[^saf-app] |
+| Microsoft Graph activity | What an app read or changed in the directory | Yes. Needs Entra ID P1 or P2[^saf-app] |
+| Key Vault AuditEvent | Which secret was read, by whom, from where | Yes[^saf-app] |
+| Storage read, write and delete | Which blob was read, with which key or token | Yes[^saf-app] |
+| Azure Activity Log | Writes and actions on resources | On, but it generally doesn't record reads[^saf-app] |
+| Azure DevOps auditing | Token, pipeline and service connection use | Yes, and in preview[^saf-app] |
+
+## Turn on app governance
+
+App governance is part of Defender for Cloud Apps. It lists apps with too many permissions, apps that nobody uses, and apps that behave oddly. It can take up to 10 hours before it shows anything,[^app-gov] so it's no help in the first hour. Turn it on today: Defender portal, **Settings**, **Cloud Apps**, **App governance**.
+
+Then make a habit of it. Look at every app with high privilege, take away what it doesn't use, and disable apps that have been idle for 30 days, unless the owner knows of a yearly job.
+
+> [!CAUTION]
+> Managed identity sign-in logs leave out the IP address, because the request starts inside Azure.[^mi-activity] You find a replayed managed identity token in the target's log, not in Entra ID.

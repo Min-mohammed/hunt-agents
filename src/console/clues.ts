@@ -1,0 +1,183 @@
+import { get, list, type Api } from './api';
+import type { Entity, Kind, Row } from './types';
+
+/** What a pasted value turned out to be. Secrets are recognized, explained and dropped. They are never stored. */
+export type Clue =
+  | { k: 'token'; claims: Record<string, unknown> }
+  | { k: 'sas'; account: string; perms: string; until?: string; signer: 'user' | 'key' | 'policy' }
+  | { k: 'secret'; what: string; account?: string }
+  | { k: 'ip'; v: string }
+  | { k: 'guid'; v: string }
+  | { k: 'upn'; v: string }
+  | { k: 'resource'; v: string }
+  | { k: 'named'; kind: Kind; v: string }
+  /** something that looks like the name of a person, an app or a resource */
+  | { k: 'word'; v: string }
+  | { k: 'text'; v: string };
+
+const GUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+export const isGuid = (s: string) => GUID.test(s);
+const V4 = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.|$)){4}$/;
+const isV6 = (s: string) => { const g = s.split(':'); return /^[0-9a-f:]+$/i.test(s) && !s.includes(':::') && s.split('::').length <= 2 && (s.includes('::') ? g.length <= 9 : g.length === 8) && g.every((x) => x.length <= 4); };
+export const isIp = (s: string) => V4.test(s) || isV6(s);
+const refang = (s: string) => s.replace(/\[\.\]|\(\.\)|\{\.\}/g, '.').replace(/\[@\]|\(at\)/gi, '@').replace(/^hxxp/i, 'http');
+
+export function readToken(t: string): Record<string, unknown> | null {
+  try {
+    const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p.padEnd(Math.ceil(p.length / 4) * 4, '=')), (c) => c.charCodeAt(0))));
+  } catch {
+    return null;
+  }
+}
+/** Splits whatever was pasted into things we can look up. */
+export function readClues(input: string): Clue[] {
+  const out: Clue[] = [], seen = new Set<string>();
+  const add = (c: Clue) => {
+    const key = JSON.stringify(c).toLowerCase();
+    if (!seen.has(key)) seen.add(key), out.push(c);
+  };
+  let text = input;
+  text = text.replace(/eyJ[\w-]+\.eyJ[\w-]+\.?[\w-]*/g, (t) => { const claims = readToken(t); if (claims) add({ k: 'token', claims }); return ' '; });
+  text = text.replace(/AccountName=([a-z0-9]+)[^\s"']*AccountKey=[^\s;"']+[^\s"']*/gi, (_, a: string) => (add({ k: 'secret', what: 'A storage account key', account: a.toLowerCase() }), ' '));
+  text = text.replace(/https?:\/\/([a-z0-9-]+)\.(blob|file|queue|table|dfs)\.core\.windows\.net\S*/gi, (u, a: string) => {
+    const q = new URLSearchParams(u.split('?')[1]?.replace(/["'>)\]]+$/, '') ?? '');
+    if (q.has('sig')) add({ k: 'sas', account: a.toLowerCase(), perms: q.get('sp') ?? '', until: q.get('se') ?? undefined, signer: q.has('skoid') ? 'user' : q.has('si') ? 'policy' : 'key' });
+    else add({ k: 'named', kind: 'storage', v: a.toLowerCase() });
+    return ' ';
+  });
+  text = text.replace(/https?:\/\/([a-z0-9-]+)\.vault\.azure\.net\S*/gi, (_, v: string) => (add({ k: 'named', kind: 'vault', v }), ' '));
+  text = text.replace(/(?:https?:\/\/)?([a-z0-9-]+)(?:\.scm)?(?:\.[a-z0-9-]+-\d\d)?\.azurewebsites\.net\S*/gi, (_, v: string) => (add({ k: 'named', kind: 'webapp', v }), ' '));
+  text = text.replace(/\/subscriptions\/[0-9a-f-]{36}(?:\/[^\s"',;]+)?/gi, (r) => (add({ k: 'resource', v: r.replace(/[.)\]]+$/, '') }), ' '));
+  text = text.replace(/[\w.~-]{3}\dQ~[\w.~-]{31,34}/g, () => (add({ k: 'secret', what: 'An app’s client secret' }), ' '));
+  const rest: string[] = [];
+  for (const part of text.split(/[\s,;|"'<>()]+/)) {
+    const w = refang(part).replace(/^[[{]+|[\]}.:]+$/g, '');
+    if (!w) continue;
+    const ip = w.match(/^(\d+\.\d+\.\d+\.\d+)(?::\d+|\/32)?$/)?.[1] ?? w;
+    if (isIp(ip)) add({ k: 'ip', v: ip });
+    else if (isGuid(w)) add({ k: 'guid', v: w.toLowerCase() });
+    else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(w)) add({ k: 'upn', v: w });
+    else rest.push(w);
+  }
+  // what is left may be names, such as vm-web01 or contoso-deploy. In a long text only words with a digit, a dash or a dot count
+  const names = rest.filter((w) => /^\w[\w.-]{2,79}$/.test(w) && !/^[\d.:-]+$/.test(w) && !/^(and|the|from|with|also|user|app|host|address|this|that|was|are|has|for)$/i.test(w)), sure = names.filter((w) => /[\d_-]|\w\.\w/.test(w));
+  if (!out.length && input.trim() && input.trim().length <= 120 && rest.length <= 5 && (!sure.length || rest.length === 1)) add({ k: 'text', v: input.trim() });
+  else if (out.length || sure.length) (rest.length <= 4 ? names : sure).slice(0, 15).forEach((v) => add({ k: 'word', v }));
+  return out;
+}
+
+type Found = Omit<Entity, 'id' | 'added' | 'why' | 'verdict' | 'facts'> & { facts?: [string, string][] };
+interface DirObj { '@odata.type': string; id: string; displayName: string; userPrincipalName?: string; appId?: string; servicePrincipalType?: string; alternativeNames?: string[]; accountEnabled?: boolean; appOwnerOrganizationId?: string }
+export function fromDirectory(o: DirObj, home?: string): Found | null {
+  if (o['@odata.type'] === '#microsoft.graph.user' || o.userPrincipalName) return { kind: 'user', ref: o.id, name: o.userPrincipalName ?? o.displayName, facts: [['Name', o.displayName], ['Account', o.accountEnabled === false ? 'Disabled' : 'Enabled']] };
+  if (o['@odata.type'] === '#microsoft.graph.servicePrincipal' || o.servicePrincipalType) {
+    const mi = o.servicePrincipalType === 'ManagedIdentity', rid = o.alternativeNames?.find((x) => x.startsWith('/subscriptions/'));
+    return { kind: mi ? 'mi' : 'app', ref: o.id, name: o.displayName, appId: o.appId, facts: [['Kind', mi ? (rid && /userAssignedIdentities/i.test(rid) ? 'Managed identity, shared' : 'Managed identity of one resource') : o.appOwnerOrganizationId && home && o.appOwnerOrganizationId !== home ? 'App from another tenant' : 'App'], ...(rid ? [['Resource', rid] as [string, string]] : []), ['Sign-in', o.accountEnabled === false ? 'Disabled' : 'Enabled']] };
+  }
+  return null;
+}
+const KIND: Record<string, Kind> = { 'microsoft.compute/virtualmachines': 'vm', 'microsoft.keyvault/vaults': 'vault', 'microsoft.storage/storageaccounts': 'storage', 'microsoft.web/sites': 'webapp' };
+export const kindOf = (type: string): Kind => KIND[type.toLowerCase()] ?? 'resource';
+interface Res extends Row { id: string; name: string; type: string; location: string; pid?: string }
+const COLS = 'id, name, type, location, pid = tostring(properties.principalId)', isMi = (r: Res) => /userAssignedIdentities$/i.test(r.type) && isGuid(r.pid ?? '');
+export const fromResource = (r: Res): Found => ({ kind: kindOf(r.type), ref: r.id, name: r.name, facts: [['Type', r.type.split('/').pop()!], ['Resource group', r.id.split('/')[4] ?? ''], ['Region', r.location]] });
+const safe = (s: string) => s.replace(/['"\\\n]/g, '');
+const SP = '$select=id,appId,displayName,servicePrincipalType,alternativeNames,accountEnabled,appOwnerOrganizationId';
+
+/** Turns clues into things on the board. Anything it can't place is returned as a sentence. */
+export async function resolveClues(api: Api, clues: Clue[]): Promise<{ found: { e: Found; why: string }[]; notes: string[] }> {
+  const found: { e: Found; why: string }[] = [], notes: string[] = [], home = api.me.tenant;
+  const guids = clues.flatMap((c) => (c.k === 'guid' ? [c.v] : c.k === 'token' ? [String(c.claims.oid ?? '')].filter(isGuid) : []));
+  const byApp = async (id: string) => (await list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${encodeURIComponent(`appId eq '${id}'`)}&${SP}`))[0];
+  const named = (kind: Kind, name: string) => api.rg<Res>(`resources | where name =~ '${safe(name)}' and type =~ '${Object.entries(KIND).find(([, v]) => v === kind)?.[0]}' | project ${COLS}`);
+  const byId = async (ids: string[]) => (ids.length ? (await api.send<{ value: DirObj[] }>({ plane: 'graph', m: 'POST', u: '/v1.0/directoryObjects/getByIds', b: { ids: [...new Set(ids)].slice(0, 1000), types: ['user', 'servicePrincipal'] } })).body.value : []);
+  // the resource of a shared identity is only its label. What gets cut is the identity behind it
+  const place = async (r: Res): Promise<Found> => { const o = isMi(r) ? (await byId([r.pid!]))[0] : undefined; return (o && fromDirectory(o, home)) ?? fromResource(r); };
+  const ids = clues.flatMap((c) => (c.k === 'resource' ? [`'${safe(c.v)}'`] : []));
+  const [objs, res] = await Promise.all([byId(guids), ids.length ? api.rg<Res>(`resources | where id in~ (${ids.join(', ')}) | project ${COLS}`) : []]), lost: string[] = [];
+  for (const c of clues) {
+    if (c.k === 'ip') found.push({ e: { kind: 'ip', ref: c.v, name: c.v }, why: 'You pasted it' });
+    else if (c.k === 'guid') {
+      const o = objs.find((x) => x.id === c.v) ?? (await byApp(c.v)), e = o && fromDirectory(o, home);
+      if (e) found.push({ e, why: 'You pasted its ID' });
+      else notes.push(`${c.v} isn’t a user, app or managed identity in this tenant.`);
+    } else if (c.k === 'token') {
+      const { oid, tid, exp, aud, ipaddr } = c.claims as { oid?: string; tid?: string; exp?: number; aud?: string; ipaddr?: string };
+      if (tid && tid !== home) { notes.push('That token belongs to another tenant, so it can’t open anything here directly.'); continue; }
+      const o = objs.find((x) => x.id === oid), e = o && fromDirectory(o, home), left = exp ? Math.round((exp * 1000 - Date.now()) / 60_000) : 0;
+      const life = !exp ? '' : left > 0 ? `It works for another ${left > 90 ? Math.round(left / 60) + ' hours' : left + ' minutes'}.` : 'It has already expired.';
+      notes.push(`A token for ${String(aud ?? 'an API').replace(/^https?:\/\//, '')}${e ? ` that belongs to ${e.name}` : ''}. ${life} It was read on this device and not kept.`);
+      if (e) found.push({ e, why: 'Someone holds its token' });
+      if (ipaddr && isIp(ipaddr)) notes.push(`The token was issued to the address ${ipaddr}.`);
+    } else if (c.k === 'upn') {
+      const u = await get<DirObj>(api, 'graph', `/v1.0/users/${encodeURIComponent(c.v)}?$select=id,displayName,userPrincipalName,accountEnabled`).catch(() => null), e = u && fromDirectory(u);
+      if (e) found.push({ e, why: 'You pasted the name' });
+      else notes.push(`${c.v} isn’t an account in this tenant.`);
+    } else if (c.k === 'resource') {
+      const r = res.find((x) => x.id.toLowerCase() === c.v.toLowerCase());
+      if (r) found.push({ e: await place(r), why: 'You pasted its ID' });
+      else lost.push(c.v.split('/').pop()!);
+    } else if (c.k === 'named') {
+      const r = (await named(c.kind, c.v))[0];
+      if (r) found.push({ e: fromResource(r), why: 'You pasted its address' });
+      else notes.push(`${c.v} isn’t in a subscription you can see.`);
+    } else if (c.k === 'sas' || c.k === 'secret') {
+      if (c.k === 'sas') notes.push(`A SAS link to ${c.account}. ${c.until ? (Date.parse(c.until) > Date.now() ? `It works until ${c.until.slice(0, 16).replace('T', ' ')} UTC.` : 'It has already expired.') : ''} ${c.signer === 'user' ? 'Revoking the user delegation keys ends it.' : c.signer === 'policy' ? 'Deleting its stored access policy ends it.' : 'Only a new account key ends it.'} The link was not kept.`);
+      else notes.push(`${c.what}. It was not kept.${c.account ? '' : ' Paste the app’s ID as well, so I know which app to stop.'}`);
+      if (c.account) {
+        const r = (await named('storage', c.account))[0];
+        if (r) found.push({ e: fromResource(r), why: c.k === 'sas' ? 'Someone holds a SAS link to it' : 'Someone holds its key' });
+        else notes.push(`${c.account} isn’t in a subscription you can see.`);
+      }
+    } else if (c.k === 'text') {
+      const s = safe(c.v), f = encodeURIComponent(`startswith(displayName,'${s}')`);
+      const [u, sp, r] = await Promise.all([list<DirObj>(api, 'graph', `/v1.0/users?$filter=${f}&$select=id,displayName,userPrincipalName,accountEnabled&$top=5`, 5), list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${f}&${SP}&$top=5`, 5), api.rg<Res>(`resources | where name =~ '${s}' | project ${COLS} | take 5`)]);
+      const all = [...u, ...sp].map((x) => fromDirectory(x, home)).filter((x) => x !== null);
+      [...all, ...r.filter((x) => !(isMi(x) && sp.some((y) => y.id === x.pid))).map(fromResource)].forEach((e) => found.push({ e, why: `You searched for “${c.v}”` }));
+      if (!all.length && !r.length) notes.push(`Nothing here is called “${c.v}”.`);
+    }
+  }
+  const words = clues.flatMap((c) => (c.k === 'word' ? [c.v] : []));
+  if (words.length) {
+    const l = words.map((w) => `'${safe(w)}'`), q = (f: string) => encodeURIComponent(f);
+    const [r, sp, u] = await Promise.all([
+      api.rg<Res>(`resources | where name in~ (${l.join(', ')}) | project ${COLS} | take 60`),
+      list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${q(`displayName in (${l.join(',')})`)}&${SP}`),
+      list<DirObj>(api, 'graph', `/v1.0/users?$filter=${q(words.map((w) => `startswith(userPrincipalName,'${safe(w)}@')`).join(' or '))}&$select=id,displayName,userPrincipalName,accountEnabled`),
+    ]);
+    const dir = [...sp, ...u].map((x) => fromDirectory(x, home)).filter((x) => x !== null), own = r.filter((x) => !(isMi(x) && sp.some((y) => y.id === x.pid)));
+    [...dir, ...(await Promise.all(own.map(place)))].forEach((e) => found.push({ e, why: 'You pasted the name' }));
+    const hit = [...r.map((x) => x.name), ...sp.map((x) => x.displayName), ...u.map((x) => x.userPrincipalName!.split('@')[0])].map((x) => x.toLowerCase()), none = words.filter((w) => !hit.includes(w.toLowerCase()) && /[\d_-]|\w\.\w/.test(w));
+    if (none.length) notes.push(`Nothing here is called ${none.join(', ')}.`);
+  }
+  if (lost.length) notes.push(`Couldn’t find ${lost.length > 4 ? `${lost.slice(0, 3).join(', ')} and ${lost.length - 3} more` : lost.join(', ')}. ${lost.length > 1 ? 'They' : 'It'} may be gone, or your account can’t see ${lost.length > 1 ? 'them' : 'it'}.`);
+  return { found, notes };
+}
+
+interface Holder extends Row { identity: { principalId?: string; userAssignedIdentities?: Record<string, { principalId?: string }> } | null }
+/** Whatever a taken-over machine, app or person hands to the attacker next. These come back as suspects, for a person to decide about. */
+export async function follow(api: Api, e: Entity): Promise<{ e: Found; why: string }[]> {
+  const out: { e: Found; why: string }[] = [], home = api.me.tenant;
+  if (e.ref.startsWith('/')) {
+    const h = (await api.rg<Holder>(`resources | where id =~ '${safe(e.ref)}' | project identity`))[0]?.identity;
+    const ids = [h?.principalId, ...Object.values(h?.userAssignedIdentities ?? {}).map((x) => x?.principalId)].filter((x): x is string => !!x && isGuid(x));
+    if (ids.length) for (const o of (await api.send<{ value: DirObj[] }>({ plane: 'graph', m: 'POST', u: '/v1.0/directoryObjects/getByIds', b: { ids: [...new Set(ids)], types: ['servicePrincipal'] } })).body.value) {
+      const f = fromDirectory(o, home);
+      if (f) out.push({ e: f, why: `Anyone on ${e.name} can ask for its tokens` });
+    }
+  }
+  if (e.kind === 'user') {
+    const own = await list<DirObj>(api, 'graph', `/v1.0/users/${e.ref}/ownedObjects?$top=100`, 100), apps = own.filter((o) => o['@odata.type'] === '#microsoft.graph.application').slice(0, 20);
+    const sps = [...own.filter((o) => o['@odata.type'] === '#microsoft.graph.servicePrincipal'), ...(await Promise.all(apps.map((a) => list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${encodeURIComponent(`appId eq '${a.appId}'`)}&${SP}`).then((l) => l[0]))))].filter(Boolean);
+    for (const o of new Map(sps.map((x) => [x.id, x])).values()) { const f = fromDirectory(o, home); if (f) out.push({ e: f, why: `${e.name} owns it, and an owner can add a secret to it` }); }
+  }
+  return out;
+}
+/** Names for bare IDs, so nobody has to decide about a number. */
+export async function nameIds(api: Api, ids: string[]): Promise<Map<string, string>> {
+  const l = ids.filter(isGuid).slice(0, 1000);
+  if (!l.length) return new Map();
+  const r = await api.send<{ value: DirObj[] }>({ plane: 'graph', m: 'POST', u: '/v1.0/directoryObjects/getByIds', b: { ids: l, types: ['user', 'servicePrincipal'] } }).catch(() => null);
+  return new Map(r?.body.value.map((o) => [o.id.toLowerCase(), o.userPrincipalName ?? o.displayName]));
+}

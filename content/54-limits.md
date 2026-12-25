@@ -1,0 +1,104 @@
+---
+id: limits
+path: /reference/limits
+title: Limits and open points
+nav: Limits and open points
+group: "Reference"
+desc: What was checked, what wasn't, and the questions Microsoft's documentation doesn't answer. Test these before you rely on them.
+---
+
+## How this was checked
+
+**Nothing here has run against a live tenant.** What follows is the next best thing, and the last column says where it stops.
+
+| Item | How it was tested | What that doesn't prove |
+| --- | --- | --- |
+| Kusto queries | All 144 ran on a Kusto engine against made-up logs. Each had to find the planted attack and leave normal activity out. Microsoft's Kusto parser checked them too | That your tables hold data, that a threshold fits your tenant, or that Microsoft's engine agrees in every detail |
+| Azure CLI scripts | Every script up to 24 December 2026 ran with the real Azure CLI 2.94.1 against a simulated Azure tenant that held an attacker's leftovers. Every request was compared with Microsoft's published API definitions. After each cut, the attacker's access was tried again | Real delays, throttling and service quirks, or that your role allows the call |
+| PowerShell scripts | Every script up to 24 December 2026 ran in PowerShell 7.4 against the same tenant, with stand-ins for the Microsoft Graph, Az and Windows commands that follow Microsoft's reference | Faults in the real modules. No Windows step ran on Windows |
+| Linux, Docker, MySQL, PostgreSQL and Kubernetes steps | Ran on the real software: Ubuntu 24.04 with systemd and OpenSSH, Docker 29, MySQL 8.0, PostgreSQL 16, Kubernetes 1.34 | Other versions. The test cluster had no network policy engine, so policies were checked against the documented rules |
+| SQL Server statements | Compared with Microsoft's documentation | That they run. No SQL Server was available |
+| Scripts added on 25 December 2026: [emergency policies](#/policies), the [tenant sweep](#/sweep), and the steps marked **New** in [Checked against DART](#/dart) | Less than the rest. The Microsoft Graph scripts ran in PowerShell 7.4 with stand-ins, and every policy they send was compared with Microsoft's published Graph definitions. The Azure scripts ran in Bash with a stand-in for the Azure CLI, and their direct API calls were compared with the published definitions | That they work in a tenant, even a simulated one. The Exchange, Purview, SharePoint, Teams, AD FS, Entra Connect and Azure Arc commands were only checked for syntax. Some of their options were looked up in Microsoft's documentation, and not all of them. Try these in a lab first. The Resource Graph queries on the sweep page weren't run |
+| The scripts that [contain your own list](#/lists), added on 25 December 2026 | Each one ran in PowerShell 7.4 on Linux against a small simulated tenant kept in memory: practice run, real run, a second run and the undo, after which the tenant was compared with how it began. Every request was compared with Microsoft's published Graph and Azure definitions. Lists with code, quotes and formulas in them were tried, and none got into a script | That they work in a real tenant or on Windows PowerShell 5.1. They keep to commands that 5.1 has, but it wasn't there to try. The stand-in for Active Directory only noted what it was asked. Do a practice run first, then try the real one on one test account |
+| Attack descriptions | Taken from the linked reports | That your attacker does the same |
+
+Rehearse in a test tenant before you rely on any of it.
+
+<!-- only: console -->
+## How the console was checked
+
+**The console hasn't run against a live tenant either.** The finished file ran in Google Chrome against a simulated Microsoft cloud that answers on Microsoft's own host names, checks the caller's rights on every request and keeps the result.
+
+| Item | How it was tested | What that doesn't prove |
+| --- | --- | --- |
+| Setup script | Ran with the real Azure CLI, twice in a row, for both modes. The app had no secret, one browser address, one assigned person and only the permissions it lists | That your organization's policies let you register an app or approve permissions |
+| Sign-in | Microsoft's own sign-in library, with a one-time code and a proof key. No token was found in the browser's storage | Conditional Access, MFA prompts and other sign-in rules in your tenant |
+| Requests | Every request the page made was compared with Microsoft's published API definitions. Every Microsoft Graph call was checked against the permissions that Microsoft documents for it | Behavior that the definitions don't describe |
+| Hunts | The first sweep ran through both query services, on a Kusto engine with made-up logs | That a browser may call the Log Analytics API directly. Microsoft doesn't say. If it can't, the console asks Microsoft Graph instead, and that way was tested too |
+| Cuts | Every cut and all six tenant-wide switches ran and were read back. Whatever can be undone was undone, and the tenant was compared before and after. Tokens stolen before the cut were tried again and refused | How long your tenant takes, and what your applications do without the access |
+| Trouble | Throttling, locks, missing rights, a lost answer, an ended session, a reload, a missing approval, and an attacker who returns after the cut | Every other way in which a real tenant can surprise you |
+| Browsers | Chrome at four screen sizes. WebKitGTK 2.52, which shares its engine with Safari, for the practice tenant, a sign-in and a cut | Safari itself, Firefox and Edge |
+
+<!-- /only -->
+
+<!-- only: ai -->
+## How the AI guide was checked
+
+**No real AI service has been tried.** What was tested is everything around it: what it gets to see, what it can do, and what happens when it is wrong or hostile.
+
+| Item | How it was tested | What that doesn't prove |
+| --- | --- | --- |
+| The connection | Stand-ins for the Anthropic and OpenAI formats, for Azure OpenAI and for a local server, answering in small pieces, with wrong keys, refusals, limits and answers that break off | That a real service behaves as its documentation says |
+| What it can do | A hostile stand-in called tools that don't exist, claimed to have disabled accounts and sent web code, while changes were unlocked. Nothing reached the tenant and nothing was loaded | That what it suggests is right |
+| What it gets wrong | Rows, addresses, names and numbers that don't exist were marked as such | That a wrong conclusion from real rows is noticed. Only you can do that |
+| Hidden names | None of the test tenant's names, addresses and IDs was in any request that left the page | That your logs never hold a name where nobody expects one |
+| Queries it writes | All tested hunts pass the check, and 20 queries that reach outside the workspace were refused | That a query of its own finds what it should |
+| Text from the attacker | Instructions planted in a log row were announced as such, to the AI and to the person | That no model falls for a cleverer one |
+
+How good the advice is depends on the model you connect, and hasn't been measured.
+
+**An AI may refuse to help.** The logs of an attack look like an attack, and a model can take your question for one. Try yours before you need it.
+
+- **Claude** may decline work like this, defensive or not. The guide then asks the next Claude model that Anthropic allows for it, and tells you. Anthropic's [Cyber Verification Program](https://support.claude.com/en/articles/14604842) clears people who do incident response.
+- **Azure OpenAI** has a content filter that can stop a question or an answer. Look at the filter of that deployment.
+- **A small model** can sound sure and be wrong. If the guide says that a model has too little room, believe it.
+
+<!-- /only -->
+## Open points
+
+These matter during an incident, and the documentation is silent or unclear. Each has a test you can do in a lab in under an hour.
+
+| Question | What we know | How to test |
+| --- | --- | --- |
+| Does the managed identity `revokeTokens` call stop a stolen token? | It exists in one preview version of the API and says it revokes past tokens.[^mi-revoke-spec] No Microsoft response guidance mentions it | Take a token, send the call, and replay every 30 seconds for an hour |
+| How fast does Azure refuse a token after a service principal is disabled? | Graph took one to two minutes in one lab.[^lab] Nothing equivalent is published for Resource Manager, Key Vault or Storage | Disable a test app and replay on each service |
+| Does removing a role stop a token that is in use right now? | Microsoft says role changes take up to 10 minutes[^rbac-ts] | Replay during a removal and write down the time |
+| How long do storage services cache a revoked delegation key? | The documentation warns of a delay and gives no number[^st-uds] | Read a blob with a user delegation SAS in a loop, then revoke |
+| Does stopping an App Service app also stop Kudu? | The deployment guide says Git deployment fails while an app is stopped. It doesn't describe every Kudu path | Stop a test app and request its `scm` address |
+| Which calls does a read-only lock let through? | Microsoft lists examples, not every action[^locks] | Try the actions that matter to you, such as Run Command, with the lock on |
+| Can you renew an AI service's keys while key sign-in is off? | The documentation covers each step, not the order[^ai-localauth] | Turn key sign-in off on a test account, then renew |
+| Does a read-only lock stop a subscription from moving to another management group? | The lock article doesn't mention it[^locks] | Lock an empty subscription and try to move it |
+
+## What isn't covered
+
+- Other clouds. The reporting describes the same operators in AWS and Alibaba Cloud.
+- Microsoft 365 content, such as mailbox rules, Teams and SharePoint sharing, beyond a mention.
+- Azure Databricks, Machine Learning, Synapse and Data Factory commands.
+- On-premises recovery of Active Directory, beyond the steps that protect the cloud.
+- Legal, privacy and notification duties.
+
+## About attribution
+
+Each scenario names who reported what. Three things to keep in mind:
+
+- **ARTEX is a tool, not a group.** Several unrelated actors use it, and a match on its strings says nothing about who is behind it.
+- **Some scenarios aren't attributed to it.** Those pages say so. They are here because an agent with a shell can do them, and because they're hard to contain.
+- **The lab run is a lab.** The Mizan Chain environment was built to be attacked. Its timings show what is possible, not what is typical.
+
+## Licences and credits
+
+- Interface: Fumadocs UI, MIT License, © Fuma. Icons: Lucide, ISC License. Fonts: Geist and JetBrains Mono, SIL Open Font License. The full list is in [Open-source notices](#/notices).
+- Queries adapted from agent-driven-intrusion-hunting, MIT License, © 2026 Minhaj Mohammed.[^lib]
+- Rules and the anonymised event sample behind one chart from ThreatDefence, MIT License, © 2026 ThreatDefence Pty Ltd and contributors.[^td-artex]
+- Facts about the lab run come from two public articles.[^mizan1][^mizan2] The dataset itself is licensed for non-commercial use only,[^dataset] and nothing from it is included here.
+- Microsoft, Azure, Entra and Defender are trademarks of Microsoft. This site is independent and isn't endorsed by Microsoft.

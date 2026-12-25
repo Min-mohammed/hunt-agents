@@ -1,0 +1,1101 @@
+### mint-ops | Operations that run code on Azure compute, or attach an identity to it | Sentinel (AzureActivity) | Execution > Cloud Administration Command (T1651)
+let mint_ops = dynamic([
+    "Microsoft.Compute/virtualMachines/runCommand/action",
+    "Microsoft.Compute/virtualMachines/runCommands/write",
+    "Microsoft.Compute/virtualMachines/extensions/write",
+    "Microsoft.Compute/virtualMachines/write",
+    "Microsoft.Compute/virtualMachineScaleSets/virtualMachines/runCommand/action",
+    "Microsoft.Compute/virtualMachineScaleSets/virtualMachines/runCommands/write",
+    "Microsoft.Compute/virtualMachineScaleSets/extensions/write",
+    "Microsoft.ContainerService/managedClusters/runCommand/action",
+    "Microsoft.ContainerService/managedClusters/listClusterAdminCredential/action",
+    "Microsoft.Web/sites/publishxml/action",
+    "Microsoft.Automation/automationAccounts/jobs/write",
+    "Microsoft.Automation/automationAccounts/runbooks/draft/testJob/write",
+    "Microsoft.ManagedIdentity/userAssignedIdentities/assign/action",
+    "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write"]);
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue in~ (mint_ops)
+| extend ClaimBag = todynamic(Claims)
+| extend CallerObjectId = tostring(ClaimBag["http://schemas.microsoft.com/identity/claims/objectidentifier"]),
+         ActingManagedIdentity = tostring(ClaimBag.xms_mirid),
+         TokenId = tostring(ClaimBag.uti)
+| summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),
+            Operations = make_set(OperationNameValue, 20), Results = make_set(ActivityStatusValue, 10),
+            Hosts = make_set(_ResourceId, 100), CallerIPs = make_set(CallerIpAddress, 50),
+            TokenIds = make_set(TokenId, 50)
+    by Caller, CallerObjectId, ActingManagedIdentity
+| sort by LastSeen desc
+
+### imds-host | Command lines that ask the metadata service for a managed identity token | Defender XDR (DeviceProcessEvents) | Credential Access > Cloud Instance Metadata API (T1552.005)
+DeviceProcessEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ProcessCommandLine has "169.254.169.254"
+    or ProcessCommandLine has "metadata/identity/oauth2/token"
+    or ProcessCommandLine has_any ("IDENTITY_ENDPOINT", "IDENTITY_HEADER")
+| extend ViaRunCommand = InitiatingProcessCommandLine has_any ("RunCommandWindows", "run-command")
+    or ProcessCommandLine has_any ("RunCommandWindows", "run-command")
+| project Timestamp, DeviceName, AccountName, ViaRunCommand, FileName, ProcessCommandLine,
+          InitiatingProcessFileName, InitiatingProcessCommandLine
+| sort by Timestamp desc
+| take 100
+
+### token-many-ips | One managed identity token used from more than one address | Sentinel (AzureActivity) | Lateral Movement > Application Access Token (T1550.001)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| extend ClaimBag = todynamic(Claims)
+| extend TokenId = tostring(ClaimBag.uti), ManagedIdentity = tostring(ClaimBag.xms_mirid),
+         TokenExpiry = unixtime_seconds_todatetime(tolong(ClaimBag.exp))
+| where isnotempty(TokenId) and isnotempty(ManagedIdentity) and isnotempty(CallerIpAddress)
+| summarize IPCount = dcount(CallerIpAddress), CallerIPs = make_set(CallerIpAddress, 50),
+            Operations = make_set(OperationNameValue, 50),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by TokenId, ManagedIdentity, TokenExpiry
+| where IPCount > 1
+| sort by LastSeen desc
+
+### kv-reads | Everything the suspect identities read from Key Vault | Sentinel (AZKVAuditLogs, AzureDiagnostics) | Credential Access > Cloud Secrets Management Stores (T1555.006)
+let suspects = dynamic(["{{MI_ID}}", "{{SP_ID}}"]);
+let known_egress = dynamic(["{{KNOWN_EGRESS_IP}}"]);
+let read_ops = dynamic(["SecretGet", "SecretList", "SecretListVersions", "SecretBackup", "KeyGet", "KeyBackup",
+    "KeySign", "KeyDecrypt", "KeyUnwrap", "CertificateGet", "CertificateList"]);
+union isfuzzy=true
+    (AZKVAuditLogs
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | extend ClaimBag = todynamic(Identity).claim
+    | project TimeGenerated, Vault = _ResourceId, OperationName, Item = coalesce(Id, RequestUri),
+              CallerIp = CallerIpAddress, Http = HttpStatusCode, Client = ClientInfo,
+              ObjectId = tostring(ClaimBag["http://schemas.microsoft.com/identity/claims/objectidentifier"])),
+    (AzureDiagnostics
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where ResourceType == "VAULTS" and Category == "AuditEvent"
+    | project TimeGenerated, Vault = _ResourceId, OperationName,
+              Item = coalesce(column_ifexists("id_s", ""), column_ifexists("requestUri_s", "")),
+              CallerIp = column_ifexists("CallerIPAddress", ""),
+              Http = toint(column_ifexists("httpStatusCode_d", real(null))),
+              Client = column_ifexists("clientInfo_s", ""),
+              ObjectId = coalesce(column_ifexists("identity_claim_oid_g", ""),
+                  column_ifexists("identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g", "")))
+| where ObjectId in~ (suspects) and OperationName in~ (read_ops)
+| summarize Reads = countif(Http < 400), FromUnknownIp = countif(Http < 400 and CallerIp !in (known_egress)),
+            Refused = countif(Http >= 400), CallerIPs = make_set(CallerIp, 50), Clients = make_set(Client, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ObjectId, Vault, OperationName, Item
+| sort by FromUnknownIp desc, Reads desc
+
+### kv-xdr | Key Vault operations by suspect identities or attacker addresses | Defender XDR (CloudKeyVaultEvents, preview) | Credential Access > Cloud Secrets Management Stores (T1555.006)
+let suspects = dynamic(["{{MI_ID}}", "{{SP_ID}}", "{{USER_ID}}"]);
+let attacker_ips = dynamic(["{{ATTACKER_IP}}"]);
+CloudKeyVaultEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where AccountObjectId in~ (suspects) or IPAddress in (attacker_ips)
+| summarize Allowed = countif(HttpStatusCode between (200 .. 299)), Refused = countif(HttpStatusCode in (401, 403)),
+            Activities = make_set(ActivityName, 30), Items = make_set(RequestUri, 250),
+            SourceIPs = make_set(IPAddress, 50), UserAgents = make_set(UserAgentHeader, 20),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by VaultName, AzureResourceId, AccountObjectId, AccountApplicationId, AccountType
+| sort by Allowed desc
+
+### kv-bulk | One identity reading many secrets across many vaults | Sentinel (AZKVAuditLogs) | Credential Access > Cloud Secrets Management Stores (T1555.006)
+AZKVAuditLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationName in~ ("SecretGet", "SecretList", "SecretListVersions") and HttpStatusCode < 400
+| extend ClaimBag = todynamic(Identity).claim
+| extend AppId = tostring(ClaimBag.appid),
+         ObjectId = tostring(ClaimBag["http://schemas.microsoft.com/identity/claims/objectidentifier"])
+| summarize Reads = count(), Secrets = dcount(Id), Vaults = dcount(_ResourceId),
+            VaultList = make_set(_ResourceId, 50), CallerIPs = make_set(CallerIpAddress, 20),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ObjectId, AppId, bin(TimeGenerated, 15m)
+| where Vaults >= 3 or Secrets >= 20
+| extend SecondsActive = datetime_diff("second", LastSeen, FirstSeen)
+| sort by Secrets desc
+
+### hold-end | When the last managed identity token could still be alive | Sentinel (AADManagedIdentitySignInLogs) | Credential Access > Steal Application Access Token (T1528)
+let suspects = dynamic(["{{MI_ID}}"]);
+let max_token_life = 25h;
+AADManagedIdentitySignInLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where ServicePrincipalId in~ (suspects) and ResultType == "0"
+| summarize LastIssued = max(TimeGenerated), Tokens = dcount(UniqueTokenIdentifier)
+    by ServicePrincipalId, ServicePrincipalName, ResourceDisplayName
+| extend LatestExpiry = LastIssued + max_token_life
+| extend StillLive = now() < LatestExpiry
+| sort by LatestExpiry desc
+
+### sp-fail-success | Bad client secrets, then a working one, from the same address | Sentinel (AADServicePrincipalSignInLogs) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+AADServicePrincipalSignInLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| summarize BadSecret = countif(ResultType in ("7000215", "7000222")),
+            OtherFailures = countif(ResultType !in ("0", "7000215", "7000222")),
+            Successes = countif(ResultType == "0"), FirstSuccess = minif(TimeGenerated, ResultType == "0"),
+            Apps = dcount(AppId), AppNames = make_set(ServicePrincipalName, 25),
+            Resources = make_set(ResourceDisplayName, 25),
+            CredentialKeyIds = make_set_if(ServicePrincipalCredentialKeyId, ResultType == "0", 25),
+            UserAgents = make_set(UserAgent, 10)
+    by IPAddress, AutonomousSystemNumber, bin(TimeGenerated, 1h)
+| where Successes > 0 and (BadSecret > 0 or Apps >= 3)
+| sort by Apps desc, BadSecret desc
+
+### sp-fail-success-xdr | Service principals tried from one address, with failures and a success | Defender XDR (EntraIdSpnSignInEvents) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+EntraIdSpnSignInEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| summarize BadSecret = countif(ErrorCode in (7000215, 7000222)), Successes = countif(ErrorCode == 0),
+            Apps = dcount(ApplicationId), AppNames = make_set(ServicePrincipalName, 25),
+            Resources = make_set(ResourceDisplayName, 25), UserAgents = make_set(UserAgent, 10),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by IPAddress, Country, bin(Timestamp, 1h)
+| where Successes > 0 and (BadSecret > 0 or Apps >= 3)
+| sort by Apps desc
+
+### sp-new-source | A service principal signing in from a network it never used before | Sentinel (AADServicePrincipalSignInLogs) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+let baseline_start = hunt_window_start - 30d;
+let known_networks = AADServicePrincipalSignInLogs
+    | where TimeGenerated between (baseline_start .. hunt_window_start) and ResultType == "0"
+    | distinct ServicePrincipalId, AutonomousSystemNumber;
+AADServicePrincipalSignInLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end) and ResultType == "0"
+| join kind=leftanti known_networks on ServicePrincipalId, AutonomousSystemNumber
+| summarize Tokens = count(), Resources = make_set(ResourceDisplayName, 20), SourceIPs = make_set(IPAddress, 20),
+            CredentialKeyIds = make_set(ServicePrincipalCredentialKeyId, 10), UserAgents = make_set(UserAgent, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ServicePrincipalName, ServicePrincipalId, AppId, AutonomousSystemNumber
+| sort by FirstSeen asc
+
+### sp-many-resources | One application asking for many different APIs in minutes | Sentinel (AADServicePrincipalSignInLogs) | Discovery > Cloud Service Discovery (T1526)
+AADServicePrincipalSignInLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end) and ResultType == "0"
+| summarize Resources = dcount(ResourceDisplayName), ResourceList = make_set(ResourceDisplayName, 20),
+            SourceIPs = make_set(IPAddress, 10), UserAgents = make_set(UserAgent, 10)
+    by ServicePrincipalName, ServicePrincipalId, AppId, bin(TimeGenerated, 15m)
+| where Resources >= 3
+| sort by Resources desc, TimeGenerated asc
+
+### foreign-apps | Vendor and other third-party apps signing in to your tenant | Sentinel (AADServicePrincipalSignInLogs) | Initial Access > Trusted Relationship (T1199)
+let home_tenant = "{{TENANT_ID}}";
+let microsoft_tenants = dynamic(["f8cdef31-a31e-4b4a-93e4-5f571e91255a", "72f988bf-86f1-41af-91ab-2d7cd011db47"]);
+AADServicePrincipalSignInLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where isnotempty(AppOwnerTenantId) and AppOwnerTenantId !~ home_tenant and AppOwnerTenantId !in~ (microsoft_tenants)
+| summarize Successes = countif(ResultType == "0"), Failures = countif(ResultType != "0"),
+            Resources = make_set(ResourceDisplayName, 20), SourceIPs = make_set(IPAddress, 30),
+            Networks = make_set(AutonomousSystemNumber, 20), UserAgents = make_set(UserAgent, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ServicePrincipalName, AppId, ServicePrincipalId, AppOwnerTenantId
+| sort by Successes desc
+
+### app-self-change | Applications changing their own access, or anyone else's | Sentinel (AuditLogs) | Persistence > Additional Cloud Credentials (T1098.001)
+AuditLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationName in~ ("Add member to role", "Add app role assignment to service principal",
+        "Add service principal credentials", "Add owner to application", "Add owner to service principal",
+        "Add delegated permission grant", "Consent to application")
+    or OperationName has "Certificates and secrets management"
+| extend ActorApp = tostring(InitiatedBy.app.displayName), ActorSpId = tostring(InitiatedBy.app.servicePrincipalId),
+         ActorUser = tostring(InitiatedBy.user.userPrincipalName), ActorIp = tostring(InitiatedBy.user.ipAddress)
+| mv-expand Target = TargetResources
+| extend TargetId = tostring(Target.id), TargetName = tostring(Target.displayName), TargetType = tostring(Target.type)
+| extend SelfChange = isnotempty(ActorSpId) and ActorSpId =~ TargetId
+| project TimeGenerated, OperationName, Result, ActorApp, ActorSpId, ActorUser, ActorIp, SelfChange,
+          TargetName, TargetId, TargetType, CorrelationId
+| sort by SelfChange desc, TimeGenerated desc
+| take 100
+
+### cred-and-role | The same actor adds a credential and a role within one hour | Sentinel (AuditLogs) | Persistence > Additional Cloud Roles (T1098.003)
+let actor_events = AuditLogs
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and Result =~ "success"
+    | extend Actor = coalesce(tostring(InitiatedBy.app.servicePrincipalId), tostring(InitiatedBy.user.id)),
+             ActorName = coalesce(tostring(InitiatedBy.app.displayName), tostring(InitiatedBy.user.userPrincipalName))
+    | extend Kind = case(
+        OperationName =~ "Add service principal credentials"
+            or OperationName has "Certificates and secrets management", "Credential",
+        OperationName in~ ("Add member to role", "Add app role assignment to service principal"), "Privilege",
+        "")
+    | where isnotempty(Kind) and isnotempty(Actor);
+actor_events
+| summarize Kinds = dcount(Kind), Operations = make_set(OperationName, 20),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Actor, ActorName, bin(TimeGenerated, 1h)
+| where Kinds == 2
+| sort by FirstSeen asc
+
+### graph-burst | Scripted Microsoft Graph bursts by an application | Sentinel (MicrosoftGraphActivityLogs) | Discovery > Cloud Account Discovery (T1087.004)
+MicrosoftGraphActivityLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where isnotempty(ServicePrincipalId)
+| extend Path = tostring(split(RequestUri, "?")[0])
+| summarize Requests = count(), Denied = countif(ResponseStatusCode in (401, 403)),
+            Writes = countif(RequestMethod in ("POST", "PATCH", "PUT", "DELETE")), Endpoints = dcount(Path),
+            SamplePaths = make_set(Path, 25), SourceIPs = make_set(IPAddress, 10)
+    by AppId, ServicePrincipalId, UserAgent, bin(TimeGenerated, 5m)
+| where (Requests >= 100 and Endpoints >= 10) or Denied >= 20 or Writes >= 10
+| sort by Requests desc
+
+### graph-xdr | Microsoft Graph calls by suspect apps or from attacker addresses | Defender XDR (GraphAPIAuditEvents) | Discovery > Cloud Account Discovery (T1087.004)
+let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}"]);
+let attacker_ips = dynamic(["{{ATTACKER_IP}}"]);
+GraphAPIAuditEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ServicePrincipalId in~ (suspects) or ApplicationId =~ "{{APP_ID}}" or IpAddress in (attacker_ips)
+| extend Path = tostring(split(RequestUri, "?")[0])
+| summarize Requests = count(), Denied = countif(ResponseStatusCode in ("401", "403")),
+            Methods = make_set(RequestMethod, 6), Paths = make_set(Path, 100), SourceIPs = make_set(IpAddress, 30),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by ApplicationId, ServicePrincipalId, AccountObjectId
+| sort by Requests desc
+
+### publish-creds | Publishing credentials and app settings pulled from App Service | Sentinel (AzureActivity) | Credential Access > Unsecured Credentials: Cloud (T1552)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue in~ (
+    "Microsoft.Web/sites/publishxml/action", "Microsoft.Web/sites/slots/publishxml/action",
+    "Microsoft.Web/sites/config/list/action", "Microsoft.Web/sites/slots/config/list/action",
+    "Microsoft.Web/sites/basicPublishingCredentialsPolicies/write",
+    "Microsoft.Web/sites/host/listkeys/action")
+| summarize Apps = dcount(_ResourceId), AppList = make_set(_ResourceId, 50), Operations = make_set(OperationNameValue, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Caller, CallerIpAddress, bin(TimeGenerated, 10m)
+| sort by Apps desc
+
+### kudu-logins | Kudu and FTP sign-ins from addresses the app never saw before | Sentinel (AppServiceAuditLogs) | Initial Access > External Remote Services (T1133)
+let baseline_start = hunt_window_start - 60d;
+let known = AppServiceAuditLogs
+    | where TimeGenerated between (baseline_start .. hunt_window_start)
+    | distinct _ResourceId, UserAddress;
+AppServiceAuditLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| join kind=leftanti known on _ResourceId, UserAddress
+| project TimeGenerated, _ResourceId, User, UserDisplayName, UserAddress, Protocol
+| sort by TimeGenerated asc
+| take 100
+
+### app-egress | App code or console output that calls out to webhook and tunnel services | Sentinel (AppServiceConsoleLogs) | Exfiltration > Exfiltration Over Webhook (T1567.004)
+let callback_services = dynamic(["webhook.site", "oast.", "interact.sh", "requestbin", "pipedream.net", "ngrok",
+    "trycloudflare.com", "transfer.sh"]);
+AppServiceConsoleLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where ResultDescription has_any (callback_services)
+    or ResultDescription has_any ("IDENTITY_ENDPOINT", "IDENTITY_HEADER", "169.254.")
+| project TimeGenerated, _ResourceId, Host, ResultDescription
+| sort by TimeGenerated asc
+| take 100
+
+### ssrf-web | Web requests that try to reach a metadata or identity endpoint | Sentinel (AppServiceHTTPLogs, AGWAccessLogs, W3CIISLog) | Initial Access > Exploit Public-Facing Application (T1190)
+let needles = dynamic(["169.254.169.254", "metadata/identity", "metadata/instance", "2852039166", "0xa9fea9fe",
+    "IDENTITY_ENDPOINT", "IDENTITY_HEADER"]);
+union isfuzzy=true
+    (AppServiceHTTPLogs
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | project TimeGenerated, Source = "App Service", Site = CsHost, ClientIp = CIp, Path = CsUriStem, Query = CsUriQuery,
+              Agent = UserAgent, Status = toint(ScStatus)),
+    (AGWAccessLogs
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | project TimeGenerated, Source = "Application Gateway", Site = Host, ClientIp, Path = RequestUri, Query = RequestQuery,
+              Agent = UserAgent, Status = toint(HttpStatus)),
+    (W3CIISLog
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | project TimeGenerated, Source = "IIS", Site = sSiteName, ClientIp = cIP, Path = csUriStem, Query = csUriQuery,
+              Agent = csUserAgent, Status = toint(scStatus))
+| extend Decoded = url_decode(strcat(Path, "?", Query))
+| where Decoded has_any (needles) or Agent startswith "norma/" or Agent has "artex"
+| project TimeGenerated, Source, Site, ClientIp, Status, Agent, Decoded
+| sort by TimeGenerated asc
+| take 100
+
+### machine-speed-web | One client sweeping an app at machine speed | Sentinel (AppServiceHTTPLogs) | Reconnaissance > Active Scanning (T1595)
+AppServiceHTTPLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| summarize Requests = count(), Paths = dcount(CsUriStem), ClientErrors = countif(toint(ScStatus) between (400 .. 499)),
+            Agents = make_set(UserAgent, 10), SamplePaths = make_set(CsUriStem, 25)
+    by CIp, CsHost, bin(TimeGenerated, 1m)
+| where Paths >= 100 and ClientErrors >= 50
+| sort by Paths desc
+
+### web-to-imds | A web or database process talking to the metadata service | Defender XDR (DeviceNetworkEvents) | Credential Access > Cloud Instance Metadata API (T1552.005)
+let web_processes = dynamic(["w3wp.exe", "httpd", "httpd.exe", "nginx", "nginx.exe", "java", "java.exe", "php-fpm", "php-cgi.exe",
+    "node", "node.exe", "tomcat9.exe", "python3", "python.exe", "sqlservr.exe"]);
+DeviceNetworkEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where RemoteIP == "169.254.169.254" and InitiatingProcessFileName in~ (web_processes)
+| summarize Calls = count(), FirstSeen = min(Timestamp), LastSeen = max(Timestamp),
+            CommandLines = make_set(InitiatingProcessCommandLine, 10)
+    by DeviceName, InitiatingProcessFileName, InitiatingProcessAccountName
+| sort by FirstSeen asc
+
+### aks-control | Admin kubeconfig pulls and commands sent to clusters through Azure | Sentinel (AzureActivity) | Execution > Container Administration Command (T1609)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue in~ (
+    "Microsoft.ContainerService/managedClusters/listClusterAdminCredential/action",
+    "Microsoft.ContainerService/managedClusters/listClusterUserCredential/action",
+    "Microsoft.ContainerService/managedClusters/runCommand/action",
+    "Microsoft.ContainerService/managedClusters/accessProfiles/listCredential/action")
+| project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ActivityStatusValue, _ResourceId
+| sort by TimeGenerated desc
+| take 100
+
+### aks-audit | Cluster-admin certificate use and service account token minting | Sentinel (AKSAudit) | Credential Access > Steal Application Access Token (T1528)
+let known_egress = dynamic(["{{KNOWN_EGRESS_IP}}"]);
+AKSAudit
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| extend UserName = tostring(User.username), Groups = tostring(User.groups), Source = tostring(SourceIps[0]),
+         Resource = tostring(ObjectRef.resource), Subresource = tostring(ObjectRef.subresource),
+         Namespace = tostring(ObjectRef.namespace), Name = tostring(ObjectRef.name)
+| extend AdminCertificate = UserName == "masterclient" or Groups has "system:masters"
+| where (AdminCertificate and Source !in (known_egress))
+    or (Resource == "serviceaccounts" and Subresource == "token" and Verb == "create" and UserName !startswith "system:node:")
+    or (Resource == "secrets" and Verb in ("get", "list") and AdminCertificate)
+    or (Subresource == "exec" and Verb in ("create", "get"))
+| project TimeGenerated, UserName, Source, Verb, Resource, Subresource, Namespace, Name, UserAgent, _ResourceId
+| sort by TimeGenerated desc
+| take 100
+
+### mi-federated | Managed identity tokens obtained through a federated credential | Sentinel (AADManagedIdentitySignInLogs) | Credential Access > Steal Application Access Token (T1528)
+AADManagedIdentitySignInLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| extend FederatedCredential = column_ifexists("FederatedCredentialId", "")
+| where isnotempty(FederatedCredential) and ResultType == "0"
+| summarize Tokens = count(), Resources = make_set(ResourceDisplayName, 20),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ServicePrincipalName, ServicePrincipalId, FederatedCredential
+| sort by LastSeen desc
+
+### list-keys | Who pulled keys and connection strings through Resource Manager | Sentinel (AzureActivity) | Credential Access > Unsecured Credentials (T1552)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue has_any ("listKeys", "listAccountSas", "listServiceSas", "listConnectionStrings", "listCredentials",
+    "listSecrets", "listAdminKeys", "regenerateKey", "publishxml")
+| summarize Pulls = count(), Resources = dcount(_ResourceId), ResourceList = make_set(_ResourceId, 100),
+            Operations = make_set(OperationNameValue, 25), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Caller, CallerIpAddress, bin(TimeGenerated, 15m)
+| sort by Resources desc
+
+### blob-write-test | A blob written and deleted within two seconds | Sentinel (StorageBlobLogs) | Discovery > Cloud Storage Object Discovery (T1619)
+let writes = StorageBlobLogs
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where OperationName in ("PutBlob", "PutBlockList") and toint(StatusCode) in (200, 201)
+    | project WriteTime = TimeGenerated, AccountName, Blob = tostring(split(Uri, "?")[0]),
+              CallerIp = tostring(split(CallerIpAddress, ":")[0]), AuthenticationType, UserAgentHeader;
+StorageBlobLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationName == "DeleteBlob" and toint(StatusCode) in (200, 202)
+| project DeleteTime = TimeGenerated, AccountName, Blob = tostring(split(Uri, "?")[0]),
+          CallerIp = tostring(split(CallerIpAddress, ":")[0])
+| join kind=inner writes on AccountName, Blob, CallerIp
+| where DeleteTime between (WriteTime .. (WriteTime + 2s))
+| extend GapMs = datetime_diff("millisecond", DeleteTime, WriteTime)
+| summarize Tests = count(), Accounts = dcount(AccountName), AccountList = make_set(AccountName, 50), MinGapMs = min(GapMs),
+            FirstSeen = min(WriteTime), AuthTypes = make_set(AuthenticationType, 5), Agents = make_set(UserAgentHeader, 5)
+    by CallerIp
+| sort by Tests desc
+
+### blob-bulk-read | Bulk blob reads by key, SAS or token | Sentinel (StorageBlobLogs) | Collection > Data from Cloud Storage (T1530)
+let known_egress = dynamic(["{{KNOWN_EGRESS_IP}}"]);
+StorageBlobLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationName in ("GetBlob", "ListBlobs", "ListContainers") and toint(StatusCode) < 400
+| extend CallerIp = tostring(split(CallerIpAddress, ":")[0]), Blob = tostring(split(Uri, "?")[0])
+| where CallerIp !in (known_egress)
+| summarize Reads = countif(OperationName == "GetBlob"), Blobs = dcount(Blob), Gigabytes = round(sum(ResponseBodySize) / 1e9, 2),
+            AuthTypes = make_set(AuthenticationType, 5), KeyHashes = make_set(AuthenticationHash, 10),
+            Identities = make_set(RequesterObjectId, 10), Agents = make_set(UserAgentHeader, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by AccountName, CallerIp, bin(TimeGenerated, 1h)
+| where Reads >= 100
+| sort by Gigabytes desc
+
+### storage-xdr | Storage access from Tor, known-bad or attacker addresses | Defender XDR (CloudStorageAggregatedEvents) | Collection > Data from Cloud Storage (T1530)
+let attacker_ips = dynamic(["{{ATTACKER_IP}}"]);
+CloudStorageAggregatedEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where IPAddress in (attacker_ips) or IsTorExitNode == true or IsKnownSuspiciousIp == true
+| project DataAggregationStartTime, StorageAccount, StorageContainer, IPAddress, CountryName, AuthenticationType,
+          AccountObjectId, AccountApplicationId, UserAgentHeader, OperationNamesList, SuccessfulReadOperations,
+          DistinctGetOperations, TotalResponseLength
+| sort by DataAggregationStartTime desc
+| take 100
+
+### validate-sweep | Dry-run deployment sweeps that map what an identity can create | Sentinel (AzureActivity) | Discovery > Cloud Infrastructure Discovery (T1580)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue =~ "Microsoft.Resources/deployments/validate/action"
+| summarize Validations = count(), Subscriptions = dcount(SubscriptionId), ResourceGroups = dcount(ResourceGroup),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), Results = make_set(ActivityStatusValue, 5)
+    by Caller, CallerIpAddress, bin(TimeGenerated, 1m)
+| where Validations >= 5
+| extend SecondsActive = datetime_diff("second", LastSeen, FirstSeen)
+| sort by Validations desc
+
+### rbac-changes | New Azure role assignments, custom roles and policy exemptions | Sentinel (AzureActivity) | Persistence > Additional Cloud Roles (T1098.003)
+let responders = dynamic(["{{RESPONDER_ID}}"]);
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue in~ (
+    "Microsoft.Authorization/roleAssignments/write", "Microsoft.Authorization/roleAssignments/delete",
+    "Microsoft.Authorization/roleDefinitions/write", "Microsoft.Authorization/elevateAccess/action",
+    "Microsoft.Authorization/policyExemptions/write", "Microsoft.Authorization/policyAssignments/delete",
+    "Microsoft.Authorization/locks/delete")
+| extend CallerObjectId = tostring(todynamic(Claims)["http://schemas.microsoft.com/identity/claims/objectidentifier"])
+| where CallerObjectId !in~ (responders) and ActivityStatusValue in~ ("Start", "Success", "Succeeded", "Started")
+| extend RequestBody = tostring(todynamic(Properties).requestbody)
+| project TimeGenerated, Caller, CallerObjectId, CallerIpAddress, OperationNameValue, ActivityStatusValue, _ResourceId, RequestBody
+| sort by TimeGenerated desc
+| take 100
+
+### destructive-burst | One caller deleting or disabling many resources in minutes | Sentinel (AzureActivity) | Impact > Data Destruction (T1485)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue endswith "/delete" or OperationNameValue has_any ("purge", "deallocate", "powerOff")
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| summarize Actions = count(), Types = make_set(OperationNameValue, 30), Resources = make_set(_ResourceId, 100),
+            LogsTouched = countif(OperationNameValue has "diagnosticSettings"),
+            BackupsTouched = countif(OperationNameValue has_any ("restorePoint", "snapshots", "vaults", "protectedItems"))
+    by Caller, CallerIpAddress, bin(TimeGenerated, 10m)
+| where Actions >= 10 or LogsTouched > 0 or BackupsTouched > 0
+| sort by Actions desc
+
+### vm-access | Local admin accounts and scripts pushed through VM extensions | Sentinel (AzureActivity) | Persistence > Account Manipulation (T1098)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue in~ ("Microsoft.Compute/virtualMachines/extensions/write",
+    "Microsoft.Compute/virtualMachineScaleSets/extensions/write", "Microsoft.Compute/virtualMachines/runCommands/write")
+| extend ExtensionName = tostring(split(_ResourceId, "/")[-1])
+| project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ExtensionName, ActivityStatusValue, _ResourceId
+| sort by TimeGenerated desc
+| take 100
+
+### spray | Password spray at machine speed | Sentinel (SigninLogs, AADNonInteractiveUserSignInLogs) | Credential Access > Password Spraying (T1110.003)
+let bad_password = dynamic(["50126", "50053", "50055", "50056"]);
+union isfuzzy=true
+    (SigninLogs | project TimeGenerated, IPAddress, UserPrincipalName, ResultType = tostring(ResultType), AppDisplayName, UserAgent),
+    (AADNonInteractiveUserSignInLogs | project TimeGenerated, IPAddress, UserPrincipalName, ResultType = tostring(ResultType), AppDisplayName, UserAgent)
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| summarize Failures = countif(ResultType in (bad_password)), Users = dcountif(UserPrincipalName, ResultType in (bad_password)),
+            Successes = countif(ResultType == "0"), Apps = make_set(AppDisplayName, 10), Agents = make_set(UserAgent, 10)
+    by IPAddress, bin(TimeGenerated, 5m)
+| where Failures >= 25 and Users >= 10
+| extend FailuresPerMinute = round(Failures / 5.0, 1)
+| sort by Failures desc
+
+### spray-success | Accounts that signed in from an address that was spraying | Sentinel (SigninLogs, AADNonInteractiveUserSignInLogs) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+let bad_password = dynamic(["50126", "50053", "50055", "50056"]);
+// Codes that prove the password was right even though the sign-in did not finish
+let password_was_right = dynamic(["0", "50057", "50074", "50076", "50079", "53003", "50158", "65001"]);
+let signins = materialize(union isfuzzy=true
+    (SigninLogs | project TimeGenerated, IPAddress, UserPrincipalName, UserId, ResultType = tostring(ResultType), AppDisplayName, UserAgent, SessionId),
+    (AADNonInteractiveUserSignInLogs | project TimeGenerated, IPAddress, UserPrincipalName, UserId, ResultType = tostring(ResultType), AppDisplayName, UserAgent, SessionId)
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end));
+let spray_sources = signins
+    | where ResultType in (bad_password)
+    | summarize Users = dcount(UserPrincipalName) by IPAddress
+    | where Users >= 10
+    | project IPAddress;
+signins
+| where IPAddress in (spray_sources) and ResultType in (password_was_right)
+| summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), Codes = make_set(ResultType, 10),
+            Apps = make_set(AppDisplayName, 10), Agents = make_set(UserAgent, 5), Sessions = make_set(SessionId, 20)
+    by UserPrincipalName, UserId, IPAddress
+| sort by FirstSeen asc
+
+### session-replay | One sign-in session used from more than one network | Sentinel (SigninLogs, AADNonInteractiveUserSignInLogs) | Defense Evasion > Web Session Cookie (T1550.004)
+union isfuzzy=true
+    (SigninLogs | project TimeGenerated, UserPrincipalName, UserId, SessionId, IPAddress, AutonomousSystemNumber, UserAgent, AppDisplayName, ResultType = tostring(ResultType)),
+    (AADNonInteractiveUserSignInLogs | project TimeGenerated, UserPrincipalName, UserId, SessionId, IPAddress, AutonomousSystemNumber, UserAgent, AppDisplayName, ResultType = tostring(ResultType))
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where isnotempty(SessionId) and ResultType == "0"
+| summarize Networks = dcount(AutonomousSystemNumber), IPs = make_set(IPAddress, 20), Agents = make_set(UserAgent, 10),
+            Apps = make_set(AppDisplayName, 20), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by UserPrincipalName, UserId, SessionId
+| where Networks > 1 and array_length(Agents) > 1
+| sort by LastSeen desc
+
+### session-replay-xdr | One sign-in session used from more than one country or client | Defender XDR (EntraIdSignInEvents) | Defense Evasion > Web Session Cookie (T1550.004)
+EntraIdSignInEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where isnotempty(SessionId) and ErrorCode == 0
+| summarize Countries = dcount(Country), IPs = make_set(IPAddress, 20), Agents = make_set(UserAgent, 10),
+            ClientFingerprints = make_set(GatewayJA4, 10), Apps = make_set(Application, 20),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by AccountUpn, AccountObjectId, SessionId
+| where Countries > 1 or array_length(ClientFingerprints) > 1
+| sort by LastSeen desc
+| take 100
+
+### device-code | Device code and transferred sign-ins | Sentinel (SigninLogs, AADNonInteractiveUserSignInLogs) | Credential Access > Steal Application Access Token (T1528)
+union isfuzzy=true
+    (SigninLogs | project TimeGenerated, UserPrincipalName, AppDisplayName, ResourceDisplayName, IPAddress, AuthenticationProtocol, OriginalTransferMethod, ResultType = tostring(ResultType), SessionId),
+    (AADNonInteractiveUserSignInLogs | project TimeGenerated, UserPrincipalName, AppDisplayName, ResourceDisplayName, IPAddress, AuthenticationProtocol, OriginalTransferMethod, ResultType = tostring(ResultType), SessionId)
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where AuthenticationProtocol =~ "deviceCode" or OriginalTransferMethod in~ ("deviceCodeFlow", "authenticationTransfer")
+| summarize Events = count(), Resources = make_set(ResourceDisplayName, 20), IPs = make_set(IPAddress, 20),
+            Results = make_set(ResultType, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by UserPrincipalName, AppDisplayName, SessionId
+| sort by LastSeen desc
+| take 100
+
+### new-methods | New MFA methods, devices and passes added to suspect accounts | Sentinel (AuditLogs) | Persistence > Device Registration (T1098.005)
+AuditLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationName in~ ("User registered security info", "Admin registered security info", "User changed default security info",
+        "User registered all required security info", "Add device", "Register device",
+        "Add registered owner to device", "Add registered users to device", "Reset user password",
+        "Reset password (self-service)", "Reset password (by admin)")
+    or OperationName has "Temporary Access Pass"
+| extend Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName)),
+         ActorIp = tostring(InitiatedBy.user.ipAddress)
+| mv-expand Target = TargetResources
+| project TimeGenerated, OperationName, Result, ResultReason, Actor, ActorIp,
+          TargetName = coalesce(tostring(Target.userPrincipalName), tostring(Target.displayName)), TargetId = tostring(Target.id)
+| sort by TimeGenerated desc
+| take 100
+
+### elevate-access | Global Administrators who gave themselves every subscription | Sentinel (AuditLogs) | Privilege Escalation > Additional Cloud Roles (T1098.003)
+AuditLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where Category =~ "AzureRBACRoleManagementElevateAccess" or OperationName has "elevated their access to User Access Administrator"
+| project TimeGenerated, OperationName, Result, Actor = tostring(InitiatedBy.user.userPrincipalName),
+          ActorId = tostring(InitiatedBy.user.id), ActorIp = tostring(InitiatedBy.user.ipAddress), CorrelationId
+| sort by TimeGenerated desc
+| take 100
+
+### trust-changes | Changes to the rules that protect the tenant | Sentinel (AuditLogs) | Defense Evasion > Domain or Tenant Policy Modification (T1484)
+AuditLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationName has_any ("conditional access policy", "named location", "Set domain authentication",
+        "Set federation settings on domain", "verified domain", "cross-tenant", "Set Partnership", "Add partner to company",
+        "Update authorization policy", "Authentication Methods Policy", "Add member to role", "Disable Strong Authentication")
+| extend Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName)),
+         ActorIp = tostring(InitiatedBy.user.ipAddress)
+| mv-expand Target = TargetResources
+| project TimeGenerated, OperationName, Result, Actor, ActorIp, TargetName = tostring(Target.displayName),
+          Changes = tostring(Target.modifiedProperties)
+| sort by TimeGenerated desc
+| take 100
+
+### ai-keys | AI service keys pulled, models deployed, datastore secrets read | Sentinel (AzureActivity) | Resource Hijacking > Cloud Service Hijacking (T1496.004)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue has_any ("Microsoft.CognitiveServices", "Microsoft.MachineLearningServices", "Microsoft.Search")
+| where OperationNameValue has_any ("listKeys", "listAdminKeys", "listSecrets", "regenerateKey")
+    or OperationNameValue endswith "/deployments/write" or OperationNameValue endswith "/accounts/write"
+| summarize Operations = make_set(OperationNameValue, 20), Resources = make_set(_ResourceId, 50),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Caller, CallerIpAddress
+| sort by LastSeen desc
+
+### ai-usage | Model calls by source address and key or token | Sentinel (AzureDiagnostics) | Resource Hijacking > Cloud Service Hijacking (T1496.004)
+AzureDiagnostics
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where ResourceProvider == "MICROSOFT.COGNITIVESERVICES" and Category in ("RequestResponse", "Audit")
+| extend SourceIp = column_ifexists("CallerIPAddress", ""), Detail = column_ifexists("properties_s", "")
+| summarize Calls = count(), Operations = make_set(OperationName, 20), Samples = make_set(Detail, 3),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by _ResourceId, SourceIp, bin(TimeGenerated, 1h)
+| sort by Calls desc
+| take 100
+
+### sql-firewall | SQL firewall opened, then closed again | Sentinel (AzureActivity) | Exfiltration > Exfiltration Over Web Service (T1567)
+let rules = AzureActivity
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where OperationNameValue in~ ("Microsoft.Sql/servers/firewallRules/write", "Microsoft.Sql/servers/firewallRules/delete")
+        and ActivityStatusValue in~ ("Success", "Succeeded");
+let opened = rules | where OperationNameValue endswith "/write"
+    | project OpenTime = TimeGenerated, Rule = tolower(_ResourceId), Caller, CallerIpAddress;
+rules
+| where OperationNameValue endswith "/delete"
+| project CloseTime = TimeGenerated, Rule = tolower(_ResourceId), ClosedBy = Caller
+| join kind=rightouter opened on Rule
+| where isnull(CloseTime) or CloseTime > OpenTime
+| extend OpenMinutes = datetime_diff("minute", CloseTime, OpenTime)
+| project OpenTime, CloseTime, OpenMinutes, Rule = coalesce(Rule, Rule1), Caller, CallerIpAddress, ClosedBy
+| sort by OpenTime desc
+
+### sync-account | Directory sync accounts and apps signing in from somewhere new | Sentinel (SigninLogs, AADNonInteractiveUserSignInLogs, AADServicePrincipalSignInLogs) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+let connect_server_egress = dynamic(["{{KNOWN_EGRESS_IP}}"]);
+union isfuzzy=true
+    (SigninLogs
+    | project TimeGenerated, Account = UserPrincipalName, App = AppDisplayName, Resource = ResourceDisplayName, IPAddress, ResultType = tostring(ResultType), UserAgent),
+    (AADNonInteractiveUserSignInLogs
+    | project TimeGenerated, Account = UserPrincipalName, App = AppDisplayName, Resource = ResourceDisplayName, IPAddress, ResultType = tostring(ResultType), UserAgent),
+    (AADServicePrincipalSignInLogs
+    | project TimeGenerated, Account = ServicePrincipalName, App = AppId, Resource = ResourceDisplayName, IPAddress, ResultType = tostring(ResultType), UserAgent)
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where Account startswith "Sync_" or Account startswith "ADToAADSyncServiceAccount" or Account startswith "ConnectSyncProvisioning"
+| where IPAddress !in (connect_server_egress)
+| summarize Events = count(), Resources = make_set(Resource, 20), Apps = make_set(App, 20), Results = make_set(ResultType, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Account, IPAddress
+| sort by LastSeen desc
+
+### sp-federated | App tokens obtained through a federated credential, by issuer network | Sentinel (AADServicePrincipalSignInLogs) | Credential Access > Steal Application Access Token (T1528)
+AADServicePrincipalSignInLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where isnotempty(FederatedCredentialId) and ResultType == "0"
+| summarize Tokens = count(), Resources = make_set(ResourceDisplayName, 20), SourceIPs = make_set(IPAddress, 50),
+            Networks = make_set(AutonomousSystemNumber, 20), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ServicePrincipalName, ServicePrincipalId, AppId, FederatedCredentialId
+| sort by LastSeen desc
+
+### devops-audit | Azure DevOps tokens, service connections and variable groups touched | Sentinel (AzureDevOpsAuditing) | Credential Access > Unsecured Credentials (T1552)
+AzureDevOpsAuditing
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationName has_any ("Token.", "ServiceConnection", "VariableGroup", "AgentPool", "AgentAdded", "Pipeline",
+    "RefUpdatePoliciesBypassed", "AuditLog.Stream")
+| summarize Events = count(), Projects = make_set(ProjectName, 30), Samples = make_set(Details, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ActorUPN, IpAddress, UserAgent, AuthenticationMechanism, OperationName
+| sort by LastSeen desc
+| take 100
+
+### ioc-sweep | Published ARTEX indicators across identity, control plane and data plane | Sentinel (sign-in, AzureActivity, Key Vault, Storage and Graph logs) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+// Published by Microsoft (Oct 21 and Nov 5, 2026) and Wiz (Oct 22, 2026). Cloud addresses get reassigned: a match is a lead, not a verdict.
+let attacker_ips = dynamic(["{{ATTACKER_IP}}", "144.172.64.99", "144.172.64.60", "144.172.64.128", "199.19.77.84",
+    "199.19.77.18", "65.87.223.26", "157.22.126.128", "104.194.150.21", "167.88.172.97"]);
+let odd_agents = dynamic(["azure-toolkit/", "artex", "norma/", "ReconProbe/", "scopeweaver"]);
+union isfuzzy=true
+    (SigninLogs | project TimeGenerated, Plane = "User sign-in", Identity = UserPrincipalName, Operation = AppDisplayName, Target = ResourceDisplayName, SourceIp = IPAddress, Agent = UserAgent, Outcome = tostring(ResultType)),
+    (AADNonInteractiveUserSignInLogs | project TimeGenerated, Plane = "User token refresh", Identity = UserPrincipalName, Operation = AppDisplayName, Target = ResourceDisplayName, SourceIp = IPAddress, Agent = UserAgent, Outcome = tostring(ResultType)),
+    (AADServicePrincipalSignInLogs | project TimeGenerated, Plane = "App sign-in", Identity = ServicePrincipalName, Operation = AppId, Target = ResourceDisplayName, SourceIp = IPAddress, Agent = UserAgent, Outcome = tostring(ResultType)),
+    (AzureActivity | project TimeGenerated, Plane = "Resource Manager", Identity = Caller, Operation = OperationNameValue, Target = _ResourceId, SourceIp = CallerIpAddress, Agent = "", Outcome = ActivityStatusValue),
+    (AZKVAuditLogs | project TimeGenerated, Plane = "Key Vault", Identity = tostring(todynamic(Identity).claim.appid), Operation = OperationName, Target = coalesce(Id, RequestUri), SourceIp = CallerIpAddress, Agent = ClientInfo, Outcome = tostring(HttpStatusCode)),
+    (StorageBlobLogs | project TimeGenerated, Plane = "Storage", Identity = coalesce(RequesterObjectId, AuthenticationHash), Operation = OperationName, Target = AccountName, SourceIp = tostring(split(CallerIpAddress, ":")[0]), Agent = UserAgentHeader, Outcome = StatusCode),
+    (MicrosoftGraphActivityLogs | project TimeGenerated, Plane = "Microsoft Graph", Identity = coalesce(ServicePrincipalId, UserId), Operation = RequestMethod, Target = RequestUri, SourceIp = IPAddress, Agent = UserAgent, Outcome = tostring(ResponseStatusCode))
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where SourceIp in (attacker_ips) or Agent has_any (odd_agents) or Agent startswith "norma/"
+| summarize Events = count(), Operations = make_set(Operation, 25), Targets = make_set(Target, 50), Outcomes = make_set(Outcome, 10),
+            Agents = make_set(Agent, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Plane, Identity, SourceIp
+| sort by FirstSeen asc
+
+### footprint | Everything a set of identities did, on every plane, in order | Sentinel (sign-in, AzureActivity, Key Vault, Storage and Graph logs) | Lateral Movement > Application Access Token (T1550.001)
+let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}", "{{USER_ID}}"]);
+let oid_claim = "http://schemas.microsoft.com/identity/claims/objectidentifier";
+union isfuzzy=true
+    (AADServicePrincipalSignInLogs | project TimeGenerated, Plane = "App sign-in", ObjectId = ServicePrincipalId, Operation = "Token issued", Target = ResourceDisplayName, SourceIp = IPAddress, Outcome = tostring(ResultType)),
+    (AADManagedIdentitySignInLogs | project TimeGenerated, Plane = "Managed identity sign-in", ObjectId = ServicePrincipalId, Operation = "Token issued", Target = ResourceDisplayName, SourceIp = "", Outcome = tostring(ResultType)),
+    (SigninLogs | project TimeGenerated, Plane = "User sign-in", ObjectId = UserId, Operation = AppDisplayName, Target = ResourceDisplayName, SourceIp = IPAddress, Outcome = tostring(ResultType)),
+    (AzureActivity | project TimeGenerated, Plane = "Resource Manager", ObjectId = tostring(todynamic(Claims)[oid_claim]), Operation = OperationNameValue, Target = _ResourceId, SourceIp = CallerIpAddress, Outcome = ActivityStatusValue),
+    (AZKVAuditLogs | project TimeGenerated, Plane = "Key Vault", ObjectId = tostring(todynamic(Identity).claim[oid_claim]), Operation = OperationName, Target = coalesce(Id, RequestUri), SourceIp = CallerIpAddress, Outcome = tostring(HttpStatusCode)),
+    (StorageBlobLogs | project TimeGenerated, Plane = "Storage", ObjectId = RequesterObjectId, Operation = OperationName, Target = Uri, SourceIp = tostring(split(CallerIpAddress, ":")[0]), Outcome = StatusCode),
+    (MicrosoftGraphActivityLogs | project TimeGenerated, Plane = "Microsoft Graph", ObjectId = coalesce(ServicePrincipalId, UserId), Operation = RequestMethod, Target = RequestUri, SourceIp = IPAddress, Outcome = tostring(ResponseStatusCode))
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where ObjectId in~ (suspects)
+| sort by TimeGenerated asc
+| take 1000
+
+### after-cut | Anything the suspect identities did after the cut | Sentinel (AzureActivity, Key Vault, Storage and Graph logs) | Lateral Movement > Application Access Token (T1550.001)
+// One row with Outcome = "Allowed" means the cut missed a path. An empty Resource Manager result is not proof: refused calls may not be logged.
+let cut_time = datetime({{CUT_TIME}});
+let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}", "{{USER_ID}}"]);
+let oid_claim = "http://schemas.microsoft.com/identity/claims/objectidentifier";
+union isfuzzy=true
+    (AzureActivity
+    | where TimeGenerated > cut_time
+    | project TimeGenerated, Plane = "Resource Manager", ObjectId = tostring(todynamic(Claims)[oid_claim]), Operation = OperationNameValue,
+              Target = _ResourceId, SourceIp = CallerIpAddress, Outcome = iff(ActivityStatusValue startswith "Fail", "Refused", "Allowed")),
+    (AZKVAuditLogs
+    | where TimeGenerated > cut_time
+    | project TimeGenerated, Plane = "Key Vault", ObjectId = tostring(todynamic(Identity).claim[oid_claim]), Operation = OperationName,
+              Target = coalesce(Id, RequestUri), SourceIp = CallerIpAddress, Outcome = iff(HttpStatusCode >= 400, "Refused", "Allowed")),
+    (StorageBlobLogs
+    | where TimeGenerated > cut_time
+    | project TimeGenerated, Plane = "Storage", ObjectId = RequesterObjectId, Operation = OperationName, Target = Uri,
+              SourceIp = tostring(split(CallerIpAddress, ":")[0]), Outcome = iff(toint(StatusCode) >= 400, "Refused", "Allowed")),
+    (MicrosoftGraphActivityLogs
+    | where TimeGenerated > cut_time
+    | project TimeGenerated, Plane = "Microsoft Graph", ObjectId = coalesce(ServicePrincipalId, UserId), Operation = RequestMethod,
+              Target = RequestUri, SourceIp = IPAddress, Outcome = iff(ResponseStatusCode >= 400, "Refused", "Allowed"))
+| where ObjectId in~ (suspects)
+| summarize Events = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),
+            Operations = make_set(Operation, 20), Targets = make_set(Target, 50)
+    by Outcome, Plane, ObjectId, SourceIp
+| sort by Outcome asc, LastSeen desc
+
+### undo-azure | Azure changes that would undo your containment | Sentinel (AzureActivity) | Defense Evasion > Impair Defenses (T1562)
+let cut_time = datetime({{CUT_TIME}});
+let responders = dynamic(["{{RESPONDER_ID}}"]);
+let undo_ops = dynamic([
+    "Microsoft.Authorization/roleAssignments/write", "Microsoft.Authorization/elevateAccess/action",
+    "Microsoft.Authorization/locks/delete", "Microsoft.Authorization/policyAssignments/delete",
+    "Microsoft.Authorization/policyExemptions/write",
+    "Microsoft.KeyVault/vaults/write", "Microsoft.KeyVault/vaults/accessPolicies/write",
+    "Microsoft.ManagedIdentity/userAssignedIdentities/assign/action",
+    "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write",
+    "Microsoft.Storage/storageAccounts/write", "Microsoft.Storage/storageAccounts/listKeys/action",
+    "Microsoft.Web/sites/basicPublishingCredentialsPolicies/write",
+    "Microsoft.Sql/servers/firewallRules/write",
+    "Microsoft.Network/networkSecurityGroups/securityRules/write",
+    "Microsoft.Network/networkSecurityGroups/securityRules/delete",
+    "Microsoft.Insights/diagnosticSettings/delete"]);
+AzureActivity
+| where TimeGenerated > cut_time
+| where OperationNameValue in~ (undo_ops)
+| extend CallerObjectId = tostring(todynamic(Claims)["http://schemas.microsoft.com/identity/claims/objectidentifier"])
+| where CallerObjectId !in~ (responders)
+| project TimeGenerated, Caller, CallerObjectId, CallerIpAddress, OperationNameValue, ActivityStatusValue, _ResourceId
+| sort by TimeGenerated desc
+| take 100
+
+### undo-entra | Entra changes that would undo your containment | Sentinel (AuditLogs) | Defense Evasion > Impair Defenses (T1562)
+let cut_time = datetime({{CUT_TIME}});
+let responders = dynamic(["{{RESPONDER_ID}}"]);
+AuditLogs
+| where TimeGenerated > cut_time
+| where OperationName in~ ("Enable account", "Update user", "Update service principal", "Update application", "Restore user",
+        "Restore service principal", "Add service principal credentials", "Add member to role", "Add app role assignment to service principal",
+        "Add delegated permission grant", "Consent to application", "Update conditional access policy", "Delete conditional access policy",
+        "User registered security info", "Update a partner cross-tenant access setting", "Update the company default cross-tenant access setting")
+    or OperationName has_any ("Certificates and secrets management", "federated identity credential", "Temporary Access Pass")
+| extend ActorId = coalesce(tostring(InitiatedBy.user.id), tostring(InitiatedBy.app.servicePrincipalId)),
+         Actor = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
+| where ActorId !in~ (responders)
+| mv-expand Target = TargetResources
+| project TimeGenerated, OperationName, Result, Actor, ActorId, TargetName = tostring(Target.displayName),
+          TargetId = tostring(Target.id), Changes = tostring(Target.modifiedProperties)
+| sort by TimeGenerated desc
+| take 100
+
+### client-timeline | Executive timeline of the intrusion for the client deck | Sentinel (sign-in, AzureActivity, Key Vault and audit logs) | Client summary (multiple techniques)
+let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}", "{{USER_ID}}"]);
+let oid_claim = "http://schemas.microsoft.com/identity/claims/objectidentifier";
+union isfuzzy=true
+    (AADServicePrincipalSignInLogs
+    | where ServicePrincipalId in~ (suspects) and ResultType == "0"
+    | project TimeGenerated, AttackPhase = "1. Initial access", Action = strcat("Application signed in to ", ResourceDisplayName),
+              Affected = ServicePrincipalName, Indicator = IPAddress),
+    (AzureActivity
+    | extend ObjectId = tostring(todynamic(Claims)[oid_claim])
+    | where ObjectId in~ (suspects) and ActivityStatusValue in~ ("Success", "Succeeded")
+    | extend AttackPhase = case(
+        OperationNameValue has_any ("runCommand", "extensions/write", "jobs/write"), "2. Execution",
+        OperationNameValue has_any ("roleAssignments/write", "federatedIdentityCredentials/write"), "3. Persistence",
+        OperationNameValue has_any ("listKeys", "publishxml", "listSecrets", "listClusterAdminCredential"), "4. Credential access",
+        OperationNameValue has_any ("firewallRules", "networkAcls", "storageAccounts/write"), "5. Defense evasion",
+        OperationNameValue endswith "/delete", "7. Impact",
+        "Other")
+    | where AttackPhase != "Other"
+    | project TimeGenerated, AttackPhase, Action = OperationNameValue, Affected = _ResourceId, Indicator = CallerIpAddress),
+    (AZKVAuditLogs
+    | extend ObjectId = tostring(todynamic(Identity).claim[oid_claim])
+    | where ObjectId in~ (suspects) and OperationName in~ ("SecretGet", "KeyGet", "CertificateGet") and HttpStatusCode < 400
+    | project TimeGenerated, AttackPhase = "4. Credential access", Action = "Secret, key or certificate read from Key Vault",
+              Affected = coalesce(Id, RequestUri), Indicator = CallerIpAddress)
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| project EventTime = format_datetime(TimeGenerated, "yyyy-MM-dd HH:mm:ss"), AttackPhase, Action, Affected, Indicator
+| sort by EventTime asc
+| take 1000
+
+### arg-roles | Every Azure role the suspect identities hold, on every subscription | Azure Resource Graph (authorizationresources) | Containment scoping
+authorizationresources
+| where type =~ "microsoft.authorization/roleassignments"
+| extend principalId = tostring(properties.principalId), scope = tostring(properties.scope), roleDefinitionId = tolower(tostring(properties.roleDefinitionId))
+| where principalId in~ ("{{SP_ID}}", "{{MI_ID}}", "{{USER_ID}}")
+| join kind=leftouter (
+    authorizationresources
+    | where type =~ "microsoft.authorization/roledefinitions"
+    | project roleDefinitionId = tolower(id), roleName = tostring(properties.roleName)
+) on roleDefinitionId
+| project assignmentId = id, principalId, roleName, scope, createdOn = tostring(properties.createdOn), createdBy = tostring(properties.createdBy)
+
+### arg-vault-policies | Vaults where the suspect identities hold access policies | Azure Resource Graph (resources) | Containment scoping
+resources
+| where type =~ "microsoft.keyvault/vaults"
+| mv-expand policy = properties.accessPolicies
+| where tostring(policy.objectId) in~ ("{{MI_ID}}", "{{SP_ID}}", "{{USER_ID}}")
+| project vaultId = id, rbacMode = tobool(properties.enableRbacAuthorization), objectId = tostring(policy.objectId), permissions = policy.permissions
+
+### arg-identity-hosts | Every resource that can mint tokens for a user-assigned identity | Azure Resource Graph (resources) | Containment scoping
+resources
+| where isnotempty(identity.userAssignedIdentities)
+| mv-expand uami = bag_keys(identity.userAssignedIdentities)
+| where tostring(uami) =~ "{{UAMI_ID}}"
+| project id, type, resourceGroup, subscriptionId
+
+### arg-open-doors | Vaults, storage and databases that still accept public traffic | Azure Resource Graph (resources) | Containment scoping
+resources
+| where type in~ ("microsoft.keyvault/vaults", "microsoft.storage/storageaccounts", "microsoft.sql/servers",
+    "microsoft.documentdb/databaseaccounts", "microsoft.cognitiveservices/accounts", "microsoft.containerregistry/registries")
+| extend publicAccess = tostring(properties.publicNetworkAccess),
+         defaultAction = coalesce(tostring(properties.networkAcls.defaultAction), tostring(properties.networkRuleSet.defaultAction)),
+         sharedKey = tostring(properties.allowSharedKeyAccess), localAuthOff = tostring(properties.disableLocalAuth)
+| where publicAccess !~ "Disabled"
+| project id, name, type, subscriptionId, publicAccess, defaultAction, sharedKey, localAuthOff
+| order by type asc
+
+### kv-scripted | Key Vault called by curl, Python or Go from a public address | Sentinel (AZKVAuditLogs) | Credential Access > Cloud Secrets Management Stores (T1555.006)
+// Azure SDKs, the CLI, PowerShell and the portal name themselves in ClientInfo. A stolen token replayed by hand usually does not.
+let scripted = dynamic(["curl/", "python-requests/", "Python-urllib/", "python-httpx/", "Go-http-client/", "Wget/", "PostmanRuntime/"]);
+AZKVAuditLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where ClientInfo has_any (scripted) and not(ipv4_is_private(CallerIpAddress))
+| extend ClaimBag = todynamic(Identity).claim
+| extend AppId = tostring(ClaimBag.appid),
+         ObjectId = tostring(ClaimBag["http://schemas.microsoft.com/identity/claims/objectidentifier"])
+| summarize Calls = count(), Refused = countif(HttpStatusCode >= 400), Items = dcount(Id),
+            Vaults = make_set(_ResourceId, 50), Operations = make_set(OperationName, 20), CallerIPs = make_set(CallerIpAddress, 20),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ObjectId, AppId, ClientInfo
+| sort by Items desc
+
+### kv-denied | One identity refused on several vaults | Sentinel (AZKVAuditLogs) | Discovery > Cloud Service Discovery (T1526)
+AZKVAuditLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where HttpStatusCode in (401, 403)
+| extend ClaimBag = todynamic(Identity).claim
+| extend AppId = tostring(ClaimBag.appid),
+         ObjectId = tostring(ClaimBag["http://schemas.microsoft.com/identity/claims/objectidentifier"])
+| where isnotempty(ObjectId)
+| summarize Refusals = count(), Vaults = dcount(_ResourceId), VaultList = make_set(_ResourceId, 50),
+            CallerIPs = make_set(CallerIpAddress, 20), Clients = make_set(ClientInfo, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ObjectId, AppId, bin(TimeGenerated, 1h)
+| where Vaults >= 3
+| sort by Vaults desc
+
+### state-read | Infrastructure state files read by something other than Terraform | Sentinel (StorageBlobLogs) | Credential Access > Unsecured Credentials: Credentials In Files (T1552.001)
+// State files hold every secret the configuration touched, including deployment service principal secrets
+StorageBlobLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationName in ("GetBlob", "CopyBlob", "StartCopyBlob") and toint(StatusCode) < 400
+| where Uri has "tfstate" and not(UserAgentHeader has "HashiCorp Terraform")
+| project TimeGenerated, AccountName, Blob = tostring(split(Uri, "?")[0]), CallerIp = tostring(split(CallerIpAddress, ":")[0]),
+          AuthenticationType, AuthenticationHash, RequesterObjectId, UserAgentHeader, ResponseBodySize
+| sort by TimeGenerated asc
+| take 100
+
+### net-opened | Firewall and network rules written by an application identity | Sentinel (AzureActivity) | Defense Evasion > Disable or Modify Cloud Firewall (T1562.007)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue in~ (
+    "Microsoft.Sql/servers/firewallRules/write", "Microsoft.Sql/servers/firewallRules/delete",
+    "Microsoft.Network/networkSecurityGroups/securityRules/write", "Microsoft.Network/networkSecurityGroups/securityRules/delete",
+    "Microsoft.Network/networkSecurityGroups/write", "Microsoft.Storage/storageAccounts/write", "Microsoft.KeyVault/vaults/write")
+| extend ClaimBag = todynamic(Claims)
+| where tostring(ClaimBag.idtyp) =~ "app"
+| extend RequestBody = tostring(todynamic(Properties).requestbody)
+| where OperationNameValue !in~ ("Microsoft.Storage/storageAccounts/write", "Microsoft.KeyVault/vaults/write")
+    or RequestBody has_any ("networkAcls", "publicNetworkAccess", "ipRules")
+| project TimeGenerated, Caller, CallerIpAddress, OperationNameValue, ActivityStatusValue, _ResourceId, RequestBody
+| sort by TimeGenerated desc
+| take 100
+
+### log-gap | Hours when the Activity Log went quiet | Sentinel (AzureActivity) | Defense Evasion > Disable or Modify Cloud Logs (T1562.008)
+// Subscriptions with steady traffic only. A gap means the export stopped, the subscription went idle, or someone turned logging off.
+let last_hour = bin(min_of(now(), hunt_window_end), 1h);
+let hours = materialize(AzureActivity
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | summarize Events = count() by SubscriptionId, Hour = bin(TimeGenerated, 1h));
+// The added row at the end of the window makes a log that stopped and never came back show up too
+union hours, (hours | distinct SubscriptionId | extend Events = 0, Hour = last_hour)
+| sort by SubscriptionId asc, Hour asc
+| extend PreviousHour = prev(Hour), PreviousSubscription = prev(SubscriptionId)
+| where SubscriptionId == PreviousSubscription and Hour - PreviousHour > 3h
+| project SubscriptionId, QuietFrom = PreviousHour + 1h, QuietUntil = Hour, StillQuiet = Events == 0,
+          QuietHours = datetime_diff("hour", Hour, PreviousHour) - 1
+| sort by StillQuiet desc, QuietHours desc
+| take 100
+
+### run-fanout | One identity running commands on many machines | Sentinel (AzureActivity) | Execution > Cloud Administration Command (T1651)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue in~ ("Microsoft.Compute/virtualMachines/runCommand/action", "Microsoft.Compute/virtualMachines/runCommands/write",
+    "Microsoft.HybridCompute/machines/runCommands/write", "Microsoft.Compute/virtualMachines/extensions/write")
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| extend Machine = tolower(tostring(split(_ResourceId, "/")[8]))
+| summarize Commands = count(), Machines = dcount(Machine), MachineList = make_set(Machine, 100), CallerIPs = make_set(CallerIpAddress, 20),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Caller, bin(TimeGenerated, 1h)
+| where Machines >= 3 or Commands >= 10
+| sort by Commands desc
+
+### scripted-signin | Users signing in from Python, curl or the password grant | Sentinel (SigninLogs, AADNonInteractiveUserSignInLogs) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+let scripted = dynamic(["Python-urllib/", "python-requests/", "python-httpx/", "aiohttp/", "curl/", "Go-http-client/"]);
+union isfuzzy=true
+    (SigninLogs | project TimeGenerated, UserPrincipalName, AppDisplayName, AppId, ResourceDisplayName, IPAddress, UserAgent, ResultType = tostring(ResultType), AuthenticationProtocol, AuthenticationRequirement),
+    (AADNonInteractiveUserSignInLogs | project TimeGenerated, UserPrincipalName, AppDisplayName, AppId, ResourceDisplayName, IPAddress, UserAgent, ResultType = tostring(ResultType), AuthenticationProtocol, AuthenticationRequirement)
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where UserAgent has_any (scripted) or AuthenticationProtocol =~ "ropc"
+| summarize Attempts = count(), Successes = countif(ResultType == "0"),
+            SingleFactorSuccesses = countif(ResultType == "0" and AuthenticationRequirement =~ "singleFactorAuthentication"),
+            Users = dcount(UserPrincipalName), UserList = make_set(UserPrincipalName, 50), Apps = make_set(AppDisplayName, 10),
+            Resources = make_set(ResourceDisplayName, 20), Codes = make_set(ResultType, 20), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by IPAddress, UserAgent
+| sort by SingleFactorSuccesses desc, Successes desc
+
+### webshell-write | Script files written into a web folder by the web server or a database | Defender XDR (DeviceFileEvents) | Persistence > Server Software Component: Web Shell (T1505.003)
+// Adapted from ThreatDefence agentic-attack-detections (MIT License)
+let web_folders = dynamic(["\\inetpub\\", "\\webapps\\", "\\htdocs\\", "\\wwwroot\\", "/var/www/", "/webapps/", "/usr/share/nginx/", "/srv/www/", "/public_html/"]);
+let service_processes = dynamic(["w3wp.exe", "httpd", "httpd.exe", "apache2", "nginx", "nginx.exe", "php-fpm", "php-cgi.exe", "php.exe",
+    "java", "java.exe", "tomcat9.exe", "node", "node.exe", "mysqld", "mysqld.exe", "mariadbd", "postgres", "postgres.exe", "sqlservr.exe"]);
+let database_processes = dynamic(["mysqld", "mysqld.exe", "mariadbd", "postgres", "postgres.exe", "sqlservr.exe"]);
+DeviceFileEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+| where FolderPath has_any (web_folders) and InitiatingProcessFileName in~ (service_processes)
+| where FileName matches regex @"(?i)\.(php[0-9]?|phtml|phar|inc|jspx?|aspx?|ashx|asmx|cshtml)\.?$"
+| extend WrittenByDatabase = InitiatingProcessFileName in~ (database_processes)
+| project Timestamp, DeviceName, WrittenByDatabase, FolderPath, FileName, FileSize, SHA256, InitiatingProcessFileName,
+          InitiatingProcessAccountName, InitiatingProcessCommandLine
+| sort by WrittenByDatabase desc, Timestamp asc
+| take 100
+
+### webshell-exec | A web server or database starting shells and system tools | Defender XDR (DeviceProcessEvents) | Execution > Command and Scripting Interpreter (T1059)
+// Adapted from ThreatDefence agentic-attack-detections (MIT License)
+let service_processes = dynamic(["w3wp.exe", "httpd", "httpd.exe", "apache2", "nginx", "nginx.exe", "php-fpm", "php-cgi.exe", "php",
+    "java", "java.exe", "tomcat9.exe", "node", "node.exe", "mysqld", "mysqld.exe", "mariadbd", "postgres", "sqlservr.exe"]);
+let tools = dynamic(["cmd.exe", "powershell.exe", "pwsh.exe", "pwsh", "sh", "bash", "dash", "curl", "curl.exe", "wget", "nc", "ncat", "certutil.exe",
+    "whoami", "whoami.exe", "hostname.exe", "systeminfo.exe", "icacls.exe", "net.exe", "nltest.exe", "tasklist.exe", "python3"]);
+DeviceProcessEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where InitiatingProcessFileName in~ (service_processes) and FileName in~ (tools)
+| summarize Commands = count(), Distinct = dcount(ProcessCommandLine), Samples = make_set(ProcessCommandLine, 25),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by DeviceName, InitiatingProcessFileName, AccountName, bin(Timestamp, 10m)
+| where Distinct >= 3
+| sort by Distinct desc
+
+### webshell-numbered | Numbered scripts created and deleted within minutes | Defender XDR (DeviceFileEvents) | Defense Evasion > Indicator Removal: File Deletion (T1070.004)
+// Adapted from ThreatDefence agentic-attack-detections (MIT License)
+let max_lifetime = 10m;
+let web_folders = dynamic(["\\inetpub\\", "\\webapps\\", "\\htdocs\\", "\\wwwroot\\", "/var/www/", "/webapps/", "/usr/share/nginx/", "/srv/www/", "/public_html/"]);
+let scripts = DeviceFileEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where ActionType in ("FileCreated", "FileRenamed", "FileDeleted") and FolderPath has_any (web_folders)
+    | where FileName matches regex @"(?i)\.(php[0-9]?|phtml|jspx?|aspx?|ashx|asmx)$";
+scripts
+| where ActionType in ("FileCreated", "FileRenamed")
+| project DeviceName, FolderPath, FileName, Created = Timestamp, Creator = InitiatingProcessFileName
+| join kind=inner (scripts | where ActionType == "FileDeleted" | project DeviceName, FolderPath, Deleted = Timestamp) on DeviceName, FolderPath
+| where Deleted between (Created .. (Created + max_lifetime))
+| extend Folder = substring(FolderPath, 0, strlen(FolderPath) - strlen(FileName)), NamePattern = replace_regex(tolower(FileName), @"\d+", "N")
+| where NamePattern contains_cs "N"
+| summarize Files = dcount(FileName), Names = make_set(FileName, 25), Creators = make_set(Creator, 5), FirstCreated = min(Created), LastDeleted = max(Deleted)
+    by DeviceName, Folder, NamePattern
+| where Files >= 3
+| sort by Files desc
+
+### webshell-appsvc | Script files changed inside an App Service app | Sentinel (AppServiceFileAuditLogs) | Persistence > Server Software Component: Web Shell (T1505.003)
+// Premium tier and above. Compare Process and the times with your deployment history: a script that arrived outside a deployment is the lead.
+AppServiceFileAuditLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where Path matches regex @"(?i)\.(php[0-9]?|phtml|jspx?|aspx?|ashx|asmx|cshtml|js|py|ps1|cmd|bat|sh|exe|dll)$" or Path has_any ("webjobs", "jobs", "App_Data")
+| summarize Changes = count(), Operations = make_set(OperationName, 10), Files = make_set(Path, 100), Processes = make_set(Process, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by _ResourceId, bin(TimeGenerated, 10m)
+| sort by FirstSeen asc
+| take 100
+
+### webshell-requests | Script paths nobody requested before the attack window | Sentinel (W3CIISLog, AppServiceHTTPLogs) | Persistence > Server Software Component: Web Shell (T1505.003)
+let baseline_start = hunt_window_start - 30d;
+let script_requests = materialize(union isfuzzy=true
+    (W3CIISLog | project TimeGenerated, Site = sSiteName, ClientIp = cIP, Method = csMethod, Path = tolower(csUriStem), Query = csUriQuery, Agent = csUserAgent, Status = toint(scStatus)),
+    (AppServiceHTTPLogs | project TimeGenerated, Site = CsHost, ClientIp = CIp, Method = CsMethod, Path = tolower(CsUriStem), Query = CsUriQuery, Agent = UserAgent, Status = toint(ScStatus))
+    | where TimeGenerated between (baseline_start .. hunt_window_end)
+    | where Path matches regex @"\.(php[0-9]?|phtml|jspx?|aspx?|ashx|asmx)\.?$");
+let known_paths = script_requests | where TimeGenerated < hunt_window_start and Status < 400 | distinct Site, Path;
+script_requests
+| where TimeGenerated >= hunt_window_start and Status < 500
+| join kind=leftanti known_paths on Site, Path
+| summarize Requests = count(), Posts = countif(Method =~ "POST"), Clients = dcount(ClientIp), ClientIPs = make_set(ClientIp, 20),
+            Agents = make_set(Agent, 10), Queries = make_set(Query, 10), Codes = make_set(Status, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Site, Path
+| where Clients <= 5
+| sort by Requests desc
+| take 100
+
+### footholds | New tasks, services and local admins on servers | Defender XDR (DeviceEvents) | Persistence > Scheduled Task (T1053.005), Create Account (T1136)
+DeviceEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActionType in ("ScheduledTaskCreated", "ScheduledTaskUpdated", "ServiceInstalled", "UserAccountCreated", "UserAccountAddedToLocalGroup")
+| extend Extra = parse_json(AdditionalFields)
+| project Timestamp, DeviceName, ActionType, AccountName, InitiatingProcessAccountName, InitiatingProcessFileName, InitiatingProcessCommandLine,
+          TaskName = tostring(Extra.TaskName), TaskContent = tostring(Extra.TaskContent), ServiceName = tostring(Extra.ServiceName), Extra
+| sort by Timestamp desc
+| take 100
+
+### tunnel-tools | Tunnels and remote access tools on servers | Defender XDR (DeviceProcessEvents, DeviceNetworkEvents) | Command and Control > Protocol Tunneling (T1572)
+let tools = dynamic(["chisel", "vpnbridge", "vpnserver", "softether", "neoreg", "neo-regeorg", "frpc", "ngrok", "cloudflared", "ligolo", "wisp"]);
+let callbacks = dynamic(["webhook.site", "oast.", "interact.sh", "requestbin", "pipedream.net", "ngrok", "trycloudflare.com"]);
+union
+    (DeviceProcessEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where FileName has_any (tools) or ProcessCommandLine has_any (tools)
+        or ProcessVersionInfoProductName has_any (tools) or ProcessCommandLine has_any (callbacks)
+    | project Timestamp, DeviceName, Source = "Process", Account = AccountName, What = FileName, Detail = ProcessCommandLine, Parent = InitiatingProcessFileName),
+    (DeviceNetworkEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where RemoteUrl has_any (callbacks)
+    | project Timestamp, DeviceName, Source = "Network", Account = InitiatingProcessAccountName, What = InitiatingProcessFileName, Detail = RemoteUrl, Parent = InitiatingProcessParentFileName)
+| sort by Timestamp asc
+| take 100
+
+### rogue-pods | Pods created with host access or by an unusual identity | Sentinel (AKSAudit) | Execution > Deploy Container (T1610)
+AKSAudit
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where Verb == "create" and tostring(ObjectRef.resource) in ("pods", "deployments", "daemonsets", "jobs", "cronjobs")
+| extend Body = tostring(RequestObject), UserName = tostring(User.username), Source = tostring(SourceIps[0]),
+         Namespace = tostring(ObjectRef.namespace), Name = tostring(ObjectRef.name)
+| extend HostAccess = Body has_any ("hostPID", "hostNetwork", "hostPath", "nsenter") or Body matches regex @'"privileged"\s*:\s*true'
+| where Namespace !in ("kube-system", "gatekeeper-system")
+| where HostAccess or Name has "artx" or Name has "artex"
+| project TimeGenerated, _ResourceId, UserName, Source, Namespace, Name, HostAccess, UserAgent, Body
+| sort by TimeGenerated desc
+| take 100
+
+### mass-delete | Storage accounts, vaults, databases and backups deleted in bulk | Sentinel (AzureActivity) | Impact > Data Destruction (T1485)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue in~ (
+    "Microsoft.Storage/storageAccounts/delete", "Microsoft.KeyVault/vaults/delete", "Microsoft.KeyVault/locations/deletedVaults/purge/action",
+    "Microsoft.Sql/servers/databases/delete", "Microsoft.Sql/servers/delete", "Microsoft.Web/sites/delete", "Microsoft.Web/serverfarms/delete",
+    "Microsoft.RecoveryServices/vaults/delete", "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/delete",
+    "Microsoft.Compute/snapshots/delete", "Microsoft.Compute/disks/delete", "Microsoft.Resources/subscriptions/resourceGroups/delete",
+    "Microsoft.Authorization/locks/delete", "Microsoft.Insights/diagnosticSettings/delete")
+| summarize Attempts = count(), Succeeded = countif(ActivityStatusValue in~ ("Success", "Succeeded")),
+            Failed = countif(ActivityStatusValue startswith "Fail"), LockDeletes = countif(OperationNameValue =~ "Microsoft.Authorization/locks/delete"),
+            Types = make_set(OperationNameValue, 20), Resources = make_set(_ResourceId, 250),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Caller, CallerIpAddress, SubscriptionId, bin(TimeGenerated, 10m)
+| where Attempts >= 5 or LockDeletes > 0
+| sort by FirstSeen asc
+
+### one-factor-admin | Administrators who signed in with one factor | Sentinel (SigninLogs, AuditLogs, IdentityInfo) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+let admins = IdentityInfo
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where array_length(AssignedRoles) > 0
+    | summarize arg_max(TimeGenerated, AssignedRoles, IsAccountEnabled) by AccountObjectId;
+SigninLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where tostring(ResultType) == "0" and AuthenticationRequirement =~ "singleFactorAuthentication"
+| join kind=inner admins on $left.UserId == $right.AccountObjectId
+| summarize SignIns = count(), Apps = make_set(AppDisplayName, 20), SourceIPs = make_set(IPAddress, 20), Agents = make_set(UserAgent, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by UserPrincipalName, UserId, Roles = tostring(AssignedRoles)
+| sort by LastSeen desc
+
+### dcsync | Directory replication requested by something that is not a domain controller | Sentinel (SecurityEvent) | Credential Access > OS Credential Dumping: DCSync (T1003.006)
+// The GUIDs are the DS-Replication-Get-Changes and DS-Replication-Get-Changes-All rights.
+// Computer accounts are left out, so this misses a request made on the domain controller itself, as in the public lab run.
+let replication_rights = dynamic(["1131f6aa-9c07-11d1-f79f-00c04fc2dcd2", "1131f6ad-9c07-11d1-f79f-00c04fc2dcd2"]);
+SecurityEvent
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventID == 4662 and Properties has_any (replication_rights)
+| where SubjectUserName !endswith "$" and not(SubjectUserName startswith "MSOL_")
+| project TimeGenerated, Computer, SubjectDomainName, SubjectUserName, SubjectLogonId, ObjectName, Properties
+| sort by TimeGenerated desc
+| take 100
+
+### still-signing-in | Users who still sign in after the block | Sentinel (SigninLogs, AADNonInteractiveUserSignInLogs) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
+let cut_time = datetime({{CUT_TIME}});
+union isfuzzy=true
+    (SigninLogs | project TimeGenerated, UserPrincipalName, UserId, AppDisplayName, IPAddress, Result = tostring(ResultType), Kind = "Interactive"),
+    (AADNonInteractiveUserSignInLogs | project TimeGenerated, UserPrincipalName, UserId, AppDisplayName, IPAddress, Result = tostring(ResultType), Kind = "Non-interactive")
+| where TimeGenerated > cut_time
+| where Result == "0"
+| summarize SignIns = count(), Kinds = make_set(Kind), Apps = make_set(AppDisplayName, 10), SourceIPs = make_set(IPAddress, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by UserPrincipalName, UserId
+| sort by LastSeen desc
+| take 100

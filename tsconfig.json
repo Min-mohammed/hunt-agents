@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "ESNext", "moduleResolution": "bundler", "jsx": "react-jsx",
+    "strict": true, "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true, "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node"], "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "paths": { "#pages": ["./src/pages.web.ts"], "#console": ["./src/console/index.tsx"], "#ai": ["./src/ai/index.tsx", "./src/console/no-ai.ts"] }
+  },
+  "include": ["src", "vite.config.ts"]
+}

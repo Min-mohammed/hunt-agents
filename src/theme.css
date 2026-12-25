@@ -1,0 +1,179 @@
+/* only these files decide which styles exist, so the same source always gives the same build */
+@import 'tailwindcss' source(none);
+@source './**/*.{ts,tsx}';
+@source '../scripts/compile.mjs';
+@source '../index.html';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/generated/spacious.css';
+@import 'fumadocs-ui/css/preset.css';
+@import './gen/tokens.css';
+@plugin 'tailwindcss-animate';
+
+/* only the Latin subset: the site is in English */
+@font-face {
+  font-family: 'Geist'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 800; font-display: swap;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}
+
+@theme inline {
+  --default-font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --default-mono-font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-sans: var(--default-font-family);
+  --font-mono: var(--default-mono-font-family);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-on-signal: var(--on-signal);
+  --color-attack: var(--attack);
+  --color-ok: var(--ok);
+  --color-sky: var(--sky);
+  --color-amber: var(--amber);
+  --color-stage: var(--stage);
+}
+
+:root {
+  --color-fd-background: #f9f9f7;
+  --color-fd-foreground: #1b1b18;
+  --color-fd-card: #efefec;
+  --color-fd-card-foreground: #1b1b18;
+  --color-fd-muted: #e8e8e4;
+  --color-fd-muted-foreground: #5a5953;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #1b1b18;
+  --color-fd-secondary: #e8e8e4;
+  --color-fd-secondary-foreground: #1b1b18;
+  --color-fd-border: rgb(27 27 24 / 0.15);
+  --color-fd-accent: rgb(27 27 24 / 0.07);
+  --color-fd-accent-foreground: #1b1b18;
+  --color-fd-primary: #765200;
+  --color-fd-primary-foreground: #fffdf4;
+  --color-fd-ring: #765200;
+  --color-fd-overlay: rgb(27 27 24 / 0.35);
+  --signal: #ffdc3d;
+  --signal-ink: #765200;
+  --on-signal: #191917;
+  --attack: #b8321d;
+  --ok: #1c6b45;
+  --sky: #1f55a5;
+  --amber: #8f4a00;
+  --stage: #f3f3ef;
+  --stage-line: rgb(27 27 24 / 0.42);
+  --node: #ffffff;
+  --body-top: #f4f3ef;
+  --body-bot: #dedcd5;
+  --slot: #c9c7c0;
+  --engrave: #55544e;
+  --bar-them: #c8452f; --bar-us: #2f6fc4; --bar-ink: #ffffff;
+}
+.dark {
+  --color-fd-background: #131312;
+  --color-fd-foreground: #e8e6e0;
+  --color-fd-card: #1a1a18;
+  --color-fd-card-foreground: #f1efe9;
+  --color-fd-muted: #252523;
+  --color-fd-muted-foreground: #a8a69e;
+  --color-fd-popover: #20201e;
+  --color-fd-popover-foreground: #e8e6e0;
+  --color-fd-secondary: #252523;
+  --color-fd-secondary-foreground: #e8e6e0;
+  --color-fd-border: rgb(232 230 224 / 0.13);
+  --color-fd-accent: rgb(232 230 224 / 0.08);
+  --color-fd-accent-foreground: #f1efe9;
+  --color-fd-primary: #fff383;
+  --color-fd-primary-foreground: #191917;
+  --color-fd-ring: #fff383;
+  --color-fd-overlay: rgb(0 0 0 / 0.55);
+  --signal: #fff383;
+  --signal-ink: #fff383;
+  --on-signal: #191917;
+  --attack: #ff8068;
+  --ok: #8fe0b2;
+  --sky: #9cc6ff;
+  --amber: #ffb56b;
+  --stage: #0c0c0b;
+  --stage-line: rgb(232 230 224 / 0.38);
+  --node: #1d1d1b;
+  --body-top: #2e2e2b;
+  --body-bot: #20201e;
+  --slot: #0e0e0d;
+  --engrave: #a8a69e;
+  --bar-them: #e8644d; --bar-us: #3f87dd; --bar-ink: #131312;
+}
+/* Fumadocs lightens a few sidebar tones of its neutral theme in the dark. Keep them on this palette. */
+.dark #nd-sidebar { --color-fd-muted: #2a2a27; --color-fd-secondary: #2a2a27; --color-fd-muted-foreground: #b3b1a9; }
+
+html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+html > body[data-scroll-locked] { margin-right: 0 !important; --removed-body-scroll-bar-size: 0px !important; }
+body { position: relative; display: flex; min-height: 100dvh; flex-direction: column; background: var(--color-fd-background); color: var(--color-fd-foreground); }
+::selection { background: var(--signal); color: var(--on-signal); }
+[id] { scroll-margin-top: 5.5rem; }
+@media (max-width: 767px) { [id] { scroll-margin-top: 7.75rem; } }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- prose made at build time ---------- */
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p, .md ul, .md ol { max-width: 72ch; }
+.md a { font-weight: 500; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--signal-ink); }
+.md li { margin-block: 0.35em; }
+.md :not(pre) > code { overflow-wrap: anywhere; }
+/* code must read exactly as it is typed: no arrows drawn from -> or -< */
+code, pre, kbd, .font-mono { font-variant-ligatures: none; font-feature-settings: 'calt' 0, 'liga' 0; }
+.tablewrap { position: relative; overflow-x: auto; margin-block: 1.5rem; border: 1px solid var(--color-fd-border); border-radius: 12px; -webkit-overflow-scrolling: touch; }
+.tablewrap table { margin: 0; min-width: 100%; width: 100%; border: 0; border-radius: 0; font-size: 0.875rem; line-height: 1.5; background: transparent; }
+.tablewrap :is(th, td) { min-width: 9.5rem; vertical-align: top; text-align: start; }
+.tablewrap th { font-weight: 550; }
+sup.cite { font-size: 0.68em; line-height: 0; margin-inline-start: 0.12em; }
+sup.cite a { font-family: var(--font-mono); font-weight: 500; text-decoration: none; color: var(--signal-ink); padding: 0.45em 0.18em; }
+sup.cite a:hover { text-decoration: underline; }
+.param { border-radius: 4px; padding: 0 0.15em; box-decoration-break: clone; background: color-mix(in srgb, var(--signal) 22%, transparent); cursor: pointer; }
+.param[data-unset] { background: none; outline: 1px dashed color-mix(in srgb, var(--signal-ink) 65%, transparent); outline-offset: -1px; }
+/* code titles say what the command does, so let them wrap on a phone instead of cutting them off */
+figure.shiki > div:has(> figcaption) { height: auto; min-height: 2.375rem; padding-block: 0.3rem; }
+figure.shiki figcaption { white-space: normal; overflow: visible; line-height: 1.35; padding-block: 0.15rem; }
+@media (max-width: 640px) {
+  /* on a phone, wrap long commands with a hanging indent instead of scrolling sideways */
+  figure.shiki pre { width: 100%; min-width: 0; }
+  figure.shiki code .line { white-space: pre-wrap; overflow-wrap: anywhere; padding-inline-start: calc(1rem + 2ch) !important; text-indent: -2ch; }
+}
+@media (pointer: coarse) {
+  figure.shiki button { min-width: 2.25rem; min-height: 2.25rem; }
+}
+/* the link you came back to, marked for a moment */
+a[data-was] { border-radius: 4px; outline: 2px solid var(--signal-ink); outline-offset: 3px; background: color-mix(in srgb, var(--signal) 26%, transparent); animation: was 2.6s ease-out; }
+@keyframes was { 60% { outline-color: var(--signal-ink); } 100% { outline-color: transparent; background: transparent; } }
+.hazard { background: repeating-linear-gradient(-45deg, var(--signal) 0 7px, #191917 7px 14px); }
+
+/* ---------- scenes ---------- */
+.stage { background-color: var(--stage); background-image: radial-gradient(color-mix(in srgb, var(--color-fd-foreground) 11%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
+.stage .edge { fill: none; stroke: var(--stage-line); stroke-width: 1.5; stroke-dasharray: 3 6; stroke-linecap: round; }
+.stage .edge.past { stroke: var(--attack); stroke-dasharray: none; opacity: 0.45; }
+.stage .edge.live { stroke: var(--attack); stroke-width: 2.25; stroke-dasharray: none; opacity: 1; }
+.stage .edge.dead { stroke: var(--signal-ink); stroke-dasharray: 2 8; opacity: 0.8; }
+.stage .node { fill: var(--node); stroke: var(--stage-line); stroke-width: 1.25; transition: stroke 0.25s, stroke-width 0.25s; }
+.stage .on .node { stroke: var(--attack); stroke-width: 2.25; }
+.stage .held .node { stroke: var(--attack); }
+.stage .shut .node { stroke: var(--signal-ink); stroke-width: 2.25; stroke-dasharray: 5 4; }
+.stage text { fill: var(--color-fd-foreground); font-family: var(--font-sans); }
+.stage .sub { fill: var(--color-fd-muted-foreground); }
+.stage .packet { fill: var(--attack); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- print ---------- */
+@media print {
+  :root, .dark { --color-fd-background: #fff; --color-fd-foreground: #000; --color-fd-card: #fff; --color-fd-muted-foreground: #333; --color-fd-border: #999; --signal-ink: #000; --attack: #000; --stage: #fff; --node: #fff; }
+  #nd-sidebar, #nd-subnav, #nd-toc, .no-print, nav, [data-toc-popover] { display: none !important; }
+  .print-only { display: block !important; }
+  .shiki pre, .shiki code { white-space: pre-wrap !important; word-break: break-word; }
+  .shiki code span { color: #000 !important; }
+  .shiki [role='region'], .shiki > div { max-height: none !important; overflow: visible !important; }
+  figure, .step { break-inside: auto; }
+  a[target='_blank']::after { content: ' (' attr(href) ')'; font-size: 0.75em; word-break: break-all; }
+  sup a::after { content: none !important; }
+}

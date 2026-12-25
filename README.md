@@ -1,2 +1,151 @@
-# hunt-agents
-Hunt, contain and prove it when an AI agent is loose in your Azure and Entra ID tenant
+# Hunt Agents
+
+Hunt, contain and prove it, when an AI agent is loose in your Azure and Entra ID tenant.
+
+![The containment screen, with one switch for every cut](images/contain.png)
+
+There are three builds, each a single HTML file.
+
+| File | What it is |
+| --- | --- |
+| `built/hunt-agents-docs.html` | **The playbook.** Twenty attack scenarios, 72 hunts for Sentinel and Defender XDR, step-by-step containment, ten kill switches. It changes nothing and needs no sign-in |
+| `built/hunt-agents-console.html` | **The console.** Everything above, plus a console that signs in to your tenant, runs the hunts, shows what would be cut, cuts it when you approve, checks that it held and writes the report |
+| `built/hunt-agents-ai.html` | **The console with an AI guide.** The same console, plus an optional AI that you bring yourself. It reads the results with you, says where to look, fills in indicators and drafts what to cut. It can't change anything |
+
+> **Use it at your own risk.** You, and the organization you act for, are solely responsible for everything you do with it. The authors accept no responsibility and no liability. The console can lock people out and stop production, and not everything can be undone. Read the full disclaimer in the app before you connect a tenant.
+
+This is an independent project. It isn't published, reviewed or endorsed by Microsoft.
+
+## Try it in a minute
+
+Open `built/hunt-agents-console.html` in a browser and press **Practice on a made-up one**. Nothing leaves the page.
+
+## Connect your tenant
+
+1. **Open the file through an address.** Microsoft has to send you back to one after sign-in. Copy the file into an empty folder as `index.html`, run `python3 -m http.server 8400 --bind 127.0.0.1` there, and open `http://localhost:8400/`. On Windows, the Connect page has a few lines of PowerShell that do the same with nothing to install. For a team or a phone, [put it on the web](#put-it-on-the-web).
+2. **Register it in your tenant.** The Connect page gives you a script for Azure Cloud Shell. It creates an app registration of your own, without a secret, that only you can sign in to. Run it as Cloud Application Administrator or Global Administrator.
+3. **Sign in.** Paste the two IDs that the script prints. You sign in on Microsoft's page.
+
+Do this on a quiet day. The start page then tells you which rights your account is missing, and you name your emergency accounts before you need them.
+
+To remove it: `az ad app delete --id <App ID>`.
+
+## Put it on the web
+
+The console needs a web address of its own before people can sign in from a phone or share it with a team. This puts it on Azure Static Web Apps, on the Free plan, and updates it on every push to `main`. In [Azure Cloud Shell](https://shell.azure.com/bash), run:
+
+```
+bash <(curl -fsSL https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/scripts/azure.sh)
+```
+
+It shows what it will create and asks before it does. For a copy of your own, fork this repository, turn on Actions in the fork, and put `REPO=you/hunt-agents` in front. `/` is the console with everything in it, and `/playbook/` is the playbook alone. To host it anywhere else, see [SECURITY.md](SECURITY.md#if-you-host-it).
+
+## Why trust it
+
+- **Read it.** Start with [`src/console/safety.ts`](src/console/safety.ts), which every change has to pass, and [SECURITY.md](SECURITY.md).
+- **Check it.** The same code always gives the same file. `npm ci && npm run build && node scripts/release.mjs --check` compares your build with the files in `built/`, and GitHub does the same on every push.
+- **Watch it.** Open the browser's network tab. It talks to Microsoft, and to an AI only if you connect one.
+
+Nobody independent has audited it yet. The page **Read the code and check it** in the app has the details.
+
+## What it does
+
+1. **Hunt.** 24 hunts for things that are rare in a healthy tenant, across Sentinel and Defender XDR. All 72 are there.
+2. **Decide.** Names come out of the results. A page of its own lists every managed identity in the tenant, what a stolen token of it would open, and which ones the hunts saw. Confirm a machine, and the console finds the identities it can ask tokens for. Confirm a person, and it finds the apps they own.
+3. **Cut.** It reads what each name can reach and shows every change, the exact request, who will notice, how long it takes and what can't be undone. You approve once. It goes out in the right order.
+4. **Prove.** Every cut is read back. A watch repeats that once a minute, and notices new roles, permissions, credentials and attachments.
+5. **Report.** A status update for people who don't read logs, tasks with names, a timeline with Microsoft's request IDs, and a case file for the next shift.
+
+| Confirm this | And it can cut |
+| --- | --- |
+| Person | Account, sessions, Azure roles, vault access, administrator roles, apps they allowed |
+| App | Sign-in, Azure roles, vault access, administrator roles, API permissions, secrets, certificates and federated trusts |
+| Managed identity | Azure roles, vault access, administrator roles, API permissions, federated trusts, and every machine and app it is attached to |
+| Key vault, storage account | Public network access. For storage also keys, shared-key access and SAS links |
+| Virtual machine | Network, run commands left on it, and the machine itself |
+| Web app | The app, its slots, password sign-in and publishing passwords |
+| The whole tenant | Block sign-ins, sign everyone out, freeze new apps, cut every managed identity, shut out other tenants, stop deletion |
+
+It has no code that deletes a person, an app or a resource, resets a password, reads a secret or runs a script on a machine. The only things it deletes in Azure are role assignments, federated trusts of managed identities, run commands left on a machine and its own locks. What it can't do, such as replacing the secrets that were read, it lists as tasks that open the right step in the playbook with your names already in the scripts.
+
+## The AI guide
+
+It lives in one build and one folder, [`src/ai/`](src/ai). The other two files don't have a line of it. Delete the folder and it is gone.
+
+![The AI guide next to the results. Each statement has the row behind it](images/ai-guide.png)
+
+The picture shows the practice case with **Just show me**: answers that were written in advance, to try the guide without an AI.
+
+**Bring your own.** Ollama, LM Studio, Hermes or another server on your computer, Azure OpenAI, Anthropic, OpenAI, or a service that speaks the OpenAI format. Without one, the console works as before. To reach a server of your own at another address, build it with `AI_HOSTS="https://ai.example.com" npm run build:ai`.
+
+**What it does**
+
+- Ranks the areas of focus, with the rows that point there, what would prove it wrong, and the tested hunts that settle it.
+- Judges results with you: what speaks for the attacker and what against.
+- Pulls indicators out of a pasted report, looks them up in your tenant, and puts the ones you tick into every hunt and script.
+- Says which managed identities the attacker holds, what their tokens open, and how to shut them.
+- Drafts a containment plan, with who will notice and what to leave alone.
+- Writes a query when no tested hunt fits. You read it and you run it.
+- Answers questions about the case.
+
+**What keeps it honest**
+
+- Code counts, compares and looks up names. The AI only has to judge.
+- It has to point to a row for what it says. The console checks that the row, every address, ID and name, and most numbers exist, and marks what doesn't.
+- Every suggestion is looked at a second time, without the conversation, by the same model that is told to prove it wrong.
+- It gets nine tools. Three read, one runs or proposes the tested hunts, and five put a suggestion on the screen. None of them confirms, unlocks, approves or sends. [SECURITY.md](SECURITY.md#if-you-connect-an-ai) has the details.
+
+There is no agent framework in it. Those bring a terminal, files and the web, and none of that belongs next to logs that an attacker can write into.
+
+**When the AI says no.** The logs of an attack look like an attack.
+
+- **Claude** may decline. The guide then asks the next Claude model that Anthropic allows for it, and says so. If that isn't enough, Anthropic's [Cyber Verification Program](https://support.claude.com/en/articles/14604842) is for people who do incident response, and takes about two days for the first level.
+- **Azure OpenAI** has a content filter that can stop a question or an answer. Look at the filter of that deployment, or use another model.
+- **A model on your computer** needs room for about 32,000 tokens. The guide tests that before it connects, with a text as long as a real case.
+
+Set this up before you need it.
+
+## The permissions it asks for
+
+All of them are delegated. The console can do only what the signed-in person may do anyway, and the audit log shows that person's name. **Hunt only** asks for the first two rows and nothing else.
+
+| Permission | Why |
+| --- | --- |
+| Microsoft Graph: `User.Read`, `User.Read.All`, `Directory.Read.All`, `Application.Read.All`, `RoleEligibilitySchedule.Read.Directory`, `Policy.Read.All`, `ThreatHunting.Read.All` | Look up names, roles, permissions and policies. Run hunts |
+| Azure Service Management: `user_impersonation`. Log Analytics API: `Data.Read` | Read Azure resources and Sentinel. Azure has only this one permission, so what you may change there is decided by your Azure roles |
+| `User.EnableDisableAccount.All`, `User.RevokeSessions.All` | Lock an account, end its sessions |
+| `Application.ReadWrite.All`, `AppRoleAssignment.ReadWrite.All`, `DelegatedPermissionGrant.ReadWrite.All` | Disable apps, delete their credentials, remove permissions and put them back |
+| `RoleManagement.ReadWrite.Directory` | Remove administrator roles and put them back |
+| `Policy.ReadWrite.ConditionalAccess`, `Policy.ReadWrite.Authorization`, `Policy.ReadWrite.CrossTenantAccess` | The tenant-wide switches |
+
+## What was tested, and what wasn't
+
+**None of this has run against a live tenant.** The finished file ran in Chrome and in WebKit against a simulated Microsoft cloud. Every request was compared with Microsoft's published API definitions, and every Microsoft Graph call with the permissions that Microsoft documents for it. The playbook's **Limits and open points** page says how each part was checked and where that stops. Rehearse in a test tenant first.
+
+It works with Microsoft's global cloud. Azure Government and Azure operated by 21Vianet use other addresses and aren't supported.
+
+## Build it yourself
+
+You need Node.js 22 or later.
+
+```
+npm ci
+npm run build      # dist-docs, dist-console and dist-ai, each with one index.html
+npm test           # type check, the console's engine on the practice tenant, and the AI guide against made-up AIs, the DART coverage, and the list scripts on a pretend tenant (set PWSH to run those)
+npm run release    # build, then put the three files and their checksums in built/
+npm run dev        # live reload at http://localhost:8400/
+```
+
+| Folder | Holds |
+| --- | --- |
+| `content/`, `data/` | The playbook's pages, queries and sources |
+| `src/console/` | The console. Start with `safety.ts`, `actions.ts` and `engine.ts` |
+| `src/console/ui/` | Its screens |
+| `src/ai/` | The optional AI guide. Start with `tools.ts`, `desk.ts` and `rules.ts` |
+| `src/` | The playbook's interface |
+
+Something wrong or missing? Open an issue. For anything that affects security, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). The libraries and fonts inside the build are listed in the app under **Open-source notices**.

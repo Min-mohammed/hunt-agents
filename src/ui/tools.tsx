@@ -1,0 +1,369 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
+import { CodeBlock } from 'fumadocs-ui/components/codeblock';
+import { ArrowRight, Check, Clipboard, Crosshair, Eye, FileUp, Power, Search, ShieldBan, Siren, Swords, Target, X } from 'lucide-react';
+import { pageById, pathOf, site, type ProductData, type Ref, type ServiceData, type TargetData } from '../data';
+import { toHref } from '../router';
+import { copyText } from '../copy';
+import { openPanel, setParam, setStolen, useHydrated, useParamInput, useStolen } from '../state';
+import { CodeLines, Html } from './blocks';
+import { mitre } from './hunt';
+import { Icon } from './icons';
+
+export const chip = (on: boolean) => `h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? 'border-transparent bg-fd-foreground text-fd-background' : 'bg-fd-background text-fd-muted-foreground hover:text-fd-foreground'}`;
+export function Chips({ items, value, onChange, label }: { items: string[]; value: string; onChange: (v: string) => void; label: string }) {
+  return (
+    <div role="group" aria-label={label} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 sm:flex-wrap">
+      {items.map((t) => <button key={t} type="button" aria-pressed={value === t} onClick={() => onChange(t)} className={chip(value === t)}>{t}</button>)}
+    </div>
+  );
+}
+export function Filter({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  return (
+    <div className="relative">
+      <Search aria-hidden className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-fd-muted-foreground" />
+      <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={label} aria-label={label} autoComplete="off" spellCheck={false} className="h-11 w-full rounded-xl border bg-fd-background ps-10 pe-11 text-base outline-hidden placeholder:text-fd-muted-foreground focus-visible:ring-2 focus-visible:ring-fd-ring sm:text-[0.9375rem]" />
+      {value && <button type="button" onClick={() => onChange('')} aria-label="Clear" className="absolute end-1 top-1 grid size-9 cursor-pointer place-items-center text-fd-muted-foreground hover:text-fd-foreground"><X className="size-4" /></button>}
+    </div>
+  );
+}
+const matches = (q: string, ...text: (string | undefined)[]) => {
+  const t = text.join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).every((w) => t.includes(w));
+};
+
+// ---------- entry points ----------
+export function StartBox() {
+  const items = [
+    { icon: Target, t: 'I know what was stolen', d: 'Tick it and get an ordered cut list', u: pathOf('first15', 'build-your-cut-list') },
+    { icon: Crosshair, t: 'I have an address, an app or an alert', d: 'Run three hunts and see everything it touched', u: pathOf('hunts', 'start-here') },
+    { icon: Swords, t: 'I want to match an attack', d: 'Twenty scenarios, each with hunts and cuts', u: pathOf('overview', 'attack-scenarios') },
+    { icon: Power, t: 'I can’t tell what they hold', d: 'Choose a kill switch: ten wide cuts, and what each one stops', u: pathOf('kill') },
+    { icon: FileUp, t: 'I have a list of users, apps or resources', d: 'Turn it into a PowerShell script that contains all of them', u: pathOf('lists') },
+    { icon: Siren, t: 'We have lost control', d: 'Full lockdown, minute by minute', u: pathOf('k10') },
+  ];
+  return (
+    <div className="not-prose my-7 grid gap-3 sm:grid-cols-2">
+      {items.map((i) => (
+        <a key={i.t} href={toHref(i.u)} className="group flex items-start gap-3.5 rounded-xl border bg-fd-card p-4 transition-colors hover:border-signal-ink/60 hover:bg-fd-accent">
+          <i.icon aria-hidden className="mt-0.5 size-5 shrink-0 text-signal-ink" />
+          <span><span className="font-semibold">{i.t}</span><span className="mt-1 block text-sm leading-relaxed text-fd-muted-foreground">{i.d}</span></span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+// ---------- scenario and switch lists ----------
+const KIND: Record<string, string> = { 'Azure attack scenarios': 'Azure', 'Entra ID attack scenarios': 'Entra ID', 'Web shells and footholds': 'Web shells' };
+export function ScenarioTable() {
+  const [kind, setKind] = useState('All');
+  const list = site.pages.filter((p) => KIND[p.group] && (kind === 'All' || KIND[p.group] === kind));
+  return (
+    <div className="not-prose my-6">
+      <Chips label="Show" items={['All', 'Azure', 'Entra ID', 'Web shells']} value={kind} onChange={setKind} />
+      <ul className="mt-3 divide-y overflow-hidden rounded-2xl border bg-fd-card">
+        {list.map((p) => {
+          const [n, ...rest] = p.nav.split('. ');
+          return (
+            <li key={p.id}>
+              <a href={toHref(p.path)} className="group grid grid-cols-[2rem_1fr] gap-x-2 px-4 py-3.5 transition-colors hover:bg-fd-accent sm:grid-cols-[2rem_1fr_1.15fr] sm:gap-x-4">
+                <span className="num pt-px font-mono text-sm text-fd-muted-foreground">{n}</span>
+                <span><span className="font-semibold group-hover:underline group-hover:underline-offset-4">{rest.join('. ')}</span><span className="mt-0.5 block text-sm leading-snug text-fd-muted-foreground"><span className="sr-only">They take: </span>{p.stolen}</span></span>
+                <span className="text-sm leading-snug max-sm:col-start-2 max-sm:mt-2"><span className="font-medium text-signal-ink">Cut: </span>{p.cut}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+export function KillTable() {
+  return (
+    <ul className="not-prose my-6 divide-y overflow-hidden rounded-2xl border bg-fd-card">
+      {site.pages.filter((p) => /^k\d/.test(p.id)).map((p) => (
+        <li key={p.id}>
+          <a href={toHref(p.path)} className="group grid gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-fd-accent sm:grid-cols-[1fr_1.2fr]">
+            <span className="flex gap-3"><span className="w-8 shrink-0 pt-px font-mono text-sm font-semibold text-signal-ink">{p.id.toUpperCase()}</span><span><span className="font-semibold group-hover:underline group-hover:underline-offset-4">{p.nav.replace(/^K\d+\. /, '')}</span><span className="mt-0.5 block text-sm leading-snug text-fd-muted-foreground">Lands in: {p.time?.toLowerCase()}</span></span></span>
+            <span className="text-sm leading-snug max-sm:ps-11"><span className="block"><span className="font-medium">Who feels it: </span>{p.blast}</span><span className="mt-1 block text-fd-muted-foreground"><span className="font-medium text-fd-foreground">What survives: </span>{p.survives}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ---------- hunt library ----------
+export function HuntIndex() {
+  const [q, setQ] = useState(''), [cat, setCat] = useState('All');
+  const cats = [...new Set(site.hunts.map((h) => h.cat))];
+  const list = site.hunts.filter((h) => (cat === 'All' || h.cat === cat) && (!q || matches(q, h.t, h.m, h.tables, h.look, h.cat, h.id)));
+  return (
+    <div className="not-prose my-6">
+      <Filter value={q} onChange={setQ} label="Filter by name, table or technique" />
+      <div className="mt-3"><Chips label="Show" items={['All', ...cats]} value={cat} onChange={setCat} /></div>
+      <p aria-live="polite" className="num mt-3 text-sm text-fd-muted-foreground">{list.length} of {site.hunts.length} hunts</p>
+      {cats.filter((c) => list.some((h) => h.cat === c)).map((c) => (
+        <section key={c} className="mt-5">
+          <h3 className="mb-2 font-semibold">{c}</h3>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-fd-card">
+            {list.filter((h) => h.cat === c).map((h) => (
+              <li key={h.id}>
+                <a href={toHref(h.path)} className="group flex flex-col gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-fd-accent sm:flex-row sm:items-baseline">
+                  <span className="flex-1 font-medium group-hover:underline group-hover:underline-offset-4">{h.t}</span>
+                  <span className="flex shrink-0 items-baseline gap-3 text-[0.8125rem] text-fd-muted-foreground"><span className="font-mono">{mitre(h.m).id}</span><span className="sm:w-28 sm:text-end">{[h.s && 'Sentinel', h.x && 'XDR'].filter(Boolean).join(' and ')}</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {!list.length && <p className="mt-4 rounded-xl border border-dashed p-6 text-center text-fd-muted-foreground">No hunt matches. Try a table name such as AzureActivity, or a technique such as T1552.</p>}
+    </div>
+  );
+}
+
+// ---------- services ----------
+export function Services({ d }: { d: ServiceData[] }) {
+  const [q, setQ] = useState(''), [cat, setCat] = useState('All');
+  const list = d.filter((s) => (cat === 'All' || s.cat === cat) && (!q || matches(q, s.n, s.cat)));
+  return (
+    <div className="not-prose my-6">
+      <Filter value={q} onChange={setQ} label="Filter by service, for example Redis" />
+      <div className="my-3"><Chips label="Show" items={['All', ...new Set(d.map((s) => s.cat))]} value={cat} onChange={setCat} /></div>
+      <Accordions multiple>
+        {list.map((s) => (
+          <Accordion key={s.n} value={s.n} title={<span className="flex items-center gap-3"><Icon name={s.icon} className="size-4.5 shrink-0 text-fd-muted-foreground" />{s.n}</span>}>
+            <div className="space-y-4 pb-1" onClick={(e) => { const k = (e.target as HTMLElement).closest<HTMLElement>('[data-param]')?.dataset.param; if (k) openPanel('params', k); }}>
+              {s.code.map((c) => <CodeBlock key={c.k} title={c.t} className="my-0!"><CodeLines c={c.c} /></CodeBlock>)}
+              <p className="text-[0.9375rem] leading-relaxed"><span className="font-semibold">What survives: </span><Html as="span" h={s.left} className="md text-fd-muted-foreground" /></p>
+              {s.page && <a href={toHref(s.page.u)} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-signal-ink underline underline-offset-4">Full scenario: {s.page.t.replace(/^\d+\. /, '')}</a>}
+            </div>
+          </Accordion>
+        ))}
+      </Accordions>
+      {!list.length && <p className="rounded-xl border border-dashed p-6 text-center text-fd-muted-foreground">Not listed. Use the general pattern below.</p>}
+    </div>
+  );
+}
+
+// ---------- target map ----------
+export function Targets({ d }: { d: TargetData }) {
+  return (
+    <div className="not-prose my-7 space-y-7">
+      {d.groups.map((g) => (
+        <section key={g.name}>
+          <h3 className="mb-2.5 font-semibold">{g.name}</h3>
+          <Accordions multiple>
+            {g.items.map((i) => (
+              <Accordion key={i.t} value={i.t} title={<span className="flex items-center gap-3"><Icon name={i.icon} className="size-4.5 shrink-0 text-attack" />{i.t}</span>}>
+                <dl className="grid gap-x-5 gap-y-2.5 text-[0.9375rem] leading-relaxed sm:grid-cols-[9rem_1fr]">
+                  <dt className="font-medium">What they take</dt><dd className="text-fd-muted-foreground max-sm:-mt-2">{i.take}</dd>
+                  <dt className="font-medium">Who saw it</dt><Html as="dd" h={i.who} className="md text-fd-muted-foreground max-sm:-mt-2" />
+                  <dt className="font-medium">How long it lasts</dt><dd className="text-fd-muted-foreground max-sm:-mt-2">{i.life}</dd>
+                  <dt className="font-medium">Hunt and contain</dt>
+                  <dd className="flex flex-wrap gap-x-4 gap-y-1 max-sm:-mt-2">{i.s.map((s) => <a key={s.u} href={toHref(s.u)} className="font-medium text-signal-ink underline underline-offset-4">{s.t.replace(/^\d+\. /, '')}</a>)}</dd>
+                </dl>
+              </Accordion>
+            ))}
+          </Accordions>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+// ---------- cut list planner ----------
+type Move = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+const MOVES: Record<Move, string> = { 1: 'Save state', 2: 'Evict the actor', 3: 'Strip rights', 4: 'Close the network', 5: 'Stop new tokens', 6: 'Hold and prove', 7: 'Rotate' };
+interface Cut { m: Move; t: string; u: string; time: string }
+const c = (m: Move, t: string, id: string, a: string | undefined, time: string): Cut => ({ m, t, u: pathOf(id, a), time });
+const ASSETS: { g: string; items: { id: string; t: string; hold: number; cuts: Cut[] }[] }[] = [
+  { g: 'People', items: [
+    { id: 'cookie', t: 'Browser cookie or session', hold: 90, cuts: [c(2, 'Disable the user', 's11', 'disable', 'Immediate for new tokens'), c(2, 'Revoke the user’s sessions', 's11', 'revoke', 'Minutes'), c(3, 'Remove the user’s Azure roles', 's11', 'azure', 'Up to 10 min'), c(5, 'Remove sign-in methods they added', 's11', 'methods', 'Minutes'), c(5, 'Disable the user’s devices', 's11', 'devices', 'Minutes'), c(5, 'End sessions in other apps', 's11', 'apps', 'Hours'), c(7, 'Reset, re-register, re-enable', 's11', 'reset', '30 min')] },
+    { id: 'password', t: 'User password', hold: 90, cuts: [c(2, 'Disable accounts that answered', 's10', 'disable', 'Immediate for new tokens'), c(4, 'Close trusted-network exceptions', 's10', 'mfa', 'Minutes'), c(4, 'Block older sign-in protocols', 's10', 'legacy', 'Minutes'), c(7, 'Reset passwords', 's10', 'reset', '30 min')] },
+    { id: 'admin', t: 'An administrator, or Global Administrator', hold: 90, cuts: [c(2, 'Remove every administrator you didn’t confirm', 's12', 'roles', 'Minutes'), c(3, 'Remove root access to Azure', 's12', 'root', 'Up to 10 min'), c(5, 'Restore domain trust', 's12', 'domains', 'Minutes'), c(5, 'Restore Conditional Access', 's12', 'policies', 'Minutes'), c(5, 'Remove passes and methods from administrators', 's12', 'passes', 'Minutes')] },
+    { id: 'guest', t: 'A guest or partner account', hold: 90, cuts: [c(2, 'Block other tenants', 'k9', 'xtap', 'Minutes'), c(2, 'Disable guests', 'k9', 'guests', 'Minutes'), c(3, 'Remove Azure delegations', 'k9', 'lighthouse', 'Minutes')] },
+  ] },
+  { g: 'Applications and pipelines', items: [
+    { id: 'secret', t: 'App secret or certificate', hold: 90, cuts: [c(1, 'Record the app’s credentials', 's2', 'record', '2 min'), c(2, 'Disable the service principal', 's2', 'disable', 'Immediate for new tokens'), c(3, 'Strip the app’s Azure roles', 's2', 'strip', 'Up to 10 min'), c(4, 'Close vault and storage networks', 's2', 'network', 'Minutes'), c(5, 'Remove every credential on the app', 's2', 'creds', 'Minutes'), c(7, 'Rotate what it could read', 's2', 'rotate', 'Hours')] },
+    { id: 'vendor', t: 'A vendor’s application', hold: 90, cuts: [c(2, 'Disable the vendor app in your tenant', 's3', 'disable', 'Immediate for new tokens'), c(3, 'Remove its directory roles', 's3', 'role', 'Minutes'), c(3, 'Strip its Azure roles', 's3', 'strip', 'Up to 10 min'), c(5, 'Remove its consents', 's3', 'grants', 'Minutes'), c(5, 'Remove what it created', 's3', 'rogue', 'Hours'), c(7, 'Rotate what it could read', 's3', 'rotate', 'Hours')] },
+    { id: 'pipeline', t: 'A pipeline or federated identity', hold: 90, cuts: [c(2, 'Revoke access tokens and sessions', 's16', 'tokens', 'Up to an hour'), c(3, 'Strip the deployment identity', 's16', 'strip', 'Up to 10 min'), c(5, 'Delete the federated credential', 's16', 'fic', 'Minutes'), c(5, 'Remove runners you don’t know', 's16', 'runners', 'Minutes'), c(7, 'Rotate pipeline secrets', 's16', 'rotate', 'Hours')] },
+  ] },
+  { g: 'Azure tokens and keys', items: [
+    { id: 'mi', t: 'Managed identity token', hold: 1500, cuts: [c(2, 'Evict the identity that ran the command', 's1', 'evict', 'Up to 10 min'), c(3, 'Strip the managed identity’s rights', 's1', 'strip', 'Up to 10 min'), c(4, 'Close the vault’s network', 's1', 'network', 'Minutes'), c(5, 'Stop new tokens on the host', 's1', 'mint', 'Minutes'), c(7, 'Rotate what was read', 's1', 'rotate', 'Hours')] },
+    { id: 'storage', t: 'Storage key or SAS token', hold: 0, cuts: [c(3, 'Remove the right to list keys', 's7', 'rights', 'Up to 10 min'), c(4, 'Close the storage network', 's7', 'network', 'About a minute'), c(5, 'Refuse shared keys', 's7', 'sharedkey', 'Minutes'), c(7, 'Renew both keys and delegation keys', 's7', 'rotate', 'Minutes'), c(7, 'Rotate what state files held', 's7', 'state', 'Hours')] },
+    { id: 'vault', t: 'Secrets read from Key Vault', hold: 0, cuts: [c(4, 'Close the vault’s network', 's1', 'network', 'Minutes'), c(7, 'Rotate what was read', 's1', 'rotate', 'Hours')] },
+    { id: 'kudu', t: 'App Service publishing password', hold: 1500, cuts: [c(3, 'Remove the right to fetch it again', 's4', 'rights', 'Up to 10 min'), c(3, 'Strip the app’s managed identity', 's4', 'strip', 'Up to 10 min'), c(4, 'Close the admin site’s network', 's4', 'scm', 'Minutes'), c(5, 'Turn off basic authentication and reset it', 's4', 'basic', 'Minutes'), c(7, 'Rotate app settings', 's4', 'rotate', 'Hours')] },
+    { id: 'kube', t: 'Kubernetes credentials', hold: 1500, cuts: [c(3, 'Cut the workload’s identity', 's6', 'identity', 'Up to 10 min'), c(4, 'Limit who reaches the API server', 's6', 'api', 'Minutes'), c(5, 'Rotate cluster certificates', 's6', 'certs', 'Up to an hour'), c(5, 'Stop automation, then remove pods', 's6', 'pods', 'Minutes'), c(7, 'Rotate cluster secrets', 's6', 'rotate', 'Hours')] },
+    { id: 'db', t: 'Database login or firewall rule', hold: 0, cuts: [c(3, 'Evict the identity that opened it', 's14', 'evict', 'Up to 10 min'), c(4, 'Turn off public access', 's14', 'close', 'Minutes'), c(5, 'End open sessions', 's14', 'sessions', 'Seconds'), c(7, 'Rotate the login', 's14', 'login', 'Minutes')] },
+    { id: 'ai', t: 'AI service keys', hold: 0, cuts: [c(3, 'Evict the identity that listed them', 's13', 'evict', 'Up to 10 min'), c(4, 'Turn off key authentication', 's13', 'localauth', 'Minutes'), c(7, 'Regenerate both keys', 's13', 'keys', 'Minutes')] },
+  ] },
+  { g: 'Machines and control', items: [
+    { id: 'shell', t: 'A web shell or a shell on a server', hold: 1500, cuts: [c(2, 'Isolate the server', 's18', 'isolate', 'Minutes'), c(1, 'Save memory and disk', 's18', 'evidence', '30 min'), c(3, 'Strip the server’s managed identity', 's18', 'identity', 'Up to 10 min'), c(5, 'Remove every copy of the page', 's18', 'remove', 'Hours'), c(5, 'Remove tasks, services and accounts', 's20', 'hosts', 'Minutes per host'), c(7, 'Rotate what the server could read', 's18', 'rotate', 'Hours')] },
+    { id: 'owner', t: 'Owner or Contributor in Azure', hold: 90, cuts: [c(2, 'Evict the identity and strip its roles', 's8', 'evict', 'Up to 10 min'), c(3, 'Remove roles granted during the window', 's8', 'roles', 'Up to 10 min'), c(4, 'Remove network rules they added', 's8', 'net', 'Minutes'), c(5, 'Clean the machines they touched', 's8', 'machines', 'Hours')] },
+    { id: 'dc', t: 'A domain controller or the sync server', hold: 90, cuts: [c(3, 'Cut Azure’s path to domain controllers', 's15', 'path', 'Up to 10 min'), c(3, 'Remove cloud roles from synced accounts', 's15', 'admins', 'Minutes'), c(5, 'Pause sync and rotate its identity', 's15', 'sync', 'Minutes'), c(5, 'Replace the signing certificate', 's15', 'adfs', 'An hour'), c(7, 'Reset krbtgt twice', 's15', 'krbtgt', 'Days')] },
+    { id: 'delete', t: 'Resources are being deleted', hold: 90, cuts: [c(2, 'Strip every identity involved', 's17', 'evict', 'Up to 10 min'), c(4, 'Lock what is left', 's17', 'lock', 'Seconds each'), c(4, 'Refuse deletes by policy', 's17', 'deny', 'About 5 min'), c(4, 'Protect the backups', 's17', 'backups', 'Minutes'), c(7, 'Recover in order', 's17', 'recover', 'Hours to days')] },
+  ] },
+];
+export const plannerUrls = ASSETS.flatMap((g) => g.items.flatMap((i) => i.cuts.map((x) => x.u)));
+
+export function Planner() {
+  const picked = useStolen(), on = useMemo(() => new Set(picked), [picked]);
+  const [copied, setCopied] = useState(false);
+  const items = ASSETS.flatMap((g) => g.items).filter((i) => on.has(i.id));
+  const cuts = useMemo(() => {
+    const m = new Map<string, Cut>();
+    if (items.length) m.set('save', c(1, 'Export policies, roles and network rules', 'prepare', 'save-the-state-before-you-change-it', '10 min'));
+    items.flatMap((i) => i.cuts).forEach((x) => m.set(x.u, x));
+    if (items.length) m.set('prove', c(6, 'Replay an old token on every service', 'prove', undefined, '1 hour or more'));
+    return [...m.values()].sort((a, b) => a.m - b.m);
+  }, [on]);
+  const hold = Math.max(0, ...items.map((i) => i.hold));
+  const text = () => cuts.map((x, i) => `${i + 1}. [ ] ${MOVES[x.m]}: ${x.t} (${x.time})`).join('\n') + (hold ? `\nHold: ${hold >= 1500 ? '25 hours' : '90 minutes'} after the last token was issued` : '');
+  return (
+    <div className="not-prose my-7 overflow-hidden rounded-2xl border bg-fd-card">
+      <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
+        {ASSETS.map((g) => (
+          <fieldset key={g.g}>
+            <legend className="mb-1.5 text-sm font-semibold">{g.g}</legend>
+            {g.items.map((i) => (
+              <label key={i.id} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2 text-[0.9375rem] leading-snug hover:bg-fd-accent">
+                <input type="checkbox" checked={on.has(i.id)} onChange={() => { const n = new Set(on); n.has(i.id) ? n.delete(i.id) : n.add(i.id); setStolen([...n]); }} className="size-4 shrink-0 accent-(--signal-ink)" />{i.t}
+              </label>
+            ))}
+          </fieldset>
+        ))}
+      </div>
+      <div className="border-t bg-fd-background p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <p aria-live="polite" className="font-semibold">{cuts.length ? `Your cut list: ${cuts.length} moves` : 'Tick what was stolen, or what you suspect'}</p>
+          {cuts.length > 0 && <button type="button" onClick={() => void copyText(text()).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1500)))} className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border bg-fd-card px-3 text-sm font-medium hover:bg-fd-accent">{copied ? <Check aria-hidden className="size-4" /> : <Clipboard aria-hidden className="size-4" />}{copied ? 'Copied' : 'Copy as checklist'}</button>}
+        </div>
+        <ol className="space-y-5">
+          {([1, 2, 3, 4, 5, 6, 7] as Move[]).filter((m) => cuts.some((x) => x.m === m)).map((m) => (
+            <li key={m} className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[9.5rem_1fr]">
+              <p className="flex items-baseline gap-2 pt-2 text-sm font-semibold"><span className="num font-mono text-signal-ink">{m}</span>{MOVES[m]}</p>
+              <ul className="divide-y rounded-xl border bg-fd-card">
+                {cuts.filter((x) => x.m === m).map((x) => (
+                  <li key={x.u}><a href={toHref(x.u)} className="group flex min-h-11 flex-wrap items-center justify-between gap-x-4 px-3.5 py-2 text-[0.9375rem] leading-snug hover:bg-fd-accent"><span className="font-medium group-hover:underline group-hover:underline-offset-4">{x.t}</span><span className="text-[0.8125rem] text-fd-muted-foreground">{x.time}</span></a></li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+        {hold > 0 && <p className="mt-5 rounded-xl border border-signal-ink/40 bg-signal/10 px-4 py-3 text-[0.9375rem] leading-relaxed"><strong className="font-semibold">Hold for {hold >= 1500 ? '25 hours' : '90 minutes'}</strong> after the last token was issued, before anything gets its rights back. {hold >= 1500 ? 'A managed identity could be involved, and its tokens last about a day.' : ''}</p>}
+        {on.has('admin') && <p className="mt-3 flex flex-wrap items-center gap-x-2 text-[0.9375rem]">If the attacker is active right now, use <a href={toHref(pathOf('k10'))} className="font-medium text-signal-ink underline underline-offset-4">full lockdown</a> instead.</p>}
+      </div>
+    </div>
+  );
+}
+
+// ---------- hold time ----------
+const TOKENS = [
+  { t: 'Managed identity token', min: 25 * 60, why: 'Azure caches these for about 24 hours. The extra hour covers a token handed out just before your cut.' },
+  { t: 'App-only token', min: 90, why: 'Microsoft advises assuming access until 90 minutes after the last token was issued.' },
+  { t: 'User access token', min: 90, why: 'Most services accept a token until it expires, 60 to 90 minutes after issue.' },
+  { t: 'Guest, or an app with continuous access evaluation you can’t confirm', min: 28 * 60, why: 'Tokens in these sessions can last up to 28 hours if no revocation event reaches the service.' },
+  { t: 'User delegation SAS', min: 7 * 24 * 60, why: 'It can be valid for up to seven days. Revoke the delegation keys instead of waiting.' },
+];
+export function HoldCalc() {
+  const ready = useHydrated(), cut = useParamInput().CUT_TIME;
+  const [k, setK] = useState(0), [at, setAt] = useState('');
+  useEffect(() => {
+    const d = new Date(), z = (n: number) => String(n).padStart(2, '0');
+    setAt(`${d.getUTCFullYear()}-${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())}T${z(d.getUTCHours())}:${z(d.getUTCMinutes())}`);
+  }, []);
+  const end = at ? new Date(Date.parse(at + 'Z') + TOKENS[k].min * 6e4) : null, valid = end && !isNaN(+end);
+  return (
+    <div className="not-prose my-7 grid gap-5 rounded-2xl border bg-fd-card p-4 sm:grid-cols-2 sm:p-5">
+      <div className="space-y-4">
+        <label className="block text-sm font-medium">What was stolen
+          <select value={k} onChange={(e) => setK(+e.target.value)} className="mt-1.5 h-11 w-full rounded-lg border bg-fd-background px-3 text-base sm:text-[0.9375rem]">{TOKENS.map((t, i) => <option key={t.t} value={i}>{t.t}</option>)}</select>
+        </label>
+        <label className="block text-sm font-medium">Last token issued, or the time of your cut (UTC)
+          <input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} className="mt-1.5 h-11 w-full rounded-lg border bg-fd-background px-3 text-base [color-scheme:light] sm:text-[0.9375rem] dark:[color-scheme:dark]" />
+        </label>
+      </div>
+      <div className="flex flex-col justify-between gap-3 rounded-xl border bg-fd-background p-4">
+        <div aria-live="polite">
+          <p className="text-sm text-fd-muted-foreground">Don’t give rights back before</p>
+          <p className="num mt-1 font-mono text-xl font-semibold text-signal-ink">{ready && valid ? end.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : ' '}</p>
+          {ready && valid && <p className="num mt-0.5 text-sm text-fd-muted-foreground">{end.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} your time</p>}
+          <p className="mt-3 text-sm leading-relaxed text-fd-muted-foreground">{TOKENS[k].why}</p>
+        </div>
+        <button type="button" disabled={!at} onClick={() => setParam('CUT_TIME', at.replace('T', ' ') + ':00')} className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium hover:bg-fd-accent">{cut && at && cut === at.replace('T', ' ') + ':00' ? <><Check aria-hidden className="size-4" />Used in every query</> : <>Use this time in the queries<ArrowRight aria-hidden className="size-4" /></>}</button>
+      </div>
+    </div>
+  );
+}
+
+// ---------- sources ----------
+export function RefList() {
+  const [refs, setRefs] = useState<(Ref & { pages: { u: string; t: string }[] })[]>([]);
+  const [q, setQ] = useState('');
+  useEffect(() => void import('../gen/refs.json').then((m) => setRefs(m.default as never)), []);
+  const list = refs.filter((r) => !q || matches(q, r.t, r.o, r.g)), groups = [...new Set(list.map((r) => r.g))];
+  return (
+    <div className="not-prose my-6">
+      <Filter value={q} onChange={setQ} label="Filter sources" />
+      <p aria-live="polite" className="num mt-3 text-sm text-fd-muted-foreground">{list.length} sources</p>
+      {groups.map((g) => (
+        <section key={g} className="mt-6">
+          <h2 className="mb-2 text-lg font-semibold">{g}</h2>
+          <ul className="divide-y rounded-xl border bg-fd-card">
+            {list.filter((r) => r.g === g).map((r) => (
+              <li key={r.k} className="px-4 py-3 text-[0.9375rem] leading-snug">
+                <a href={r.u} target="_blank" rel="noreferrer noopener" className="font-medium underline decoration-fd-border underline-offset-4 hover:decoration-current">{r.t}</a>
+                <p className="mt-1 text-sm text-fd-muted-foreground">{r.o}. Used on: {r.pages.map((p, i): ReactNode => <span key={p.u}>{i ? ', ' : ''}<a href={toHref(p.u)} className="underline-offset-4 hover:underline">{p.t.replace(/^(\d+|K\d+)\. /, '')}</a></span>)}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+/** attack.mitre.org link for a technique id, e.g. T1078.004 -> /techniques/T1078/004 */
+const attackUrl = (t: string) => 'https://attack.mitre.org/techniques/' + t.trim().replace('.', '/');
+export function Products({ d }: { d: ProductData }) {
+  return (
+    <div className="not-prose my-7 space-y-8">
+      {d.groups.map((g) => (
+        <section key={g.name}>
+          <h3 className="mb-2.5 font-semibold">{g.name}</h3>
+          <Accordions multiple>
+            {g.items.map((it) => (
+              <Accordion key={it.prod} value={it.prod} title={<span className="flex items-center gap-3"><Icon name={it.icon} className="size-4.5 shrink-0 text-attack" />{it.prod}</span>}>
+                <Html as="p" h={it.want} className="md -mt-1 mb-4 text-[0.9375rem] leading-relaxed" />
+                <ol className="space-y-3.5">
+                  {it.paths.map((p, i) => (
+                    <li key={i} className="rounded-xl border bg-fd-card p-3.5 sm:p-4">
+                      <Html as="p" h={p.t} className="md font-medium [&_code]:[overflow-wrap:anywhere]" />
+                      <Html as="p" h={p.how} className="md mt-1.5 text-[0.9375rem] leading-relaxed text-fd-muted-foreground [&_code]:[overflow-wrap:anywhere]" />
+                      <p className="mt-2.5 flex items-start gap-2 text-[0.9375rem] leading-relaxed">
+                        <Eye aria-hidden className="mt-1 size-4 shrink-0 text-signal-ink" />
+                        <span className="min-w-0"><span className="font-medium">What you’d see: </span><Html as="span" h={p.see} className="md text-fd-muted-foreground [&_code]:[overflow-wrap:anywhere]" /></span>
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                        {p.scenario && <a href={toHref(p.scenario.u)} className="inline-flex items-center gap-1.5 font-medium text-signal-ink underline underline-offset-4"><Swords aria-hidden className="size-3.5" />{p.scenario.t}</a>}
+                        {p.hunts.map((h) => <a key={h.u} href={toHref(h.u)} className="inline-flex items-center gap-1.5 font-medium text-signal-ink underline underline-offset-4"><Crosshair aria-hidden className="size-3.5" />{h.t}</a>)}
+                        {p.mitre.map((t) => <a key={t} href={attackUrl(t)} target="_blank" rel="noreferrer noopener" className="font-mono text-xs text-fd-muted-foreground underline decoration-dotted underline-offset-4" title="MITRE ATT&CK technique">{t}</a>)}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem]">
+                  <ShieldBan aria-hidden className="size-4 shrink-0 text-signal-ink" /><span className="font-medium">Contain it:</span>
+                  <a href={toHref(it.contain.u)} className="font-medium text-signal-ink underline underline-offset-4">{it.contain.t}</a>
+                </p>
+              </Accordion>
+            ))}
+          </Accordions>
+        </section>
+      ))}
+    </div>
+  );
+}
+export { pageById };

@@ -1,0 +1,47 @@
+{
+  "name": "huntagents",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hunt, contain and prove it, when an AI agent is loose in your Azure and Entra ID tenant.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build:console": "node scripts/console.mjs",
+    "build:docs": "node scripts/docs.mjs",
+    "build:ai": "node scripts/console.mjs ai",
+    "build": "npm run build:docs && npm run build:console && npm run build:ai",
+    "release": "npm run build && node scripts/release.mjs",
+    "test": "tsc --noEmit -p . && node tests/core.mjs && node tests/ai.mjs && node tests/dart.mjs && node tests/lists.mjs"
+  },
+  "dependencies": {
+    "@azure/msal-browser": "^5.32.0",
+    "@base-ui/react": "1.10.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "fumadocs-core": "17.0.5",
+    "fumadocs-ui": "17.0.5",
+    "lucide-react": "^1.96.0",
+    "next-themes": "0.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "markdown-it": "^14.1.0",
+    "shiki": "^4.8.2",
+    "tailwindcss": "^4.3.5",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "yaml": "^2.6.0"
+  }
+}

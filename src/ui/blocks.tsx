@@ -1,0 +1,221 @@
+import { useMemo, useState, type ComponentProps, type ComponentType, type MouseEvent, type ReactNode } from 'react';
+import { CodeBlock, CodeBlockTab, CodeBlockTabs, CodeBlockTabsList, CodeBlockTabsTrigger, Pre } from 'fumadocs-ui/components/codeblock';
+import { Callout } from 'fumadocs-ui/components/callout';
+import { Tabs as BaseTabs, TabsContent, TabsList, TabsTrigger } from 'fumadocs-ui/components/tabs';
+import { Check, Clock, FileCode2, Link2, ShieldBan, SquareTerminal, TableProperties } from 'lucide-react';
+import type { Block, CodeData, Hunt, PageData, Tokens } from '../data';
+import { copyText } from '../copy';
+import { toHref } from '../router';
+import { openPanel, setTabChoice, toggleCheck, toggleLog, useChecks, useHydrated, useLog, useParamValues, useTabChoice } from '../state';
+import { RiskBadge } from './icons';
+import { HuntCard, HuntMeta } from './hunt';
+import { Scene } from './scene';
+import { Run } from './run';
+import { Board, Matrix } from './board';
+import { KvStrip, SpeedChart } from './charts';
+import { FromList } from './lists';
+import { HoldCalc, HuntIndex, KillTable, Planner, Products, RefList, ScenarioTable, Services, StartBox, Targets } from './tools';
+
+/** The component takes a value from outside, although its published type leaves that out. */
+const Tabs = BaseTabs as ComponentType<ComponentProps<typeof BaseTabs> & { value: string; onValueChange: (v: unknown) => void }>;
+
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** HTML written at build time from this project's own Markdown. */
+export function Html({ h, as: Tag = 'div', className }: { h: string; as?: 'div' | 'span' | 'p' | 'li' | 'td' | 'dd'; className?: string }) {
+  const values = useParamValues();
+  const html = useMemo(
+    () =>
+      h
+        .replace(/\u0001([A-Z_0-9]+)\u0002/g, (_, k) => escape(values[k] || `<${k}>`))
+        .replace(/ href="(\/[^"]*)"/g, (_, u) => ` href="${toHref(u)}"`),
+    [h, values],
+  );
+  return <Tag className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+export function CodeLines({ c }: { c: Tokens }) {
+  const values = useParamValues();
+  return (
+    <Pre>
+      <code>
+        {c.map((line, i) => {
+          const spans: ReactNode[] = [];
+          for (let j = 0; j < line.length; j += 2) {
+            const text = line[j + 1] as string;
+            const parts = text.split(/\u0001([A-Z_0-9]+)\u0002/);
+            spans.push(
+              <span key={j} className={`t${line[j]}`}>
+                {parts.length === 1 ? text : parts.map((p, n) => (n % 2 ? <span key={n} className="param" data-param={p} data-unset={values[p] ? undefined : ''}>{values[p] || `<${p}>`}</span> : p))}
+              </span>,
+            );
+          }
+          return [<span key={i} className="line">{spans}</span>, i < c.length - 1 ? '\n' : null];
+        })}
+      </code>
+    </Pre>
+  );
+}
+const onParam = (e: MouseEvent) => {
+  const k = (e.target as HTMLElement).closest<HTMLElement>('[data-param]')?.dataset.param;
+  if (k) openPanel('params', k);
+};
+const LANG_NAME: Record<string, string> = { kql: 'KQL', azurecli: 'Azure CLI', powershell: 'PowerShell', bash: 'Bash', json: 'JSON', yaml: 'YAML', sql: 'SQL', xml: 'XML', text: 'Text' };
+export function Code({ b }: { b: CodeData }) {
+  const I = b.l === 'kql' ? TableProperties : ['json', 'yaml', 'xml'].includes(b.l) ? FileCode2 : SquareTerminal;
+  return (
+    <CodeBlock
+      title={b.t || LANG_NAME[b.l] || b.l}
+      icon={<I aria-label={LANG_NAME[b.l]} className="size-3.5 shrink-0" />}
+      onClick={onParam}
+      Actions={({ className, children }) => (
+        <div className={`flex items-center gap-1.5 ${className ?? ''}`}>
+          <RiskBadge risk={b.r} compact />
+          {children}
+        </div>
+      )}
+    >
+      <CodeLines c={b.c} />
+    </CodeBlock>
+  );
+}
+
+export function HuntCode({ hunt }: { hunt: Hunt }) {
+  const chosen = useTabChoice().hunt === 'x' ? 'x' : 's';
+  const sides = { s: hunt.s, x: hunt.x };
+  return (
+    <CodeBlockTabs value={chosen} onValueChange={(v: unknown) => setTabChoice('hunt', String(v))} onClick={onParam}>
+      <CodeBlockTabsList>
+        <CodeBlockTabsTrigger value="s">Microsoft Sentinel</CodeBlockTabsTrigger>
+        <CodeBlockTabsTrigger value="x">Defender XDR</CodeBlockTabsTrigger>
+      </CodeBlockTabsList>
+      {(['s', 'x'] as const).map((k) => (
+        <CodeBlockTab key={k} value={k}>
+          {sides[k].c ? (
+            <CodeBlock viewportProps={{ className: 'max-h-[min(26rem,60dvh)]' }}>
+              <CodeLines c={sides[k].c} />
+            </CodeBlock>
+          ) : (
+            <Html h={sides[k].none ?? ''} className="px-4 py-4 text-sm text-fd-muted-foreground" />
+          )}
+        </CodeBlockTab>
+      ))}
+    </CodeBlockTabs>
+  );
+}
+
+const CALL: Record<string, { type: 'info' | 'idea' | 'warning' | 'error'; t: string }> = {
+  note: { type: 'info', t: 'Note' }, tip: { type: 'idea', t: 'Tip' }, important: { type: 'warning', t: 'Important' }, warning: { type: 'warning', t: 'Warning' }, caution: { type: 'error', t: 'Caution' },
+};
+
+function TabGroup({ items, page }: { items: { t: string; v: string; b: Block[] }[]; page: PageData }) {
+  const group = items.map((i) => i.v).join('+');
+  const chosen = useTabChoice()[group];
+  const value = items.some((i) => i.v === chosen) ? chosen : items[0].v;
+  return (
+    <Tabs value={value} onValueChange={(v: unknown) => setTabChoice(group, String(v))} className="my-5">
+      <TabsList>
+        {items.map((i) => (
+          <TabsTrigger key={i.v} value={i.v}>{i.t}</TabsTrigger>
+        ))}
+      </TabsList>
+      {items.map((i) => (
+        <TabsContent key={i.v} value={i.v}>
+          <Blocks blocks={i.b} page={page} />
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}
+
+function Step({ b, page }: { b: Extract<Block, { k: 'step' }>; page: PageData }) {
+  const id = `${page.id}/${b.id}`;
+  const entry = useLog().find((e) => e.id === id);
+  const toggle = () => toggleLog({ id, path: `${page.path}#${b.id}`, page: page.title, step: b.pt });
+  return (
+    <section aria-label={`Step ${b.n}: ${b.pt}`} className="step group/step relative not-first:mt-10 sm:ps-13">
+      <div aria-hidden className="absolute start-4 top-9 -bottom-10 w-px bg-fd-border group-last/step:bottom-0 max-sm:hidden" />
+      <div className="mb-3 flex items-start gap-3">
+        <button
+          type="button" onClick={toggle} aria-pressed={!!entry}
+          aria-label={entry ? `Step ${b.n} done. Remove it from the log` : `Mark step ${b.n} done and log the time`}
+          title={entry ? `Done ${entry.t.slice(0, 19).replace('T', ' ')} UTC` : 'Mark done and log the time'}
+          className={`num z-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-sm font-semibold transition-colors sm:absolute sm:start-0 ${entry ? 'bg-signal text-on-signal' : 'bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-muted hover:ring-2 hover:ring-fd-ring'}`}
+        >
+          {entry ? <Check className="size-4" /> : b.n}
+        </button>
+        <div className="min-w-0 flex-1">
+          <h3 id={b.id} className="m-0! text-lg leading-8 font-semibold text-balance">
+            <a href={`#${b.id}`} data-card=""><Html as="span" h={b.t} /></a>
+          </h3>
+          <div className="not-prose mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fd-muted-foreground">
+            <span className="inline-flex items-center gap-1.5"><Clock aria-hidden className="size-3.5" />{b.time}</span>
+            <span className="inline-flex items-start gap-1.5"><ShieldBan aria-hidden className="mt-[3px] size-3.5 shrink-0" /><span><span className="sr-only">Stops: </span><Html as="span" h={b.stops} /></span></span>
+            <RiskBadge risk={b.risk} />
+          </div>
+        </div>
+      </div>
+      <Blocks blocks={b.b} page={page} />
+    </section>
+  );
+}
+
+function Tasks({ items }: { items: { id: string; h: string }[] }) {
+  const checks = useChecks();
+  return (
+    <ul className="not-prose my-5 flex flex-col gap-0.5 rounded-xl border bg-fd-card p-2">
+      {items.map((t) => (
+        <li key={t.id}>
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg px-2.5 py-2 text-[0.9375rem] leading-relaxed hover:bg-fd-accent">
+            <input type="checkbox" checked={!!checks[t.id]} onChange={() => toggleCheck(t.id)} className="mt-1 size-4 shrink-0 accent-(--signal-ink)" />
+            <Html as="span" h={t.h} className={`md ${checks[t.id] ? 'text-fd-muted-foreground line-through decoration-1' : ''}`} />
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Heading({ d, id, h, path }: { d: number; id: string; h: string; path: string }) {
+  const [done, setDone] = useState(false);
+  const As = d === 2 ? 'h2' : 'h3';
+  const copy = () => void copyText(new URL(toHref(`${path}#${id}`), location.href).href).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)));
+  return (
+    <As id={id} className="group/heading flex items-center gap-1.5">
+      <a href={`#${id}`} data-card=""><Html as="span" h={h} /></a>
+      <button type="button" onClick={copy} aria-label={done ? 'Copied' : 'Copy a link to this section'} className="no-print grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-fd-muted-foreground opacity-0 transition-opacity group-hover/heading:opacity-100 hover:bg-fd-accent focus-visible:opacity-100">{done ? <Check className="size-4" /> : <Link2 className="size-4" />}</button>
+    </As>
+  );
+}
+
+const COMPONENTS: Record<string, ComponentType> = {
+  startbox: StartBox, speedchart: SpeedChart, scenariotable: ScenarioTable, killtable: KillTable, planner: Planner, holdcalc: HoldCalc, kvstrip: KvStrip, board: Board, matrix: Matrix, huntindex: HuntIndex, reflist: RefList, fromlist: FromList,
+};
+
+export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {
+  return blocks.map((b, i) => {
+    switch (b.k) {
+      case 'h': return <Html key={i} h={b.h} className="md my-5" />;
+      case 'H': return <Heading key={i} d={b.d} id={b.id} h={b.h} path={page.path} />;
+      case 'code': return <Code key={i} b={b} />;
+      case 'call': {
+        const c = CALL[b.t] ?? CALL.note;
+        return <Callout key={i} type={c.type} title={c.t}><Blocks blocks={b.b} page={page} /></Callout>;
+      }
+      case 'tabs': return <TabGroup key={i} items={b.i} page={page} />;
+      case 'step': return <Step key={i} b={b} page={page} />;
+      case 'hunt': return <HuntCard key={i} hunt={page.hunts[b.id]} solo={b.solo} />;
+      case 'huntmeta': return <HuntMeta key={i} pages={b.pages} related={b.related} />;
+      case 'tasks': return <Tasks key={i} items={b.i} />;
+      case 'scene': return <Scene key={i} d={b.d} />;
+      case 'run': return <Run key={i} d={b.d} />;
+      case 'targets': return <Targets key={i} d={b.d} />;
+      case 'services': return <Services key={i} d={b.d} />;
+      case 'products': return <Products key={i} d={b.d} />;
+      case 'comp': {
+        const C = COMPONENTS[b.n];
+        return C ? <C key={i} /> : null;
+      }
+    }
+  });
+}
+export { useHydrated };

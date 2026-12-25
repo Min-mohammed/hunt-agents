@@ -1,0 +1,221 @@
+### s-run-endpoint | What Run Command and script extensions did on the machine | Sentinel (DeviceProcessEvents, SecurityEvent, Syslog) | Execution > PowerShell (T1059.001)
+let handler_markers = dynamic(["RunCommandWindows", "RunCommandHandlerWindows", "RunCommandLinux", "run-command", "CustomScriptExtension", "CustomScriptHandler", "custom-script"]);
+union isfuzzy=true
+    (DeviceProcessEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where ProcessCommandLine has_any (handler_markers) or InitiatingProcessCommandLine has_any (handler_markers) or InitiatingProcessFolderPath has_any (handler_markers)
+    | project TimeGenerated, Source = "Defender for Endpoint", Host = DeviceName, Account = AccountName, Command = ProcessCommandLine, Parent = InitiatingProcessCommandLine),
+    (SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID == 4688
+    | where CommandLine has_any (handler_markers) or ParentProcessName has_any (handler_markers)
+    | project TimeGenerated, Source = "Windows event 4688", Host = Computer, Account = SubjectUserName, Command = CommandLine, Parent = ParentProcessName),
+    (Syslog
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where SyslogMessage has_any (handler_markers)
+    | project TimeGenerated, Source = "Linux syslog", Host = Computer, Account = "", Command = SyslogMessage, Parent = ProcessName)
+| sort by TimeGenerated desc
+| take 100
+
+### s-imds-host | Commands that ask the metadata service for a managed identity token | Sentinel (DeviceProcessEvents, SecurityEvent, Syslog) | Credential Access > Cloud Instance Metadata API (T1552.005)
+let markers = dynamic(["169.254.169.254", "metadata/identity", "IDENTITY_ENDPOINT", "IDENTITY_HEADER", "MSI_ENDPOINT"]);
+union isfuzzy=true
+    (DeviceProcessEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where ProcessCommandLine has_any (markers)
+    | project TimeGenerated, Source = "Defender for Endpoint", Host = DeviceName, Account = AccountName, Command = ProcessCommandLine, Parent = InitiatingProcessFileName),
+    (SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID == 4688
+    | where CommandLine has_any (markers)
+    | project TimeGenerated, Source = "Windows event 4688", Host = Computer, Account = SubjectUserName, Command = CommandLine, Parent = ParentProcessName),
+    (Syslog
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where SyslogMessage has_any (markers)
+    | project TimeGenerated, Source = "Linux syslog", Host = Computer, Account = "", Command = SyslogMessage, Parent = ProcessName)
+| sort by TimeGenerated desc
+| take 100
+
+### s-graph-suspects | Microsoft Graph calls by suspect apps or from attacker addresses | Sentinel (MicrosoftGraphActivityLogs) | Discovery > Cloud Account Discovery (T1087.004)
+let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}"]);
+let attacker_ips = dynamic(["{{ATTACKER_IP}}"]);
+MicrosoftGraphActivityLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where ServicePrincipalId in~ (suspects) or AppId =~ "{{APP_ID}}" or IPAddress in (attacker_ips)
+| extend Path = tostring(split(RequestUri, "?")[0])
+| summarize Requests = count(), Denied = countif(ResponseStatusCode in (401, 403)), Methods = make_set(RequestMethod, 6), Paths = make_set(Path, 100),
+            SourceIPs = make_set(IPAddress, 30), Agents = make_set(UserAgent, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by AppId, ServicePrincipalId, UserId
+| sort by Requests desc
+
+### s-webshell-exec | A web server or database starting shells and system tools | Sentinel (DeviceProcessEvents, SecurityEvent, Syslog) | Execution > Command and Scripting Interpreter (T1059)
+let service_processes = dynamic(["w3wp.exe", "httpd.exe", "nginx.exe", "php-cgi.exe", "java.exe", "tomcat9.exe", "node.exe", "sqlservr.exe", "mysqld.exe",
+    "httpd", "apache2", "nginx", "php-fpm", "java", "node", "mysqld", "mariadbd", "postgres"]);
+let tools = dynamic(["cmd.exe", "powershell.exe", "pwsh.exe", "curl.exe", "certutil.exe", "whoami.exe", "hostname.exe", "systeminfo.exe", "net.exe", "nltest.exe",
+    "sh", "bash", "dash", "curl", "wget", "nc", "whoami", "python3"]);
+union isfuzzy=true
+    (DeviceProcessEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where InitiatingProcessFileName in~ (service_processes) and FileName in~ (tools)
+    | project TimeGenerated, Host = DeviceName, Service = InitiatingProcessFileName, Account = AccountName, Command = ProcessCommandLine),
+    (SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID == 4688
+    | extend Service = tostring(split(ParentProcessName, @"\")[-1]), Child = tostring(split(NewProcessName, @"\")[-1])
+    | where Service in~ (service_processes) and Child in~ (tools)
+    | project TimeGenerated, Host = Computer, Service, Account = SubjectUserName, Command = CommandLine)
+| summarize Commands = count(), Distinct = dcount(Command), Samples = make_set(Command, 25), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Host, Service, Account, bin(TimeGenerated, 10m)
+| where Distinct >= 3
+| sort by Distinct desc
+
+### s-webshell-write | Script files written into a web folder by the web server or a database | Sentinel (DeviceFileEvents, Event) | Persistence > Server Software Component: Web Shell (T1505.003)
+let web_folders = dynamic(["\\inetpub\\", "\\webapps\\", "\\htdocs\\", "\\wwwroot\\", "/var/www/", "/webapps/", "/usr/share/nginx/"]);
+let service_processes = dynamic(["w3wp.exe", "httpd", "httpd.exe", "apache2", "nginx", "nginx.exe", "php-fpm", "php-cgi.exe", "java", "java.exe", "tomcat9.exe",
+    "node", "node.exe", "mysqld", "mysqld.exe", "mariadbd", "postgres", "sqlservr.exe"]);
+union isfuzzy=true
+    (DeviceFileEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+    | project TimeGenerated, Host = DeviceName, Writer = InitiatingProcessFileName, File = FolderPath, Account = InitiatingProcessAccountName, SHA256),
+    (Event
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where Source == "Microsoft-Windows-Sysmon" and EventID == 11
+    | extend File = extract(@'Name="TargetFilename">([^<]+)<', 1, EventData), Image = extract(@'Name="Image">([^<]+)<', 1, EventData)
+    | project TimeGenerated, Host = Computer, Writer = tostring(split(Image, @"\")[-1]), File, Account = UserName, SHA256 = "")
+| where File has_any (web_folders) and Writer in~ (service_processes)
+| where File matches regex @"(?i)\.(php[0-9]?|phtml|phar|inc|jspx?|aspx?|ashx|asmx|cshtml)\.?$"
+| extend WrittenByDatabase = Writer has_any ("mysqld", "mariadbd", "postgres", "sqlservr")
+| sort by WrittenByDatabase desc, TimeGenerated asc
+| take 100
+
+### s-webshell-numbered | Numbered scripts created and deleted within minutes | Sentinel (DeviceFileEvents) | Defense Evasion > Indicator Removal: File Deletion (T1070.004)
+// Adapted from ThreatDefence agentic-attack-detections (MIT License)
+let max_lifetime = 10m;
+let scripts = DeviceFileEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where ActionType in ("FileCreated", "FileRenamed", "FileDeleted")
+    | where FolderPath has_any ("\\inetpub\\", "\\webapps\\", "\\htdocs\\", "\\wwwroot\\", "/var/www/", "/webapps/", "/usr/share/nginx/")
+    | where FileName matches regex @"(?i)\.(php[0-9]?|phtml|jspx?|aspx?|ashx|asmx)$";
+scripts
+| where ActionType in ("FileCreated", "FileRenamed")
+| project DeviceName, FolderPath, FileName, Created = TimeGenerated, Creator = InitiatingProcessFileName
+| join kind=inner (scripts | where ActionType == "FileDeleted" | project DeviceName, FolderPath, Deleted = TimeGenerated) on DeviceName, FolderPath
+| where Deleted between (Created .. (Created + max_lifetime))
+| extend Folder = substring(FolderPath, 0, strlen(FolderPath) - strlen(FileName)), NamePattern = replace_regex(tolower(FileName), @"\d+", "N")
+| where NamePattern contains_cs "N"
+| summarize Files = dcount(FileName), Names = make_set(FileName, 25), Creators = make_set(Creator, 5), FirstCreated = min(Created), LastDeleted = max(Deleted)
+    by DeviceName, Folder, NamePattern
+| where Files >= 3
+| sort by Files desc
+
+### s-db-shell | Database statements that write files into a web folder | Sentinel (AzureDiagnostics, Syslog) | Persistence > Server Software Component: Web Shell (T1505.003)
+let markers = dynamic(["general_log_file", "slow_query_log_file", "INTO OUTFILE", "INTO DUMPFILE", "xp_cmdshell", "COPY FROM PROGRAM", "COPY TO PROGRAM"]);
+union isfuzzy=true
+    (AzureDiagnostics
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | extend Statement = coalesce(column_ifexists("sql_text_s", ""), column_ifexists("statement_s", ""), column_ifexists("Message", ""))
+    | where Statement has_any (markers)
+    | project TimeGenerated, Source = Category, Server = _ResourceId, Account = column_ifexists("user_s", ""), ClientIp = column_ifexists("ip_s", ""), Statement),
+    (Syslog
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where ProcessName has_any ("mysqld", "mariadb", "postgres") and SyslogMessage has_any (markers)
+    | project TimeGenerated, Source = "Linux syslog", Server = Computer, Account = "", ClientIp = "", Statement = SyslogMessage)
+| sort by TimeGenerated asc
+| take 100
+
+### s-footholds | New tasks, services and accounts on servers | Sentinel (SecurityEvent, Event) | Persistence > Scheduled Task (T1053.005)
+union isfuzzy=true
+    (SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where EventID in (4697, 4698, 4702, 4720, 4732)
+    | extend What = case(EventID == 4697, "Service installed", EventID == 4698, "Scheduled task created", EventID == 4702, "Scheduled task updated",
+        EventID == 4720, "User account created", "Member added to a local group")
+    | project TimeGenerated, Host = Computer, What, Actor = SubjectUserName, Detail = tostring(EventData)),
+    (Event
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where Source == "Service Control Manager" and EventID == 7045
+    | project TimeGenerated, Host = Computer, What = "Service installed", Actor = UserName, Detail = RenderedDescription)
+| sort by TimeGenerated desc
+| take 100
+
+### s-tunnels | Servers talking to callback and tunnel services | Sentinel (CommonSecurityLog, AZFWApplicationRule, DnsEvents) | Command and Control > Protocol Tunneling (T1572)
+let callbacks = dynamic(["webhook.site", "oast.", "interact.sh", "requestbin", "pipedream.net", "ngrok", "trycloudflare.com", "transfer.sh", "softether.net"]);
+union isfuzzy=true
+    (CommonSecurityLog
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where RequestURL has_any (callbacks) or DestinationHostName has_any (callbacks)
+    | project TimeGenerated, Source = strcat(DeviceVendor, " ", DeviceProduct), Host = SourceIP, Destination = coalesce(RequestURL, DestinationHostName), Action = DeviceAction),
+    (AZFWApplicationRule
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where Fqdn has_any (callbacks)
+    | project TimeGenerated, Source = "Azure Firewall", Host = SourceIp, Destination = Fqdn, Action),
+    (DnsEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where Name has_any (callbacks)
+    | project TimeGenerated, Source = "DNS", Host = ClientIP, Destination = Name, Action = "Lookup")
+| summarize Requests = count(), Destinations = make_set(Destination, 50), Actions = make_set(Action, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Host, Source
+| sort by Requests desc
+
+### s-retry | A failed call that is corrected and repeated within minutes | Sentinel (AzureActivity) | Discovery > Cloud Infrastructure Discovery (T1580)
+// Adapted from agent-driven-intrusion-hunting, T5-04 (MIT License)
+let retry_window_seconds = 180;
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where ActivityStatusValue in~ ("Success", "Succeeded", "Failure", "Failed")
+| project TimeGenerated, Caller, CallerIpAddress, Operation = OperationNameValue, Status = ActivityStatusValue, ResourceId = tolower(_ResourceId)
+| sort by Caller asc, Operation asc, ResourceId asc, TimeGenerated asc
+| extend SameKey = prev(Caller) == Caller and prev(Operation) == Operation and prev(ResourceId) == ResourceId, PreviousStatus = prev(Status), PreviousTime = prev(TimeGenerated)
+| where SameKey and Status startswith "Succ" and PreviousStatus startswith "Fail"
+| extend GapSeconds = datetime_diff("second", TimeGenerated, PreviousTime)
+| where GapSeconds between (0 .. retry_window_seconds)
+| summarize CorrectedRetries = count(), MedianGapSeconds = percentile(GapSeconds, 50), Operations = make_set(Operation, 20), Resources = dcount(ResourceId),
+            FirstSeen = min(PreviousTime), LastSeen = max(TimeGenerated)
+    by Caller, CallerIpAddress
+| where CorrectedRetries >= 2
+| sort by CorrectedRetries desc
+
+### s-containment-log | Containment actions that the logs actually recorded | Sentinel (AuditLogs, AzureActivity) | Containment evidence
+// Adapted from agent-driven-intrusion-hunting, T7-02 (MIT License)
+union isfuzzy=true
+    (AuditLogs
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and Result =~ "success"
+    | where OperationName has_any ("Remove service principal credentials", "Certificates and secrets management", "Disable account", "Reset password", "Remove member from role",
+        "Remove eligible member from role", "Remove app role assignment", "Remove delegated permission grant", "Remove owner from", "StsRefreshTokenValidFrom")
+        or (OperationName has "Update service principal" and tostring(TargetResources) has "AccountEnabled")
+    | project TimeGenerated, Plane = "Entra ID", Action = OperationName, PerformedBy = tostring(coalesce(InitiatedBy.user.userPrincipalName, InitiatedBy.app.displayName)),
+              Target = tostring(coalesce(TargetResources[0].userPrincipalName, TargetResources[0].displayName))),
+    (AzureActivity
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and ActivityStatusValue in~ ("Success", "Succeeded")
+    | where OperationNameValue has_any ("regenerateKey", "roleAssignments/delete", "accessPolicies/write", "newpassword/action", "rotateClusterCertificates/action",
+        "revokeUserDelegationKeys/action", "basicPublishingCredentialsPolicies/write", "virtualMachines/deallocate/action", "locks/write", "policyAssignments/write")
+    | project TimeGenerated, Plane = "Azure", Action = OperationNameValue, PerformedBy = Caller, Target = _ResourceId)
+| sort by TimeGenerated asc
+| take 500
+
+### x-containment-log | Containment actions that the logs actually recorded | Defender XDR (CloudAppEvents, CloudAuditEvents) | Containment evidence
+union isfuzzy=true
+    (CloudAppEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where ActionType has_any ("Remove service principal credentials", "Certificates and secrets management", "Disable account", "Reset user password", "Remove member from role",
+        "Remove app role assignment", "Remove delegated permission grant", "Remove owner from", "StsRefreshTokenValidFrom")
+        or (ActionType has "Update service principal" and tostring(RawEventData) has "AccountEnabled")
+    | project Timestamp, Plane = "Entra ID", Action = ActionType, PerformedBy = coalesce(AccountDisplayName, AccountId), Target = ObjectName),
+    (CloudAuditEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+    | where OperationName has_any ("regenerateKey", "roleAssignments/delete", "accessPolicies/write", "newpassword", "rotateClusterCertificates", "revokeUserDelegationKeys",
+        "basicPublishingCredentialsPolicies/write", "virtualMachines/deallocate", "locks/write", "policyAssignments/write")
+    | project Timestamp, Plane = "Azure", Action = OperationName, PerformedBy = "See the raw event", Target = ResourceId)
+| sort by Timestamp asc
+| take 500
+
+### s-certs | Certificates requested in someone else's name | Sentinel (SecurityEvent) | Credential Access > Steal or Forge Authentication Certificates (T1649)
+// Adapted from agent-driven-intrusion-hunting, T3-18 (MIT License). Needs certificate authority events 4886, 4887 and 4888.
+SecurityEvent
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventID in (4886, 4887, 4888)
+| extend RequesterName = trim_end(@"\$", tostring(split(Requester, @"\")[-1]))
+| extend NamesSomeoneElse = isnotempty(RequesterName) and indexof(tolower(strcat(Subject, " ", Attributes)), tolower(RequesterName)) < 0
+| summarize Requests = countif(EventID == 4886), Issued = countif(EventID == 4887), Denied = countif(EventID == 4888), CrossSubject = countif(NamesSomeoneElse),
+            Subjects = make_set(Subject, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Computer, Requester
+| where CrossSubject > 0 or Denied >= 3 or Issued >= 10
+| sort by CrossSubject desc, Issued desc

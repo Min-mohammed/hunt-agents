@@ -1,0 +1,42 @@
+import { READ_SCOPES, WRITE_SCOPES } from './scopes';
+import type { Mode } from './types';
+
+/** The script a customer runs once, in Azure Cloud Shell. It creates the app that the console signs in with. There is no secret, because none is needed. */
+export function setupScript(mode: Mode, url: string): string {
+  const scopes = [...READ_SCOPES, ...(mode === 'contain' ? WRITE_SCOPES : [])];
+  return `# Hunt Agents Console: create your own app registration. Azure Cloud Shell (Bash), signed in as Cloud Application Administrator or higher
+# Safe to run again. To remove everything it made: az ad app delete --id <App ID>
+set -euo pipefail
+NAME="Hunt Agents Console${mode === 'hunt' ? ' (hunt only)' : ''}"
+URL="${url}"
+SCOPES="${scopes.join(' ')}"
+GRAPH=00000003-0000-0000-c000-000000000000 ARM=797f4846-ba00-4fd7-ba43-dac1f8f63013 LOGS=ca7f3f0b-7d91-482c-8e09-c5d840d0eac5
+
+# 1. The three Microsoft services it talks to. Some tenants don't have all of them registered yet
+for API in $GRAPH $ARM $LOGS; do az ad sp show --id $API -o none 2>/dev/null || az ad sp create --id $API -o none; done
+want() { az ad sp show --id "$1" -o json | jq --arg want "$2" '($want | split(" ")) as $w | {resourceAppId: .appId, resourceAccess: [.oauth2PermissionScopes[] | select(.value | IN($w[])) | {id, type: "Scope"}]}'; }
+{ want $GRAPH "$SCOPES"; want $ARM user_impersonation; want $LOGS Data.Read; } | jq -s . > hunt-agents-access.json
+FOUND=$(jq '[.[].resourceAccess[]] | length' hunt-agents-access.json)
+[ "$FOUND" = ${scopes.length + 2} ] || { echo "Only $FOUND of ${scopes.length + 2} permissions exist in this tenant. Nothing was created."; exit 1; }
+
+# 2. The app: this tenant only, a browser app without a secret
+APP=$(az ad app create --display-name "$NAME" --sign-in-audience AzureADMyOrg --required-resource-accesses @hunt-agents-access.json --query appId -o tsv)
+OBJ=$(az ad app show --id "$APP" --query id -o tsv)
+az rest --method PATCH --url "https://graph.microsoft.com/v1.0/applications/$OBJ" --headers Content-Type=application/json --body "{\\"spa\\":{\\"redirectUris\\":[\\"$URL\\"]}}"
+SP=$(az ad sp show --id "$APP" --query id -o tsv 2>/dev/null || az ad sp create --id "$APP" --query id -o tsv)
+
+# 3. Only people you assign can sign in to it. You are the first
+az rest --method PATCH --url "https://graph.microsoft.com/v1.0/servicePrincipals/$SP" --headers Content-Type=application/json --body '{"appRoleAssignmentRequired":true}'
+ME=$(az ad signed-in-user show --query id -o tsv)
+IN=$(az rest --url "https://graph.microsoft.com/v1.0/servicePrincipals/$SP/appRoleAssignedTo" --query "length(value[?principalId=='$ME'])" -o tsv)
+[ "$IN" != 0 ] || az rest --method POST --url "https://graph.microsoft.com/v1.0/servicePrincipals/$SP/appRoleAssignedTo" --headers Content-Type=application/json -o none \\
+  --body "{\\"principalId\\":\\"$ME\\",\\"resourceId\\":\\"$SP\\",\\"appRoleId\\":\\"00000000-0000-0000-0000-000000000000\\"}"
+
+# 4. Approve the permissions. The app never gets more than the person who is signed in to it has
+az ad app permission grant --id "$APP" --api $GRAPH --scope $SCOPES -o none
+az ad app permission grant --id "$APP" --api $ARM --scope user_impersonation -o none
+az ad app permission grant --id "$APP" --api $LOGS --scope Data.Read -o none
+
+echo; echo "Tenant ID:  $(az account show --query tenantId -o tsv)"; echo "App ID:     $APP"
+echo "Give a colleague access: Entra admin center, Enterprise apps, $NAME, Users and groups"`;
+}
