@@ -120,7 +120,8 @@ else {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bare-'));
     fs.writeFileSync(path.join(dir, 's.ps1'), b.text);
     let said = '';
-    try { said = execFileSync(pwsh, ['-NoProfile', '-Command', `Set-Location '${dir}'; . ./s.ps1 *>&1 | Out-String -Width 300`], { stdio: 'pipe', env }).toString(); } catch (e) { said = `${e.stdout}${e.stderr}`; }
+    // Some machines have Microsoft's modules, GitHub's among them. There a command exists and asks for a sign-in instead. So this window only gets the modules that come with PowerShell
+    try { said = execFileSync(pwsh, ['-NoProfile', '-Command', `$env:PSModulePath = Join-Path $PSHOME 'Modules'; Set-Location '${dir}'; . ./s.ps1 *>&1 | Out-String -Width 300`], { stdio: 'pipe', env }).toString(); } catch (e) { said = `${e.stdout}${e.stderr}`; }
     const left = fs.readdirSync(dir).filter((f) => f !== 's.ps1');
     fs.rmSync(dir, { recursive: true, force: true });
     // PowerShell 7 shows the failing line of the script in its error. Only what the script itself says counts
