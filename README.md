@@ -24,7 +24,7 @@ The live site is made from this repository. After every push, GitHub checks that
 
 ## Connect your tenant
 
-1. **Open the file through an address.** Microsoft has to send you back to one after sign-in. Copy the file into an empty folder as `index.html`, run `python3 -m http.server 8400 --bind 127.0.0.1` there, and open `http://localhost:8400/`. On Windows, the Connect page has a few lines of PowerShell that do the same with nothing to install. For a team or a phone, [put it on the web](#put-it-on-the-web).
+1. **Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/), or a copy of your own.** A copy needs an address too, because Microsoft has to send you back to one after sign-in. Copy the file into an empty folder as `index.html`, run `python3 -m http.server 8400 --bind 127.0.0.1` there, and open `http://localhost:8400/`. On Windows, the Connect page has a few lines of PowerShell that do the same with nothing to install. For a team or a phone, [put it on the web](#put-it-on-the-web).
 2. **Register it in your tenant.** The Connect page gives you a script for Azure Cloud Shell. It creates an app registration of your own, without a secret, that only you can sign in to. Run it as Cloud Application Administrator or Global Administrator.
 3. **Sign in.** Paste the two IDs that the script prints. You sign in on Microsoft's page.
 
