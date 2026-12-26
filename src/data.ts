@@ -44,7 +44,7 @@ export interface PageData {
   words: string[];
   meta: Partial<Record<'tech' | 'stolen' | 'cut' | 'seen' | 'mitre' | 'blast' | 'time' | 'undo' | 'who' | 'survives', string>>;
 }
-export interface PageInfo { id: string; path: string; title: string; nav: string; desc: string; tab: string; group: string; env: Env[]; slot?: string; short?: string; stolen?: string; cut?: string; seen?: string; mitre?: string; blast?: string; time?: string; undo?: string; who?: string; survives?: string; steps: number; hunts: number }
+export interface PageInfo { id: string; path: string; title: string; nav: string; desc: string; tab: string; group: string; env: Env[]; slot?: string; short?: string; stolen?: string; cut?: string; seen?: string; mitre?: string; blast?: string; time?: string; undo?: string; who?: string; survives?: string; steps: number; hunts: number; waiting?: string[]; held?: boolean }
 export interface HuntInfo { id: string; path: string; t: string; cat: string; env: Env[]; m: string; s: boolean; x: boolean; look: string; tables: string; pages: string[] }
 export type Effect = 'stop' | 'part' | 'new' | 'no';
 /** Where a kill switch acts */
@@ -53,7 +53,7 @@ export type Area = 'cloud' | 'aws' | 'gcp' | 'onprem' | 'other';
 export type Env = 'azure' | 'aws' | 'gcp' | 'onprem' | 'other';
 /** t and s are the expert's names for what an attacker holds, p is the plain one */
 export interface MatrixRow { id: string; t: string; s: string; p: string; icon: string; v: Record<string, [Effect, string]> }
-export interface SiteData { name: string; url: string; tagline: string; description: string; library: string; repo: string; author: { name: string; role: string; link: string }; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
+export interface SiteData { name: string; url: string; title: string; tagline: string; description: string; library: string; repo: string; author: { name: string; role: string; link: string }; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
 
 export const site = siteJson as unknown as SiteData;
 /** The first choice: where to cut */

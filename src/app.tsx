@@ -5,8 +5,9 @@ import { Console, consoleTitle } from '#console';
 import { getPage, site } from './data';
 import { Docs, DocPage, NotFound } from './docs';
 import { Home } from './home';
-import { router, settleScroll, toHref, useLoc, usePathname } from './router';
+import { OFFLINE, router, settleScroll, toHref, useLoc, usePathname } from './router';
 import { consolePaths } from './paths';
+import { titleOf } from './seo';
 import { Panel } from './ui/panel';
 import { Search } from './ui/search';
 
@@ -18,7 +19,7 @@ function Route() {
   const loc = useLoc(), first = useRef(true);
   const work = consolePaths.includes(loc.path), page = getPage(loc.path), home = !work && loc.path === '/';
   useLayoutEffect(() => {
-    document.title = home ? `${site.name}: ${site.tagline}` : `${consoleTitle(loc.path) ?? page?.title ?? 'Not found'} | ${site.name}`;
+    document.title = !OFFLINE && page ? titleOf(page) : home ? `${site.name}: ${site.tagline}` : `${consoleTitle(loc.path) ?? page?.title ?? 'Not found'} | ${site.name}`;
     settleScroll(loc, first.current);
     first.current = false;
   }, [loc]);

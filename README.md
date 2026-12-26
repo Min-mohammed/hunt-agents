@@ -162,8 +162,8 @@ You need Node.js 22 or later.
 
 ```
 npm ci
-npm run build      # dist-docs, dist-console and dist-ai, each with one index.html
-npm test           # type check, the console's engine on the practice tenant, and the AI guide against made-up AIs, the DART coverage, the list scripts on a pretend tenant (set PWSH to run those), the AWS and Google Cloud scripts against the record of their tests, the tabs, and the menu
+npm run build      # dist-docs, dist-console and dist-ai, each with one index.html, and dist-web with a page for every address
+npm test           # type check, the console's engine on the practice tenant, and the AI guide against made-up AIs, the DART coverage, the list scripts on a pretend tenant (set PWSH to run those), the AWS and Google Cloud scripts against the record of their tests, the tabs, the menu, and what search engines read
 npm run release    # build, then put the three files and their checksums in built/
 npm run dev        # live reload at http://localhost:8400/
 ```
@@ -171,6 +171,7 @@ npm run dev        # live reload at http://localhost:8400/
 | Folder | Holds |
 | --- | --- |
 | `content/`, `data/` | The playbook's pages, queries and sources. `data/words.yaml` has the explained words, and `data/plain.yaml` the plain names on the kill switch boards |
+| `scripts/web.mjs`, `src/seo.ts` | Every page of the playbook at an address of its own, with its text in the HTML, for search engines and links. The site map, titles and descriptions come from here. Your own copy or domain needs its address under `url` in `site.config.json` |
 | `src/menu.ts` | The menu. A new page needs a place in it, and `npm test` says so if it has none |
 | `shell/` | The scripts for AWS and Google Cloud, one file each. How to test them is in [`tests/cloud/README.md`](tests/cloud/README.md) |
 | `src/console/` | The console. Start with `safety.ts`, `actions.ts` and `engine.ts` |

@@ -5,7 +5,7 @@ import { Tabs as BaseTabs, TabsContent, TabsList, TabsTrigger } from 'fumadocs-u
 import { Check, Clock, Download, FileCode2, Link2, ShieldBan, SquareTerminal, TableProperties } from 'lucide-react';
 import type { Block, CodeData, Hunt, PageData, Tokens } from '../data';
 import { copyText } from '../copy';
-import { toHref } from '../router';
+import { toHref, toShare } from '../router';
 import { openPanel, setTabChoice, toggleCheck, toggleLog, useChecks, useHydrated, useLog, useParamValues, useTabChoice } from '../state';
 import { RiskBadge } from './icons';
 import { HuntCard, HuntMeta } from './hunt';
@@ -188,7 +188,7 @@ function Tasks({ items }: { items: { id: string; h: string }[] }) {
 function Heading({ d, id, h, path }: { d: number; id: string; h: string; path: string }) {
   const [done, setDone] = useState(false);
   const As = d === 2 ? 'h2' : 'h3';
-  const copy = () => void copyText(new URL(toHref(`${path}#${id}`), location.href).href).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)));
+  const copy = () => void copyText(toShare(`${path}#${id}`)).then(() => (setDone(true), setTimeout(() => setDone(false), 1500)));
   return (
     <As id={id} className="group/heading flex items-center gap-1.5">
       <a href={`#${id}`} data-card=""><Html as="span" h={h} /></a>

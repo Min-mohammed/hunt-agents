@@ -529,7 +529,8 @@ for (const s of sources) {
     cur.toc.push({ title: 'References', url: '#references', depth: 2 });
     addId('references');
   }
-  pages.push({ ...fm, env, slot: fm.slot ?? SLOT[fm.id], tab: TAB[fm.group], desc, descText: plain(desc), blocks, toc: cur.toc, refs: cur.refs, ids: cur.ids, steps: cur.steps, sections: cur.sections, hunts: [...cur.hunts], body: s.body });
+  // a page that opens with "Not available yet" isn't offered to search engines until it is
+  pages.push({ ...fm, held: /^\s*> \[!\w+\]\n> \*\*Not available yet/.test(s.body), env, slot: fm.slot ?? SLOT[fm.id], tab: TAB[fm.group], desc, descText: plain(desc), blocks, toc: cur.toc, refs: cur.refs, ids: cur.ids, steps: cur.steps, sections: cur.sections, hunts: [...cur.hunts], body: s.body });
 }
 for (const e of ENVS) for (const slot of new Set(pages.map((p) => p.slot).filter(Boolean))) {
   const same = pages.filter((p) => p.slot === slot && p.env.length === 1 && p.env[0] === e);
@@ -569,7 +570,8 @@ for (const [from, id, anchor] of links) {
 }
 
 // ---------- Markdown copies ----------
-const absolute = (u) => `${site.url}/#${u}`;
+/** The page's own address on the live site. src/paths.ts has the same rule */
+const absolute = (u) => `${site.url}${u === '/' ? '' : u === '/playbook' ? '/azure' : u}/`;
 function huntMd(id, level) {
   const h = hunts[id], H = '#'.repeat(level);
   const side = (n, v) => (v.none ? `**${n}**: ${plain(v.none)}\n` : `**${n}** (${v.plat})\n\n\`\`\`kql\n${v.raw}\n\`\`\`\n`);
@@ -604,7 +606,7 @@ function pageMd(p) {
     .replace(/^## (.+)$/gm, (m, t) => `## ${HEAD[t] ?? t}`)
     .replace(/^```(\w+) .*$/gm, '```$1')
     .replace(/\{\{([A-Z_0-9]+)\}\}/g, '<$1>')
-    .replace(/\(#\/([\w-]+)(?:\/([\w-]+))?\)/g, (m, id, a) => `(${absolute(urlOf[id] || '/')}${a ? '@' + a : ''})`)
+    .replace(/\(#\/([\w-]+)(?:\/([\w-]+))?\)/g, (m, id, a) => `(${absolute(urlOf[id] || '/')}${a ? '#' + a : ''})`)
     .replace(/\(#(params|log)\)/g, `(${absolute(p.path)})`)
     .replace(/\s?\[\^([\w-]+)\]/g, (m, k) => {
       let i = used.indexOf(k);
@@ -658,7 +660,7 @@ const usedList = Object.keys(refs).filter((k) => usedRefs.has(k));
 write('site.json', {
   ...site,
   built: site.updated, // a fixed date, so that the same source always gives the same file
-  pages: pages.map((p) => ({ id: p.id, path: p.path, title: p.title, nav: p.nav, desc: p.descText, tab: p.tab, group: p.group, env: p.env, slot: p.slot, short: p.short, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives, steps: p.steps.length, hunts: p.hunts.length })),
+  pages: pages.map((p) => ({ id: p.id, path: p.path, title: p.title, nav: p.nav, desc: p.descText, tab: p.tab, group: p.group, env: p.env, slot: p.slot, short: p.short, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives, steps: p.steps.length, hunts: p.hunts.length, ...(p.waiting && { waiting: p.waiting }), ...(p.held && { held: true }) })),
   hunts: ORDER.flatMap((c) => Object.values(hunts).filter((h) => h.cat === c)).map((h) => ({ id: h.id, path: huntUrl(h.id), t: h.t, cat: h.cat, env: CAT_ENV[h.cat] ?? ['azure'], m: h.m, s: !h.s.none, x: !h.x.none, look: plain(h.look), tables: [h.s.plat, h.x.plat].filter(Boolean).map((x) => (x.match(/\((.*)\)/) || [])[1]).filter(Boolean).join(', '), pages: h.pages.map((id) => byId[id].id) })),
   boards: globals.boards,
   words: Object.fromEntries(words.map((w) => [w.id, { t: w.t, d: w.d }])),

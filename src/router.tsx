@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from 'react';
-import { isPage, loadPage } from './data';
-import { consolePaths, isSignInAnswer } from './paths';
+import { isPage, loadPage, site } from './data';
+import { addressOf, consolePaths, isSignInAnswer, pageAt } from './paths';
 
 declare const __OFFLINE__: boolean;
 export const OFFLINE = __OFFLINE__;
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-const known = (p: string) => p === '/' || isPage(p) || consolePaths.includes(p);
+// on the website, the home page is another document: the console
+const known = (p: string) => (OFFLINE && p === '/') || isPage(p) || consolePaths.includes(p);
 const norm = (p: string) => (p.replace(/index\.html$/, '').replace(/\/+$/, '') || '/');
 
 /** "/hunts/kv-bulk#x" becomes the address that goes in an href, for a website or for the offline file. */
@@ -13,8 +14,10 @@ export function toHref(url: string) {
   if (!url.startsWith('/')) return url;
   const [p, a] = url.split('#');
   if (OFFLINE) return '#' + p + (a ? '@' + a : '');
-  return BASE + (p === '/' ? '/' : p + '/') + (a ? '#' + a : '');
+  return BASE + addressOf(url);
 }
+/** The address to pass on to somebody. On the live site that's the page of its own, which opens faster and which search engines know. */
+export const toShare = (url: string) => (OFFLINE && location.origin !== new URL(site.url).origin ? new URL(toHref(url), location.href).href : site.url + addressOf(url));
 function fromHref(href: string): string | null {
   if (OFFLINE) {
     if (!href.startsWith('#/')) return null;
@@ -24,7 +27,7 @@ function fromHref(href: string): string | null {
   if (!href.startsWith('/') || href.startsWith('//')) return null;
   if (BASE && !href.startsWith(BASE + '/')) return null;
   const [p, a] = href.slice(BASE.length).split('#');
-  const path = norm(p);
+  const path = pageAt(norm(p));
   return known(path) ? path + (a ? '#' + a : '') : null;
 }
 
@@ -45,7 +48,7 @@ function parse(prev?: Loc, left?: boolean): Loc {
   }
   let p = location.pathname;
   if (BASE && p.startsWith(BASE)) p = p.slice(BASE.length);
-  return { path: norm(p), anchor: hash, n };
+  return { path: pageAt(norm(p)), anchor: hash, n };
 }
 let loc: Loc = typeof window === 'undefined' ? { path: '/', anchor: '', n: 0 } : { ...parse(), from: (history.state as { from?: From } | null)?.from };
 /** The page of the playbook that was open last. The console leads back to it. */
