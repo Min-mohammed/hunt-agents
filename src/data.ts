@@ -3,8 +3,8 @@ import { load } from '#pages';
 
 export type Risk = 'readonly' | 'reversible' | 'disruptive' | 'irreversible' | '';
 export type Tokens = (string | number)[][];
-/** f is the name of the script file that it came from, when it has one */
-export interface CodeData { k: 'code'; l: string; t: string; r: Risk; c: Tokens; f?: string }
+/** f is the name of the script file that it came from, when it has one. n says what in it is newer than its last run on Windows */
+export interface CodeData { k: 'code'; l: string; t: string; r: Risk; c: Tokens; f?: string; n?: string }
 export interface HuntSide { plat?: string; src?: string; c?: Tokens; none?: string }
 export interface Hunt { id: string; t: string; cat: string; m: string; s: HuntSide; x: HuntSide; lib: { id: string; u: string; t: string }[]; look: string; noise: string; next: string; pages: { u: string; t: string }[] }
 export interface SceneNode { x: number; y: number; icon: string; t: string; s?: string }

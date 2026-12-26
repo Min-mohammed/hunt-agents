@@ -11,16 +11,17 @@ const root = import.meta.dirname + '/..', LIST = root + '/tests/onprem-tested.js
 const PAGES = ['41-onprem', '42a-d1', '42b-d2', '42c-d3', '42d-d4', '42e-d5', '42f-d6', '42g-d7', '42h-d8', '42i-d9', '42j-d10', '42k-tier0', '82-onprem-tokens', '83-onprem-prepare', '88-onprem-prove', '44a-x1', '44c-x3', '44d-x4', '30-s21'];
 // these can't run on the Windows Server 2022 of the test domain
 const ELSEWHERE = { 'New-Snapshot': 'not run, needs VMware PowerCLI', 'Set-NetworkAdapter': 'not run, needs VMware PowerCLI', 'Set-LapsADPasswordExpirationTime': 'ran on Windows Server 2025, which has Windows LAPS', systemctl: 'ran on Ubuntu 26.04' };
-// corrected after the last run on Windows. These corrections only ran against stand-ins that answer as Windows had answered. Take a line out when the new text has run there
+// corrected after the last run on Windows. The new part only ran against stand-ins that answer as Windows had answered. The page says so beside the script, and so does
+// the README in the download, in these words: "One thing in this script is newer than its last run on Windows: ...". Take a line out when the new text has run there
 const LATER = {
-  'ad-limit-trusts.ps1': 'ran on Windows Server 2019, with a second forest. New: it refuses an action it doesn’t know',
-  'ad-tied-keys.ps1': 'an account that refuses the change no longer stops the others',
-  'ca-list-issued.ps1': 'a certificate that can’t be read no longer stops the list, and is named',
-  'ca-stop-signins.ps1': 'looks 30 times instead of 20, and doesn’t wait until gpupdate has ended',
-  'cloud-link-accounts.ps1': 'an account that refuses the change no longer stops the check of a controller',
-  'dc-own-password.ps1': 'one more line in the advice for after the restart',
-  'gpo-list-editors.ps1': 'a department that is hidden from you no longer stops the list, and is named',
-  'onprem-ready.ps1': 'asks for an enterprise administrator only where a script needs one',
+  'ad-limit-trusts.ps1': "it stops when $Action holds a word that it doesn't know",
+  'ad-tied-keys.ps1': 'when one account refuses the change, it goes on with the others',
+  'ca-list-issued.ps1': "it names a certificate that it can't read, and goes on with the rest",
+  'ca-stop-signins.ps1': "it looks at each controller for up to 30 seconds instead of 20, and doesn't wait until the policy update has ended",
+  'cloud-link-accounts.ps1': 'when a controller refuses to change one account, it still checks the others there',
+  'dc-own-password.ps1': 'the advice at the end has one more line',
+  'gpo-list-editors.ps1': 'it names a department that is hidden from you, and goes on with the rest',
+  'onprem-ready.ps1': 'it asks for an enterprise administrator only where a script needs one',
 };
 // these change nothing, whatever you set
 const LOOK = ['onprem-ready', 'ad-list-admins', 'ad-list-users', 'gpo-list-code', 'gpo-list-editors', 'dc-list-agents', 'ca-list-issued', 'iis-look', 'iis-check-updates', 'ad-save-state', 'ad-replay'];
@@ -87,7 +88,19 @@ ok(kits[0].some((f) => f.missing.includes('AD_ADMIN')) && !kits[1].some((f) => f
   const readme = names[0] === 'README.txt' ? fs.readFileSync(dir + '/README.txt', 'latin1') : '';
   ok(Object.keys(files).every((f) => readme.includes(f)) && !/[^\r\n\x20-\x7e]/.test(readme) && fs.readFileSync(dir + '/ad-list-admins.ps1', 'latin1') === files['ad-list-admins.ps1'].replace(/\n/g, '\r\n'), 'and says what each file is for, with line ends for Windows');
   if (process.env.KEEP) console.log(readme);
+  ok(Object.entries(LATER).every(([f, t]) => readme.split('\r\n').some((l) => l.trim().startsWith(f + ' ') && l.endsWith(' ' + t))) && readme.includes('Newer than the last run on Windows') === Object.keys(LATER).length > 0, 'and what is newer than the last run on Windows');
   fs.rmSync(dir, { recursive: true, force: true });
+}
+
+console.log('\nwhat is newer than the last run on Windows');
+{
+  const below = [], walk = (x, id) => { if (Array.isArray(x)) x.forEach((b, i) => { if (b?.k === 'code' && b.f) below.push([b.f, id, x[i + 1]?.k === 'call' ? JSON.stringify(x[i + 1]) : '']); walk(b, id); }); else if (x && typeof x === 'object') Object.values(x).forEach((v) => walk(v, id)); };
+  pages.forEach((p) => walk(p.blocks, p.id));
+  const said = (t) => t.includes('newer than its last run on Windows'), wrong = below.filter(([f, , t]) => said(t) !== f in LATER || (LATER[f] && !t.includes(LATER[f]))).map(([f, id]) => `${id}: ${f}`);
+  ok(!wrong.length && below.filter(([, , t]) => said(t)).length >= Object.keys(LATER).length, 'the page says it right below each of these scripts, and below no other', wrong);
+  const row = fs.readFileSync(root + '/content/54-limits.md', 'utf8').match(/Each page says so beside its script: ([^|]*?)\. /)?.[1] ?? '';
+  const there = [...row.matchAll(/\(#\/([\w-]+)\/[\w-]+\)/g)].map((m) => m[1]).sort(), here = below.filter(([f]) => f in LATER).map(([, id]) => id).sort();
+  ok(there.join() === here.join(), 'and the page about the tests links to every one', { there, here });
 }
 
 console.log('\nthe commands');

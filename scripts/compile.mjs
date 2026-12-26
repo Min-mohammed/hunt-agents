@@ -159,6 +159,9 @@ for (const [i, w] of words.entries()) {
 // ---------- pages: front matter first, so links can be resolved ----------
 const files = fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsWith('.md')).sort();
 const shown = new Set();
+// scripts with a small correction that hasn't run on Windows itself yet. The page says so beside each one
+const { later } = JSON.parse(read('tests/onprem-tested.json'));
+const newer = (name) => later[name] ? `\n\n> [!NOTE]\n> One thing in this script is newer than its last run on Windows: ${later[name]}. So far, that has only run against a simulation. [What was tested](#/limits)` : '';
 // who built the site: the role, and a name with a link to a profile as soon as site.config.json has them (name, link)
 const { name: who, link: profile, role } = site.author, maker = who ? `**${who}**${profile ? ` ([LinkedIn profile](${profile}))` : ''}, a ${role}` : `a ${role}`;
 const sources = files.map((f) => {
@@ -172,7 +175,7 @@ const sources = files.map((f) => {
     // set=WHAT:models shows the same script with another choice at the top
     const [, k, v] = head.match(/ set=(\w+):(\w+)/) || [];
     if (k) { const line = new RegExp(`^${k}=\\w+`, 'm'); if (!line.test(code)) warn('no such setting', name, k); code = code.replace(line, `${k}=${v}`); }
-    return `${head}\n${code}\n\`\`\``;
+    return `${head}\n${code}\n\`\`\`${newer(name)}`;
   });
   return { file: f, fm: yaml(m[1]), body };
 });
@@ -270,7 +273,7 @@ const RISKS = ['readonly', 'reversible', 'disruptive', 'irreversible'];
 function codeBlock(lang, title, risk, body, file) {
   if (!LANG[lang]) warn(cur.id, 'language', lang);
   if (risk && !RISKS.includes(risk)) warn(cur.id, 'risk', risk);
-  return { k: 'code', l: lang, t: title, r: risk, c: tok(body, lang, cur.id), ...(file && { f: file }) };
+  return { k: 'code', l: lang, t: title, r: risk, c: tok(body, lang, cur.id), ...(file && { f: file }), ...(later[file] && { n: later[file] }) };
 }
 function parse(src) {
   const L = src.split('\n'), out = [];

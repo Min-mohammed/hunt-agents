@@ -382,6 +382,7 @@ veeam-domain: {g: Hypervisors and backups, o: Veeam, t: "Backup and Replication 
 
 ado-pause: {g: Azure resources, o: Microsoft Learn, t: "Customize your pipeline: pause or disable it", u: "https://learn.microsoft.com/en-us/azure/devops/pipelines/customize-pipeline?view=azure-devops"}
 gh-actions: {g: Applications and workload identities, o: GitHub documentation, t: "REST API endpoints for GitHub Actions permissions", u: "https://docs.github.com/en/rest/actions/permissions"}
+gh-actions-off: {g: Applications and workload identities, o: GitHub documentation, t: "Disabling or limiting GitHub Actions for your organization", u: "https://docs.github.com/en/organizations/managing-organization-settings/disabling-or-limiting-github-actions-for-your-organization"}
 gh-runners: {g: Applications and workload identities, o: GitHub documentation, t: "REST API endpoints for self-hosted runners", u: "https://docs.github.com/en/rest/actions/self-hosted-runners"}
 gh-add-runners: {g: Applications and workload identities, o: GitHub documentation, t: "Adding self-hosted runners", u: "https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners"}
 gh-audit-api: {g: Applications and workload identities, o: GitHub documentation, t: "REST API endpoints for organizations", u: "https://docs.github.com/en/enterprise-cloud@latest/rest/orgs/orgs"}

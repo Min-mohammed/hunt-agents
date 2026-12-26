@@ -3,7 +3,7 @@ import { forWindows } from './lists';
 import { zip } from './zip';
 
 type Values = Record<string, string>;
-export interface ScriptFile { name: string; title: string; page: string; text: string; missing: string[] }
+export interface ScriptFile { name: string; title: string; page: string; text: string; missing: string[]; newer?: string }
 /** The text of a block, with the reader's own values in it. */
 export const plain = (c: Tokens, v: Values) => c.map((line) => line.filter((_, i) => i % 2).join('')).join('\n').replace(/\u0001([A-Z_0-9]+)\u0002/g, (_, k: string) => v[k] || `<${k}>`);
 /** Every script that is a file of its own, once. Some also stand in a scenario, but belong to the switch. */
@@ -15,14 +15,14 @@ export function scripts(pages: PageData[], v: Values): ScriptFile[] {
     if (b.k !== 'code') return Object.values(x).forEach((y) => walk(y, page));
     if (!b.f?.endsWith('.ps1') || out.has(b.f)) return;      // the ones for AWS and Google Cloud run in a cloud shell
     const missing = [...new Set([...JSON.stringify(b.c).matchAll(/\\u0001([A-Z_0-9]+)\\u0002/g)].map((m) => m[1]))].filter((k) => !v[k]);
-    out.set(b.f, { name: b.f, title: b.t, page: page.title, text: `${plain(b.c, v)}\n`, missing });
+    out.set(b.f, { name: b.f, title: b.t, page: page.title, text: `${plain(b.c, v)}\n`, missing, newer: b.n });
   };
   const scenario = (p: PageData) => Number(/^s\d/.test(p.id));
   [...pages].sort((a, b) => scenario(a) - scenario(b)).forEach((p) => walk(p.blocks, p));
   return [...out.values()];
 }
 const readme = (files: ScriptFile[]) => {
-  const missing = [...new Set(files.flatMap((f) => f.missing))], wide = Math.max(...files.map((f) => f.name.length)) + 2, seen = new Set<string>();
+  const missing = [...new Set(files.flatMap((f) => f.missing))], wide = Math.max(...files.map((f) => f.name.length)) + 2, seen = new Set<string>(), newer = files.filter((f) => f.newer);
   return `Hunt ARTEX: the scripts for your own servers
 
 Before you run one
@@ -37,7 +37,7 @@ Before you run one
 - Do a practice run now and then, while nothing is wrong.
 ${missing.length ? `\nNot filled in yet: ${missing.map((k) => `<${k}>`).join(', ')}. Put your values in the files, or set them on the page under Incident details and download again.\n` : ''}
 ${files.map((f) => `${seen.has(f.page) ? '' : (seen.add(f.page), `\n${f.page}\n`)}  ${f.name.padEnd(wide)}${f.title}`).join('\n')}
-`;
+${newer.length ? `\nNewer than the last run on Windows\nOne thing in each of these has only run against a simulation so far:\n${newer.map((f) => `  ${f.name.padEnd(wide)}${f.newer}`).join('\n')}\n` : ''}`;
 };
 /** All of them in one file, with a list of what each one is for. */
 export const scriptKit = (files: ScriptFile[]) => zip({ 'README.txt': forWindows(readme(files)), ...Object.fromEntries(files.map((f) => [f.name, forWindows(f.text)])) });
