@@ -14,7 +14,7 @@ Everything on this site is on GitHub under the MIT license: [@repo@](@repo@). Re
 <!-- only: docs -->
 The playbook has no sign-in and nothing in it sends a request. If you use the page that turns [your own list](#/lists) into a script, start with [src/lists/lists.ts](@repo@/blob/main/src/lists/lists.ts): the list is read in the page and goes nowhere.
 
-The console is a separate file. These are the parts of it that matter to somebody who has to approve it.
+The console isn't part of this page. These are the parts of it that matter to somebody who has to approve it.
 
 <!-- /only -->
 | Your question | The file that answers it |
@@ -63,11 +63,9 @@ GitHub also builds every version itself and signs the result. With the GitHub co
 gh attestation verify hunt-agents-ai.html --repo @slug@
 ```
 
-The copies on claude.ai have a few lines more, because that site needs them. Their checksums differ, and they can't reach a real tenant.
-
 ## Run a copy of your own
 
-You don't need ours. Put the file on a web address that you control, with the [four headers it needs](@repo@/blob/main/SECURITY.md#if-you-host-it). Then nobody else can change what your team opens. To do that in your own Azure subscription, copy the repository to your account and run [scripts/azure.sh](@repo@/blob/main/scripts/azure.sh).
+You don't need ours. Put the file on a web address that you control, with the [four headers it needs](@repo@/blob/main/SECURITY.md#if-you-host-it). Then nobody else can change what your team opens. To do that in your own Azure subscription, copy the repository to your account and run [scripts/azure.sh](@repo@/blob/main/scripts/azure.sh). To try it on one computer, the [README](@repo@#a-copy-on-your-own-computer) has the few lines that it takes.
 
 ## What this doesn't prove
 

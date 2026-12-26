@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Check, ChevronDown, CircleAlert, Cloud, Cpu, KeyRound, Loader, MessageCircle, NotebookText, Plug, Unplug, type LucideIcon } from 'lucide-react';
 import { useSession } from '../../console/session';
 import { Button, CopyButton, Entry } from '../../console/ui/bits';
+import { site } from '../../data';
 import { claudeHere, type Brain } from '../brains';
 import { connect, disconnect, setDesk, setHide, useDesk } from '../desk';
 import { example } from '../example';
@@ -70,11 +71,11 @@ export function Setup() {
         {d.msgs.length > 0 && back}
         {head('Bring your own AI, if you want one', 'It reads the results with you, says where to look next, pulls indicators out of reports, and drafts what to cut. It can only read and suggest. You decide.')}
         <ul className="mt-5 divide-y overflow-hidden rounded-2xl border bg-fd-card">
-          {inside && <Way1 icon={MessageCircle} t="Your Claude" d={looking ? 'Looking for it' : claude ? 'This page is open inside Claude, so it can ask your own account. Claude asks you first, and it counts toward your usage.' : 'This page is open inside Claude, but it can’t reach your account right now.'} off={!claude} onClick={() => connect(claude!, { hide: !demo, auto: true, twice: true })} />}
+          {inside && <Way1 icon={MessageCircle} t="Your Claude" d={looking ? 'Looking for it' : claude ? 'Your own Claude account. It asks you first, and it counts toward your usage.' : 'It can’t be reached right now.'} off={!claude} onClick={() => connect(claude!, { hide: !demo, auto: true, twice: true })} />}
           {demo && <Way1 icon={NotebookText} t="Just show me" d="Example answers for the practice case, written in advance. No AI, and nothing leaves this page." onClick={() => connect(example(), { hide: false, auto: false, twice: true })} />}
           {!inside && WAYS.map((w) => <Way1 key={w.v} icon={w.icon} t={w.t} d={w.d} onClick={() => pick(w.v)} />)}
         </ul>
-        {inside && <p className="mt-4 text-sm leading-relaxed text-fd-muted-foreground">Inside Claude, a page can’t reach other services. The file you download can also use a model on your own computer, Azure OpenAI, Anthropic or OpenAI.</p>}
+        {inside && <p className="mt-4 text-sm leading-relaxed text-fd-muted-foreground">On the <a href={site.url} target="_blank" rel="noreferrer noopener" className="font-medium text-fd-foreground underline underline-offset-4">live site</a> you can also connect a model on your own computer, Azure OpenAI, Anthropic or OpenAI.</p>}
         <details className="group mt-5"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">What it gets to see<ChevronDown aria-hidden className="size-4 text-fd-muted-foreground transition-transform group-open:rotate-180" /></summary><div className="space-y-2.5 text-sm leading-relaxed text-fd-muted-foreground"><p>Your questions, the board, and the rows that the hunts found, cut to what it can read. Tokens, passwords and keys are taken out first, always.</p><p>It never gets your Microsoft sign-in, and it has no way to change anything: not the tenant, not the board, not a verdict.</p><p>An attacker can write into logs, also for an AI to read. The guide is told not to follow such text and points it out, and it couldn’t do much with it, because it can only read and suggest.</p></div></details>
       </div>
     );

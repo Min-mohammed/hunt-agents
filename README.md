@@ -24,13 +24,37 @@ The live site is made from this repository. After every push, GitHub checks that
 
 ## Connect your tenant
 
-1. **Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/), or a copy of your own.** A copy needs an address too, because Microsoft has to send you back to one after sign-in. Copy the file into an empty folder as `index.html`, run `python3 -m http.server 8400 --bind 127.0.0.1` there, and open `http://localhost:8400/`. On Windows, the Connect page has a few lines of PowerShell that do the same with nothing to install. For a team or a phone, [put it on the web](#put-it-on-the-web).
-2. **Register it in your tenant.** The Connect page gives you a script for Azure Cloud Shell. It creates an app registration of your own, without a secret, that only you can sign in to. Run it as Cloud Application Administrator or Global Administrator.
+1. **Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/) and press Sign in.** You can also use [a copy on your own computer](#a-copy-on-your-own-computer), or [put one on the web](#put-it-on-the-web) for a team or a phone.
+2. **Register it in your tenant.** The page gives you a script for Azure Cloud Shell. It creates an app registration of your own, without a secret, that only you can sign in to. Run it as Cloud Application Administrator or Global Administrator.
 3. **Sign in.** Paste the two IDs that the script prints. You sign in on Microsoft's page.
 
 Do this on a quiet day. The start page then tells you which rights your account is missing, and you name your emergency accounts before you need them.
 
 To remove it: `az ad app delete --id <App ID>`.
+
+### A copy on your own computer
+
+Microsoft has to send you back to a web address after sign-in, and a file on disk has none. Copy `built/hunt-agents-ai.html` into an empty folder as `index.html`, run this in that folder, and open `http://localhost:8400/`.
+
+On a Mac or on Linux:
+
+```bash
+python3 -m http.server 8400 --bind 127.0.0.1
+```
+
+In PowerShell on Windows, with nothing to install:
+
+```powershell
+$s = [Net.HttpListener]::new()
+$s.Prefixes.Add('http://localhost:8400/'); $s.Start()
+while ($s.IsListening) {
+  $c = $s.GetContext()
+  $b = [IO.File]::ReadAllBytes("$pwd/index.html")
+  $c.Response.ContentType = 'text/html; charset=utf-8'
+  $c.Response.OutputStream.Write($b, 0, $b.Length)
+  $c.Response.Close()
+}
+```
 
 ## Put it on the web
 

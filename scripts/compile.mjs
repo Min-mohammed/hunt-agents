@@ -569,7 +569,7 @@ for (const [from, id, anchor] of links) {
 }
 
 // ---------- Markdown copies ----------
-const absolute = (u) => site.url + u;
+const absolute = (u) => `${site.url}/#${u}`;
 function huntMd(id, level) {
   const h = hunts[id], H = '#'.repeat(level);
   const side = (n, v) => (v.none ? `**${n}**: ${plain(v.none)}\n` : `**${n}** (${v.plat})\n\n\`\`\`kql\n${v.raw}\n\`\`\`\n`);
@@ -604,7 +604,7 @@ function pageMd(p) {
     .replace(/^## (.+)$/gm, (m, t) => `## ${HEAD[t] ?? t}`)
     .replace(/^```(\w+) .*$/gm, '```$1')
     .replace(/\{\{([A-Z_0-9]+)\}\}/g, '<$1>')
-    .replace(/\(#\/([\w-]+)(?:\/([\w-]+))?\)/g, (m, id, a) => `(${absolute(urlOf[id] || '/')}${a ? '#' + a : ''})`)
+    .replace(/\(#\/([\w-]+)(?:\/([\w-]+))?\)/g, (m, id, a) => `(${absolute(urlOf[id] || '/')}${a ? '@' + a : ''})`)
     .replace(/\(#(params|log)\)/g, `(${absolute(p.path)})`)
     .replace(/\s?\[\^([\w-]+)\]/g, (m, k) => {
       let i = used.indexOf(k);

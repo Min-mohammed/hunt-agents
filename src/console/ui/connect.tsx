@@ -12,53 +12,27 @@ import { DoorNote } from './door';
 import { Button, Card, Choice, CopyButton, Title } from './bits';
 
 const input = 'mt-1.5 h-12 w-full rounded-xl border bg-fd-background px-3 font-mono text-base outline-hidden focus-visible:ring-2 focus-visible:ring-fd-ring aria-invalid:border-attack';
-/** Ways to give the file an address on this computer. The one for Windows needs nothing installed. */
-const SERVE = {
-  win: `$s = [Net.HttpListener]::new()
-$s.Prefixes.Add('http://localhost:8400/'); $s.Start()
-while ($s.IsListening) {
-  $c = $s.GetContext()
-  $b = [IO.File]::ReadAllBytes("$pwd/index.html")
-  $c.Response.ContentType = 'text/html; charset=utf-8'
-  $c.Response.OutputStream.Write($b, 0, $b.Length)
-  $c.Response.Close()
-}`,
-  mac: 'python3 -m http.server 8400 --bind 127.0.0.1',
-  node: 'npx serve -l tcp://127.0.0.1:8400',
-};
-function Serve() {
-  const [os, setOs] = useState<keyof typeof SERVE>(/Windows|Android|iPhone/.test(navigator.userAgent) ? 'win' : 'mac'), phone = /Android|iPhone|iPad/.test(navigator.userAgent);
-  const host = <p className="mt-3 leading-relaxed text-fd-muted-foreground">{phone ? 'On a phone, put the file on an https address of your own and open it there. On a computer it takes a minute, without one:' : 'For a phone, or a whole team, put the file on an https address of your own instead.'}</p>;
+/** For a copy that can't sign in, because it's open inside another page or from a disk. Microsoft sends people back to a web address, and such a copy has none. */
+function Elsewhere() {
   return (
-    <Card className="mb-6 border-signal-ink/50 p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">First, open this page through an address</h2>
-      <p className="mt-1.5 leading-relaxed text-fd-muted-foreground">Microsoft sends you back to a web address after sign-in, and a file on disk has none.{phone ? '' : ' On your own computer, this takes a minute:'}</p>
-      {phone && host}
-      <ol className="mt-3 list-decimal space-y-2 ps-5 leading-relaxed">
-        <li>Put this file in an empty folder, under the name <code className="font-mono text-[0.9em]">index.html</code>.</li>
-        <li>Open {os === 'win' ? 'PowerShell' : 'a terminal'} in that folder and run this. Leave the window open.</li>
-        <li>Go to <strong>http://localhost:8400/</strong>.</li>
-      </ol>
-      <div className="mt-4 flex flex-wrap items-center gap-3"><Choice label="Your computer" value={os} onChange={setOs} items={[{ v: 'win', t: 'Windows' }, { v: 'mac', t: 'Mac, Linux' }, { v: 'node', t: 'Node.js' }]} /><CopyButton text={() => SERVE[os]} /></div>
-      <pre className="mt-3 overflow-x-auto rounded-xl border bg-fd-background p-3 font-mono text-sm leading-relaxed">{SERVE[os]}</pre>
-      {!phone && host}
+    <Card className="p-5 sm:p-6">
+      <h2 className="text-lg font-semibold">Sign in on the live site</h2>
+      <p className="mt-1.5 max-w-[62ch] leading-relaxed text-fd-muted-foreground">This is a copy of the site, and you can’t sign in from here. The live site has the same console, and takes you through it in three steps.</p>
+      <a href={`${site.url}/#/console/connect`} target="_blank" rel="noreferrer noopener" className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-signal px-5 font-semibold text-on-signal sm:w-auto">Go to the live site<ArrowRight aria-hidden className="size-4.5" /></a>
+      {window.top === window.self && <p className="mt-4 leading-relaxed text-fd-muted-foreground">Rather use your own? <a href={toHref(`${pathOf('source')}#run-a-copy-of-your-own`)} className="font-medium text-fd-foreground underline underline-offset-4">Run a copy of your own</a>.</p>}
     </Card>
   );
 }
-export function Connect() {
-  const old = loadSetup(), here = canSignIn(), { error } = useSession();
+function Steps() {
+  const old = loadSetup(), { error } = useSession();
   const [mode, setMode] = useState<Mode>(old?.mode ?? 'contain'), [tenant, setTenant] = useState(old?.tenant ?? ''), [client, setClient] = useState(old?.client ?? ''), [yes, setYes] = useState(false), [err, setErr] = useState(error ?? ''), [busy, setBusy] = useState(false);
-  const url = here ? redirectUri() : 'http://localhost:8400/', okTenant = isGuid(tenant.trim()) || /^[\w-]+(\.[\w-]+)+$/.test(tenant.trim()), okClient = isGuid(client.trim());
+  const url = redirectUri(), okTenant = isGuid(tenant.trim()) || /^[\w-]+(\.[\w-]+)+$/.test(tenant.trim()), okClient = isGuid(client.trim());
   const go = async () => {
     setBusy(true); setErr('');
     try { await signIn({ tenant: tenant.trim(), client: client.trim(), mode }); } catch (e) { setErr(explain(e)); setBusy(false); }
   };
   return (
     <>
-      <Title sub="Your tenant is your company’s own space in Microsoft’s cloud. This takes about five minutes, once. You never type a password or a secret into this page. You sign in on Microsoft’s own page, and the console can do only what your account may do.">Connect your tenant</Title>
-      <div className="-mt-3 mb-5 leading-relaxed"><DoorNote lead="Only want to look around?" /></div>
-      <p className="mb-6 flex items-start gap-3 leading-relaxed text-fd-muted-foreground"><Code aria-hidden className="mt-0.5 size-5 shrink-0 text-signal-ink" /><span>Want to know what it does first? <a href={site.repo} target="_blank" rel="noreferrer noopener" className="font-medium text-fd-foreground underline underline-offset-4">Read the code on GitHub</a>, or <a href={toHref(pathOf('source'))} className="font-medium text-fd-foreground underline underline-offset-4">check this page against it</a>.</span></p>
-      {!here && <Serve />}
       <ol className="space-y-4">
         <li><Card className="p-5 sm:p-6">
           <h2 className="text-lg font-semibold">1. Choose what it may do</h2>
@@ -83,10 +57,20 @@ export function Connect() {
             <span>I’m allowed to act in this tenant. My organization and I are solely responsible for what happens there, and I accept the <a href={toHref(pathOf('disclaimer'))} className="font-medium underline underline-offset-4">disclaimer</a>.</span>
           </label>
           {err && <p role="alert" className="mt-4 rounded-xl border border-attack/50 p-3 leading-relaxed text-attack">{err}</p>}
-          <Button look="main" big className="mt-5 w-full sm:w-auto" disabled={!here || !okTenant || !okClient || !yes || busy} onClick={() => void go()}>{busy ? 'Opening Microsoft’s sign-in page' : 'Sign in with Microsoft'}<ArrowRight aria-hidden className="size-4.5" /></Button>
+          <Button look="main" big className="mt-5 w-full sm:w-auto" disabled={!okTenant || !okClient || !yes || busy} onClick={() => void go()}>{busy ? 'Opening Microsoft’s sign-in page' : 'Sign in with Microsoft'}<ArrowRight aria-hidden className="size-4.5" /></Button>
         </Card></li>
       </ol>
       <p className="mt-6 flex items-start gap-3 leading-relaxed text-fd-muted-foreground"><ShieldCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-ok" />Your sign-in stays in this tab’s memory and is gone when you close it. The page talks to Microsoft and to nobody else. The case is saved in this browser until you delete it.</p>
+    </>
+  );
+}
+export function Connect() {
+  return (
+    <>
+      <Title sub="Your tenant is your company’s own space in Microsoft’s cloud. This takes about five minutes, once. You never type a password or a secret into this page. You sign in on Microsoft’s own page, and the console can do only what your account may do.">Connect your tenant</Title>
+      <div className="-mt-3 mb-5 leading-relaxed"><DoorNote lead="Only want to look around?" /></div>
+      <p className="mb-6 flex items-start gap-3 leading-relaxed text-fd-muted-foreground"><Code aria-hidden className="mt-0.5 size-5 shrink-0 text-signal-ink" /><span>Want to know what it does first? <a href={site.repo} target="_blank" rel="noreferrer noopener" className="font-medium text-fd-foreground underline underline-offset-4">Read the code on GitHub</a>, or <a href={toHref(pathOf('source'))} className="font-medium text-fd-foreground underline underline-offset-4">check this page against it</a>.</span></p>
+      {canSignIn() ? <Steps /> : <Elsewhere />}
     </>
   );
 }

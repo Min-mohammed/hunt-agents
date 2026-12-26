@@ -49,5 +49,9 @@ none(Object.entries(ASK).flatMap(([e, list]) => Object.entries(list).map(([q, id
 none(site.pages.filter((p) => find(rows, p.nav, p.env[0])[0]?.r.u !== p.path).map((p) => [p.id, p.nav, idOf[find(rows, p.nav, p.env[0])[0]?.r.u]]), 'and finds every page by its name');
 const hunts = read('src/gen/search.json').filter((r) => r.b === 'Hunt'), envOf = Object.fromEntries(site.hunts.map((h) => [h.path, h.env[0]]));
 none(hunts.flatMap((r) => [r.t, r.k].filter(Boolean).map((name) => [name, r.u])).filter(([name, u]) => !find(rows, name, envOf[u]).slice(0, 3).some((x) => x.r.u === u)), 'and every hunt by its plain name, and by the one inside the query');
+// the site has an address of its own, and a copy that can't sign in points there
+ok(/^https:\/\/[^/]+$/.test(site.url) && fs.readFileSync(root + '/README.md', 'utf8').includes(`(${site.url}/)`), 'the README and the site name the same live address', site.url);
+const texts = ['content', 'src/ui', 'src/console/ui', 'src/ai/ui'].flatMap((d) => fs.readdirSync(`${root}/${d}`).map((f) => `${d}/${f}`));
+none(texts.filter((f) => /claude\.ai|inside claude|index\.html|localhost:8400|the file you download/i.test(fs.readFileSync(`${root}/${f}`, 'utf8'))), 'no page tells people to open the site somewhere else');
 console.log(bad ? `\n${bad} of ${n} FAILED` : `\nall ${n} passed`);
 process.exit(bad ? 1 : 0);
