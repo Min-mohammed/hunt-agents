@@ -18,13 +18,13 @@ Built by [Minhaj Mohammed](https://www.linkedin.com/in/minhajuddin-mohammed/), a
 
 ## Try it in a minute
 
-Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/) and press **Practice on a made-up company first**. Nothing leaves the page. New to all this? The site has a page for you, **New here? Start with this**, and another one that explains the words. The [playbook alone](https://red-glacier-0fb923210.3.azurestaticapps.net/playbook/) is there too, or download a file from [`built/`](built) and open it on your computer.
+Open the [live console](https://huntartex.com/) and press **Practice on a made-up company first**. Nothing leaves the page. New to all this? The site has a page for you, **New here? Start with this**, and another one that explains the words. The [playbook alone](https://huntartex.com/playbook/) is there too, or download a file from [`built/`](built) and open it on your computer.
 
 The live site is made from this repository. After every push, GitHub checks that it serves the files in `built/`, byte for byte.
 
 ## Connect your tenant
 
-1. **Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/) and press Sign in.** You can also use [a copy on your own computer](#a-copy-on-your-own-computer), or [put one on the web](#put-it-on-the-web) for a team or a phone.
+1. **Open the [live console](https://huntartex.com/) and press Sign in.** You can also use [a copy on your own computer](#a-copy-on-your-own-computer), or [put one on the web](#put-it-on-the-web) for a team or a phone.
 2. **Register it in your tenant.** The page gives you a script for Azure Cloud Shell. It creates an app registration of your own, without a secret, that only you can sign in to. Run it as Cloud Application Administrator or Global Administrator.
 3. **Sign in.** Paste the two IDs that the script prints. You sign in on Microsoft's page.
 
