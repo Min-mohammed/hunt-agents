@@ -1,31 +1,44 @@
-# A look at one question, in its own short run: somebody puts a program into a place in WMI and then shuts administrators out. Do the lists still find it?
+# A look at one question, in its own short run: which commands go to the folder of a web site when that folder is on another computer?
 param([Parameter(Mandatory)] [string] $Root)
 . "$Root\lib.ps1"
-$help = 'Win32_SecurityDescriptorHelper'; $rights = 'CCDCLCSWRPWPRCWD'
-$ways = [ordered]@{ shut1 = "O:SYG:SYD:P(A;CI;$rights;;;SY)"; shut2 = "O:SYG:SYD:P(D;CI;$rights;;;BA)(A;CI;$rights;;;SY)"; shut4 = "O:BAG:BAD:P(D;CI;$rights;;;WD)" }
-foreach ($w in $ways.GetEnumerator()) {
-    New-CimInstance -Namespace root -ClassName __NAMESPACE -Property @{ Name = $w.Key } | Out-Null
-    [IO.File]::WriteAllText("C:\work\$($w.Key).mof", "#pragma namespace(`"\\\\.\\root\\$($w.Key)`")`r`nclass LabConsumer : __EventConsumer { [key] string Name; string CommandLineTemplate; };`r`ninstance of LabConsumer { Name = `"in $($w.Key)`"; CommandLineTemplate = `"cmd.exe /c echo lab`"; };`r`n")
-    "mofcomp: $(((& mofcomp.exe "C:\work\$($w.Key).mof") | Select-Object -Last 1)), $LASTEXITCODE"
-    $sd = (Invoke-CimMethod -ClassName $help -MethodName SDDLToBinarySD -Arguments @{ SDDL = $w.Value }).BinarySD
-    "$($w.Key) closed: $((Invoke-CimMethod -Namespace "root/$($w.Key)" -ClassName __SystemSecurity -MethodName SetSD -Arguments @{ SD = [byte[]] $sd }).ReturnValue)"
+Sites; "sites: $(Codes)"
+$share = '\\127.0.0.1\labshare'; foreach ($d in 'vdir', 'app', 'site', 'logs') { [void] [IO.Directory]::CreateDirectory("C:\labshare\$d") }
+$conf = '<?xml version="1.0"?><configuration><system.webServer><handlers><add name="labline" path="*.lab" verb="*" type="Lab.Handler, Lab" /></handlers></system.webServer></configuration>'
+foreach ($d in 'vdir', 'app', 'site') { [IO.File]::WriteAllText("C:\labshare\$d\web.config", $conf) }
+$all = (New-Object Security.Principal.SecurityIdentifier 'S-1-1-0').Translate([Security.Principal.NTAccount]).Value; New-SmbShare -Name labshare -Path C:\labshare -FullAccess $all | Out-Null; icacls C:\labshare /grant '*S-1-1-0:(OI)(CI)F' | Out-Null
+foreach ($g in '{0CCE9224-69AE-11D9-BED3-505054503030}', '{0CCE9244-69AE-11D9-BED3-505054503030}') { auditpol /set /subcategory:$g /success:enable /failure:enable | Out-Null }
+$me = $env:USERNAME
+# who opened what on the share meanwhile, by the security log of the machine that has the share
+function Knocks([datetime] $Since) {
+    Start-Sleep 2
+    @(Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 5140, 5145; StartTime = $Since } -ErrorAction SilentlyContinue | ForEach-Object {
+        $x = @{}; ([xml] $_.ToXml()).Event.EventData.Data | ForEach-Object { $x[$_.Name] = $_.'#text' }
+        if ($x.ShareName -like '*labshare') { [pscustomobject]@{ Who = $x.SubjectUserName; What = "$($x.RelativeTargetName)" } } })
 }
-$list = Block '30-s20' 'Get-ScheduledTask \|'
-"`n==== the list of scenario 20"
-$o = Fresh ($list -replace "'2026-12-01'", "'$((Get-Date).AddHours(-2).ToString('s'))'"); Tail $o; Check ($o -notmatch 'THREW|CUT') 'runs to the end' $o
-$d = (Get-ChildItem C:\work -Directory -Filter "$env:COMPUTERNAME-*" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName; Import-Csv "$d\wmi.csv" | ForEach-Object { "$($_.Place) | $($_.Kind) | $($_.Name) | $($_.Runs)" }
-"`n==== the lines of dc-list-agents.ps1"
-function Lines-Of($All, $From, $To) { $a = [array]::FindIndex($All, [Predicate[string]] { param($l) $l -match $From }); $b = [array]::FindIndex($All, [Predicate[string]] { param($l) $l -match $To }); $All[$a..($b + 1)] -join "`n" }
-$row = "function New-Row(`$Kind, `$Name, `$State, `$RunsAs, `$Runs, `$File) { `"`$Kind | `$Name | `$State | `$RunsAs | `$Runs`" }`n"
-$dc = $row + (Lines-Of ([IO.File]::ReadAllLines("$own\dc-list-agents.ps1")) '^\s*\$spaces\s*=' "'locked' '' 'not known")
-Fresh $dc
-"`n==== both as an ordinary user, who really may not look there"
-$s20 = (Lines-Of ($list -split "`r?`n") '^\s*\$spaces\s*=' "Kind = 'LOCKED'") -replace '\| Export-Csv.*$', '| ForEach-Object { "$($_.Place) | $($_.Kind) | $($_.Name) | $($_.Runs)" }'
-$pw = "Lab-$([guid]::NewGuid())"; New-LocalUser labuser -Password (ConvertTo-SecureString $pw -AsPlainText -Force) | Out-Null
-Add-LocalGroupMember -SID S-1-5-32-545 -Member labuser -ErrorAction SilentlyContinue; Add-LocalGroupMember -SID S-1-5-32-559 -Member labuser; icacls C:\work /grant "*S-1-5-32-545:(OI)(CI)M" | Out-Null
-foreach ($p in @($s20, $dc)) {
-    $f = "C:\work\as-$([guid]::NewGuid().ToString('n'))"; [IO.File]::WriteAllText("$f.ps1", "& { whoami`n$($p -replace "@\('root'\)", "@('root/shut1')") } *>&1 | Out-String -Width 300 | Set-Content '$f.txt'")
-    Register-ScheduledTask -TaskName probe -User labuser -Password $pw -Force -Action (New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -ExecutionPolicy Bypass -File $f.ps1") | Out-Null; Start-ScheduledTask probe
-    foreach ($i in 1..60) { Start-Sleep 1; if (Test-Path "$f.txt") { break } }; Start-Sleep 1; if (Test-Path "$f.txt") { Get-Content "$f.txt" | Where-Object { $_.Trim() } } else { 'no answer' }
+function Watch($Name, [scriptblock] $Do) { Start-Sleep 1; $t = Get-Date; $r = try { & $Do 2>&1 | Out-String } catch { "THREW $_" }; $k = Knocks $t; $m = @($k | Where-Object Who -eq $me); "{0,-62} {1,3} by me: {2}   others: {3}" -f $Name, $m.Count, (($m.What | Sort-Object -Unique) -join ', '), (($k | Where-Object Who -ne $me | ForEach-Object { "$($_.Who)>$($_.What)" } | Sort-Object -Unique) -join ', '); if ($r -match 'THREW|Exception|rror') { "      $(($r.Trim() -replace '\s+', ' ').Substring(0, [math]::Min(220, ($r.Trim() -replace '\s+', ' ').Length)))" } }
+Watch 'door: Test-Path of a file there' { Test-Path -LiteralPath "$share\site\web.config" }
+Import-Module WebAdministration
+"add: $(& $appcmd add site /name:far "/bindings:http/*:8083:" "/physicalPath:$share\site" 2>&1)"; "$(& $appcmd set app far/ /applicationPool:shop 2>&1)"
+"add: $(& $appcmd add app /site.name:shop /path:/farapp "/physicalPath:$share\app" 2>&1)"; "$(& $appcmd set app shop/farapp /applicationPool:shop 2>&1)"
+"add: $(& $appcmd add vdir /app.name:shop/ /path:/farvdir "/physicalPath:$share\vdir" 2>&1)"
+Watch 'nothing at all' { Start-Sleep 5 }
+$filter = @{ Filter = '/system.webServer/isapiFilters/filter'; PSPath = 'MACHINE/WEBROOT/APPHOST' }
+Watch 'Get-ChildItem IIS:\Sites' { Get-ChildItem IIS:\Sites | Select-Object Name, State, ApplicationPool, PhysicalPath }
+Watch 'Get-Item IIS:\Sites\far' { (Get-Item -LiteralPath IIS:\Sites\far).State }
+Watch 'Get-WebApplication -Site shop' { Get-WebApplication -Site shop }
+Watch 'Get-WebConfiguration, whole server' { Get-WebConfiguration @filter }
+Watch 'Get-WebConfiguration -Location shop' { Get-WebConfiguration @filter -Location shop }
+Watch 'Get-WebConfiguration -Location far' { Get-WebConfiguration @filter -Location far }
+Watch 'the list of virtual directories' { Get-WebConfiguration '/system.applicationHost/sites/site/application/virtualDirectory' -PSPath 'MACHINE/WEBROOT/APPHOST' | ForEach-Object { $_.physicalPath } }
+Add-Type -AssemblyName System.Web
+Watch 'OpenWebConfiguration / of far' { [Web.Configuration.WebConfigurationManager]::OpenWebConfiguration('/', 'far').GetSection('system.web/machineKey').ValidationKey }
+Watch 'OpenWebConfiguration /farapp of shop' { [Web.Configuration.WebConfigurationManager]::OpenWebConfiguration('/farapp', 'shop').GetSection('system.web/machineKey').ValidationKey.Length }
+Watch 'OpenWebConfiguration / of shop' { [Web.Configuration.WebConfigurationManager]::OpenWebConfiguration('/', 'shop').GetSection('system.web/machineKey').ValidationKey.Length }
+Watch 'Get-WebFilePath of far' { (Get-WebFilePath IIS:\Sites\far).FullName }
+Watch 'Get-WebFilePath of shop' { (Get-WebFilePath IIS:\Sites\shop).FullName }
+foreach ($x in @('iis-look.ps1', @{}), @('iis-machine-keys.ps1', @{}), @('iis-save-evidence.ps1', @{}), @('iis-save-evidence.ps1', @{ Run = '$true' }), @('iis-stop-sites.ps1', @{}), @('iis-stop-sites.ps1', @{ Action = "'stop'" }), @('iis-stop-sites.ps1', @{ Action = "'undo'" }), @('iis-check-updates.ps1', @{}), @('iis-machine-keys.ps1', @{ Action = "'replace'"; Site = "'shop'" }), @('iis-machine-keys.ps1', @{ Action = "'undo'"; Site = "'shop'" })) {
+    $script:said = ''; "`n==== $($x[0]) $(($x[1].GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' ')"; Watch 'the whole script' { $script:said = Fresh (Fill $x[0] $x[1]) 420; 'done' }; Tail $script:said 14
 }
+"`n==== a log folder on another computer"
+"$(& $appcmd set site far "/logFile.directory:$share\logs" 2>&1)"; foreach ($r in $false, $true) { $script:said = ''; Watch "iis-save-evidence.ps1, Run = $r" { $script:said = Fresh (Fill 'iis-save-evidence.ps1' @{ Run = "`$$r" }) 420; 'done' }; Tail $script:said 22 }
 exit 0
