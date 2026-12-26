@@ -1,5 +1,5 @@
 diff --git a/check/text/onprem/iis-look.ps1 b/check/text/onprem/iis-look.ps1
-index 11d3d5b..92a29de 100644
+index 11d3d5b..b97f399 100644
 --- a/check/text/onprem/iis-look.ps1
 +++ b/check/text/onprem/iis-look.ps1
 @@ -1,10 +1,13 @@
@@ -13,7 +13,7 @@ index 11d3d5b..92a29de 100644
  if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Open PowerShell as administrator first.' }
  Import-Module WebAdministration
 +# The other computer that a path leads to, if you didn't name it above. Opening it would sign you in over there, and it can be the attacker's
-+function Get-Away([string] $Path) { if ([Environment]::ExpandEnvironmentVariables($Path) -match '^[\\/]{2}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] } }
++function Get-Away([string] $Path) { if ([Environment]::ExpandEnvironmentVariables($Path) -match '^[\\/]{2,}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] } }
  function Show($Title, $Rows) { "`n== $Title"; if ($Rows) { ($Rows | Format-Table -AutoSize -Wrap | Out-String -Width 200).Trim() } else { 'none' } }
  
  Show 'Sites' (Get-ChildItem IIS:\Sites | Select-Object Name, State, ApplicationPool, @{ n = 'Address'; e = { $_.bindings.Collection.bindingInformation -join ', ' } }, PhysicalPath)
@@ -46,16 +46,18 @@ index 11d3d5b..92a29de 100644
      Get-ChildItem -LiteralPath $d -Recurse -Force -Filter web.config -ErrorAction SilentlyContinue -ErrorVariable no | ForEach-Object { $_.FullName }
      $closed += @($no | ForEach-Object { if ("$($_.TargetObject)" -match '\\') { "$($_.TargetObject)" } else { $d } })      # for a disk that is gone, Windows only gives its letter
  })
-@@ -76,6 +80,7 @@ $lines   = @(foreach ($f in @($server) + @($files | Sort-Object -Unique)) {
+@@ -75,7 +79,8 @@ $lines   = @(foreach ($f in @($server) + @($files | Sort-Object -Unique)) {
+     }
  })
  Show 'Code that the settings files load on top of that. Ask the owner of the site about each line' $lines
- foreach ($c in $closed) { "I can't open $c, so look there by hand" }
-+foreach ($f in $left) { "NOT OPENED: $f is on another computer. Is that computer yours? Then put '$(Get-Away $f)' into `$FileServers and run this again" }
+-foreach ($c in $closed) { "I can't open $c, so look there by hand" }
++foreach ($c in $closed | Sort-Object -Unique) { "I can't open $c, so look there by hand" }
++foreach ($g in $left | Group-Object { Get-Away $_ }) { "NOT OPENED, because it is on another computer: $($g.Group -join ', '). Is '$($g.Name)' yours? Then put that name into `$FileServers and run this again" }
  
  $since = (Get-Date).AddDays(-$Days)
  Show "Pages that ASP.NET compiled in the last $Days days" (Get-ChildItem "$env:windir\Microsoft.NET\Framework*\v*\Temporary ASP.NET Files" -Recurse -Filter *.compiled -ErrorAction SilentlyContinue |
 diff --git a/check/text/onprem/iis-machine-keys.ps1 b/check/text/onprem/iis-machine-keys.ps1
-index d0050b3..9d84345 100644
+index d0050b3..0267d84 100644
 --- a/check/text/onprem/iis-machine-keys.ps1
 +++ b/check/text/onprem/iis-machine-keys.ps1
 @@ -1,7 +1,8 @@
@@ -75,7 +77,7 @@ index d0050b3..9d84345 100644
  function Get-Mark([string] $Key) { if (-not $Key -or $Key -match 'AutoGenerate') { 'made by the server' } else { $h = [Security.Cryptography.SHA256]::Create(); 'set, mark ' + ([BitConverter]::ToString($h.ComputeHash([Text.Encoding]::ASCII.GetBytes($Key.ToUpper()))) -replace '-').Substring(0, 8) } }
  
 +# The other computer that a path leads to, if you didn't name it above. Opening it would sign you in over there, and it can be the attacker's
-+function Get-Away([string] $Path) { if ([Environment]::ExpandEnvironmentVariables($Path) -match '^[\\/]{2}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] } }
++function Get-Away([string] $Path) { if ([Environment]::ExpandEnvironmentVariables($Path) -match '^[\\/]{2,}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] } }
  # Every site, and every application below one. Keys can only be set for these, or for the whole server
  $every = @(foreach ($s in Get-ChildItem IIS:\Sites) {
 -    [pscustomobject]@{ Place = $s.Name; Site = $s.Name; Path = '/'; Pool = $s.applicationPool; Folder = $s.physicalPath }
@@ -89,7 +91,7 @@ index d0050b3..9d84345 100644
  })
  # Ask ASP.NET itself which keys it uses there. It knows every file that counts, also encrypted ones
 -function Get-Keys($Of) { [Web.Configuration.WebConfigurationManager]::OpenWebConfiguration($Of.Path, $Of.Site).GetSection('system.web/machineKey') }
-+function Stop-Away($Of) { foreach ($f in $Of.Opens) { $name = Get-Away $f; if ($name) { throw "NOT OPENED: $f is on another computer. Is that computer yours? Then put '$name' into `$FileServers and run this again" } } }
++function Stop-Away($Of) { foreach ($f in $Of.Opens) { $name = Get-Away $f; if ($name) { throw "$f is on another computer. Is '$name' yours? Then put that name into `$FileServers and run this again" } } }
 +function Get-Keys($Of) { Stop-Away $Of; [Web.Configuration.WebConfigurationManager]::OpenWebConfiguration($Of.Path, $Of.Site).GetSection('system.web/machineKey') }
  
  if ($Action -eq 'look') {
@@ -99,7 +101,7 @@ index d0050b3..9d84345 100644
              $file = if ($k.ElementInformation.Source) { $k.ElementInformation.Source } elseif ("$sign$hide" -match 'set, ') { 'the site above it, or the whole server' }
              [pscustomobject]@{ Site = $e.Place; Signing = $sign; Encryption = $hide; File = $file }
 -        } catch { [pscustomobject]@{ Site = $e.Place; Signing = 'NOT READ'; Encryption = ''; File = $_.Exception.Message } }
-+        } catch { $no = $_.Exception.Message; [pscustomobject]@{ Site = $e.Place; Signing = $(if ($no -like 'NOT OPENED*') { 'NOT OPENED' } else { 'NOT READ' }); Encryption = ''; File = $no -replace '^NOT OPENED: ' } }
++        } catch { $no = $_.Exception.Message; [pscustomobject]@{ Site = $e.Place; Signing = $(if ($no -like '* is on another computer. *') { 'NOT OPENED' } else { 'NOT READ' }); Encryption = ''; File = $no } }
      })
      # The files for the whole server. .NET 2.0 and 3.5 have their own
      foreach ($f in Get-Item "$env:windir\Microsoft.NET\Framework*\v*\CONFIG\machine.config", "$env:windir\Microsoft.NET\Framework*\v*\CONFIG\web.config") {
@@ -114,12 +116,12 @@ index d0050b3..9d84345 100644
  
  $mine = @($every | Where-Object { $_.Place -eq $Site })
  if (-not $mine) { throw "There is no site or application called $Site. There are: $(($every | ForEach-Object { $_.Place }) -join ', ')." }
-+Stop-Away $mine[0]
++try { Stop-Away $mine[0] } catch { throw "Nothing was changed. $($_.Exception.Message)" }
  $path   = "IIS:\Sites\$($Site -replace '/', '\')"
  $folder = (Get-WebFilePath $path).FullName
  if (-not $folder) { $folder = [Environment]::ExpandEnvironmentVariables($mine[0].Folder) }      # IIS can't open a folder with brackets in its name, but it knows where it is
 diff --git a/check/text/onprem/iis-save-evidence.ps1 b/check/text/onprem/iis-save-evidence.ps1
-index 2e67c1b..fb23ebf 100644
+index 2e67c1b..0e3fda2 100644
 --- a/check/text/onprem/iis-save-evidence.ps1
 +++ b/check/text/onprem/iis-save-evidence.ps1
 @@ -1,7 +1,8 @@
@@ -134,32 +136,42 @@ index 2e67c1b..fb23ebf 100644
  
  $ErrorActionPreference = 'Stop'
  if ($PSVersionTable.PSVersion.Major -gt 5) { throw 'Use Windows PowerShell (powershell.exe) for this. The IIS module needs it.' }
-@@ -13,6 +14,8 @@ netsh http flush logbuffer | Out-Null      # the web log is up to a minute behin
+@@ -12,19 +13,26 @@ Import-Module WebAdministration
+ netsh http flush logbuffer | Out-Null      # the web log is up to a minute behind until this
  $since = (Get-Date).AddDays(-$Days)
  $sites = @(Get-ChildItem IIS:\Sites)
- $full  = { param($Path) if ("$Path") { [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables("$Path")) } }
+-$full  = { param($Path) if ("$Path") { [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables("$Path")) } }
++$full  = { param($Path) $p = [Environment]::ExpandEnvironmentVariables("$Path"); if ($p) { try { [IO.Path]::GetFullPath($p) } catch { $p } } }      # an impossible path stays as it is
 +# The other computer that a path leads to, if you didn't name it above. Opening it would sign you in over there, and it can be the attacker's
-+function Get-Away([string] $Path) { if ([Environment]::ExpandEnvironmentVariables($Path) -match '^[\\/]{2}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] } }
++function Get-Away([string] $Path) { if ([Environment]::ExpandEnvironmentVariables($Path) -match '^[\\/]{2,}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] } }
  
  # What an update, a restart or a clean-up can take away
  $places = @(
-@@ -23,6 +26,11 @@ $places = @(
+-    foreach ($s in $sites) { [pscustomobject]@{ Name = "web-log-$($s.Name)"; Path = [IO.Path]::Combine("$(& $full $s.logFile.directory)", "W3SVC$($s.id)"); All = $false } }
++    foreach ($s in $sites) { [pscustomobject]@{ Name = "web-log-$($s.Name)"; Path = "$("$(& $full $s.logFile.directory)".TrimEnd('\'))\W3SVC$($s.id)"; All = $false } }
+     [pscustomobject]@{ Name = 'refused-requests'; Path = "$env:windir\System32\LogFiles\HTTPERR"; All = $false }
+     foreach ($d in Get-Item "$env:windir\Microsoft.NET\Framework*\v*\Temporary ASP.NET Files") { [pscustomobject]@{ Name = "compiled-$($d.Parent.Parent.Name)-$($d.Parent.Name)"; Path = $d.FullName; All = $true } }
+     foreach ($d in Get-Item "$env:windir\Microsoft.NET\Framework*\v*\CONFIG") { [pscustomobject]@{ Name = "net-settings-$($d.Parent.Parent.Name)-$($d.Parent.Name)"; Path = $d.FullName; All = $true } }
      [pscustomobject]@{ Name = 'iis-settings'; Path = "$env:windir\System32\inetsrv\config"; All = $true }
      [pscustomobject]@{ Name = 'tasks'; Path = "$env:windir\System32\Tasks"; All = $true }
  )
+-$gone   = @($places | Where-Object { -not (Test-Path -LiteralPath $_.Path) })
+-$places = @($places | Where-Object { $gone -notcontains $_ })
 +# An application or a virtual directory can have its folder outside the one of its site
 +$folders = @(Get-WebConfiguration '/system.applicationHost/sites/site/application/virtualDirectory' -PSPath 'MACHINE/WEBROOT/APPHOST' | ForEach-Object { & $full $_.physicalPath } | Sort-Object -Unique)
 +$left    = @($folders + @($places | ForEach-Object { $_.Path }) | Where-Object { Get-Away $_ })
 +$folders = @($folders | Where-Object { $_ -notin $left })
 +$places  = @($places | Where-Object { $_.Path -notin $left })
- $gone   = @($places | Where-Object { -not (Test-Path -LiteralPath $_.Path) })
- $places = @($places | Where-Object { $gone -notcontains $_ })
++$gone    = @($places | Where-Object { -not (Test-Path -LiteralPath $_.Path -ErrorAction SilentlyContinue) })
++$places  = @($places | Where-Object { $gone -notcontains $_ })
  $size = 0
+ foreach ($p in $places) {
+     $files = @(Get-ChildItem -LiteralPath $p.Path -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $p.All -or $_.LastWriteTime -gt $since })
 @@ -33,6 +41,7 @@ foreach ($p in $places) {
  }
  foreach ($g in $gone) { "$($g.Name): there is no folder $($g.Path)" }
  if ($gone) { 'A site has none when nobody visited it yet, when it keeps no log, or when somebody removed it.' }
-+foreach ($l in $left) { "NOT OPENED: $l is on another computer. Is that computer yours? Then put '$(Get-Away $l)' into `$FileServers and run this again" }
++foreach ($g in $left | Group-Object { Get-Away $_ }) { "NOT OPENED, because it is on another computer: $($g.Group -join ', '). Is '$($g.Name)' yours? Then put that name into `$FileServers and run this again" }
  $logs  = 'System', 'Application', 'Security', 'Microsoft-Windows-PowerShell/Operational', 'Windows PowerShell', 'Microsoft-Windows-TaskScheduler/Operational', 'Microsoft-Windows-Windows Defender/Operational', 'Microsoft-Windows-WMI-Activity/Operational'
  $logs  = @($logs | Where-Object { Get-WinEvent -ListLog $_ -ErrorAction SilentlyContinue })
  $size += [math]::Round(($logs | ForEach-Object { (Get-WinEvent -ListLog $_).FileSize } | Measure-Object -Sum).Sum / 1MB, 1)
@@ -180,7 +192,7 @@ index 2e67c1b..fb23ebf 100644
      $closed += @($no | ForEach-Object { if ("$($_.TargetObject)" -match '\\') { "$($_.TargetObject)" } else { $d } })      # for a disk that is gone, Windows only gives its letter
  }
 -$missed += $closed
-+$missed += $closed + $left
++$missed += @($closed | Sort-Object -Unique) + $left
  $all  = @(Get-ChildItem -LiteralPath $here -Recurse -File -Force -ErrorAction SilentlyContinue -ErrorVariable long)
  $hash = @($all | Get-FileHash -ErrorAction SilentlyContinue)
  $hash | Select-Object Hash, Path | Export-Csv "$here\hashes.csv" -NoTypeInformation -Encoding UTF8
