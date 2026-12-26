@@ -34,7 +34,9 @@ Unregister-ScheduledTask -TaskName "Pr${u}fung $n" -Confirm:$false; sc.exe delet
 
 "`n==== scenario 18: what was written to the web folders, and what the change journal says"
 $page = "C:\inetpub\wwwroot\Pr${u}fung $n.aspx"; Set-Content -LiteralPath $page 'lab'
+[void] [IO.Directory]::CreateDirectory('C:\work\elsewhere'); New-Item -ItemType Junction -Path C:\inetpub\wwwroot\pics -Target C:\work\elsewhere | Out-Null
 $o = Fresh ((Block '28-s18' 'web-scripts\.csv') -replace "'2026-12-01'", "'$((Get-Date).AddHours(-2).ToString('s'))'"); Tail $o; Check ($page -in (Import-Csv C:\work\web-scripts.csv).FullName -and $o -notmatch 'THREW|CUT') 'the new page is on the list, letter by letter' $o
+Check ($o -match 'C:\\inetpub\\wwwroot\\pics +C:\\work\\elsewhere') 'and a link in the web folder is named, with the place it leads to' $o; cmd /c rmdir C:\inetpub\wwwroot\pics
 Remove-Item -LiteralPath $page; $b = Block '28-s18' 'usn-pages\.csv'
 $o = Fresh $b; Tail $o 4; Check ($o -match '\.aspx' -and $o -notmatch 'THREW|CUT|Cannot find path') 'the journal still names pages that are gone' $o
 $o = Fresh ($b -replace "-Pattern '[^']*'", "-Pattern 'no-such-page-anywhere'"); Tail $o 4; Check ($o -match '(?m)^0 lines name a page' -and $o -notmatch 'THREW|CUT|Cannot find path') 'with nothing to find it says so' $o

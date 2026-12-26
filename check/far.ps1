@@ -34,7 +34,7 @@ $away = 'labshare[\\/]site', 'labshare[\\/]app', 'labshare[\\/]vdir', 'labshare[
 
 Watch 'iis-look.ps1' @{}
 Check (-not $script:seen -and $script:said -notmatch 'THREW|CUT') 'the list opens nothing over there' ($script:seen -join ', ')
-$no = ($script:said -split "`n" | Where-Object { $_ -match '^NOT OPENED, because' }) -join ' '; Check (-not ($away | Where-Object { $no -notmatch "$_\b" }) -and $no -match "Is '127\.0\.0\.1' yours") 'and names every folder that it left alone' $no
+$no = ($script:said -split "`n" | Where-Object { $_ -match '^NOT OPENED, on another computer: ' }) -join ' '; Check (-not ($away | Where-Object { $no -notmatch "$_\b" }) -and $no -match "Is '127\.0\.0\.1' yours") 'and names every folder that it left alone' $no
 Check ($script:said -match 'local \*\.local' -and $script:said -match 'dtd \*\.dtd' -and $script:said -match 'drive \*\.drive' -and $script:said -match "I can't open C:\\a\|b" -and $script:said -match 'realroot \*\.realroot' -and $script:said -notmatch '\*\.(site|app|vdir|env|slash|long|linkdir|linkfile|linkroot|linkconf)\b') 'the folders on this server are on it as before, also behind a link' $script:said
 $l = ($script:said -split "`n== " | Where-Object { $_ -match '^Links in the folders' }) -replace ' +', ' '
 Check ($l -match 'C:\\sites\\shop\\linkdir \\\\127\.0\.0\.1\\labshare\\linkdir' -and $l -match 'C:\\sites\\shop\\sub\\web\.config \\\\127' -and $l -match 'C:\\sites\\linkconf\\web\.config \\\\127' -and $l -match 'C:\\sites\\shop\\junc C:\\sites\\hidden') 'and every link that it does not follow has a line, with the place it leads to' $l
@@ -58,7 +58,7 @@ Watch 'iis-machine-keys.ps1' @{ Action = "'undo'"; Site = "'far'"; FileServers =
 Check ((Get-FileHash C:\labshare\site\web.config).Hash -eq $f0) 'and its old ones back' $script:said
 
 Watch 'iis-save-evidence.ps1' @{}
-Check (-not $script:seen -and $script:said -match 'NOT OPENED, because .*labshare\\logs\\W3SVC' -and $script:said -notmatch 'THREW|CUT') 'the practice run of the copy opens nothing over there, not even the log' "$($script:seen -join ', ') $script:said"
+Check (-not $script:seen -and $script:said -match 'NOT OPENED, on another computer: .*labshare\\logs\\W3SVC' -and $script:said -notmatch 'THREW|CUT') 'the practice run of the copy opens nothing over there, not even the log' "$($script:seen -join ', ') $script:said"
 Watch 'iis-save-evidence.ps1' @{ Run = '$true' }; $here = (Get-ChildItem C:\IR -Directory | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
 Check (-not $script:seen -and $script:said -match 'NOT COMPLETE' -and $script:said -match '(?m)^ +C:\\a\|b' -and $script:said -match 'C:\\sites\\shop\\junc, a link to C:\\sites\\hidden' -and $script:said -match 'sub\\web\.config, a link to \\\\127' -and $script:said -notmatch 'THREW|CUT') 'the copy opens nothing over there, and says that it is not complete' "$($script:seen -join ', ') $script:said"
 Check ($here -and (Test-Path "$here\settings\C\sites\local\web.config") -and (Test-Path "$here\settings\X\web.config") -and (Test-Path "$here\hashes.csv") -and -not (Get-ChildItem "$here\settings" -Recurse -Filter web.config | Where-Object { $_.FullName -match 'labshare' })) 'the settings of this server are in it'

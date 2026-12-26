@@ -1,5 +1,5 @@
 diff --git a/check/text/onprem/iis-look.ps1 b/check/text/onprem/iis-look.ps1
-index 11d3d5b..506d3ac 100644
+index 11d3d5b..359ab65 100644
 --- a/check/text/onprem/iis-look.ps1
 +++ b/check/text/onprem/iis-look.ps1
 @@ -1,10 +1,17 @@
@@ -65,7 +65,7 @@ index 11d3d5b..506d3ac 100644
 -foreach ($c in $closed) { "I can't open $c, so look there by hand" }
 +if ($links) { Show 'Links in the folders of the sites. IIS follows them, but this list does not. Look there by hand' ($links | Sort-Object FullName -Unique | Select-Object FullName, @{ n = 'LeadsTo'; e = { $_.Target -replace '^UNC\\', '\\' } }) }
 +foreach ($c in $closed | Sort-Object -Unique) { "I can't open $c, so look there by hand" }
-+foreach ($g in $left | Group-Object { Get-Away $_ }) { "NOT OPENED, because it is on another computer: $($g.Group -join ', '). Is '$($g.Name)' yours? Then put that name into `$FileServers and run this again" }
++foreach ($g in $left | Group-Object { Get-Away $_ }) { "NOT OPENED, on another computer: $($g.Group -join ', '). Is '$($g.Name)' yours? Then put that name into `$FileServers and run this again" }
  
  $since = (Get-Date).AddDays(-$Days)
  Show "Pages that ASP.NET compiled in the last $Days days" (Get-ChildItem "$env:windir\Microsoft.NET\Framework*\v*\Temporary ASP.NET Files" -Recurse -Filter *.compiled -ErrorAction SilentlyContinue |
@@ -138,7 +138,7 @@ index d0050b3..17bcdcd 100644
  $folder = (Get-WebFilePath $path).FullName
  if (-not $folder) { $folder = [Environment]::ExpandEnvironmentVariables($mine[0].Folder) }      # IIS can't open a folder with brackets in its name, but it knows where it is
 diff --git a/check/text/onprem/iis-save-evidence.ps1 b/check/text/onprem/iis-save-evidence.ps1
-index 2e67c1b..c4b8993 100644
+index 2e67c1b..2033cb6 100644
 --- a/check/text/onprem/iis-save-evidence.ps1
 +++ b/check/text/onprem/iis-save-evidence.ps1
 @@ -1,7 +1,8 @@
@@ -192,7 +192,7 @@ index 2e67c1b..c4b8993 100644
  }
  foreach ($g in $gone) { "$($g.Name): there is no folder $($g.Path)" }
  if ($gone) { 'A site has none when nobody visited it yet, when it keeps no log, or when somebody removed it.' }
-+foreach ($g in $left | Group-Object { Get-Away $_ }) { "NOT OPENED, because it is on another computer: $($g.Group -join ', '). Is '$($g.Name)' yours? Then put that name into `$FileServers and run this again" }
++foreach ($g in $left | Group-Object { Get-Away $_ }) { "NOT OPENED, on another computer: $($g.Group -join ', '). Is '$($g.Name)' yours? Then put that name into `$FileServers and run this again" }
  $logs  = 'System', 'Application', 'Security', 'Microsoft-Windows-PowerShell/Operational', 'Windows PowerShell', 'Microsoft-Windows-TaskScheduler/Operational', 'Microsoft-Windows-Windows Defender/Operational', 'Microsoft-Windows-WMI-Activity/Operational'
  $logs  = @($logs | Where-Object { Get-WinEvent -ListLog $_ -ErrorAction SilentlyContinue })
  $size += [math]::Round(($logs | ForEach-Object { (Get-WinEvent -ListLog $_).FileSize } | Measure-Object -Sum).Sum / 1MB, 1)
@@ -223,3 +223,14 @@ index 2e67c1b..c4b8993 100644
  $all  = @(Get-ChildItem -LiteralPath $here -Recurse -File -Force -ErrorAction SilentlyContinue -ErrorVariable long)
  $hash = @($all | Get-FileHash -ErrorAction SilentlyContinue)
  $hash | Select-Object Hash, Path | Export-Csv "$here\hashes.csv" -NoTypeInformation -Encoding UTF8
+diff --git a/check/text/page/28-s18-1.ps1 b/check/text/page/28-s18-1.ps1
+index 83878a2..3b122fe 100644
+--- a/check/text/page/28-s18-1.ps1
++++ b/check/text/page/28-s18-1.ps1
+@@ -5,3 +5,6 @@ Get-ChildItem -Path $roots -Recurse -File -Force -ErrorAction SilentlyContinue |
+         ($_.CreationTime -gt $since -or $_.LastWriteTime -gt $since) } |
+     Select-Object FullName, Length, CreationTime, LastWriteTime, @{ n = 'SHA256'; e = { (Get-FileHash -LiteralPath $_.FullName).Hash } } |
+     Export-Csv '.\web-scripts.csv' -NoTypeInformation -Encoding UTF8
++# The web server follows links, but this search doesn't. So look at the place that each one leads to
++Get-ChildItem -Path $roots -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue |
++    Where-Object { $_.LinkType -in 'Junction', 'SymbolicLink' } | Select-Object FullName, @{ n = 'LeadsTo'; e = { "$($_.Target)" } }

@@ -1,4 +1,4 @@
-# One question, in a short run of its own
+# One question, in a short run of its own. Write it here, and put [quick] into the text of the commit
 param([Parameter(Mandatory)] [string] $Root)
-& "$Root\far.ps1" -Root $Root
-exit $LASTEXITCODE
+. "$Root\lib.ps1"
+"nothing to ask"
