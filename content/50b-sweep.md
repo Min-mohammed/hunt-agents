@@ -29,7 +29,7 @@ resourcechanges
 | order by at desc" --query "data" -o table
 ```
 
-[Scenario 8, step 6](#/s8/others) does the same for services that run code, such as Automation and App Service. Change records go back 14 days.[^arg-changes] Use the Activity Log for anything older.
+[Scenario 8, step 6](#/s8/others) does the same for services that run code, such as Automation and App Service. Change records go back 14 days.[^arg-14days] Use the Activity Log for anything older.
 :::
 
 :::step root | Check who holds roles above everything | 10 min | Rights that every subscription inherits | readonly
@@ -109,7 +109,7 @@ azcmagent config list
 ```
 
 > [!WARNING]
-> The third line also stops Azure from installing or updating your monitoring and Defender extensions. If those have to stay managed, set `extensions.allowlist` to just those instead.[^arc-ext] Start with domain controllers.
+> The third line also stops the extensions that Azure's extension manager runs itself. The Azure Monitor Agent is one of them, so its logs stop. Extensions with a service of their own can keep running, and nothing is removed.[^arc-ext] If you need the monitoring, leave extensions on and set `extensions.allowlist` to just those that you want. Remove unknown extensions first. Start with domain controllers.
 :::
 
 :::step factory | Check Data Factory | 30 min | Pipelines that copy your data out on a schedule | disruptive

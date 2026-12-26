@@ -176,7 +176,7 @@ const sources = files.map((f) => {
   });
   return { file: f, fm: yaml(m[1]), body };
 });
-for (const f of ['powershell', 'shell'].filter((d) => fs.existsSync(path.join(ROOT, d))).flatMap((d) => fs.readdirSync(path.join(ROOT, d)))) if (!shown.has(f)) warn('script on no page', f);
+for (const f of ['powershell', 'shell'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)))) if (!shown.has(f)) warn('script on no page', f);
 const urlOf = Object.fromEntries(sources.map((s) => [s.fm.id, s.fm.path]));
 
 const md = new MarkdownIt({ html: false, linkify: false });
@@ -523,8 +523,6 @@ for (const s of sources) {
   cur = { id: fm.id, refs: [], toc: [], ids: new Set(), ntask: 0, sections: [], steps: [], hunts: new Set(), named: new Set() };
   cur.sec = { a: '', t: '', x: '' };
   cur.sections.push(cur.sec);
-  // steps that aren't published yet. A link to one of them opens the page, which says so
-  for (const a of fm.waiting ?? []) cur.ids.add(a);
   const desc = inline(fm.desc || '');
   const blocks = parse(s.body);
   if (cur.refs.length) {

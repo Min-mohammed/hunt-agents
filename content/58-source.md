@@ -11,6 +11,8 @@ Everything on this site is on GitHub under the MIT license: [@repo@](@repo@). Re
 
 ## What to read first
 
+The scripts for your own domain and servers are plain files in [powershell](@repo@/tree/main/powershell), and the pages show those very files. [tests/onprem-tested.json](@repo@/blob/main/tests/onprem-tested.json) has the fingerprint of every version that passed its test on Windows Server.
+
 <!-- only: docs -->
 The playbook has no sign-in and nothing in it sends a request. If you use the page that turns [your own list](#/lists) into a script, start with [src/lists/lists.ts](@repo@/blob/main/src/lists/lists.ts): the list is read in the page and goes nowhere.
 

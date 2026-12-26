@@ -34,7 +34,7 @@ else {
     steps.forEach(([name, s, files = {}, before = ''], i) => {
       fs.writeFileSync(path.join(dir, `s${i}.ps1`), s);
       for (const [k, v] of Object.entries(files)) t += v === null ? `Remove-Item '${k}' -ErrorAction Ignore\n` : `[IO.File]::WriteAllText('${dir}/${k}', '${v.replace(/'/g, "''")}')\n`;
-      t += `${before}\n$Calls.Clear(); $err = ''; $text = try { (& '${dir}/s${i}.ps1' *>&1 | Out-String -Width 300) } catch { $err = "$_" }; $global:Refuse = ''\n$out += [pscustomobject]@{ name = '${name}'; text = "$text"; error = $err; world = (Look); calls = @($Calls | ForEach-Object { $_ }); policies = @($Policies | ConvertTo-Json -Depth 20 | ConvertFrom-Json); csv = $(if (Test-Path agents-before.csv) { @(Import-Csv agents-before.csv) }) }\n`;
+      t += `${before}\n$Calls.Clear(); $err = ''; $text = try { (& '${dir}/s${i}.ps1' *>&1 | Out-String -Width 300) } catch { $err = "$_" }; $global:Refuse = ''\n$out += [pscustomobject]@{ name = '${name}'; text = "$text"; error = $err; world = (Look); calls = @($Calls | ForEach-Object { $_ }); policies = @(($Policies | ConvertTo-Json -Depth 20 | ConvertFrom-Json)); csv = @(if (Test-Path agents-before.csv) { Import-Csv agents-before.csv }) }\n`;
     });
     fs.writeFileSync(path.join(dir, 'test.ps1'), t + `ConvertTo-Json -InputObject @{ first = $first; steps = $out } -Depth 20 | Set-Content out.json\n`);
     if (process.env.KEEP) console.log('   ', dir);
@@ -74,7 +74,7 @@ else {
   w = state(blue.off.world);
   ok(w['Help desk, Oslo'] === '1' && w['Help desk, K\u00f6ln'] === '1' && w['Help desk template'] === '1' && w.Invoices === '0' && w['Vendor template'] === '0', 'a blueprint value keeps every agent made from it', blue.off);
   ok(!/=1/.test(none.off.world) && /^0 of 8 listed/m.test(none.offagain.text) && !none.offagain.writes.length, 'an empty keep file switches off everything, and a new list then has nothing left to do', [none.off.world, none.offagain]);
-  ok(/TooManyRequests/.test(trouble.refusedlist.error) && !trouble.refusedlist.csv, 'if the list breaks off halfway, no list is saved', trouble.refusedlist);
+  ok(/TooManyRequests/.test(trouble.refusedlist.error) && !trouble.refusedlist.csv.length, 'if the list breaks off halfway, no list is saved', trouble.refusedlist);
   w = state(trouble.off.world);
   ok(/FAILED agent Invoices/.test(trouble.off.text) && w.Invoices === '1' && w.Travel === '0' && w['Vendor template'] === '0', 'one refusal is shown, and the others still go off', trouble.off);
 }

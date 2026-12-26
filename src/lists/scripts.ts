@@ -30,8 +30,10 @@ Before you run one
 - Windows marks files that come from the internet. In this folder, run:  Get-ChildItem *.ps1 | Unblock-File
 - The settings are in the first lines of each file. As they are, the scripts only look or make a practice run.
   One exception: ad-own-accounts.ps1 makes the two accounts that it names.
-- Open Windows PowerShell as administrator and run:  .\\ad-list-admins.ps1
-  Are scripts refused? Then run:  powershell.exe -ExecutionPolicy Bypass -File .\\ad-list-admins.ps1
+- Open Windows PowerShell as administrator and run:  .\\onprem-ready.ps1
+  It changes nothing, and says whether the others will work from this machine and with your account.
+  Are scripts refused? Then run:  powershell.exe -ExecutionPolicy Bypass -File .\\onprem-ready.ps1
+- Stay in this folder. The scripts save their lists where your window is, and look for them there. Without the lists there is no undo.
 - Do a practice run now and then, while nothing is wrong.
 ${missing.length ? `\nNot filled in yet: ${missing.map((k) => `<${k}>`).join(', ')}. Put your values in the files, or set them on the page under Incident details and download again.\n` : ''}
 ${files.map((f) => `${seen.has(f.page) ? '' : (seen.add(f.page), `\n${f.page}\n`)}  ${f.name.padEnd(wide)}${f.title}`).join('\n')}

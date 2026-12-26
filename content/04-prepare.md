@@ -28,7 +28,7 @@ Hold these on a clean account, not on one the attacker may have touched.
 | Restrict other tenants | Security Administrator[^xtap] |
 | Change app credential restrictions | Security Administrator with Cloud Application Administrator, or Global Administrator[^app-policy] |
 | Remove Azure roles and create locks | Owner or User Access Administrator at that scope[^locks] |
-| Act on every subscription | Global Administrator who elevates access to root scope[^elevate] |
+| Act on every subscription | Global Administrator who elevates access to root scope, then gives themselves the role they need[^elevate] |
 | Cancel a subscription | Owner, with no condition on the role assignment[^sub-cancel] |
 
 ## Check your way back in
@@ -49,7 +49,7 @@ Set an alert on every sign-in by these two accounts, failed ones included. Match
 ## Connect
 
 > [!IMPORTANT]
-> Run the Bash scripts in Bash: Azure Cloud Shell, Linux or WSL. Cloud Shell can open in PowerShell. If its line starts with `PS`, type `bash` and press Enter before you paste. A Mac opens zsh by default, and zsh stumbles over comments in pasted scripts, so type `bash` first. You also need `jq`, and `kubectl` for clusters. The PowerShell scripts need PowerShell 7.
+> Run the Bash scripts in Bash: Azure Cloud Shell, Linux or WSL. Cloud Shell can open in PowerShell. If its line starts with `PS`, type `bash` and press Enter before you paste. A Mac opens zsh by default, and zsh stumbles over comments in pasted scripts, so type `bash` first. You also need `jq`, and `kubectl` for clusters. The PowerShell scripts need PowerShell 7. The [on-premises ones](#/onprem) are the exception: they run in the PowerShell that Windows Server comes with.
 
 #### [Entra ID (PowerShell 7)](#tab/ps)
 

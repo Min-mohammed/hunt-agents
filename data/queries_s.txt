@@ -223,24 +223,38 @@ SecurityEvent
 ### gpo-change | A Group Policy was made, changed or linked | Sentinel (SecurityEvent) | Defense Evasion > Domain or Tenant Policy Modification: Group Policy Modification (T1484.001)
 // Domain controllers write these only if they audit "Directory Service Changes" and "Detailed File Share". Both are off by default.
 let field = (name: string, data: string) { extract(strcat('Name="', name, '">([^<]*)<'), 1, data) };
-SecurityEvent
+let changes = SecurityEvent
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
 | where EventID in (5136, 5137, 5141, 5145)
 | extend Class = field("ObjectClass", EventData), Dn = field("ObjectDN", EventData), Attribute = field("AttributeLDAPDisplayName", EventData),
+         Value = field("AttributeValue", EventData), Kind = field("OperationType", EventData), Operation = field("OpCorrelationID", EventData),
          Share = coalesce(ShareName, field("ShareName", EventData)), File = coalesce(RelativeTargetName, field("RelativeTargetName", EventData)),
-         Mask = tolong(coalesce(AccessMask, field("AccessMask", EventData)))
+         Mask = tolong(coalesce(AccessMask, field("AccessMask", EventData))), Actor = strcat(SubjectDomainName, @"\", SubjectUserName);
+// Windows writes down the whole list of links twice, before (14675) and after (14674) the change. Only the difference counts
+let links = changes
+| where EventID == 5136 and Attribute =~ "gPLink"
+| summarize Before = make_set_if(tolower(Value), Kind has "14675", 1), After = make_set_if(tolower(Value), Kind has "14674", 1), TimeGenerated = min(TimeGenerated) by Operation, Dn, Actor
+| extend Before = tostring(Before[0]), After = tostring(After[0])
+| where Before != After
+| extend Old = coalesce(extract_all(@"(\{[0-9a-f-]{36}\}[^\]]*)", Before), dynamic([])), New = coalesce(extract_all(@"(\{[0-9a-f-]{36}\}[^\]]*)", After), dynamic([]))
+| extend Added = set_difference(New, Old), Removed = set_difference(Old, New)
+| extend Links = iff(array_length(Added) + array_length(Removed) == 0, New, set_union(Added, Removed))
+| mv-expand Link = Links to typeof(string)
+| extend What = case(set_has_element(Added, Link), "link added", set_has_element(Removed, Link), "link removed", "links put in another order")
+| project TimeGenerated, Actor, What, Dn, Policy = extract(@"(\{[0-9a-f-]{36}\})", 1, Link);
+let rest = changes
 | extend What = case(
     EventID == 5137 and Class =~ "groupPolicyContainer", "policy made",
     EventID == 5141 and Class =~ "groupPolicyContainer", "policy deleted",
     EventID == 5136 and Class =~ "groupPolicyContainer", strcat("policy changed: ", Attribute),
-    EventID == 5136 and Attribute =~ "gPLink", "link changed",
     EventID == 5145 and Share endswith "SYSVOL" and File has "Policies" and binary_and(Mask, 6) > 0, "file written",
     "")
 | where isnotempty(What)
-| extend Policy = extract(@"(\{[0-9A-Fa-f-]{36}\})", 1, strcat(Dn, " ", File, " ", field("AttributeValue", EventData)))
-| summarize Changes = make_set(What, 20), Files = make_set_if(File, isnotempty(File), 50), Linked = make_set_if(Dn, What == "link changed", 20),
-            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
-    by Policy, Actor = strcat(SubjectDomainName, @"\", SubjectUserName)
+| project TimeGenerated, Actor, What, File, FilesFrom = iff(Attribute =~ "gPCFileSysPath", Value, ""), Policy = extract(@"(\{[0-9a-f-]{36}\})", 1, tolower(strcat(Dn, " ", File)));
+union links, rest
+| summarize Changes = make_set(What, 20), Files = make_set_if(File, isnotempty(File), 50), Linked = make_set_if(Dn, What startswith "link", 20),
+            FilesFrom = make_set_if(FilesFrom, isnotempty(FilesFrom), 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Policy, Actor
 | sort by FirstSeen desc
 | take 100
 
@@ -270,7 +284,7 @@ union isfuzzy=true
     (SecurityEvent
     | where TimeGenerated between (hunt_window_start .. hunt_window_end) and Computer in (controllers)
     | where EventID in (4697, 4698, 4702)
-    | project TimeGenerated, Computer, What = case(EventID == 4697, "service installed", EventID == 4698, "task made", "task changed"), Actor = SubjectUserName,
+    | project TimeGenerated, Computer, What = case(EventID == 4697, "service installed", EventID == 4698, "task made", "task changed"), Actor = coalesce(SubjectUserName, field("SubjectUserName", EventData)),
               Name = coalesce(ServiceName, field("ServiceName", EventData), field("TaskName", EventData)),
               Runs = coalesce(ServiceFileName, field("ServiceFileName", EventData), strcat(extract("(?s)&lt;Command&gt;(.*?)&lt;", 1, EventData), " ", extract("(?s)&lt;Arguments&gt;(.*?)&lt;/Arguments", 1, EventData)))),
     (SecurityEvent

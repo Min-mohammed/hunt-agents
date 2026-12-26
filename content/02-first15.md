@@ -15,7 +15,7 @@ Work from a clean computer and a clean administrator account. The attacker may r
 4. **Then change passwords and keys.** Earlier, the attacker may read the new ones as well.
 
 > [!IMPORTANT]
-> **You can't tell what they have, or you're losing control?** Skip the list and [choose a kill switch](#/kill). If they have your top administrator role (Global Administrator), go straight to [full lockdown](#/k10). If you already have a list of users, apps or resources, [turn it into a script](#/lists).
+> **You can't tell what they have, or you're losing control?** Skip the list and [choose a kill switch](#/kill). If they have your top administrator role (Global Administrator), go straight to [full lockdown](#/k10). If they control your Windows domain, go to the [on-premises lockdown](#/d10). If you already have a list of users, apps or resources, [turn it into a script](#/lists).
 
 ## Build your cut list
 
@@ -82,13 +82,13 @@ Stop picking single accounts and use a [kill switch](#/kill) when one of these i
 - You can't list what the stolen identity can reach in the time you have.
 - Data is leaving now and you can't name the path.
 - Resources, backups or logs are being deleted.
-- A domain controller or a domain administrator is lost. The steps for that are in [scenario 15](#/s15/krbtgt).
+- A domain controller or a domain administrator is lost. The [on-premises switches](#/onprem) are for that.
 
 ## Things that look like containment but aren't
 
 | Action | What it leaves working | Do this instead |
 | --- | --- | --- |
-| Reset the password only | Cookies and tokens that came from a non-password sign-in[^refresh-tokens] | Disable the account, revoke sessions, then reset |
+| Reset the password only | Cookies and tokens that came from a non-password sign-in, and the refresh tokens that web apps hold[^refresh-tokens] | Disable the account, revoke sessions, then reset |
 | Delete the leaked client secret only | Tokens already issued. In one lab they kept working on Microsoft Graph after the secret was gone[^lab] | Disable the service principal and strip its roles |
 | Delete the managed identity or the VM | The stolen token, which Azure RBAC accepts until it expires[^mi-faq] | Remove its role assignments, delete it at the end |
 | Remove a managed identity from a group | Access through that group, for up to about 24 hours, because groups sit inside the token[^mi-best] | Remove the group's role assignment |
@@ -97,4 +97,4 @@ Stop picking single accounts and use a [kill switch](#/kill) when one of these i
 | Regenerate storage keys only | User delegation SAS tokens, which key rotation doesn't touch[^st-keys] | Also revoke the user delegation keys |
 | Add a deny rule to a network security group | Connections that are already open[^nsg] | Add the rule, then restart or deallocate the VM |
 | Apply a read-only lock | The data itself: blobs, secrets, databases[^locks] | Pair it with role removal and network closure |
-| Cancel the subscription | Storage stays readable, and deletes still work[^sub-states] | Rotate keys, close networks and take roles away first |
+| Cancel the subscription | Storage may stay readable, and deletes still work[^sub-states] | Rotate keys, close networks and take roles away first |

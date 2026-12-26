@@ -173,7 +173,7 @@ groups:
         want: "The same. The host is a Windows server, usually in the domain."
         paths:
           - t: As administrator of the host
-            how: "**Not reported.** Whoever rules the domain usually rules its Hyper-V hosts, and with them the disks of every machine.[^hyperv-plan]"
+            how: "**Not reported.** A host in the domain normally lets the domain's administrators in, and whoever runs the host can copy the disks of every machine."
             see: "A checkpoint or export of a domain controller that nobody asked for."
             mitre: [T1021.006, T1003.003]
             scenario: xs5

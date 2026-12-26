@@ -12,10 +12,7 @@ desc: Start from the one thing you know, cut in an order they can't undo, and kn
 Work from a clean machine. Assume that the attacker reads mail and chat, and listens where you type passwords. Use phones.
 
 > [!IMPORTANT]
-> **The on-premises scripts aren't available yet.** They are still being tested on real Windows servers. Until then, a link to a [switch](#/onprem) such as D1 tells you what to do, but not with which command.
-
-> [!IMPORTANT]
-> **Do they have a domain administrator or a domain controller, and is it getting worse?** Skip this page and go to [when to lock down](#/onprem-first15/when-to-stop-looking-and-lock-down). **Is something being encrypted right now?** Start with [D5](#/d5/stop) and [D9](#/d9/close), and then come back.
+> **Do they have a domain administrator or a domain controller, and is it getting worse?** Skip this page and start the [full lockdown](#/d10). **Is something being encrypted right now?** Start with [D5](#/d5/stop) and [D9](#/d9/close), and then come back.
 
 ## Start from what you know
 
@@ -64,7 +61,8 @@ It stops the whole company, except for work that is already in the cloud. Ask th
 | Action | What it leaves working | Do this instead |
 | --- | --- | --- |
 | Reset the password | Tickets they already have. With NTLM, even the old password for five more minutes[^ntlm-old] | Switch the account off, then reset, then end its sessions |
-| Switch off the account | A ticket for one server, for up to 10 hours[^ad-service-life] | [End the sessions](#/d1/sessions) there too |
+| Switch off the account | A ticket for one server, for up to 10 hours[^ad-service-life] | Cut that server off too, or change [its own password twice](#/d3/others) |
+| End the session on a server | The ticket for that server, which opens a new session | Cut the server off, or change its password twice |
 | Take the account out of Domain Admins | Rights that sit elsewhere, and tickets that still carry the group | [The list on D1](#/d1/list) |
 | Reset krbtgt once | Forged tickets, because the previous key is still accepted[^krbtgt-reset] | [Twice](#/d3) |
 | Reset krbtgt first | They copy the new key a minute later | [D1](#/d1) and [D4](#/d4) first |

@@ -55,7 +55,7 @@ A kill switch shuts out a whole group at once. Use one when you can't tell what 
 
 ## What this playbook has and hasn't been tested against
 
-- Every query ran against made-up logs and had to find the attack. Scripts ran against a simulated Azure and Entra ID tenant, on a simulated AWS and Google Cloud, or on real Linux, Docker, database and Kubernetes software.
+- Every query ran against made-up logs and had to find the attack. Scripts ran against a simulated Azure and Entra ID tenant, on a simulated AWS and Google Cloud, on a Windows Server domain that was built for this, or on real Linux, Docker, database and Kubernetes software.
 - Commands for SQL Server, Exchange, Teams, SharePoint, AD FS, VMware, Cisco and a few others are the exception. They were only checked on paper.
 - **Nothing here has run against a live tenant, in a real AWS account or Google Cloud project, or in a real company's network.** Rehearse in a lab before you use a script in production.
 - Where Microsoft's documentation is silent, the page says so. [What was tested, and what wasn't](#/limits) lists every one of those, with a way to test it.

@@ -1,0 +1,175 @@
+{
+ "on": "Windows Server 2022, 10.0.20348",
+ "date": "2026-12-26",
+ "later": {
+  "ad-limit-trusts.ps1": "ran on Windows Server 2019, with a second forest. New: it refuses an action it doesn’t know",
+  "ad-tied-keys.ps1": "an account that refuses the change no longer stops the others",
+  "ca-list-issued.ps1": "a certificate that can’t be read no longer stops the list, and is named",
+  "ca-stop-signins.ps1": "looks 30 times instead of 20, and doesn’t wait until gpupdate has ended",
+  "cloud-link-accounts.ps1": "an account that refuses the change no longer stops the check of a controller",
+  "dc-own-password.ps1": "one more line in the advice for after the restart",
+  "gpo-list-editors.ps1": "a department that is hidden from you no longer stops the list, and is named",
+  "onprem-ready.ps1": "asks for an enterprise administrator only where a script needs one"
+ },
+ "files": {
+  "ad-disable-accounts.ps1": "fd3ebc46d2dfb0b431b9bdc3d0fb87a9da91444d5c064876541ccb1ebdd52bfc",
+  "ad-enable-accounts.ps1": "9150fcbe6fe1c43809ce0cff38e3f1bb1fd558ac0a405660a6e693118131e7b0",
+  "ad-limit-trusts.ps1": "ad5c24a0fe368656389aeef6bd8ca86bad55122b514ce43197d0ef159f445738",
+  "ad-list-admins.ps1": "bc354490cda89f1d388382cc618ded7affacdb67cd84387ab6f34a9e4ba08a1a",
+  "ad-list-users.ps1": "b647ec3b9f848a5c18ae281665fdc8dae3e7e23e19612cf4ad5f5d4c3f9384b8",
+  "ad-own-accounts.ps1": "d9b0b16e637e2ea6d1204700e55167f9ad23b3fc277f3acadf1edd8f720dd88d",
+  "ad-replay.ps1": "e9ef5720d1ee4b9f76936e8edd559a39511d6cb3eb30cd8385bd6fb2a17c5b34",
+  "ad-reset-krbtgt.ps1": "32e0b5b933b2291f9bd88b1ce810d03afe1a845cad8f66e5c4c85ae5aa35ced3",
+  "ad-save-state.ps1": "687f7a1e001ea8d8e06cf00b00520ada623214a71f01cb5398fb9833049da480",
+  "ad-tied-keys.ps1": "56a87e981db56e5635cd5ddf325102691bcf9f00eb80964591cdbb766e6667eb",
+  "ca-list-issued.ps1": "33514ed84c8b575c1bf4b89c81e710b8f60332624a16568a9df51a87fe1591a9",
+  "ca-stop-signins.ps1": "778c0fe316f5610008d317ba10b2bc06f45ffa19aab2b24e7bcf52b3bc26bb2c",
+  "cloud-link-accounts.ps1": "b52478c951b010e634ef93502607512e043c2e7ddbe12a51f0aa6850e58157a2",
+  "cloud-link-services.ps1": "0643164f46c6e1fc499e8235b6fad05a18efb713ad60df9ffb4e033026508da5",
+  "dc-list-agents.ps1": "595d971f1ecf2898fba396117d5eccb3e19ae8169024140d4d5878c8c3d84e14",
+  "dc-own-password.ps1": "e0695e0b9dbc33dd416aba6cd46254df32cf6f7200c2200a685cbdb27c6a906a",
+  "dc-take-over.ps1": "7499109237f48e796947e49f1f3043bf953eb3e2723e6037e3759123388ba9ba",
+  "gpo-disable.ps1": "c9e85c2d2897de744a9cc16539104ae867dc4f0c1cb2da7f44ea669f631ee7e6",
+  "gpo-list-code.ps1": "386cf2a8f7d3adea63ae221a2e4a9bb015eb6630b1c08707597cf8f61f20ed5c",
+  "gpo-list-editors.ps1": "93962d5db3f6f0f57616ba6ee8f6e4abcba8c44b365d44d27ff16e392a77794a",
+  "gpo-stop-delivery.ps1": "ca02fbd6e7c0cc763c942712f679839e01b7bb62db95a1b74ae81b19c3b8e3bb",
+  "gpo-stop-spread.ps1": "a6879fcf9bedfc71cfadaf403192f55fe60beedaf9e9a1f1baa5180f3219e31b",
+  "host-local-only.ps1": "88060fa35f174f4ab9f1ecbb36480fcf7d9711fda5e6a5faa7a3371d3b21bfb5",
+  "iis-check-updates.ps1": "222f33033e36aa9ee78eab22746171beef8d627d587a42908b33b351c5d017a1",
+  "iis-look.ps1": "98ae7e698377e59163ecc903ba8d277f55b02094d72a6c1e475a8ed728c187c3",
+  "iis-machine-keys.ps1": "7791bb83426e1d5fe322af64120fc4d24ffe216ad6bb6e9eb48d08ff0d1ce5fa",
+  "iis-save-evidence.ps1": "4027d2ce24c31527aaa758ce303c6f077ce8186e3c508b22e7c6c71ee72d0999",
+  "iis-stop-sites.ps1": "8253765297ecf585a9e34c85abfc8a11465f751346b6c349811eb4e27dd78970",
+  "machine-close.ps1": "3fcdf38783699ac8d49286910481ccf572eb9d6a76ad35366423c7aff28b7c13",
+  "onprem-ready.ps1": "722d1283ab27414f75afda7df2dffcc15f38e09c283572ffe54c22bd4cbc6688"
+ },
+ "steps": {
+  "onprem/more": {
+   "sha256": "f08b0aa59e2b2648cf90932900407d47cd287222f175f6e7530cfb510e4ccc34"
+  },
+  "onprem/take": {
+   "sha256": "52f52e56e67811260e7ef0fd06fdb66decb8c67f5eec1cc9666c60818a673587"
+  },
+  "d1/list": {
+   "sha256": "6550b4962d25c0819185d1f31c44ad430aa77d542a8971b5b0bee08c6a177b70"
+  },
+  "d1/groups": {
+   "sha256": "9892894a5a9824d2024ac301b28fc2b380596864e5fddbfc49d0c86efd45c255"
+  },
+  "d1/sessions": {
+   "sha256": "a3b65870f3e5f1cc5ded6263afc4b26eae836ee055206d2f3ff0dc6873af79d0"
+  },
+  "d2/sessions": {
+   "sha256": "f214163f48cef47aa6dd11a9e9a038f9b00c5c1d8e5ee10d735ee15a6628e5c5"
+  },
+  "d2/rest": {
+   "sha256": "d06cdb2739541fbe2ed0e6af313baedd3330a46d3c802a0bbdff8989370dbacf"
+  },
+  "d4/agents": {
+   "sha256": "cf85b148609def5c841436bf1133bc14b638ce3bc7b33a2e5bee7e810082a1f0"
+  },
+  "d4/agents#2": {
+   "sha256": "2143ff5f1c7204abd4eb06aeaaea039cea93b9998968e59b0b561547dd6c5d85"
+  },
+  "d4/close": {
+   "sha256": "8993ca09833d747005cd4e17ad02d5fe91fcc639d62281dd0960ec9a488966ce"
+  },
+  "d4/confirm": {
+   "sha256": "1ffb145f5f9685aaa58bc72eb2d4f00409d17f39d754536ee731bad55da4a749"
+  },
+  "d4/confirm#2": {
+   "sha256": "20ded9b3459910f8cf05c7fa30d452fd3f76110ea6b1cf1cf95226265ed79796"
+  },
+  "d4/undo": {
+   "sha256": "80fbf9efa170a0f5026f9dfedf8d751fb5a1794d77b3f1b8fde0a43758cb6fd1"
+  },
+  "d5/off": {
+   "sha256": "692ff862e562dd19d7e5a518c49168d49a92593a9ff82b90e54eb531089203ac"
+  },
+  "d6/template": {
+   "sha256": "363f1f82960d22a11d789372b3bb5ee0e7e97fce8d8c1d9bb0af0d20a777e4c6"
+  },
+  "d6/authority": {
+   "sha256": "68e1c8d36669e4af83b3727198f33ebb35b8b95891fb7a543ad4bef4d185e508"
+  },
+  "d6/undo": {
+   "sha256": "b992d92754f47688569ad495f43a8e2f416025ac00574b37ad29fd557f561d7a"
+  },
+  "d6/undo#2": {
+   "sha256": "003a902e3b9c5b232911ea81150c230527beefda3cc20796609ff799cf66abf9"
+  },
+  "d8/groups": {
+   "sha256": "e2954e4f238dc1ff77b8143e52e6faba90e49ef85adb191324096d4be1c1cd52"
+  },
+  "d9/pick": {
+   "sha256": "828c7def13457555d7301074a6f3e47442b23f7cf82fa1c784c16e120adf25ef"
+  },
+  "d9/prove": {
+   "sha256": "2aa6a232f37be8e030a6bbcd54f5567b980703a61de9c655bedfabb88f307c18"
+  },
+  "d9/prove#2": {
+   "sha256": "31149e951b14078b2908c32366bec9135151e7194147552844fa700eb638e13b"
+  },
+  "d9/local": {
+   "sha256": "77c2bb3528200fb7a2cc2e47f189acd6cbc2a4dc3cff80bfc7ca9d6b9ec5781e",
+   "elsewhere": "ran on Windows Server 2025, which has Windows LAPS"
+  },
+  "d10/copy": {
+   "sha256": "1635a9ca9435bb135fda5c7586e2a3bbdbeeddce575f24cea0dec406473153c8"
+  },
+  "tier0/evidence": {
+   "sha256": "774c69abfd8f4f7cfc7c12ff86f9194bc564db5908070e9c376a363fb5ddf828"
+  },
+  "tier0/evidence#2": {
+   "sha256": "9ec4d16e62a2b9e54984ea94e8a59cbf2bc5499ddcaa832a9c2691772536d55a",
+   "elsewhere": "not run, needs VMware PowerCLI"
+  },
+  "tier0/isolate": {
+   "sha256": "e835e87665b224d148527cb83e640f882544d5efd3c931c759c338fa19271433"
+  },
+  "tier0/isolate#2": {
+   "sha256": "eeb846400f60e03f1cd5cbae7fffc9baae8f36296b9c8832352217a36be7e2e4",
+   "elsewhere": "not run, needs VMware PowerCLI"
+  },
+  "tier0/dc": {
+   "sha256": "fe7fe71fe41e59d4a298831bc9ea1b14a9277e16e9d07a5d748463c701601811"
+  },
+  "tier0/distribution": {
+   "sha256": "3051c75f7391692d520cf69c7b00a5d7d645e1d4f5966349f790d356248d8400"
+  },
+  "tier0/accounts": {
+   "sha256": "86431cb38207a5a1343d8faa8886c3cbf06b163f3fa45e1527e02226843f2525"
+  },
+  "onprem/work": {
+   "sha256": "aaa93ff592e8dca4c34a022cd88e8c6ffab2b5d5d7733af872697cc9bbae7b45"
+  },
+  "onprem/work#2": {
+   "sha256": "b858d123599d3369320d6e99d976581197fdfda9e0addcafd84822ca37981473"
+  },
+  "onprem/turn": {
+   "sha256": "fbabcb7a751b8f815b9854e11f8c70df2a061db484af13e2cb250385e59d6f6f"
+  },
+  "onprem/2": {
+   "sha256": "0369c2713d878a7afa60a284849954dc0e46ccbc39cbf5c4e7a21cc5be22aeea"
+  },
+  "onprem/5": {
+   "sha256": "1d936d67dc625c74ed9f89dcd70f3383bca3ff4efd7a715223ec7860fd272596"
+  },
+  "x1/close": {
+   "sha256": "cb3d9a769d1be2294894ee423a9f85e0313e5f44548cdecb860a9118d1d230a6"
+  },
+  "x3/look": {
+   "sha256": "ceb36eb56f7ad5fd60e98432a06d8161381b9bae40c8c4d34735a65fab04b874"
+  },
+  "x3/stop": {
+   "sha256": "ecbf030a5d448cce48058f2ac4c20af7ccb167274dec0abf877ec493b941770a",
+   "elsewhere": "ran on Ubuntu 26.04"
+  },
+  "x4/accounts": {
+   "sha256": "4fd7d298e0e4fbce1a5aab85a8e9822b347205c01294957831a4003676b242bc"
+  },
+  "s21/keys": {
+   "sha256": "b015f386b853113882d794c40b02eb68f70b71cf98f5118829d54b7c7b7f3d5f"
+  }
+ }
+}

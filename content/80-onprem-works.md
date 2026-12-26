@@ -31,14 +31,11 @@ loot:
   loc: {t: "Local password, valid until changed"}
   gold: {t: "Forged tickets, valid until the key changes twice"}
 cuts:
-  - {at: [actor, dc], pos: 0.4, t: Switch the account off, d: "No new sign-in. The ticket they have buys nothing new after 20 minutes at most.", time: 20 minutes, kill: [pw, tgt]}
-  - {at: [dc, srv], t: End the session on the server, d: "The server never asks again, so close the session there or restart it.", time: Minutes for each server, kill: [st]}
+  - {at: [actor, dc], pos: 0.4, t: Switch the account off, d: "No new sign-in. In this domain, the ticket they have buys nothing new after 20 minutes at most.", time: 20 minutes, kill: [pw, tgt]}
+  - {at: [dc, srv], t: Cut the server off, d: "It never asks the controller again. Ending the session isn't enough, because the ticket opens a new one until it runs out.", time: "Minutes, or up to 10 hours if you wait", kill: [st]}
   - {at: [actor, pc], pos: 0.6, t: Close the road between workstations, d: "And give every machine a local password of its own.", time: Up to 2 hours, kill: [loc]}
-  - {at: [dc, krb], t: Reset the krbtgt key twice, d: "First take away the right to copy it. Then every forged ticket is worthless after the second reset.", time: "1 minute for each, 10 hours apart", kill: [gold]}
+  - {at: [dc, krb], t: Reset the krbtgt key twice, d: "First take away the right to copy it. After the second reset, every ticket made with the copied key is worthless.", time: "1 minute for each, 10 hours apart", kill: [gold]}
 ```
-
-> [!IMPORTANT]
-> **The on-premises scripts aren't available yet.** They are still being tested on real Windows servers. Until then, a link to a [switch](#/onprem) such as D1 tells you what to do, but not with which command.
 
 ## Three things sign somebody in
 
@@ -56,8 +53,8 @@ A certificate is a fourth one. It works like a password that a password reset do
 
 | What they still have | Works for | Cut it with |
 | --- | --- | --- |
-| The ticket for the day | Up to 20 more minutes[^kile-20] | Nothing more to do. It buys no new tickets after that |
-| A ticket for one server | Until its end date, up to 10 hours. An open connection isn't cut when it ends[^ad-service-life] | End the sessions on that server, or restart it. See [D1](#/d1/sessions) |
+| The ticket for the day | Up to 20 more minutes[^kile-20] | Nothing more to do in this domain. If they already had a ticket for another domain, that one works there until it ends |
+| A ticket for one server | Until its end date, up to 10 hours. An open connection isn't cut when it ends[^ad-service-life] | Cut that server off until then, or change [its own password twice](#/d3/others). Then end [what is open](#/d1/sessions) |
 | A program that runs on a machine | Until you stop it | [Isolate the machine](#/x2) |
 | A local account | Always. The domain has no say in it | [D9](#/d9) |
 | A forged ticket | Until the key has changed twice | [D3](#/d3) |
@@ -75,7 +72,7 @@ In the cloud you can cut from above. In a domain nothing is above the domain adm
 ## Five rules for a domain
 
 1. **Never work with an account they could have seen.** If they copied the passwords, they have yours.
-2. **Do it on every controller.** A change made on one takes time to reach the others, and one that missed it still lets them in.
+2. **Do it on every controller.** A change made on one takes time to reach the others, and one that missed it still lets them in. The scripts ask each controller.
 3. **Look for power, not for names.** Many accounts can take over a domain without being in Domain Admins. [The list on D1](#/d1/list) finds them.
 4. **Don't restore a controller from a snapshot.** Save the memory, cut the network, and decide afterwards. [Cut off a tier 0 machine](#/tier0) says why.
 5. **Assume that every password is known** once they had a controller or the right to copy passwords. No switch takes a hash back.
@@ -93,3 +90,5 @@ In the cloud you can cut from above. In a domain nothing is above the domain adm
 
 New to this attacker? [All attacks, step by step](#/scenarios) shows each one from the first step to the last, and [attacks by on-premises product](#/onprem-products) lists every way in.
 
+> [!IMPORTANT]
+> The scripts ran on real Windows Servers in a domain that was built for this, and not in a real company. [Limits](#/limits) says what that proves and what it doesn't. Do a practice run in yours first.

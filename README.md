@@ -148,7 +148,7 @@ All of them are delegated. The console can do only what the signed-in person may
 
 **None of this has run against a live tenant.** The finished file ran in Chrome and in WebKit against a simulated Microsoft cloud. Every request was compared with Microsoft's published API definitions, and every Microsoft Graph call with the permissions that Microsoft documents for it.
 
-**The scripts for on-premises Active Directory and Windows servers aren't in here yet.** They're still being tested, and their pages say so.
+**The scripts for Active Directory, Windows servers and IIS ran on Windows Server 2022**, in a test domain with two domain controllers, 1,600 accounts, a certificate authority, a web server, a child domain and an attacker's machine. The domain was built again on Windows Server 2025 and on a German Windows Server 2019, and the script about trusts ran there, with a second forest. [`tests/onprem-tested.json`](tests/onprem-tested.json) holds the fingerprint of every version, and names the eight that got a small correction afterwards. `npm test` fails when a script no longer matches it.
 
 **The scripts for AWS and Google Cloud ran on simulated clouds only**, with Amazon's and Google's own command lines. No real account was used. [`tests/cloud/tested.json`](tests/cloud/tested.json) holds the fingerprints of the versions that passed.
 
@@ -163,7 +163,7 @@ You need Node.js 22 or later.
 ```
 npm ci
 npm run build      # dist-docs, dist-console and dist-ai, each with one index.html, and dist-web with a page for every address
-npm test           # type check, the console's engine on the practice tenant, and the AI guide against made-up AIs, the DART coverage, the list scripts on a pretend tenant (set PWSH to run those), the AWS and Google Cloud scripts against the record of their tests, the tabs, the menu, and what search engines read
+npm test           # type check, the console's engine on the practice tenant, and the AI guide against made-up AIs, the DART coverage, the list scripts on a pretend tenant (set PWSH to run those), the on-premises, AWS and Google Cloud scripts against the record of their tests, the tabs, the menu, and what search engines read
 npm run release    # build, then put the three files and their checksums in built/
 npm run dev        # live reload at http://localhost:8400/
 ```
@@ -174,6 +174,7 @@ npm run dev        # live reload at http://localhost:8400/
 | `scripts/web.mjs`, `src/seo.ts` | Every page of the playbook at an address of its own, with its text in the HTML, for search engines and links. The site map, titles and descriptions come from here. Your own copy or domain needs its address under `url` in `site.config.json` |
 | `src/menu.ts` | The menu. A new page needs a place in it, and `npm test` says so if it has none |
 | `shell/` | The scripts for AWS and Google Cloud, one file each. How to test them is in [`tests/cloud/README.md`](tests/cloud/README.md) |
+| `powershell/` | The scripts for Active Directory, Windows servers and IIS, one file each. The pages show these very files |
 | `src/console/` | The console. Start with `safety.ts`, `actions.ts` and `engine.ts` |
 | `src/console/ui/` | Its screens |
 | `src/ai/` | The optional AI guide. Start with `tools.ts`, `desk.ts` and `rules.ts` |

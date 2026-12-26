@@ -3,7 +3,7 @@
 # It stands in for the two commands the scripts use to talk to Microsoft, and remembers every call.
 $global:Calls = [System.Collections.Generic.List[object]]::new()
 $global:Sub = 'aaaaaaaa-0000-4000-8000-000000000001'; $rg = "/subscriptions/$sub/resourceGroups/rg-app"
-function Read-Json([string] $Json) { $Json.Replace('$rg', $rg).Replace('$sub', $sub) | ConvertFrom-Json }
+function Read-Json([string] $Json) { ($Json.Replace('$rg', $rg).Replace('$sub', $sub) | ConvertFrom-Json) }     # in brackets, because 5.1 hands a list over in one piece otherwise
 $global:People = Read-Json @'
 [{"id":"11111111-1111-4111-8111-000000000001","userPrincipalName":"dana@contoso.com","mail":"dana.reyes@contoso.com","accountEnabled":true,"userType":"Member"},
  {"id":"11111111-1111-4111-8111-000000000002","userPrincipalName":"sam.o'neil@contoso.com","accountEnabled":true,"userType":"Member","onPremisesSyncEnabled":true,"onPremisesSecurityIdentifier":"S-1-5-21-1-2-3-1104","onPremisesDomainName":"corp.contoso.com"},

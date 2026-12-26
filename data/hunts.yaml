@@ -643,7 +643,7 @@ gpo-change:
   s: gpo-change
   x: x-gpo-change
   lib: [T4-12]
-  look: A policy that changed outside a planned change, above all one with `ScheduledTasks.xml`, `Services.xml` or a script among its files.
+  look: A policy that nobody planned to change, above all with `ScheduledTasks.xml`, `Services.xml` or a script in it. Also a foreign server in `FilesFrom`, because machines fetch the policy from there.
   noise: Administrators edit policies during the day. Software that manages policies writes many files at once.
   next: "[List what every policy starts](#/d5/find), then stop the delivery before you clean up."
 ad-admin-added:

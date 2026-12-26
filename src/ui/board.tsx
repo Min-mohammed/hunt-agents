@@ -18,7 +18,7 @@ function Breaker({ k, label, off, onFlip, all, className = 'flex' }: { k: string
           <span className="flex flex-col gap-[3px]"><i className="block h-px w-5 bg-black/35" /><i className="block h-px w-5 bg-black/35" /><i className="block h-px w-5 bg-black/35" /></span>
         </span>
       </span>
-      <span className={`text-[0.78125rem] leading-[1.2] font-medium @xl:text-[0.71875rem] @3xl:text-[0.78125rem] ${off ? 'text-signal-ink' : ''}`}>{label.replace(/-/g, '\u2011')}</span>
+      <span className={`text-[0.78125rem] leading-[1.2] font-medium @xl:text-[0.71875rem] @xl:tracking-tight @3xl:text-[0.78125rem] @3xl:tracking-normal ${off ? 'text-signal-ink' : ''}`}>{label.replace(/-/g, '\u2011')}</span>
     </button>
   );
 }

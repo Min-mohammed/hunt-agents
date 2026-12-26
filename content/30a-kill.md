@@ -7,7 +7,7 @@ group: Stop the attacker
 desc: "A kill switch shuts a whole group out at once. First choose where: the cloud, your own network or the rest. A cut in one place doesn't reach the others."
 ---
 
-A kill switch stops people's work too. In return, you can be sure that the attacker is stopped. Use one when you can't list what the attacker has, or when smaller cuts keep failing. Each page has the steps, what stops working, and the way back.
+A kill switch stops people's work too. In return, you can be sure that the attacker is stopped. Use one when you can't list what the attacker has, or when smaller cuts keep failing. Each page has the script, what stops working, and the way back.
 
 ## Where is the attacker?
 
