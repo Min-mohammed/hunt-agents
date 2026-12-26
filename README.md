@@ -70,7 +70,7 @@ It shows what it will create and asks before it does. For a copy of your own, fo
 
 - **Read it.** Start with [`src/console/safety.ts`](src/console/safety.ts), which every change has to pass, and [SECURITY.md](SECURITY.md).
 - **Check it.** The same code always gives the same file. `npm ci && npm run build && node scripts/release.mjs --check` compares your build with the files in `built/`, and GitHub does the same on every push.
-- **Watch it.** Open the browser's network tab. It talks to Microsoft, and to an AI only if you connect one.
+- **Watch it.** Open the browser's network tab. The console talks to Microsoft, and to an AI only if you connect one. The playbook's own pages send feedback when you press a thumb or **Send**, and nothing else.
 
 Nobody independent has audited it yet. The page **Read the code and check it** in the app has the details.
 
@@ -172,6 +172,7 @@ npm run dev        # live reload at http://localhost:8400/
 | --- | --- |
 | `content/`, `data/` | The playbook's pages, queries and sources. `data/words.yaml` has the explained words, and `data/plain.yaml` the plain names on the kill switch boards |
 | `scripts/web.mjs`, `src/seo.ts` | Every page of the playbook at an address of its own, with its text in the HTML, for search engines and links. The site map, titles and descriptions come from here. Your own copy or domain needs its address under `url` in `site.config.json` |
+| `inbox/`, `scripts/inbox.sh` | The inbox for feedback: a small Azure function, and the script that sets it up and shows what people sent. Its address stands under `feedback` in `site.config.json`. Without one, the feedback links lead to GitHub |
 | `src/menu.ts` | The menu. A new page needs a place in it, and `npm test` says so if it has none |
 | `shell/` | The scripts for AWS and Google Cloud, one file each. How to test them is in [`tests/cloud/README.md`](tests/cloud/README.md) |
 | `tests/hunts/` | Cases for the hunts, which run on Microsoft's Kusto emulator. How to run them is in [`tests/hunts/README.md`](tests/hunts/README.md) |
@@ -181,7 +182,9 @@ npm run dev        # live reload at http://localhost:8400/
 | `src/ai/` | The optional AI guide. Start with `tools.ts`, `desk.ts` and `rules.ts` |
 | `src/` | The playbook's interface |
 
-Something wrong or missing? Open an issue. For anything that affects security, see [SECURITY.md](SECURITY.md).
+When a page is compared with its sources again, put `checked: 2027-01-31` into the front matter of that page, or change `checked` in `site.config.json` when all of them were. Corrections that a reader should know about go into `content/58a-changes.md`.
+
+Something wrong or missing? Use **Something wrong here?** at the end of every page, or open an issue. For anything that affects security, see [SECURITY.md](SECURITY.md).
 
 ## License
 

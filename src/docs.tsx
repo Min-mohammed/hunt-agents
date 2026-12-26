@@ -13,6 +13,7 @@ import { forgetBack, goBack, toHref, useLoc, usePathname } from './router';
 import { setEnvChoice, useEnvChoice, useHydrated } from './state';
 import { Brand, Tools } from './ui/chrome';
 import { Blocks, Html } from './ui/blocks';
+import { PageRate } from './ui/feedback';
 import { EnvTabs } from './ui/envs';
 import { Mark } from './ui/icons';
 import { PageWords } from './ui/words';
@@ -213,6 +214,7 @@ export function DocPage({ page }: { page: PageData }) {
       <Glance page={page} />
       <DocsBody data-body=""><Blocks blocks={page.blocks} page={page} /></DocsBody>
       <References page={page} />
+      {page.id !== 'feedback' && <PageRate page={page} />}
       <Onward page={page} />
       {page.id !== 'disclaimer' && <Terms />}
       <WayBack />

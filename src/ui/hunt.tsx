@@ -1,7 +1,9 @@
 import { Archive, ArrowRight, CircleCheck, Crosshair, Link2 } from 'lucide-react';
 import type { Hunt } from '../data';
 import { toHref } from '../router';
+import { useTabChoice } from '../state';
 import { Html, HuntCode } from './blocks';
+import { Rate } from './feedback';
 
 const TID = /\b(T\d{4}(?:\.\d{3})?)\b/;
 /** "Execution > Cloud Administration Command (T1651)" → the ID and the rest */
@@ -25,6 +27,7 @@ export function HuntCard({ hunt, solo }: { hunt: Hunt; solo?: boolean }) {
         {!solo && <a href={toHref('/hunts/' + hunt.id)} aria-label="Open this hunt on its own page" className="grid size-9 shrink-0 place-items-center rounded-lg text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground"><Link2 className="size-4" /></a>}
       </div>
       <HuntCode hunt={hunt} />
+      <HuntRate hunt={hunt} />
       <dl className="grid gap-x-6 gap-y-3 px-1 pt-1 text-[0.9375rem] leading-relaxed sm:grid-cols-[8.5rem_1fr]">
         <Row icon={<Crosshair className="size-4 text-attack" />} t="A real hit" h={hunt.look} />
         <Row icon={<CircleCheck className="size-4 text-ok" />} t="Often harmless" h={hunt.noise} />
@@ -40,6 +43,11 @@ export function HuntCard({ hunt, solo }: { hunt: Hunt; solo?: boolean }) {
       </dl>
     </section>
   );
+}
+/** Feedback on the version that's open. Some hunts have only one of the two */
+function HuntRate({ hunt }: { hunt: Hunt }) {
+  const k = useTabChoice().hunt === 'x' ? 'x' : 's';
+  return hunt[k].c ? <Rate key={k} id={`hunt-${hunt.id}/${k}`} what="query" className="px-1 pb-4" /> : null;
 }
 function Row({ icon, t, h }: { icon: React.ReactNode; t: string; h: string }) {
   return (
