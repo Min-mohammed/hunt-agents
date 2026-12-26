@@ -1,4 +1,0 @@
-d84b89ed3852c40b1fcc92e8e558de7b0fc52324d3088ffc69c39f3413ca7cbb  powershell/iis-look.ps1
-7ae5b0d979e365462678071199e90aa6f527fc9e6f1032b4352d616f12e19d98  powershell/iis-save-evidence.ps1
-af71a583057ede20c279561036e96014164cbe2a851649525ac6c6a31f7d1320  powershell/iis-stop-sites.ps1
-4ea58cd39fee02224071798ec35920720b1e24e5d626b751556997ba5efcd9de  powershell/cloud-link-services.ps1

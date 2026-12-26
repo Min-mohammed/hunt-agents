@@ -1,7 +1,10 @@
+# What the checks share
+$own = "$Root\text\onprem"      # the scripts as people download them
 $ErrorActionPreference = 'Continue'; $ProgressPreference = 'SilentlyContinue'; $from = Get-Date; $script:pass = 0; $script:fail = 0
 [void] [IO.Directory]::CreateDirectory('C:\work'); Set-Location C:\work
 function Check($Ok, $Name, $Got) { if ($Ok) { $script:pass++; "PASS  $Name" } else { $script:fail++; "FAIL  $Name  -- got: $(("$Got".Trim() -replace '\s+', ' '))" } }
-function Fill($File, $Set) { (@([IO.File]::ReadAllLines("$own\$File") | ForEach-Object { $l = $_; foreach ($k in $Set.Keys) { if ($l -match "^\`$$k\s*=") { $l = "`$$k = $($Set[$k])" } }; $l }) -join "`r`n").Replace('{{RESPONDER_IP}}', '10.0.0.5') }
+function Fill($File, $Set) { (@([IO.File]::ReadAllLines("$own\$File") | ForEach-Object { $l = $_; foreach ($k in $Set.Keys) { if ($l -match "^\`$$k\s*=") { $l = "`$$k = $($Set[$k])" } }; $l }) -join "`r`n") }
+function Block($Page, $Word) { $b = @(Get-ChildItem "$Root\text\page\$Page-*.ps1" | ForEach-Object { [IO.File]::ReadAllText($_.FullName) } | Where-Object { $_ -match $Word }); if ($b.Count -eq 1) { $b[0] } else { throw "$($b.Count) blocks of $Page have $Word in them" } }
 # as a person does it: a file, in a new window
 function Fresh([string] $Text, [int] $Limit = 240) {
     $f = "C:\work\$([guid]::NewGuid().ToString('n'))"; [IO.File]::WriteAllText("$f.ps1", $Text)

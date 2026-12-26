@@ -1,5 +1,5 @@
 # Does Microsoft Defender let every script of the site run? None of them is carried out here: PowerShell reads each one, and shows it to Defender before it does
-param([Parameter(Mandatory)] [string] $Folder, [string] $Site)
+param([Parameter(Mandatory)] [string] $Folder, [string] $Site)      # $Site: also scan a build of the site
 $ErrorActionPreference = 'Continue'
 $cmd = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"; $from = Get-Date
 $work = (New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP ('d' + [guid]::NewGuid().ToString('N')))).FullName

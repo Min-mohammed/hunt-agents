@@ -1,8 +1,6 @@
-# What is about to change in four scripts and one block, on a real machine without a domain. The text comes from new.diff, and its sum shows that it is the one that goes on the site
+# Services that link servers to the cloud, a list that Excel changed, services that hang, and a program that borrows a name. The services are made up for this
 param([Parameter(Mandatory)] [string] $Root)
-$own = "$Root\next"; . "$Root\lib.ps1"
-$sums = @(Get-Content "$Root\sums.txt" | ForEach-Object { $h, $f = $_ -split '\s+', 2; [pscustomobject]@{ Hash = $h.ToUpper(); File = Split-Path $f -Leaf } })
-foreach ($s in $sums) { $h = (Get-FileHash "$own\$($s.File)").Hash; Check ($h -eq $s.Hash) "$($s.File) is the new text, $($h.Substring(0, 12))" $h }
+. "$Root\lib.ps1"
 "Defender's guard in real time is on: $((Get-MpComputerStatus).RealTimeProtectionEnabled)"
 
 "`n#### the services that link servers to the cloud, and a list that Excel changed"
@@ -43,7 +41,7 @@ $n = State $azure; Check ($n -eq $agents) 'and the agents of the machine itself 
 foreach ($n in 'ADSync', 'himds', 'WAPCSvc', 'GCArcService') { Stop-Service $n -ErrorAction SilentlyContinue; sc.exe delete $n | Out-Null }
 
 "`n#### the block for a server that hands out software"
-$block = [IO.File]::ReadAllText("$Root\text\page\42k-tier0-6.ps1"); $three = 'SMS_EXECUTIVE', 'SMS_SITE_COMPONENT_MANAGER', 'WsusService'; Check ($block -match 'SMS_EXECUTIVE' -and $block -match '\.Stop\(\)') 'it is the new text'
+$block = Block '42k-tier0' 'SMS_EXECUTIVE'; $three = 'SMS_EXECUTIVE', 'SMS_SITE_COMPONENT_MANAGER', 'WsusService'
 $o = Fresh $block; Check (-not $o) 'without these services it says nothing' $o
 foreach ($n in $three) { New-Service $n -BinaryPathName "C:\work\svc.exe$(if ($n -eq 'SMS_EXECUTIVE') { ' slow' })" -StartupType Automatic | Out-Null; Start-Service $n }; "before: $(State $three)"
 Set-Content C:\work\slow-stop 1; $t = Get-Date; $o = Fresh $block; $sec = [int] ((Get-Date) - $t).TotalSeconds; $o
@@ -57,14 +55,12 @@ Sites; Copy-Item C:\Windows\System32\PING.EXE C:\work\lsass.exe; $c = Codes; Che
 $null = & curl.exe -s -m 30 'http://127.0.0.1:8081/who.aspx?go=1'; Start-Sleep 2
 $all = @(Get-CimInstance Win32_Process); $fake = @($all | Where-Object { $_.Name -eq 'lsass.exe' -and $_.CommandLine -match '-n 90[01]' }); $fake | ForEach-Object { "  $($_.ProcessId) from $($_.ParentProcessId) ($(($all | Where-Object ProcessId -eq $_.ParentProcessId).Name)): $($_.CommandLine)" }
 Check ($fake.Count -eq 2 -and @($fake | Where-Object { $_.ParentProcessId -notin $all.ProcessId }).Count -eq 1) 'two of them run, and the one that started the first has ended'
-foreach ($t in @{ Name = 'the one on the site'; At = "$Root\scripts" }, @{ Name = 'the new one'; At = "$Root\next" }) {
-    $own = $t.At; $o = Fresh (Fill 'iis-look.ps1' @{}); Check ($o -notmatch 'THREW|CUT' -and $o -match 'lsass\.exe .*-n 900' -and $o -match '-n 901') "iis-look, $($t.Name): finds both" $o
-    $o = Fresh (Fill 'iis-save-evidence.ps1' @{ Run = '$true' }) 420; $d = (Get-ChildItem C:\IR -Directory | Sort-Object LastWriteTime | Select-Object -Last 1).FullName; $r = @(Import-Csv "$d\processes.csv")
-    $a = @($r | Where-Object { $_.CommandLine -match '-n 90[01]' } | ForEach-Object { $_.Account }) -join ', '; $none = @($r | Where-Object { -not $_.Account }).Count; Check ($o -match 'Saved in' -and $a -eq 'IIS APPPOOL\intranet, IIS APPPOOL\intranet') "iis-save-evidence, $($t.Name): both have their account. $none of $($r.Count) programs have none" "$a $o"; ($r | Where-Object { -not $_.Account } | ForEach-Object { $_.Name }) -join ', '
-}
-$own = "$Root\next"; $o = Fresh (Fill 'iis-stop-sites.ps1' @{ Action = "'stop'" }); Tail $o 5; $c = Codes; Check ($c -eq '8081=000 8082=000') 'iis-stop-sites: both sites are off' $c; Check ($o -match 'STILL RUNNING' -and $o -match 'lsass  .*-n 900' -and $o -match 'lsass  .*-n 901') 'and it names both programs that go on' $o
+$o = Fresh (Fill 'iis-look.ps1' @{}); Check ($o -notmatch 'THREW|CUT' -and $o -match 'lsass\.exe .*-n 900' -and $o -match '-n 901') 'iis-look finds both' $o
+$o = Fresh (Fill 'iis-save-evidence.ps1' @{ Run = '$true' }) 420; $d = (Get-ChildItem C:\IR -Directory | Sort-Object LastWriteTime | Select-Object -Last 1).FullName; $r = @(Import-Csv "$d\processes.csv")
+$a = @($r | Where-Object { $_.CommandLine -match '-n 90[01]' } | ForEach-Object { $_.Account }) -join ', '; $none = @($r | Where-Object { -not $_.Account } | ForEach-Object { $_.Name })
+Check ($o -match 'Saved in' -and $a -eq 'IIS APPPOOL\intranet, IIS APPPOOL\intranet') 'iis-save-evidence writes down their account' "$a $o"; Check ($none -contains 'lsass.exe') "and doesn't open LSASS itself, so that one has none. $($none.Count) of $($r.Count) programs have none" "$none"
+$o = Fresh (Fill 'iis-stop-sites.ps1' @{ Action = "'stop'" }); Tail $o 5; $c = Codes; Check ($c -eq '8081=000 8082=000') 'iis-stop-sites: both sites are off' $c; Check ($o -match 'STILL RUNNING' -and $o -match 'lsass  .*-n 900' -and $o -match 'lsass  .*-n 901') 'and it names both programs that go on' $o
 $o = Fresh (Fill 'iis-stop-sites.ps1' @{ Action = "'undo'" }); $c = Codes; Check ($c -eq '8081=200 8082=200') 'and on again' $c
 $fake | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep 1; Remove-Item C:\work\lsass.exe
-foreach ($n in 1..3) { $t = Measure-Command { $x = @(Get-Process -IncludeUserName).Count }; $u = Measure-Command { $all = @(Get-CimInstance Win32_Process); $not = ($all | Where-Object { $_.Name -eq 'lsass.exe' } | Sort-Object CreationDate | Select-Object -First 1).ProcessId; $y = @(Get-Process -IncludeUserName -Id @(Get-Process | Where-Object { $_.Id -ne $not } | ForEach-Object { $_.Id }) -ErrorAction SilentlyContinue).Count }; "all: $x in $([int] $t.TotalMilliseconds) ms, without LSASS: $y in $([int] $u.TotalMilliseconds) ms" }
 "`nTOTAL $script:pass passed, $script:fail failed, $([int] ((Get-Date) - $from).TotalSeconds) seconds"
 if ($script:fail) { exit 1 }

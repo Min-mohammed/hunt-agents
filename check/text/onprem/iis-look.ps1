@@ -18,9 +18,13 @@ while ($look) {
     $next = @(foreach ($p in $look) { $all | Where-Object { $_.ParentProcessId -eq $p.ProcessId -and $_.CreationDate -ge $p.CreationDate -and $_.ProcessId -notin @($started | ForEach-Object { $_.ProcessId }) } })
     $started += $next; $look = $next
 }
+function Get-Owned($All) {      # every program with its account, apart from LSASS. That one keeps the passwords, and to Defender opening it looks like a theft
+    $not = ($All | Where-Object { $_.Name -eq 'lsass.exe' } | Sort-Object CreationDate | Select-Object -First 1).ProcessId      # the oldest is the real one. A program that borrows its name starts later
+    Get-Process -IncludeUserName -Id @(Get-Process | Where-Object { $_.Id -ne $not } | ForEach-Object { $_.Id }) -ErrorAction SilentlyContinue
+}
 # If the program in between has ended, the name of the pool still gives it away
 $known   = @($started | ForEach-Object { $_.ProcessId })
-$orphans = @(Get-Process -IncludeUserName | Where-Object { $_.UserName -like 'IIS APPPOOL\*' -and $_.Name -ne 'w3wp' -and $_.Id -notin $known } | ForEach-Object { $_.Id })
+$orphans = @(Get-Owned $all | Where-Object { $_.UserName -like 'IIS APPPOOL\*' -and $_.Name -ne 'w3wp' -and $_.Id -notin $known } | ForEach-Object { $_.Id })
 $started += @($all | Where-Object { $_.ProcessId -in $orphans })
 Show 'Programs that a site started. php-cgi.exe or the program of the site itself can be normal, a command shell is not' ($started | Select-Object ProcessId, ParentProcessId, Name, CreationDate, CommandLine)
 

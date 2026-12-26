@@ -1,6 +1,6 @@
 # The scripts that need no domain, really run, with Defender on. Made sites, made keys: nothing here belongs to anybody
-param([Parameter(Mandatory)] [string] $Root, [string] $Scripts = 'next')
-$own = "$Root\$Scripts"; . "$Root\lib.ps1"
+param([Parameter(Mandatory)] [string] $Root)
+. "$Root\lib.ps1"
 Sites
 $c0 = Codes; $k0 = Conf; Check ($c0 -eq '8081=200 8082=200') 'both sites answer' $c0
 
@@ -19,7 +19,7 @@ foreach ($mode in 'web', 'remote-control') {
     $n = @(Get-NetFirewallRule -Group "IR close $mode" -ErrorAction SilentlyContinue).Count; $rpc = @((netsh rpc filter show filter) -match 'filterKey').Count; $t = [bool] (Get-ScheduledTask -TaskName "IR close $mode undo" -ErrorAction SilentlyContinue); Check (-not $n -and -not $rpc -and -not $t) "opens: $n rules, $rpc filters, task $t"
 }
 "`n==== host-local-only, look"; $o = Fresh (Fill 'host-local-only.ps1' @{}); Tail $o; Check ($o -match 'from outside this host' -and $o -notmatch 'THREW|CUT') 'runs to the end' $o
-foreach ($p in , '30-s20-1') { "`n==== the block $p"; $o = Fresh ([IO.File]::ReadAllText("$Root\text\page\$p.ps1")); Tail $o; Check ($o -notmatch 'THREW|CUT') 'runs to the end' $o }
+"`n==== the list of scenario 20"; $o = Fresh (Block '30-s20' 'Get-ScheduledTask \|'); Tail $o; Check ($o -notmatch 'THREW|CUT') 'runs to the end' $o
 
 "`n---- what Defender wrote down meanwhile"
 $found = Events $from; $found

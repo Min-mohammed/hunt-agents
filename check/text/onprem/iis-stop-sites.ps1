@@ -71,8 +71,12 @@ foreach ($n in @($mine | ForEach-Object { "Sites\$($_.Name)" }) + @($pools | For
     if ($is -notin $off -and -not $failed[$what]) { $failed[$what] = "it is still '$is'" }
 }
 if ($failed.Count) { "`nFAILED, so stop these by hand:"; $failed.Keys | ForEach-Object { "${_}: $($failed[$_])" } }
+function Get-Owned($All) {      # every program with its account, apart from LSASS. That one keeps the passwords, and to Defender opening it looks like a theft
+    $not = ($All | Where-Object { $_.Name -eq 'lsass.exe' } | Sort-Object CreationDate | Select-Object -First 1).ProcessId      # the oldest is the real one. A program that borrows its name starts later
+    Get-Process -IncludeUserName -Id @(Get-Process | Where-Object { $_.Id -ne $not } | ForEach-Object { $_.Id }) -ErrorAction SilentlyContinue
+}
 $names = @($pools | ForEach-Object { "IIS APPPOOL\$_" })
-$left  = @(Get-Process -IncludeUserName | Where-Object { $_.Name -ne 'w3wp' -and ($_.Id -in $started -or $_.UserName -in $names) })
+$left  = @(Get-Owned $all | Where-Object { $_.Name -ne 'w3wp' -and ($_.Id -in $started -or $_.UserName -in $names) })
 if (-not $left) { 'Nothing that these sites started is still running'; return }
 "`nSTILL RUNNING. The site started these programs, and they didn't stop with it:"
 foreach ($l in $left) { '{0,7}  {1}  {2}' -f $l.Id, $l.Name, (Get-CimInstance Win32_Process -Filter "ProcessId=$($l.Id)").CommandLine }

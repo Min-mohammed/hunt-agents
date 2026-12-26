@@ -1,5 +1,9 @@
 $keep = '{{BREAKGLASS_1}}', '{{BREAKGLASS_2}}', '{{RESPONDER_ID}}'
-foreach ($r in Import-Csv '.\privileged-holders-to-remove.csv') {
+$file = '.\privileged-holders-to-remove.csv'
+$split = if ("$(Get-Content $file -TotalCount 1)" -like '*;*') { ';' } else { ',' }      # Excel saves with semicolons in many countries
+$rows = @(Import-Csv $file -Delimiter $split | Where-Object PrincipalId)
+if (-not $rows) { "No line of $file could be read, so nothing was removed." }
+foreach ($r in $rows) {
     $what = "$($r.Kind) $($r.Role) from $($r.Principal) $($r.PrincipalId)"
     if ($r.PrincipalId -in $keep) { "KEPT    $what, an emergency or responder account"; continue }
     try {

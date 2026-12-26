@@ -3,7 +3,8 @@ $ErrorActionPreference = 'Stop'
 $save = '.\administrators-before.csv'
 $keep = '{{BREAKGLASS_1}}', '{{BREAKGLASS_2}}', '{{RESPONDER_ID}}'
 if ($keep | Where-Object { $_ -notmatch '^[0-9a-f-]{36}$' }) { throw 'Fill in the object IDs of the two emergency accounts and your own first. Nothing was changed.' }
-$ids  = @(Import-Csv '.\privileged-holders.csv' -ErrorAction Stop | Where-Object { $_.Type -eq '#microsoft.graph.user' -and $_.PrincipalId -notin $keep } | ForEach-Object { $_.PrincipalId } | Select-Object -Unique)
+$split = if ("$(Get-Content '.\privileged-holders.csv' -TotalCount 1)" -like '*;*') { ';' } else { ',' }      # Excel saves with semicolons in many countries
+$ids  = @(Import-Csv '.\privileged-holders.csv' -Delimiter $split -ErrorAction Stop | Where-Object { $_.Type -eq '#microsoft.graph.user' -and $_.PrincipalId -notin $keep } | ForEach-Object { $_.PrincipalId } | Select-Object -Unique)
 if (-not $ids) { throw 'No user in privileged-holders.csv apart from the ones you keep. Nothing was changed.' }
 # Save who was on. What an earlier run saved stays as it is, and only accounts that are new are added
 $saved = @(if (Test-Path $save) { Import-Csv $save -ErrorAction Stop })

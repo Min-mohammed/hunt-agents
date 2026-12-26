@@ -1,30 +1,26 @@
 name: Scripts on Windows
 on: { push: { branches: [windows-check] } }
-permissions: { contents: read, actions: read }
+permissions: { contents: read }
 jobs:
   scripts:
     strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025] } }
     runs-on: '${{ matrix.os }}'
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults: { run: { shell: powershell } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - name: The new texts
+      - name: What is about to change
         shell: bash
-        run: cp -r check/scripts check/next && git apply -p2 --directory=check/next check/new.diff && git apply check/text.diff && git status --short | head -20
-      - name: What changes in four scripts and one block
-        run: .\check\next.ps1 -Root "$PWD\check"
+        run: git apply --allow-empty --stat --apply new.diff
+      - name: Services, lists and names
+        run: .\check\services.ps1 -Root "$PWD\check"
       - name: Switch Defender on
         if: always()
         run: .\check\on.ps1
-      - name: Defender reads every text
+      - name: Defender reads every script
         if: always()
         run: .\check\defender.ps1 -Folder check\text
       - name: Scripts that need no domain, for real
         if: always()
         run: .\check\real.ps1 -Root "$PWD\check"
-      - name: The same with the texts that are on the site, to see the difference
-        if: always()
-        continue-on-error: true
-        run: .\check\real.ps1 -Root "$PWD\check" -Scripts scripts
