@@ -3,7 +3,7 @@ import { LiveApi, explain, get, list, type Api } from './api';
 import { router } from '../router';
 import { clearParams } from '../state';
 import { cameFrom, finishSignIn, loadSetup, returning, token } from './auth';
-import { addEntity, edit, entityId, getCase, lastDays, loadCase, log, newCase, putFinding, setCase, setVerdict, setWho } from './case';
+import { addEntity, edit, entityId, getCase, lastDays, leavePractice, loadCase, log, newCase, putFinding, setCase, setVerdict, setWho } from './case';
 import { follow } from './clues';
 import { DEMO_ME, DemoApi } from './demo';
 import { stopGuard } from './engine';
@@ -117,7 +117,7 @@ export function disconnect() {
   stopGuard();
   disarm();
   setSession({ api: null, src: null, state: 'off', sweep: undefined, planning: undefined, can: undefined, lost: undefined, mi: undefined, miError: undefined });
-  if (getCase()?.demo) clearParams(), setCase(null);
+  if (getCase()?.demo) clearParams(), void leavePractice();
 }
 export const hasSetup = () => loadSetup();
 export const stopSweep = () => void (stop = true);

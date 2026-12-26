@@ -30,13 +30,17 @@ let current: Case | null = null, timer: ReturnType<typeof setTimeout> | undefine
 const subs = new Set<() => void>();
 export const getCase = () => current;
 export const useCase = () => useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), getCase, () => null);
+const tell = () => subs.forEach((f) => f());
+/** A practice case is never saved, so practicing can't replace the real case that is open in this browser. */
 const save = () => {
+  if (current?.demo) return;
+  const c = current;
   clearTimeout(timer);
-  timer = setTimeout(() => void idb<unknown>('readwrite', (s) => (current ? s.put(JSON.stringify(current), 'open') : s.delete('open')) as IDBRequest<unknown>), 250);
+  timer = setTimeout(() => void idb<unknown>('readwrite', (s) => (c ? s.put(JSON.stringify(c), 'open') : s.delete('open')) as IDBRequest<unknown>), 250);
 };
 export function setCase(c: Case | null) {
   current = c;
-  subs.forEach((f) => f());
+  tell();
   save();
 }
 /** Every change goes through here, so the screen and the saved copy never disagree. */
@@ -47,11 +51,17 @@ export async function loadCase(): Promise<Case | null> {
   const raw = await idb<string>('readonly', (s) => s.get('open') as IDBRequest<string>);
   try {
     const c = raw ? (JSON.parse(raw) as Case) : null;
-    if (c?.v === 1) { current = c; subs.forEach((f) => f()); }
+    if (c?.v === 1 && !current) { current = c; tell(); }
     return current;
   } catch {
     return null;
   }
+}
+/** Puts the practice case away and brings back the real one, if there is one. */
+export async function leavePractice() {
+  current = null;
+  tell();
+  await loadCase();
 }
 export const newCase = (me: Me, demo: boolean): Case => ({
   v: 1, id: uid(), name: demo ? 'Practice case' : 'New incident', opened: now(), demo, tenant: me.tenant, tenantName: me.tenantName, emergency: [], entities: [], findings: [], cuts: [], log: [], tasks: [],

@@ -1,6 +1,8 @@
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { ArrowRight, Siren } from 'lucide-react';
+import { Door, DoorNote, HeaderDoor } from '#console';
 import { pathOf, site } from './data';
+import { CONSOLE } from './paths';
 import { toHref } from './router';
 import { Board } from './ui/board';
 import { SpeedChart } from './ui/charts';
@@ -12,17 +14,18 @@ const LINKS = [
 ];
 export function Home() {
   return (
-    <HomeLayout nav={{ title: <Brand /> }} links={[...LINKS.map((l) => ({ ...l, active: 'none' as const })), { type: 'custom', secondary: true, children: <span className="flex gap-0.5"><Tools compact /></span> }]}>
+    <HomeLayout nav={{ title: <Brand /> }} links={[...LINKS.map((l) => ({ ...l, active: 'none' as const })), { type: 'custom', secondary: true, children: <span className="flex items-center gap-0.5"><Tools compact />{CONSOLE && <span className="ms-1.5"><HeaderDoor /></span>}</span> }]}>
       <div id="nd-page" className="mx-auto w-full max-w-(--fd-layout-width) px-4 pb-20 sm:px-6">
         <div className="grid items-center gap-x-14 gap-y-4 pt-10 sm:pt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] xl:pt-16">
           <div className="max-w-2xl">
             <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-balance sm:text-[3.4rem]">Hunt the agent. Then cut what it holds.</h1>
             <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-pretty text-fd-muted-foreground">A containment playbook for ARTEX-type intrusions in Azure and Entra ID. Disabling an account doesn’t end a token that was already issued. Pull a switch to see what it takes away, and what it leaves.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={toHref(pathOf('first15'))} className="inline-flex h-12 items-center gap-2 rounded-xl bg-signal px-5 font-semibold text-on-signal transition-transform active:scale-98">Start containing<ArrowRight aria-hidden className="size-4" /></a>
+              <Door />
+              <a href={toHref(pathOf('first15'))} className={`inline-flex h-12 items-center gap-2 rounded-xl px-5 font-semibold ${CONSOLE ? 'border bg-fd-card hover:bg-fd-accent' : 'bg-signal text-on-signal transition-transform active:scale-98'}`}>Start containing<ArrowRight aria-hidden className="size-4" /></a>
               <a href={toHref(pathOf('kill'))} className="inline-flex h-12 items-center gap-2 rounded-xl border bg-fd-card px-5 font-semibold hover:bg-fd-accent"><Siren aria-hidden className="size-4.5 text-signal-ink" />Choose a kill switch</a>
             </div>
-            <p className="mt-4"><a href={toHref(pathOf('s1'))} className="font-medium underline decoration-fd-border underline-offset-4 hover:decoration-current">See an attack step by step</a></p>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2"><DoorNote /><a href={toHref(pathOf('s1'))} className="font-medium underline decoration-fd-border underline-offset-4 hover:decoration-current">See an attack step by step</a></div>
           </div>
           <Board />
         </div>
@@ -47,7 +50,7 @@ export function Home() {
       <footer className="border-t bg-fd-card">
         <div className="mx-auto w-full max-w-(--fd-layout-width) px-4 py-8 text-sm leading-relaxed text-fd-muted-foreground sm:px-6">
           <p className="max-w-[90ch] text-fd-foreground"><strong className="font-semibold">Use at your own risk.</strong> You and your organization are solely responsible for anything you run from this site, including every query, script and command. The author accepts no responsibility or liability. <a className="font-medium underline underline-offset-4" href={toHref(pathOf('disclaimer'))}>Read the disclaimer</a></p>
-          <p className="mt-3 max-w-[90ch]">An independent incident response playbook. Not a Microsoft publication. Log records in the diagrams are illustrations with made-up values. Nothing you type leaves this browser.</p>
+          <p className="mt-3 max-w-[90ch]">An independent incident response playbook. Not a Microsoft publication. Log records in the diagrams are illustrations with made-up values. {CONSOLE ? 'What you type into the playbook stays in this browser. The console talks to Microsoft as you, once you have signed in.' : 'Nothing you type leaves this browser.'}</p>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><a className="underline underline-offset-4" href={toHref(pathOf('limits'))}>What was tested, and what wasn’t</a><a className="underline underline-offset-4" href={toHref(pathOf('references'))}>Sources</a><a className="underline underline-offset-4" href={site.library} target="_blank" rel="noreferrer noopener">Hunting query library</a><a className="underline underline-offset-4" href={toHref(pathOf('source'))}>Read the code</a><span>Updated {site.built}</span></p>
         </div>
       </footer>

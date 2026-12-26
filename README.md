@@ -18,7 +18,7 @@ This is an independent project. It isn't published, reviewed or endorsed by Micr
 
 ## Try it in a minute
 
-Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/) and press **Practice on a made-up one**. Nothing leaves the page. The [playbook alone](https://red-glacier-0fb923210.3.azurestaticapps.net/playbook/) is there too, or download a file from [`built/`](built) and open it on your computer.
+Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/) and press **Try the console on a made-up tenant**. Nothing leaves the page. The [playbook alone](https://red-glacier-0fb923210.3.azurestaticapps.net/playbook/) is there too, or download a file from [`built/`](built) and open it on your computer.
 
 The live site is made from this repository. After every push, GitHub checks that it serves the files in `built/`, byte for byte.
 
@@ -40,7 +40,7 @@ The console needs a web address of its own before people can sign in from a phon
 curl -fsSL https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/scripts/azure.sh -o azure.sh; bash azure.sh
 ```
 
-It shows what it will create and asks before it does. For a copy of your own, fork this repository, turn on Actions in the fork, download `scripts/azure.sh` from it, and run `REPO=you/hunt-agents bash azure.sh` in Bash. `/` is the console with everything in it, and `/playbook/` is the playbook alone. To host it anywhere else, see [SECURITY.md](SECURITY.md#if-you-host-it).
+It shows what it will create and asks before it does. For a copy of your own, fork this repository, turn on Actions in the fork, download `scripts/azure.sh` from it, and run `REPO=you/hunt-agents bash azure.sh` in Bash. `/` has everything: it opens on the playbook, with a button to sign in to the console. `/playbook/` is the playbook alone. To host it anywhere else, see [SECURITY.md](SECURITY.md#if-you-host-it).
 
 ## Why trust it
 

@@ -14,7 +14,7 @@ import { Button, Elapsed, useNow } from './bits';
 import { UnlockDialog } from './unlock';
 
 const TABS: { p: string; t: string; icon: LucideIcon }[] = [
-  { p: '/', t: 'Start', icon: Radio }, { p: '/console/hunt', t: 'Hunt', icon: Crosshair }, { p: '/console/board', t: 'Board', icon: Users }, { p: '/console/contain', t: 'Contain', icon: Scissors }, { p: '/console/report', t: 'Report', icon: FileText },
+  { p: '/console', t: 'Start', icon: Radio }, { p: '/console/hunt', t: 'Hunt', icon: Crosshair }, { p: '/console/board', t: 'Board', icon: Users }, { p: '/console/contain', t: 'Contain', icon: Scissors }, { p: '/console/report', t: 'Report', icon: FileText },
 ];
 /** Its own line in the side bar. On a phone it opens from Contain and from the start page. */
 const MI = { p: '/console/identities', t: 'Managed identities', icon: Fingerprint };

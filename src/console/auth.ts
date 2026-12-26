@@ -1,6 +1,7 @@
 import { BrowserAuthError, CacheLookupPolicy, InteractionRequiredAuthError, PublicClientApplication, type AccountInfo } from '@azure/msal-browser';
 import { SCOPE, SignInNeeded } from './api';
 import { READ_SCOPES, WRITE_SCOPES } from './scopes';
+import { isSignInAnswer } from '../paths';
 import { currentLoc } from '../router';
 import type { Mode } from './types';
 
@@ -43,12 +44,12 @@ export async function signIn(s: Setup, claims?: string) {
 }
 /** Where the person was when they left to sign in. Somebody who had to sign in again goes on where they stopped. */
 export const cameFrom = () => {
-  let p = '/';
-  try { p = sessionStorage.getItem(BACK) ?? '/'; sessionStorage.removeItem(BACK); } catch {}
-  return p === '/console/connect' ? '/' : p;
+  let p = '/console';
+  try { p = sessionStorage.getItem(BACK) ?? p; sessionStorage.removeItem(BACK); } catch {}
+  return p === '/' || p === '/console/connect' ? '/console' : p;
 };
 /** True when Microsoft has just sent the person back here with an answer. */
-export const returning = () => /[#&](code|error)=/.test(location.hash) && /[#&]state=/.test(location.hash);
+export const returning = () => isSignInAnswer(location.hash);
 export async function finishSignIn(): Promise<{ setup: Setup; account: AccountInfo } | null> {
   const s = loadSetup();
   if (!s) return null;

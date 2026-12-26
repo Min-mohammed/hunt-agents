@@ -4,6 +4,7 @@ import { DocsLayout, useSpaciousLayout } from 'fumadocs-ui/layouts/spacious';
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/spacious/page';
 import { SidebarTrigger } from 'fumadocs-ui/components/sidebar/base';
 import { ArrowLeft, BookOpen, Crosshair, FileText, Library, Menu, Siren, Swords, X } from 'lucide-react';
+import { HeaderDoor } from '#console';
 import { pageById, pathOf, site, type PageData } from './data';
 import { CONSOLE } from './paths';
 import { forgetBack, goBack, toHref, useLoc } from './router';
@@ -11,6 +12,7 @@ import { useHydrated } from './state';
 import { Brand, Tools } from './ui/chrome';
 import { Blocks, Html } from './ui/blocks';
 import { mitre } from './ui/hunt';
+import { Mark } from './ui/icons';
 
 // ---------- navigation ----------
 const item = (p: { path: string; nav: string }): PageTree.Item => ({ type: 'page', name: p.nav, url: p.path });
@@ -42,7 +44,7 @@ function Actions({ className }: ComponentProps<'div'>) {
   const { slots } = useSpaciousLayout();
   return (
     <div className={`flex items-center gap-1 rounded-lg bg-fd-background ${className ?? ''}`}>
-      {CONSOLE && <a href={toHref('/')} className="inline-flex h-9 items-center gap-2 rounded-lg bg-signal px-3 text-sm font-semibold whitespace-nowrap text-on-signal"><ArrowLeft aria-hidden className="size-4" />Console</a>}
+      <HeaderDoor />
       <Tools />
       {slots.themeSwitch && <slots.themeSwitch className="ms-1.5" />}
     </div>
@@ -52,7 +54,7 @@ function MobileHeader({ className }: ComponentProps<'header'>) {
   const { slots } = useSpaciousLayout();
   return (
     <header id="nd-subnav" className={`sticky top-0 z-30 flex h-(--fd-header-height) items-center gap-0.5 bg-fd-card ps-3.5 pe-2 [grid-area:header] md:hidden ${className ?? ''}`}>
-      {CONSOLE ? <a href={toHref('/')} className="me-auto inline-flex h-10 items-center gap-2 rounded-lg bg-signal px-3 text-sm font-semibold text-on-signal"><ArrowLeft aria-hidden className="size-4" />Console</a> : <slots.navTitle className="me-auto inline-flex min-w-0 items-center gap-2 font-semibold" />}
+      {CONSOLE ? <span className="me-auto inline-flex min-w-0 items-center gap-1"><a href={toHref('/')} aria-label={`${site.name}, home`} className="grid size-10 place-items-center rounded-lg hover:bg-fd-accent"><Mark className="size-6" /></a><HeaderDoor /></span> : <slots.navTitle className="me-auto inline-flex min-w-0 items-center gap-2 font-semibold" />}
       <Tools compact />
       {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="size-10 p-2 text-fd-muted-foreground" />}
       <SidebarTrigger className="grid size-10 place-items-center rounded-lg text-fd-muted-foreground hover:bg-fd-accent"><Menu className="size-5" /></SidebarTrigger>

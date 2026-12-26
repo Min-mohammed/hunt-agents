@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { isPage, loadPage } from './data';
-import { consolePaths } from './paths';
+import { consolePaths, isSignInAnswer } from './paths';
 
 declare const __OFFLINE__: boolean;
 export const OFFLINE = __OFFLINE__;
@@ -31,7 +31,7 @@ function fromHref(href: string): string | null {
 /** Where the reader was when they followed a link in the text: the page, the step, the link itself and how far down the screen it sat. */
 export interface From { path: string; anchor: string; label: string; href: string; nth: number; top: number; y: number; prev?: From }
 interface Loc { path: string; anchor: string; y?: number; n: number; from?: From; restore?: From }
-function parse(prev?: Loc): Loc {
+function parse(prev?: Loc, left?: boolean): Loc {
   const n = (prev?.n ?? 0) + 1;
   const hash = decodeURIComponent(location.hash.slice(1));
   if (OFFLINE) {
@@ -39,7 +39,9 @@ function parse(prev?: Loc): Loc {
       const [p, a = ''] = hash.split('@');
       return { path: norm(p), anchor: a, n };
     }
-    return { path: prev?.path ?? '/', anchor: hash, n };
+    if (isSignInAnswer(location.hash)) return { path: '/console', anchor: '', n };
+    // no name at all is the home page, if the reader went back to it. Microsoft's library empties the address too, and then the page stays as it is
+    return { path: !hash && left ? '/' : (prev?.path ?? '/'), anchor: hash, n };
   }
   let p = location.pathname;
   if (BASE && p.startsWith(BASE)) p = p.slice(BASE.length);
@@ -103,7 +105,7 @@ export function startRouter(openPanel: (name: string) => void) {
   started = true;
   history.scrollRestoration = 'manual';
   addEventListener('popstate', async (e) => {
-    const next = parse(loc);
+    const next = parse(loc, !!e.state);
     if (next.path !== loc.path) await loadPage(next.path);
     set({ ...next, y: e.state?.y ?? undefined, from: e.state?.from, restore: e.state?.at });
   });
