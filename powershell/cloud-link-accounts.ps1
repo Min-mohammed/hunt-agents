@@ -24,7 +24,9 @@ if ($Action -eq 'off') {
     foreach ($a in $change | Where-Object On) { try { Disable-ADAccount -Identity $a.Id -Server $dc } catch { $failed += "$($a.Name): $($_.Exception.Message)" } }      # one of them must not stop the others
 }
 if ($Action -eq 'on') {
-    $change = @(Import-Csv $File | Where-Object On -eq 'True')
+    $comma  = if ("$(Get-Content $File -TotalCount 1)" -match '^"?Name"?;') { ';' } else { ',' }      # Excel saves with semicolons in many countries
+    $change = @(Import-Csv $File -Delimiter $comma | Where-Object On -eq 'True')
+    if (-not $change) { throw "No account in $File was on, or Excel saved the list in a form that I can't read. Nothing was changed." }
     foreach ($a in $change) { try { Enable-ADAccount -Identity $a.Id -Server $dc } catch { $failed += "$($a.Name): $($_.Exception.Message)" } }
 }
 if ($failed) { "FAILED, so do these by hand: $($failed -join ' | ')" }
