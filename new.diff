@@ -1,0 +1,235 @@
+diff --git a/check/text/onprem/README.txt b/check/text/onprem/README.txt
+index 1520d6a..e555878 100644
+--- a/check/text/onprem/README.txt
++++ b/check/text/onprem/README.txt
+@@ -76,14 +76,3 @@ A Windows web server taken over
+   iis-save-evidence.ps1    On the web server: copy the logs, compiled pages, settings and tasks
+   iis-check-updates.ps1    On the web server: do the fixes work, or is a restart missing?
+   iis-machine-keys.ps1     On the web server: who has fixed keys, and new ones for one site
+-
+-Newer than the last run on Windows
+-One thing in each of these has only run against a simulation so far:
+-  onprem-ready.ps1         it asks for an enterprise administrator only where a script needs one
+-  gpo-list-editors.ps1     it names a department that is hidden from you, and goes on with the rest
+-  ca-list-issued.ps1       it names a certificate that it can't read, and goes on with the rest
+-  ca-stop-signins.ps1      it looks at each controller for up to 30 seconds instead of 20, and doesn't wait until the policy update has ended
+-  ad-tied-keys.ps1         when one account refuses the change, it goes on with the others
+-  cloud-link-accounts.ps1  when a controller refuses to change one account, it still checks the others there
+-  ad-limit-trusts.ps1      it stops when $Action holds a word that it doesn't know
+-  dc-own-password.ps1      the advice at the end has one more line
+diff --git a/check/text/onprem/ad-tied-keys.ps1 b/check/text/onprem/ad-tied-keys.ps1
+index ceb4d9f..2d0a10d 100644
+--- a/check/text/onprem/ad-tied-keys.ps1
++++ b/check/text/onprem/ad-tied-keys.ps1
+@@ -65,7 +65,10 @@ if ($Action -eq 'remove') {
+     foreach ($o in $todo) { try { Set-ADObject $o.ObjectGUID -Clear $fields -Server $dc } catch { "FAILED for $($o.sAMAccountName), so look at this account by hand: $($_.Exception.Message)" } }      # one of them must not stop the others
+ }
+ if ($Action -eq 'undo') {
+-    $todo = @(foreach ($one in Import-Csv $File | Group-Object Id) {
++    $comma = if ("$(Get-Content $File -TotalCount 1)" -match '^"?Account"?;') { ';' } else { ',' }      # Excel saves with semicolons in many countries
++    $saved = @(Import-Csv $File -Delimiter $comma | Where-Object { $_.Id })
++    if (-not $saved) { throw "$File is empty, or Excel saved it in a form that I can't read. Nothing was changed." }
++    $todo = @(foreach ($one in $saved | Group-Object Id) {
+         $o = Get-Tied "(objectGUID=\$((([guid] $one.Name).ToByteArray() | ForEach-Object { $_.ToString('x2') }) -join '\'))"
+         if (-not $o) { Write-Warning "$($one.Group[0].Account) is gone, so there is nothing to put back."; continue }
+         $has = @(Get-Values $o | ForEach-Object { $_.Value }); $new = @($one.Group | Where-Object { $_.Value -notin $has })
+diff --git a/check/text/onprem/cloud-link-accounts.ps1 b/check/text/onprem/cloud-link-accounts.ps1
+index b243fbd..e240adb 100644
+--- a/check/text/onprem/cloud-link-accounts.ps1
++++ b/check/text/onprem/cloud-link-accounts.ps1
+@@ -24,7 +24,9 @@ if ($Action -eq 'off') {
+     foreach ($a in $change | Where-Object On) { try { Disable-ADAccount -Identity $a.Id -Server $dc } catch { $failed += "$($a.Name): $($_.Exception.Message)" } }      # one of them must not stop the others
+ }
+ if ($Action -eq 'on') {
+-    $change = @(Import-Csv $File | Where-Object On -eq 'True')
++    $comma  = if ("$(Get-Content $File -TotalCount 1)" -match '^"?Name"?;') { ';' } else { ',' }      # Excel saves with semicolons in many countries
++    $change = @(Import-Csv $File -Delimiter $comma | Where-Object On -eq 'True')
++    if (-not $change) { throw "No account in $File was on, or Excel saved the list in a form that I can't read. Nothing was changed." }
+     foreach ($a in $change) { try { Enable-ADAccount -Identity $a.Id -Server $dc } catch { $failed += "$($a.Name): $($_.Exception.Message)" } }
+ }
+ if ($failed) { "FAILED, so do these by hand: $($failed -join ' | ')" }
+diff --git a/check/text/onprem/dc-list-agents.ps1 b/check/text/onprem/dc-list-agents.ps1
+index acc5fe7..8743748 100644
+--- a/check/text/onprem/dc-list-agents.ps1
++++ b/check/text/onprem/dc-list-agents.ps1
+@@ -22,10 +22,12 @@ $work = {
+         'powershell\.exe .*"& %windir%\\system32\\(WindowsPowerShell\\v1\.0\\Modules\\SmbShare\\DisableUnusedSmb1\.ps1) -Scenario \w+"$'
+     )
+     $makers = @{}; $locked = 'LOCKED, so nobody can tell'
++    $away = '^[\\/]{2}(?![?.][\\/][a-z]:)'      # a program on another computer. Opening it would sign you in over there, and that computer can be the attacker's
+     function Get-Program([string] $Line) { if ($Line -match '^\s*"([^"]+)"' -or $Line -match '^\s*(.+?\.(exe|sys|dll|cmd|bat|ps1|vbs))(\s|$)') { [Environment]::ExpandEnvironmentVariables($Matches[1]) -replace '^\\SystemRoot', $env:SystemRoot -replace '^\\\?\?\\', '' -replace '^(?i)system32', "$env:SystemRoot\system32" } }
+     function Get-Maker([string] $File) {
+         if (-not $File) { return 'file not found' }
+         if ($File -eq $locked) { return $locked }
++        if ($File -match $away) { return 'NOT OPENED, because it may be on another computer' }
+         if (-not (Test-Path -LiteralPath $File -ErrorAction SilentlyContinue)) {      # it isn't there, or it is in a folder that you may not open
+             $why = try { [void] [IO.File]::GetAttributes($File) } catch { $_.Exception.InnerException }
+             return $(if ($why -is [UnauthorizedAccessException]) { $locked } else { 'file not found' })
+@@ -59,7 +61,7 @@ $work = {
+             foreach ($a in $t.Actions) {
+                 if ($a.Execute) {
+                     $file = [Environment]::ExpandEnvironmentVariables($a.Execute.Trim(' "'))
+-                    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { $file = (Get-Command $file -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
++                    if ($file -notmatch $away -and -not (Test-Path -LiteralPath $file -PathType Leaf)) { $file = (Get-Command $file -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
+                     # rundll32 with one of Windows' own files and no further orders does what that file does
+                     if ($file -like '*\rundll32.exe' -and $a.Arguments -match '^\s*(?:/d )?"?(?:%(?:windir|systemroot)%\\system32\\)?([\w.]+\.dll)"?,\w+$') { $file = "$env:SystemRoot\system32\$($Matches[1])" }
+                     $line = "$($a.Execute) $($a.Arguments)".Trim()
+@@ -81,19 +83,32 @@ $work = {
+             $line = try { @(([xml] (Get-Content -LiteralPath "$env:SystemRoot\System32\Tasks$name" -Raw -ErrorAction Stop)).Task.Actions.Exec | ForEach-Object { "$($_.Command) $($_.Arguments)".Trim() }) -join '; ' } catch { "not known, because its file can't be read: $env:SystemRoot\System32\Tasks$name" }
+             New-Row 'HIDDEN task' $name 'not in the usual list' '' $line ''
+         }
+-        foreach ($c in Get-CimInstance -Namespace root/subscription -ClassName __EventConsumer | Where-Object { $_.CimClass.CimClassName -in 'CommandLineEventConsumer', 'ActiveScriptEventConsumer' }) { New-Row 'WMI' $c.Name 'waits for an event' 'SYSTEM' (@($c.ExecutablePath, $c.CommandLineTemplate, $c.ScriptFileName, $c.ScriptText | Where-Object { $_ }) -join ' ') }
++        # Programs and scripts that wait for an event. They usually stand in root/subscription, but any other place in WMI will do
++        $spaces = @('root')
++        for ($n = 0; $n -lt $spaces.Count; $n++) { $spaces += @(Get-CimInstance -Namespace $spaces[$n] -ClassName __NAMESPACE -ErrorAction SilentlyContinue | ForEach-Object { "$($spaces[$n])/$($_.Name)" }) }
++        foreach ($space in $spaces) {
++            $no = $null
++            foreach ($c in Get-CimInstance -Namespace $space -ClassName __EventConsumer -ErrorAction SilentlyContinue -ErrorVariable no) {
++                if ($space -eq 'root/subscription' -and $c.CimClass.CimClassName -eq 'NTEventLogEventConsumer') { continue }      # this kind only writes to the event log. Windows has one itself
++                New-Row 'WMI' $c.Name "waits for an event, in $space" 'SYSTEM' (@($c.ExecutablePath, $c.CommandLineTemplate, $c.ScriptFileName, $c.ScriptText, $c.Filename, $c.Text | Where-Object { $_ }) -join ' ')
++            }
++            if ($no | Where-Object { $_.CategoryInfo.Category -eq 'PermissionDenied' }) { New-Row 'WMI' $space 'locked' '' 'not known, because you may not look into this place' }
++        }
+         $lsa = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'
+         foreach ($p in @('password filter', $lsa, 'Notification Packages'), @('sign-in package', $lsa, 'Security Packages'), @('sign-in package', "$lsa\OSConfig", 'Security Packages'), @('sign-in package', $lsa, 'Authentication Packages')) {
+             foreach ($n in (Get-ItemProperty -LiteralPath $p[1] -ErrorAction SilentlyContinue).($p[2])) { $n = "$n".Trim('" '); if ($n) { $n = $n -replace '\.dll$'; New-Row $p[0] $n 'loaded at start' 'SYSTEM' "$n.dll" $(if ($n -like '*\*') { "$n.dll" } else { "$env:SystemRoot\system32\$n.dll" }) } }
+         }
+-        $dns = (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\DNS\Parameters' -ErrorAction SilentlyContinue).ServerLevelPluginDll; if ($dns) { New-Row 'DNS add-on' 'ServerLevelPluginDll' 'loaded at start' 'SYSTEM' $dns $dns }
++        foreach ($at in 'InternalParameters', 'Parameters') {      # Windows moved it to the first of these with the updates of October 2021
++            $dns = (Get-ItemProperty -LiteralPath "HKLM:\SYSTEM\CurrentControlSet\Services\DNS\$at" -ErrorAction SilentlyContinue).ServerLevelPluginDll
++            if ($dns) { New-Row 'DNS add-on' 'ServerLevelPluginDll' "loaded at start, in $at" 'SYSTEM' $dns $dns }
++        }
+         foreach ($c in Get-CimInstance Win32_StartupCommand) { New-Row 'at sign-in' $c.Name $c.Location $c.User $c.Command (Get-Program $c.Command) }
+     )
+     foreach ($i in $items) {
+         $maker = if ($i.Kind -eq 'WMI') { 'somebody made this one' } elseif ($i.Kind -eq 'HIDDEN task') { 'somebody hid this one' } else { Get-Maker $i.File }
+         $tool  = $i.File -match "\\($tools)\.exe$" -and $i.Line -notmatch $known
+         $own   = $i.Kind -eq 'task' -and $i.Name -notlike '\Microsoft\*'   # a task somebody made can start a Microsoft program with orders of their own
+-        if ($maker -notmatch '^Microsoft' -or $own -or $tool -or $i.Name -match "^($agents)$" -or ($i.Name -eq 'Sense' -and $i.State -eq 'Running')) {
++        if ($maker -notmatch '^Microsoft' -or $own -or $tool -or $i.Kind -eq 'DNS add-on' -or $i.Name -match "^($agents)$" -or ($i.Name -eq 'Sense' -and $i.State -eq 'Running')) {
+             [pscustomobject]@{ Controller = $env:COMPUTERNAME; Kind = $i.Kind; Name = $i.Name; State = $i.State; RunsAs = $i.As; Maker = $(if ($tool) { "$maker. It runs whatever it is told" } else { $maker }); Runs = $i.Line }
+         }
+     }
+diff --git a/check/text/onprem/iis-look.ps1 b/check/text/onprem/iis-look.ps1
+index 0516582..11d3d5b 100644
+--- a/check/text/onprem/iis-look.ps1
++++ b/check/text/onprem/iis-look.ps1
+@@ -36,6 +36,7 @@ Show 'Connections that these opened to other machines' (Get-NetTCPConnection -St
+ $locked = 'LOCKED, so nobody can tell'
+ function Get-Maker([string] $Path) {
+     $file = [Environment]::ExpandEnvironmentVariables($Path.Trim('"'))
++    if ($file -match '^[\\/]{2}(?![?.][\\/][a-z]:)') { return 'NOT OPENED, because it may be on another computer' }      # opening it would sign you in over there, and that computer can be the attacker's
+     if (-not (Test-Path -LiteralPath $file -ErrorAction SilentlyContinue)) {      # it isn't there, or it is in a folder that you may not open
+         $why = try { [void] [IO.File]::GetAttributes($file) } catch { $_.Exception.InnerException }
+         return $(if ($why -is [UnauthorizedAccessException]) { $locked } else { 'file not found' })
+diff --git a/check/text/page/28-s18-1.ps1 b/check/text/page/28-s18-1.ps1
+index 8ffb013..83878a2 100644
+--- a/check/text/page/28-s18-1.ps1
++++ b/check/text/page/28-s18-1.ps1
+@@ -4,4 +4,4 @@ Get-ChildItem -Path $roots -Recurse -File -Force -ErrorAction SilentlyContinue |
+     Where-Object { $_.Extension -match '^\.(asp|aspx|ascx|asax|ashx|asmx|svc|cshtml|cer|asa|php\d?|phtml|jspx?|dll|config|compiled)$' -and
+         ($_.CreationTime -gt $since -or $_.LastWriteTime -gt $since) } |
+     Select-Object FullName, Length, CreationTime, LastWriteTime, @{ n = 'SHA256'; e = { (Get-FileHash -LiteralPath $_.FullName).Hash } } |
+-    Export-Csv '.\web-scripts.csv' -NoTypeInformation
++    Export-Csv '.\web-scripts.csv' -NoTypeInformation -Encoding UTF8
+diff --git a/check/text/page/28-s18-2.ps1 b/check/text/page/28-s18-2.ps1
+index 2241581..f305be9 100644
+--- a/check/text/page/28-s18-2.ps1
++++ b/check/text/page/28-s18-2.ps1
+@@ -1,3 +1,4 @@
+ fsutil usn readjournal C: csv > .\usn.csv
+-Select-String -Path .\usn.csv -Pattern '\.(asp|aspx|ascx|asax|ashx|asmx|svc|cshtml|cer|asa|php\d?|phtml|jspx?)"|"web\.config"' | ForEach-Object { $_.Line } | Set-Content .\usn-pages.csv -Encoding UTF8
+-Get-Content .\usn-pages.csv -Tail 100      # the newest are at the end. The file has all of them
++$pages = @(Select-String -Path .\usn.csv -Pattern '\.(asp|aspx|ascx|asax|ashx|asmx|svc|cshtml|cer|asa|php\d?|phtml|jspx?)"|"web\.config"' | ForEach-Object { $_.Line })
++Set-Content .\usn-pages.csv $pages -Encoding UTF8
++"$($pages.Count) lines name a page. All of them are in usn-pages.csv. These are the newest:"; $pages | Select-Object -Last 100
+diff --git a/check/text/page/30-s20-1.ps1 b/check/text/page/30-s20-1.ps1
+index 5d4857b..8d47298 100644
+--- a/check/text/page/30-s20-1.ps1
++++ b/check/text/page/30-s20-1.ps1
+@@ -1,4 +1,9 @@
+-$since = [datetime]'2026-12-01'
++& {
++# Lists what starts by itself on this server, and who may administer it. Changes nothing
++$since = [datetime]'2026-12-01'      # when the attack began
++
++if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Open PowerShell as administrator first. Otherwise much of this stays hidden.' }
++$to = (New-Item -ItemType Directory ".\$env:COMPUTERNAME-$(Get-Date -Format 'yyyyMMdd-HHmmss')" -ErrorAction Stop).FullName      # each run gets a folder of its own
+ # 1. Tasks, by the dates of the file behind each one. The date inside a task can be empty
+ $tasks = Get-ScheduledTask | ForEach-Object {
+     $file = Get-Item -LiteralPath "$env:WINDIR\System32\Tasks$($_.TaskPath)$($_.TaskName)" -Force -ErrorAction SilentlyContinue
+@@ -8,22 +13,37 @@ $tasks = Get-ScheduledTask | ForEach-Object {
+         Action = ($_.Actions | ForEach-Object { "$($_.Execute) $($_.Arguments)" }) -join '; '
+     }
+ }
+-$tasks | Where-Object { -not $_.Created -or $_.Created -gt $since -or $_.Changed -gt $since } | Export-Csv '.\tasks.csv' -NoTypeInformation
++$tasks | Where-Object { -not $_.Created -or $_.Created -gt $since -or $_.Changed -gt $since } | Export-Csv "$to\tasks.csv" -NoTypeInformation -Encoding UTF8
+ # 2. Tasks that hide from the list above. Windows itself leaves some names in the registry that have nothing behind them, so those don't count
+ $cache = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache'
+-Get-ChildItem "$cache\Tree" -Recurse | Where-Object { $_.GetValue('Id') -and (Test-Path "$cache\Tasks\$($_.GetValue('Id'))") } |
+-    ForEach-Object { $_.Name -replace '^.*\\TaskCache\\Tree' } | Where-Object { $_ -notin $tasks.Task } | Set-Content '.\hidden-tasks.txt'
++$hidden = Get-ChildItem "$cache\Tree" -Recurse | Where-Object { $_.GetValue('Id') -and (Test-Path "$cache\Tasks\$($_.GetValue('Id'))") } |
++    ForEach-Object { $_.Name -replace '^.*\\TaskCache\\Tree' } | Where-Object { $_ -notin $tasks.Task }
++Set-Content "$to\hidden-tasks.txt" $(if ($hidden) { $hidden } else { 'none' }) -Encoding UTF8
+ # 3. Services, and the event that records each new one
+-Get-CimInstance Win32_Service | Select-Object Name, DisplayName, StartMode, State, StartName, PathName | Export-Csv '.\services.csv' -NoTypeInformation
++Get-CimInstance Win32_Service | Select-Object Name, DisplayName, StartMode, State, StartName, PathName | Export-Csv "$to\services.csv" -NoTypeInformation -Encoding UTF8
+ Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 7045; StartTime = $since } -ErrorAction SilentlyContinue |
+-    Select-Object TimeCreated, Message | Export-Csv '.\new-services.csv' -NoTypeInformation
+-# 4. Run keys, startup folders and WMI subscriptions
+-Get-CimInstance Win32_StartupCommand | Select-Object Name, Command, User, Location | Export-Csv '.\startup.csv' -NoTypeInformation
+-Get-CimInstance -Namespace root/subscription -ClassName __EventConsumer | Select-Object * | Export-Csv '.\wmi-consumers.csv' -NoTypeInformation
+-# 5. Local administrators, by the group's fixed ID, because its name differs by language. (Get-LocalGroupMember stops at an account that no longer exists)
++    Select-Object TimeCreated, Message | Export-Csv "$to\new-services.csv" -NoTypeInformation -Encoding UTF8
++# 4. Run keys and startup folders
++Get-CimInstance Win32_StartupCommand | Select-Object Name, Command, User, Location | Export-Csv "$to\startup.csv" -NoTypeInformation -Encoding UTF8
++# 5. WMI consumers: programs and scripts that wait for an event. They usually stand in root/subscription, but any other place in WMI will do. So this looks everywhere
++$spaces = @('root')
++for ($i = 0; $i -lt $spaces.Count; $i++) { $spaces += @(Get-CimInstance -Namespace $spaces[$i] -ClassName __NAMESPACE -ErrorAction SilentlyContinue | ForEach-Object { "$($spaces[$i])/$($_.Name)" }) }
++$spaces | ForEach-Object {
++    $space = $_; $no = $null
++    $ties  = @(Get-CimInstance -Namespace $space -ClassName __FilterToConsumerBinding -ErrorAction SilentlyContinue)      # which event starts which program
++    Get-CimInstance -Namespace $space -ClassName __EventConsumer -ErrorAction SilentlyContinue -ErrorVariable no | ForEach-Object {
++        $c = $_
++        $when = foreach ($t in $ties | Where-Object { $_.Consumer.Name -eq $c.Name }) { ($t.Filter | Get-CimInstance -ErrorAction SilentlyContinue).Query }
++        [pscustomobject]@{ Place = $space; Kind = $c.CimClass.CimClassName; Name = $c.Name; Runs = @($c.ExecutablePath, $c.CommandLineTemplate, $c.ScriptFileName, $c.ScriptText, $c.Filename, $c.Text | Where-Object { $_ }) -join ' '; When = @($when) -join ' | ' }
++    }
++    if ($no | Where-Object { $_.CategoryInfo.Category -eq 'PermissionDenied' }) { [pscustomobject]@{ Place = $space; Kind = 'LOCKED'; Name = ''; Runs = 'You may not look here'; When = '' } }
++} | Export-Csv "$to\wmi.csv" -NoTypeInformation -Encoding UTF8
++# 6. Local administrators, by the group's fixed ID, because its name differs by language. (Get-LocalGroupMember stops at an account that no longer exists)
+ $group = [ADSI] "WinNT://$env:COMPUTERNAME/$((Get-LocalGroup -SID 'S-1-5-32-544').Name),group"
+ $group.psbase.Invoke('Members') | ForEach-Object {
+     $sid  = New-Object Security.Principal.SecurityIdentifier ([byte[]] $_.GetType().InvokeMember('objectSid', 'GetProperty', $null, $_, $null)), 0
+     $name = try { $sid.Translate([Security.Principal.NTAccount]).Value } catch { 'no name: deleted, or from Entra ID' }
+     [pscustomobject]@{ Name = $name; SID = "$sid" }
+-} | Export-Csv '.\local-admins.csv' -NoTypeInformation
++} | Export-Csv "$to\local-admins.csv" -NoTypeInformation -Encoding UTF8
++"Everything is in $to"
++}
+diff --git a/check/text/page/42i-d9-3.ps1 b/check/text/page/42i-d9-3.ps1
+index cf834a9..d4ac205 100644
+--- a/check/text/page/42i-d9-3.ps1
++++ b/check/text/page/42i-d9-3.ps1
+@@ -1,2 +1,2 @@
+-Get-NetFirewallProfile -PolicyStore ActiveStore | Select-Object Name, Enabled
+-Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName 'IR Stop spread*' | Select-Object DisplayName, Enabled, Action
++Get-NetFirewallProfile -PolicyStore ActiveStore | Format-Table Name, Enabled
++Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName 'IR Stop spread*' | Format-Table DisplayName, Enabled, Action
+diff --git a/check/text/page/42k-tier0-3.ps1 b/check/text/page/42k-tier0-3.ps1
+index a2ae97f..d782e34 100644
+--- a/check/text/page/42k-tier0-3.ps1
++++ b/check/text/page/42k-tier0-3.ps1
+@@ -1,3 +1,3 @@
+-Get-VMNetworkAdapter -VMName '<vm>' | Select-Object VMName, Name, SwitchName, MacAddress | Export-Csv '.\<vm>-network.csv' -NoTypeInformation
++Get-VMNetworkAdapter -VMName '<vm>' | Select-Object VMName, Name, SwitchName, MacAddress | Export-Csv '.\<vm>-network.csv' -NoTypeInformation -Encoding UTF8
+ Get-VMNetworkAdapter -VMName '<vm>' | Disconnect-VMNetworkAdapter
+ # Undo: Connect-VMNetworkAdapter -VMName '<vm>' -SwitchName '<switch>'
+diff --git a/check/text/page/42k-tier0-4.ps1 b/check/text/page/42k-tier0-4.ps1
+index b83cdd5..77012e4 100644
+--- a/check/text/page/42k-tier0-4.ps1
++++ b/check/text/page/42k-tier0-4.ps1
+@@ -1,3 +1,3 @@
+-Get-VM '<vm>' | Get-NetworkAdapter | Select-Object Parent, Name, NetworkName, MacAddress | Export-Csv '.\<vm>-network.csv' -NoTypeInformation
++Get-VM '<vm>' | Get-NetworkAdapter | Select-Object Parent, Name, NetworkName, MacAddress | Export-Csv '.\<vm>-network.csv' -NoTypeInformation -Encoding UTF8
+ Get-VM '<vm>' | Get-NetworkAdapter | Set-NetworkAdapter -Connected:$false -StartConnected:$false -Confirm:$false
+ # Undo: the same line with -Connected:$true -StartConnected:$true
