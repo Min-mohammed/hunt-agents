@@ -148,7 +148,7 @@ All of them are delegated. The console can do only what the signed-in person may
 
 **None of this has run against a live tenant.** The finished file ran in Chrome and in WebKit against a simulated Microsoft cloud. Every request was compared with Microsoft's published API definitions, and every Microsoft Graph call with the permissions that Microsoft documents for it.
 
-**The scripts for Active Directory, Windows servers and IIS ran on Windows Server 2022**, in a test domain with two domain controllers, 1,600 accounts, a certificate authority, a web server, a child domain and an attacker's machine. The domain was built again on Windows Server 2025 and on a German Windows Server 2019, and the script about trusts ran there, with a second forest. [`tests/onprem-tested.json`](tests/onprem-tested.json) holds the fingerprint of every version, and names the eight that got a small correction afterwards. `npm test` fails when a script no longer matches it.
+**The scripts for Active Directory, Windows servers and IIS ran on Windows Server 2022**, in a test domain with two domain controllers, 1,600 accounts, a certificate authority, a web server, a child domain and an attacker's machine. The script about trusts had a second forest on the other side. The domain was built again on Windows Server 2025 and on a German Windows Server 2019. [`tests/onprem-tested.json`](tests/onprem-tested.json) holds the fingerprint of every version, and `npm test` fails when a script no longer matches it.
 
 **The scripts for AWS and Google Cloud ran on simulated clouds only**, with Amazon's and Google's own command lines. No real account was used. [`tests/cloud/tested.json`](tests/cloud/tested.json) holds the fingerprints of the versions that passed.
 

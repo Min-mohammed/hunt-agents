@@ -13,16 +13,7 @@ const PAGES = ['41-onprem', '42a-d1', '42b-d2', '42c-d3', '42d-d4', '42e-d5', '4
 const ELSEWHERE = { 'New-Snapshot': 'not run, needs VMware PowerCLI', 'Set-NetworkAdapter': 'not run, needs VMware PowerCLI', 'Set-LapsADPasswordExpirationTime': 'ran on Windows Server 2025, which has Windows LAPS', systemctl: 'ran on Ubuntu 26.04' };
 // corrected after the last run on Windows. The new part only ran against stand-ins that answer as Windows had answered. The page says so beside the script, and so does
 // the README in the download, in these words: "One thing in this script is newer than its last run on Windows: ...". Take a line out when the new text has run there
-const LATER = {
-  'ad-limit-trusts.ps1': "it stops when $Action holds a word that it doesn't know",
-  'ad-tied-keys.ps1': 'when one account refuses the change, it goes on with the others',
-  'ca-list-issued.ps1': "it names a certificate that it can't read, and goes on with the rest",
-  'ca-stop-signins.ps1': "it looks at each controller for up to 30 seconds instead of 20, and doesn't wait until the policy update has ended",
-  'cloud-link-accounts.ps1': 'when a controller refuses to change one account, it still checks the others there',
-  'dc-own-password.ps1': 'the advice at the end has one more line',
-  'gpo-list-editors.ps1': 'it names a department that is hidden from you, and goes on with the rest',
-  'onprem-ready.ps1': 'it asks for an enterprise administrator only where a script needs one',
-};
+const LATER = {};
 // these change nothing, whatever you set
 const LOOK = ['onprem-ready', 'ad-list-admins', 'ad-list-users', 'gpo-list-code', 'gpo-list-editors', 'dc-list-agents', 'ca-list-issued', 'iis-look', 'iis-check-updates', 'ad-save-state', 'ad-replay'];
 let bad = 0, n = 0;
