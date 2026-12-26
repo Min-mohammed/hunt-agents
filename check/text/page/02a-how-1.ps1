@@ -1,0 +1,1 @@
+Install-Module -Scope CurrentUser -Repository PSGallery -Force -Name Microsoft.Graph.Authentication, Microsoft.Graph.Applications, Microsoft.Graph.Groups, Microsoft.Graph.Users, Microsoft.Graph.Users.Actions, Microsoft.Graph.Identity.DirectoryManagement, Microsoft.Graph.Identity.Governance, Microsoft.Graph.Identity.SignIns

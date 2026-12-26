@@ -1,7 +1,8 @@
 & {
-$Action = 'look'                    # 'look', 'replace' or 'undo'
-$Site   = 'Default Web Site'        # the site that gets new keys, or an application below it: 'Default Web Site/app'
-$Pair   = 'new'                     # 'new' makes a pair. On the next server of a farm, the file from the first one
+$Action      = 'look'                    # 'look', 'replace' or 'undo'
+$Site        = 'Default Web Site'        # the site that gets new keys, or an application below it: 'Default Web Site/app'
+$Pair        = 'new'                     # 'new' makes a pair. On the next server of a farm, the file from the first one
+$FileServers = @()                       # if a site has its folder on a file server of yours, the name of that server: 'files01'
 
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -gt 5) { throw 'Use Windows PowerShell (powershell.exe) for this. The IIS module needs it.' }
@@ -13,13 +14,24 @@ $safe = Join-Path $env:ProgramFiles 'IR\machine-keys'
 # Never show a key. The first characters of its hash are enough to see whether two servers have the same one
 function Get-Mark([string] $Key) { if (-not $Key -or $Key -match 'AutoGenerate') { 'made by the server' } else { $h = [Security.Cryptography.SHA256]::Create(); 'set, mark ' + ([BitConverter]::ToString($h.ComputeHash([Text.Encoding]::ASCII.GetBytes($Key.ToUpper()))) -replace '-').Substring(0, 8) } }
 
+# The other computer that a path leads to, if you didn't name it above. Opening it would sign you in over there, and it can be the attacker's
+function Get-Away([string] $Path) {
+    $p = [Environment]::ExpandEnvironmentVariables($Path)
+    if ($p -and $p -notmatch '^[\\/]{2}') { $p = "$((Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue).Target)" -replace '^UNC\\', '\\' }      # a link can lead there too
+    if ($p -match '^[\\/]{2,}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] }
+}
 # Every site, and every application below one. Keys can only be set for these, or for the whole server
 $every = @(foreach ($s in Get-ChildItem IIS:\Sites) {
-    [pscustomobject]@{ Place = $s.Name; Site = $s.Name; Path = '/'; Pool = $s.applicationPool; Folder = $s.physicalPath }
-    foreach ($a in Get-WebApplication -Site $s.Name) { [pscustomobject]@{ Place = "$($s.Name)$($a.path)"; Site = $s.Name; Path = $a.path; Pool = $a.applicationPool; Folder = $a.PhysicalPath } }
+    # ASP.NET also opens the folders above an application
+    $all = @(foreach ($a in $s.Collection) { foreach ($v in $a.Collection) { [pscustomobject]@{ Path = "$($a.path.TrimEnd('/'))$($v.path)".TrimEnd('/') + '/'; Folder = $v.physicalPath } } })
+    foreach ($a in @([pscustomobject]@{ path = '/'; applicationPool = $s.applicationPool; PhysicalPath = $s.physicalPath }) + @(Get-WebApplication -Site $s.Name)) {
+        $at = $a.path.TrimEnd('/') + '/'
+        [pscustomobject]@{ Place = "$($s.Name)$($a.path.TrimEnd('/'))"; Site = $s.Name; Path = $a.path; Pool = $a.applicationPool; Folder = $a.PhysicalPath; Opens = @($a.PhysicalPath) + @($all | Where-Object { $at.StartsWith($_.Path, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { $_.Folder }) }
+    }
 })
 # Ask ASP.NET itself which keys it uses there. It knows every file that counts, also encrypted ones
-function Get-Keys($Of) { [Web.Configuration.WebConfigurationManager]::OpenWebConfiguration($Of.Path, $Of.Site).GetSection('system.web/machineKey') }
+function Stop-Away($Of) { foreach ($f in $Of.Opens | ForEach-Object { $_; "$_\web.config" }) { $name = Get-Away $f; if ($name) { throw "$f is on another computer. Is '$name' yours? Then put that name into `$FileServers and run this again" } } }
+function Get-Keys($Of) { Stop-Away $Of; [Web.Configuration.WebConfigurationManager]::OpenWebConfiguration($Of.Path, $Of.Site).GetSection('system.web/machineKey') }
 
 if ($Action -eq 'look') {
     $rows = @(foreach ($e in $every) {
@@ -27,7 +39,7 @@ if ($Action -eq 'look') {
             $k = Get-Keys $e; $sign = Get-Mark $k.ValidationKey; $hide = Get-Mark $k.DecryptionKey
             $file = if ($k.ElementInformation.Source) { $k.ElementInformation.Source } elseif ("$sign$hide" -match 'set, ') { 'the site above it, or the whole server' }
             [pscustomobject]@{ Site = $e.Place; Signing = $sign; Encryption = $hide; File = $file }
-        } catch { [pscustomobject]@{ Site = $e.Place; Signing = 'NOT READ'; Encryption = ''; File = $_.Exception.Message } }
+        } catch { $no = $_.Exception.Message; [pscustomobject]@{ Site = $e.Place; Signing = $(if ($no -like '* is on another computer. *') { 'NOT OPENED' } else { 'NOT READ' }); Encryption = ''; File = $no } }
     })
     # The files for the whole server. .NET 2.0 and 3.5 have their own
     foreach ($f in Get-Item "$env:windir\Microsoft.NET\Framework*\v*\CONFIG\machine.config", "$env:windir\Microsoft.NET\Framework*\v*\CONFIG\web.config") {
@@ -36,12 +48,13 @@ if ($Action -eq 'look') {
         }
     }
     ($rows | Format-Table -AutoSize -Wrap | Out-String -Width 200).Trim()
-    if (-not ($rows | Where-Object { "$($_.Signing) $($_.Encryption)" -match 'set, |NOT READ' })) { "`nNo site has fixed keys. The server makes its own" }
+    if (-not ($rows | Where-Object { "$($_.Signing) $($_.Encryption)" -match 'set, |NOT ' })) { "`nNo site has fixed keys. The server makes its own" }
     return
 }
 
 $mine = @($every | Where-Object { $_.Place -eq $Site })
 if (-not $mine) { throw "There is no site or application called $Site. There are: $(($every | ForEach-Object { $_.Place }) -join ', ')." }
+try { Stop-Away $mine[0] } catch { throw "Nothing was changed. $($_.Exception.Message)" }
 $path   = "IIS:\Sites\$($Site -replace '/', '\')"
 $folder = (Get-WebFilePath $path).FullName
 if (-not $folder) { $folder = [Environment]::ExpandEnvironmentVariables($mine[0].Folder) }      # IIS can't open a folder with brackets in its name, but it knows where it is

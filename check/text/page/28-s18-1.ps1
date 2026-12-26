@@ -5,3 +5,6 @@ Get-ChildItem -Path $roots -Recurse -File -Force -ErrorAction SilentlyContinue |
         ($_.CreationTime -gt $since -or $_.LastWriteTime -gt $since) } |
     Select-Object FullName, Length, CreationTime, LastWriteTime, @{ n = 'SHA256'; e = { (Get-FileHash -LiteralPath $_.FullName).Hash } } |
     Export-Csv '.\web-scripts.csv' -NoTypeInformation -Encoding UTF8
+# The web server follows links, but this search doesn't. So look at the place that each one leads to
+Get-ChildItem -Path $roots -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue |
+    Where-Object { $_.LinkType -in 'Junction', 'SymbolicLink' } | Select-Object FullName, @{ n = 'LeadsTo'; e = { "$($_.Target)" } }

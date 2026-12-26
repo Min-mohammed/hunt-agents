@@ -1,7 +1,8 @@
 & {
-$To   = 'C:\IR'      # where the copy goes. A disk that you can take away is better
-$Days = 30           # how many days of web logs to take
-$Run  = $false       # $false only shows how much it is. $true copies
+$To          = 'C:\IR'     # where the copy goes. A disk that you can take away is better
+$Days        = 30          # how many days of web logs to take
+$FileServers = @()         # if a site has its folder or its log on a file server of yours, the name of that server: 'files01'
+$Run         = $false      # $false only shows how much it is. $true copies
 
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -gt 5) { throw 'Use Windows PowerShell (powershell.exe) for this. The IIS module needs it.' }
@@ -12,19 +13,30 @@ Import-Module WebAdministration
 netsh http flush logbuffer | Out-Null      # the web log is up to a minute behind until this
 $since = (Get-Date).AddDays(-$Days)
 $sites = @(Get-ChildItem IIS:\Sites)
-$full  = { param($Path) if ("$Path") { [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables("$Path")) } }
+$full  = { param($Path) $p = [Environment]::ExpandEnvironmentVariables("$Path"); if ($p) { try { [IO.Path]::GetFullPath($p) } catch { $p } } }      # an impossible path stays as it is
+# The other computer that a path leads to, if you didn't name it above. Opening it would sign you in over there, and it can be the attacker's
+function Get-Away([string] $Path) {
+    $p = [Environment]::ExpandEnvironmentVariables($Path)
+    if ($p -and $p -notmatch '^[\\/]{2}') { $p = "$((Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue).Target)" -replace '^UNC\\', '\\' }      # a link can lead there too
+    if ($p -match '^[\\/]{2,}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] }
+}
 
 # What an update, a restart or a clean-up can take away
 $places = @(
-    foreach ($s in $sites) { [pscustomobject]@{ Name = "web-log-$($s.Name)"; Path = [IO.Path]::Combine("$(& $full $s.logFile.directory)", "W3SVC$($s.id)"); All = $false } }
+    foreach ($s in $sites) { [pscustomobject]@{ Name = "web-log-$($s.Name)"; Path = "$("$(& $full $s.logFile.directory)".TrimEnd('\'))\W3SVC$($s.id)"; All = $false } }
     [pscustomobject]@{ Name = 'refused-requests'; Path = "$env:windir\System32\LogFiles\HTTPERR"; All = $false }
     foreach ($d in Get-Item "$env:windir\Microsoft.NET\Framework*\v*\Temporary ASP.NET Files") { [pscustomobject]@{ Name = "compiled-$($d.Parent.Parent.Name)-$($d.Parent.Name)"; Path = $d.FullName; All = $true } }
     foreach ($d in Get-Item "$env:windir\Microsoft.NET\Framework*\v*\CONFIG") { [pscustomobject]@{ Name = "net-settings-$($d.Parent.Parent.Name)-$($d.Parent.Name)"; Path = $d.FullName; All = $true } }
     [pscustomobject]@{ Name = 'iis-settings'; Path = "$env:windir\System32\inetsrv\config"; All = $true }
     [pscustomobject]@{ Name = 'tasks'; Path = "$env:windir\System32\Tasks"; All = $true }
 )
-$gone   = @($places | Where-Object { -not (Test-Path -LiteralPath $_.Path) })
-$places = @($places | Where-Object { $gone -notcontains $_ })
+# An application or a virtual directory can have its folder outside the one of its site
+$folders = @(Get-WebConfiguration '/system.applicationHost/sites/site/application/virtualDirectory' -PSPath 'MACHINE/WEBROOT/APPHOST' | ForEach-Object { & $full $_.physicalPath } | Sort-Object -Unique)
+$left    = @($folders + @($places | ForEach-Object { $_.Path }) | Where-Object { Get-Away $_ })
+$folders = @($folders | Where-Object { $_ -notin $left })
+$places  = @($places | Where-Object { $_.Path -notin $left })
+$gone    = @($places | Where-Object { -not (Test-Path -LiteralPath $_.Path -ErrorAction SilentlyContinue) })
+$places  = @($places | Where-Object { $gone -notcontains $_ })
 $size = 0
 foreach ($p in $places) {
     $files = @(Get-ChildItem -LiteralPath $p.Path -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $p.All -or $_.LastWriteTime -gt $since })
@@ -33,6 +45,7 @@ foreach ($p in $places) {
 }
 foreach ($g in $gone) { "$($g.Name): there is no folder $($g.Path)" }
 if ($gone) { 'A site has none when nobody visited it yet, when it keeps no log, or when somebody removed it.' }
+foreach ($g in $left | Group-Object { Get-Away $_ }) { "NOT OPENED, on another computer: $($g.Group -join ', '). Is '$($g.Name)' yours? Then put that name into `$FileServers and run this again" }
 $logs  = 'System', 'Application', 'Security', 'Microsoft-Windows-PowerShell/Operational', 'Windows PowerShell', 'Microsoft-Windows-TaskScheduler/Operational', 'Microsoft-Windows-Windows Defender/Operational', 'Microsoft-Windows-WMI-Activity/Operational'
 $logs  = @($logs | Where-Object { Get-WinEvent -ListLog $_ -ErrorAction SilentlyContinue })
 $size += [math]::Round(($logs | ForEach-Object { (Get-WinEvent -ListLog $_).FileSize } | Measure-Object -Sum).Sum / 1MB, 1)
@@ -70,19 +83,20 @@ foreach ($p in $places) {
     if ($lost) { $missed += $lost.FullName } elseif (($code | Measure-Object -Minimum).Minimum -ge 8) { $missed += $p.Path }
 }
 foreach ($l in $logs) { wevtutil epl $l (Join-Path $here "$($l -replace '[^\w.-]', '_').evtx"); if ($LASTEXITCODE) { $missed += $l } }
-# The settings files, under their own paths. An application or a virtual directory can have its folder outside the one of its site
-$folders = @(Get-WebConfiguration '/system.applicationHost/sites/site/application/virtualDirectory' -PSPath 'MACHINE/WEBROOT/APPHOST' | ForEach-Object { & $full $_.physicalPath } | Sort-Object -Unique)
-$closed  = @()
+# The settings files, under their own paths
+$closed = @()
 foreach ($d in $folders) {
-    foreach ($f in Get-ChildItem -LiteralPath $d -Recurse -Force -Filter web.config -ErrorAction SilentlyContinue -ErrorVariable no) {
+    # This doesn't go through links, so name each one
+    $missed += @(Get-ChildItem -LiteralPath $d -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue | Where-Object { $_.LinkType -in 'SymbolicLink', 'Junction' -and ($_.PSIsContainer -or $_.Name -eq 'web.config') } | ForEach-Object { "$($_.FullName), a link to $($_.Target -replace '^UNC\\', '\\')" })
+    foreach ($f in Get-ChildItem -LiteralPath $d -Recurse -Force -Filter web.config -ErrorAction SilentlyContinue -ErrorVariable no | Where-Object { $_.LinkType -ne 'SymbolicLink' }) {
         try {
-            $place = Join-Path "$here\settings" ($f.DirectoryName -replace ':').TrimStart('\')
+            $place = Join-Path "$here\settings" ($f.DirectoryName -replace '[:?]').TrimStart('\')
             New-Item $place -ItemType Directory -Force | Out-Null; Copy-Item -LiteralPath $f.FullName $place
         } catch { $missed += $f.FullName }
     }
     $closed += @($no | ForEach-Object { if ("$($_.TargetObject)" -match '\\') { "$($_.TargetObject)" } else { $d } })      # for a disk that is gone, Windows only gives its letter
 }
-$missed += $closed
+$missed += @($closed | Sort-Object -Unique) + $left
 $all  = @(Get-ChildItem -LiteralPath $here -Recurse -File -Force -ErrorAction SilentlyContinue -ErrorVariable long)
 $hash = @($all | Get-FileHash -ErrorAction SilentlyContinue)
 $hash | Select-Object Hash, Path | Export-Csv "$here\hashes.csv" -NoTypeInformation -Encoding UTF8

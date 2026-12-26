@@ -1,0 +1,1 @@
+nltest /dclist:$env:USERDNSDOMAIN
