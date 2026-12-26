@@ -76,14 +76,3 @@ A Windows web server taken over
   iis-save-evidence.ps1    On the web server: copy the logs, compiled pages, settings and tasks
   iis-check-updates.ps1    On the web server: do the fixes work, or is a restart missing?
   iis-machine-keys.ps1     On the web server: who has fixed keys, and new ones for one site
-
-Newer than the last run on Windows
-One thing in each of these has only run against a simulation so far:
-  onprem-ready.ps1         it asks for an enterprise administrator only where a script needs one
-  gpo-list-editors.ps1     it names a department that is hidden from you, and goes on with the rest
-  ca-list-issued.ps1       it names a certificate that it can't read, and goes on with the rest
-  ca-stop-signins.ps1      it looks at each controller for up to 30 seconds instead of 20, and doesn't wait until the policy update has ended
-  ad-tied-keys.ps1         when one account refuses the change, it goes on with the others
-  cloud-link-accounts.ps1  when a controller refuses to change one account, it still checks the others there
-  ad-limit-trusts.ps1      it stops when $Action holds a word that it doesn't know
-  dc-own-password.ps1      the advice at the end has one more line

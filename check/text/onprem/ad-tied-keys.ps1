@@ -65,7 +65,10 @@ if ($Action -eq 'remove') {
     foreach ($o in $todo) { try { Set-ADObject $o.ObjectGUID -Clear $fields -Server $dc } catch { "FAILED for $($o.sAMAccountName), so look at this account by hand: $($_.Exception.Message)" } }      # one of them must not stop the others
 }
 if ($Action -eq 'undo') {
-    $todo = @(foreach ($one in Import-Csv $File | Group-Object Id) {
+    $comma = if ("$(Get-Content $File -TotalCount 1)" -match '^"?Account"?;') { ';' } else { ',' }      # Excel saves with semicolons in many countries
+    $saved = @(Import-Csv $File -Delimiter $comma | Where-Object { $_.Id })
+    if (-not $saved) { throw "$File is empty, or Excel saved it in a form that I can't read. Nothing was changed." }
+    $todo = @(foreach ($one in $saved | Group-Object Id) {
         $o = Get-Tied "(objectGUID=\$((([guid] $one.Name).ToByteArray() | ForEach-Object { $_.ToString('x2') }) -join '\'))"
         if (-not $o) { Write-Warning "$($one.Group[0].Account) is gone, so there is nothing to put back."; continue }
         $has = @(Get-Values $o | ForEach-Object { $_.Value }); $new = @($one.Group | Where-Object { $_.Value -notin $has })

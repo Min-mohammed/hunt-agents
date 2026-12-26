@@ -1,2 +1,2 @@
-Get-NetFirewallProfile -PolicyStore ActiveStore | Select-Object Name, Enabled
-Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName 'IR Stop spread*' | Select-Object DisplayName, Enabled, Action
+Get-NetFirewallProfile -PolicyStore ActiveStore | Format-Table Name, Enabled
+Get-NetFirewallRule -PolicyStore ActiveStore -DisplayName 'IR Stop spread*' | Format-Table DisplayName, Enabled, Action
