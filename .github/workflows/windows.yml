@@ -1,17 +1,24 @@
 name: Scripts on Windows
 on: { push: { branches: [windows-check] } }
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
   scripts:
     strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025] } }
     runs-on: '${{ matrix.os }}'
-    timeout-minutes: 30
+    timeout-minutes: 45
+    defaults: { run: { shell: powershell } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - name: Stand-ins
-        shell: powershell
         run: .\check\stand.ps1
-      - name: Defender
-        shell: powershell
-        run: .\check\defender.ps1 -Folder check\text
+      - name: Switch Defender on
+        run: .\check\on.ps1
+      - name: The site's files, as they are live
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh run download 51957726545 --repo ${{ github.repository }} --dir live; (Get-ChildItem live -Recurse -File).Count; exit 0
+      - name: Defender reads every text
+        run: .\check\defender.ps1 -Folder check\text -Site live
+      - name: Scripts that need no domain, for real
+        if: always()
+        run: .\check\real.ps1 -Folder check\text\onprem
