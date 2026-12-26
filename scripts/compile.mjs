@@ -161,7 +161,7 @@ const files = fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsWit
 const shown = new Set();
 const sources = files.map((f) => {
   // parts between <!-- only: console --> and <!-- /only --> belong to one of the builds. The AI build is a console too
-  const m = read('content/' + f).replaceAll('@repo@', site.repo).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const m = read('content/' + f).replaceAll('@author@', site.author.name).replaceAll('@role@', site.author.role).replaceAll('@profile@', site.author.link).replaceAll('@repo@', site.repo).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error('No front matter in ' + f);
   // a script with file=name.ps1 comes from powershell/, where the tests run the very same file
   const body = m[2].replace(/^(```(powershell|bash) .*file=([\w-]+\.(?:ps1|sh)).*)\n```$/gm, (_, head, lang, name) => {
@@ -188,7 +188,7 @@ const HEAD = {
   'Build your cut list': 'Tick what was stolen', 'When to stop scoping and use a kill switch': 'When to use a kill switch instead',
   "Things that look like containment but aren't": "Things that look like they help, but don't", '1. Replay a token you took before the cut': '1. Try a token from before the cut',
   '4. Match your cut list to the log': '4. Compare your cuts with the log', 'Rotate in this order': 'Change passwords and keys in this order', 'Bring people back in rings': 'Bring people back in small groups',
-  'Scope with Resource Graph': 'See what exists right now (Resource Graph)', 'If they hold both sides': "If they're in the cloud and in your own network", 'Who can still get a token after each control': 'Who is stopped by what',
+  'Scope with Resource Graph': 'See what exists right now (Resource Graph)', 'If they hold both sides': "If they're in the cloud and in your own network", Independent: 'Not from Microsoft', 'Who can still get a token after each control': 'Who is stopped by what',
 };
 const slug = (s) => s.toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
 let cur = null;

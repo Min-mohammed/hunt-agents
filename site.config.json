@@ -5,5 +5,10 @@
   "description": "How attackers who work with AI agents break in, how to find them, and how to shut them out. For Microsoft's cloud, AWS, Google Cloud and your own network, step by step and in plain words.",
   "library": "https://github.com/Min-mohammed/agent-driven-intrusion-hunting",
   "repo": "https://github.com/Min-mohammed/hunt-agents",
+  "author": {
+    "name": "Minhaj Mohammed",
+    "role": "Senior Security Researcher on Microsoft's DART team",
+    "link": "https://www.linkedin.com/in/minhajuddin-mohammed/"
+  },
   "updated": "2026-12-26"
 }

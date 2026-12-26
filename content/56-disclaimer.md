@@ -69,6 +69,6 @@ The attack descriptions explain how intrusions work so that defenders can stop t
 
 ## Independent
 
-This is a personal, independent project. It isn't published, reviewed, sponsored or endorsed by Microsoft, by the author's employer, or by any company named on these pages. Product names and trademarks belong to their owners.
+This is a personal project. [The person who built it](#/author) works at Microsoft, but it isn't published, reviewed, sponsored or endorsed by Microsoft or by any other company named on these pages. Microsoft and its incident response team aren't responsible for it. Product names and trademarks belong to their owners.
 
 By using anything on this site, you accept these terms. If you don't, don't use it.

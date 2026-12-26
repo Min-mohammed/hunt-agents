@@ -61,4 +61,4 @@ A kill switch shuts out a whole group at once. Use one when you can't tell what 
 - Where Microsoft's documentation is silent, the page says so. [What was tested, and what wasn't](#/limits) lists every one of those, with a way to test it.
 
 > [!NOTE]
-> This is an independent incident response playbook. It is not a Microsoft publication. Diagrams are original drawings, and log records shown in them are illustrations with made-up values.
+> This is a [personal project](#/author), and not a Microsoft publication. Diagrams are original drawings, and log records shown in them are illustrations with made-up values.

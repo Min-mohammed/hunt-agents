@@ -152,7 +152,7 @@ export const openBook = async () => { if (!book) { await searchBook('x'); vocab 
 let book: { path: string; page: string; t: string; anchor: string; text: string; low: string; head: string }[] | undefined;
 const STOP = new Set('a an and are as at be by can do does for from has have how i if in is it its my of on or our so that the their them then there this to was we what when where which who why will with you your'.split(' '));
 export async function searchBook(q: string, max = 4): Promise<Section[]> {
-  if (!book) { const { loadSearch } = await import('#pages'); book = ((await loadSearch()) as Entry[]).filter((e) => !/^\/(reference\/(notices|sources|disclaimer))/.test(e.u)).flatMap((e) => e.s.map(([a, t, x]) => ({ path: e.u, page: e.t, anchor: a, t: t || e.t, text: a ? x : `${e.d} ${x}`, low: x.toLowerCase(), head: `${e.t} ${t}`.toLowerCase() }))); }
+  if (!book) { const { loadSearch } = await import('#pages'); book = ((await loadSearch()) as Entry[]).filter((e) => !/^\/(reference\/(notices|sources|disclaimer|author))/.test(e.u)).flatMap((e) => e.s.map(([a, t, x]) => ({ path: e.u, page: e.t, anchor: a, t: t || e.t, text: a ? x : `${e.d} ${x}`, low: x.toLowerCase(), head: `${e.t} ${t}`.toLowerCase() }))); }
   const words = [...new Set(q.toLowerCase().split(/[^\w.-]+/).filter((w) => w.length > 1 && !STOP.has(w)))].slice(0, 12);
   const hits = book.map((s) => ({ s, n: words.reduce((n, w) => n + (s.head.includes(w) ? 5 : 0) + Math.min(3, s.low.split(w).length - 1), 0) + words.filter((w) => s.head.includes(w) || s.low.includes(w)).length * 2 })).filter((x) => x.n > 2 && x.s.text.length > 40).sort((a, b) => b.n - a.n).slice(0, max);
   return hits.map(({ s }) => {

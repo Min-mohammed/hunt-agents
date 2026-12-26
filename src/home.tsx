@@ -1,5 +1,5 @@
 import { useSpaciousLayout } from 'fumadocs-ui/layouts/spacious';
-import { ArrowRight, BookOpen, Compass, Search, ShieldCheck, Siren, Wand2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Compass, Search, ShieldCheck, Siren, UserRound, Wand2 } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Door, DoorNote, HeaderDoor } from '#console';
 import { ENVS, pathOf, placeOf, site, urgentOf } from './data';
@@ -82,6 +82,28 @@ function TwoWays() {
     </section>
   );
 }
+function Maker() {
+  const { name, role, link } = site.author;
+  return (
+    <section className="mt-16 sm:mt-24">
+      <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Who built this</h2>
+      <div className="mt-6 grid gap-x-15.5 gap-y-5 rounded-2xl border bg-fd-card p-5 sm:p-6 lg:grid-cols-2">
+        <div className="flex items-start gap-4">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full border bg-fd-background text-signal-ink"><UserRound aria-hidden className="size-6" /></span>
+          <div>
+            <h3 className="text-lg font-semibold">{name}</h3>
+            <p className="mt-0.5 leading-relaxed text-fd-muted-foreground">{role.replaceAll("'", '’')}</p>
+            <a href={link} target="_blank" rel="noreferrer noopener" className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium underline underline-offset-4">LinkedIn profile<ArrowUpRight aria-hidden className="size-4" /></a>
+          </div>
+        </div>
+        <div className="leading-relaxed">
+          <p className="max-w-[60ch]">This is a personal project to help the security community. Microsoft and its incident response team aren’t responsible for it.</p>
+          <a href={toHref(pathOf('author'))} className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium underline underline-offset-4">More about this project<ArrowRight aria-hidden className="size-4" /></a>
+        </div>
+      </div>
+    </section>
+  );
+}
 export function Home() {
   const e = useChosen(), { t, say = t, d, area } = ENVS[e];
   return (
@@ -112,11 +134,12 @@ export function Home() {
             <Steps />
           </section>
           {CONSOLE && <TwoWays />}
+          <Maker />
         </div>
         <footer id="about" className="border-t bg-fd-card">
           <div className={`py-8 text-sm leading-relaxed text-fd-muted-foreground ${WIDTH}`}>
             <p className="max-w-[90ch] text-fd-foreground"><strong className="font-semibold">Use at your own risk.</strong> You and your organization are solely responsible for anything you run from this site, including every query, script and command. The author accepts no responsibility or liability. <a className="font-medium underline underline-offset-4" href={toHref(pathOf('disclaimer'))}>Read the disclaimer</a></p>
-            <p className="mt-3 max-w-[90ch]">An independent incident response playbook. Not a Microsoft publication. Log records in the diagrams are illustrations with made-up values. {CONSOLE ? 'What you type into the playbook stays in this browser. The console talks to Microsoft as you, once you have signed in.' : 'Nothing you type leaves this browser.'}</p>
+            <p className="mt-3 max-w-[90ch]">A personal project, and not a Microsoft publication. Log records in the diagrams are illustrations with made-up values. {CONSOLE ? 'What you type into the playbook stays in this browser. The console talks to Microsoft as you, once you have signed in.' : 'Nothing you type leaves this browser.'}</p>
             <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><a className="underline underline-offset-4" href={toHref(pathOf('words'))}>Words explained</a><a className="underline underline-offset-4" href={toHref(pathOf('limits'))}>What was tested, and what wasn’t</a><a className="underline underline-offset-4" href={toHref(pathOf('references'))}>Sources</a><a className="underline underline-offset-4" href={site.library} target="_blank" rel="noreferrer noopener">Hunting query library</a><a className="underline underline-offset-4" href={toHref(pathOf('source'))}>Read the code</a><span>Updated {site.built}</span></p>
           </div>
         </footer>

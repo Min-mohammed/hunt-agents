@@ -139,7 +139,7 @@ function References({ page }: { page: PageData }) {
 function Terms() {
   return (
     <p className="not-prose mt-12 border-t pt-5 text-sm leading-relaxed text-pretty text-fd-muted-foreground">
-      <strong className="font-semibold text-fd-foreground">Use at your own risk.</strong> You and your organization are solely responsible for anything you run from this site. The author accepts no responsibility or liability. <a href={toHref(pathOf('disclaimer'))} className="font-medium text-fd-foreground underline underline-offset-4">Read the disclaimer</a> · <a href={toHref(pathOf('source'))} className="font-medium text-fd-foreground underline underline-offset-4">Read the code</a>
+      <strong className="font-semibold text-fd-foreground">Use at your own risk.</strong> You and your organization are solely responsible for anything you run from this site. The author accepts no responsibility or liability. This is a personal project, and Microsoft isn’t responsible for it. <a href={toHref(pathOf('author'))} className="font-medium text-fd-foreground underline underline-offset-4">Who built this site</a> · <a href={toHref(pathOf('disclaimer'))} className="font-medium text-fd-foreground underline underline-offset-4">Read the disclaimer</a> · <a href={toHref(pathOf('source'))} className="font-medium text-fd-foreground underline underline-offset-4">Read the code</a>
     </p>
   );
 }

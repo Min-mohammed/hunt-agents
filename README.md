@@ -14,7 +14,7 @@ There are three builds, each a single HTML file.
 
 > **Use it at your own risk.** You, and the organization you act for, are solely responsible for everything you do with it. The authors accept no responsibility and no liability. The console can lock people out and stop production, and not everything can be undone. Read the full disclaimer in the app before you connect a tenant.
 
-This is an independent project. It isn't published, reviewed or endorsed by Microsoft.
+Built by [Minhaj Mohammed](https://www.linkedin.com/in/minhajuddin-mohammed/), a Senior Security Researcher on Microsoft's DART team, as a personal project to help the security community. It isn't published, reviewed or endorsed by Microsoft, and Microsoft and its incident response team aren't responsible for it.
 
 ## Try it in a minute
 

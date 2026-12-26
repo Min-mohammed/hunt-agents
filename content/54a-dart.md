@@ -9,7 +9,7 @@ desc: DART is Microsoft's incident response team. Every step of its advice for a
 
 Microsoft's Detection and Response Team published its containment and recovery guidance for AI-driven intrusions on 14 December 2026,[^dart] with a step-by-step version on Microsoft Learn.[^dart-learn] This page follows their order. The right column is where to do it here. **New** marks what this playbook didn't have before the comparison.
 
-This is our reading of their guidance. DART hasn't reviewed it.
+[The person who built this site](#/author) works on that team. This comparison is still a personal reading of what DART has published, and DART hasn't reviewed it.
 
 ## Before you act
 

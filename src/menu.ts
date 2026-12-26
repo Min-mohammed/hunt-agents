@@ -11,7 +11,7 @@ export const STEPS: { id: StepId; n?: number; t: string; s: string; d: string }[
   { id: 'find', n: 3, t: 'Find the attacker', s: 'Find', d: 'Ready-made searches that show whether they’ve been in your systems.' },
   { id: 'stop', n: 4, t: 'Stop the attacker', s: 'Stop', d: 'Shut them out, from a single account to everything at once.' },
   { id: 'recover', n: 5, t: 'Check and recover', s: 'Recover', d: 'Make sure they’re really out, then open up again step by step.' },
-  { id: 'about', t: 'About this site', s: 'About', d: 'What was tested, where the facts come from, and the code.' },
+  { id: 'about', t: 'About this site', s: 'About', d: 'Who built it, what was tested, where the facts come from, and the code.' },
 ];
 export const stepById = Object.fromEntries(STEPS.map((x) => [x.id, x])) as Record<StepId, (typeof STEPS)[number]>;
 
@@ -56,7 +56,7 @@ function partsOf(e: Env): Record<StepId, Part[]> {
       { t: 'Other ways to stop them', items: pick(e, 'lists', 'services', 'policies') },
     ].filter((p) => p.items.length),
     recover: [{ items: pick(e, slot('prove'), 'sweep', 'recover') }],
-    about: [{ items: pick(e, 'limits', 'dart', 'references', 'source', 'disclaimer', 'notices') }],
+    about: [{ items: pick(e, 'author', 'limits', 'dart', 'references', 'source', 'disclaimer', 'notices') }],
   };
 }
 export const MENU = Object.fromEntries(ENV_IDS.map((e) => [e, partsOf(e)])) as Record<Env, Record<StepId, Part[]>>;

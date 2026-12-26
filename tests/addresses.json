@@ -88,6 +88,7 @@
     "/reference/limits": "how-this-was-checked open-points what-isnt-covered about-attribution licences-and-credits",
     "/reference/dart-guidance": "before-you-act phase-1-contain-the-applications phase-2-isolate-identity phase-3-take-back-control phase-4-harden-before-you-reconnect phase-5-reconnect-and-watch where-we-do-it-differently what-we-have-that-darts-guidance-doesnt-cover",
     "/reference/sources": "",
+    "/reference/author": "a-personal-project-for-the-community microsoft-isnt-responsible-for-it",
     "/reference/disclaimer": "no-responsibility-and-no-liability provided-as-is before-you-run-anything not-advice lawful-use-only independent",
     "/reference/notices": "mit-license isc-license sil-open-font-license-11 apache-license-20",
     "/reference/source": "what-to-read-first watch-what-it-sends check-the-file run-a-copy-of-your-own what-this-doesnt-prove",
