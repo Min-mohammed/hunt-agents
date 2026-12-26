@@ -85,5 +85,5 @@ jobs:
             done
           done
           for file in sitemap.xml robots.txt preview.png; do curl -fsSL "${URL%/}/$file" | cmp - "site/$file"; done
-          [ "$(curl -s -o /dev/null -w '%{http_code}' "${URL%/}/no-such-page/")" = 404 ] || { echo "::error::A wrong address doesn't answer with 404"; exit 1; }
+          [ "$(curl -sL -o /dev/null -w '%{http_code}' "${URL%/}/no-such-page/")" = 404 ] || { echo "::error::A wrong address doesn't answer with 404"; exit 1; }
           grep -iqE "^content-security-policy:.*connect-src 'none'" headers.txt || { echo "::error::The playbook's own policy is missing"; exit 1; }
