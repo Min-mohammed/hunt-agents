@@ -1,0 +1,186 @@
+diff --git a/check/text/onprem/iis-look.ps1 b/check/text/onprem/iis-look.ps1
+index 11d3d5b..92a29de 100644
+--- a/check/text/onprem/iis-look.ps1
++++ b/check/text/onprem/iis-look.ps1
+@@ -1,10 +1,13 @@
+ & {
+-$Days = 30      # how far back to look for pages that ASP.NET compiled
++$Days        = 30       # how far back to look for pages that ASP.NET compiled
++$FileServers = @()      # if a site has its folder on a file server of yours, the name of that server: 'files01'
+ 
+ $ErrorActionPreference = 'Stop'
+ if ($PSVersionTable.PSVersion.Major -gt 5) { throw 'Use Windows PowerShell (powershell.exe) for this. The IIS module needs it.' }
+ if (-not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Open PowerShell as administrator first.' }
+ Import-Module WebAdministration
++# The other computer that a path leads to, if you didn't name it above. Opening it would sign you in over there, and it can be the attacker's
++function Get-Away([string] $Path) { if ([Environment]::ExpandEnvironmentVariables($Path) -match '^[\\/]{2}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] } }
+ function Show($Title, $Rows) { "`n== $Title"; if ($Rows) { ($Rows | Format-Table -AutoSize -Wrap | Out-String -Width 200).Trim() } else { 'none' } }
+ 
+ Show 'Sites' (Get-ChildItem IIS:\Sites | Select-Object Name, State, ApplicationPool, @{ n = 'Address'; e = { $_.bindings.Collection.bindingInformation -join ', ' } }, PhysicalPath)
+@@ -36,7 +39,7 @@ Show 'Connections that these opened to other machines' (Get-NetTCPConnection -St
+ $locked = 'LOCKED, so nobody can tell'
+ function Get-Maker([string] $Path) {
+     $file = [Environment]::ExpandEnvironmentVariables($Path.Trim('"'))
+-    if ($file -match '^[\\/]{2}(?![?.][\\/][a-z]:)') { return 'NOT OPENED, because it may be on another computer' }      # opening it would sign you in over there, and that computer can be the attacker's
++    if (Get-Away $file) { return 'NOT OPENED, because it is on another computer' }
+     if (-not (Test-Path -LiteralPath $file -ErrorAction SilentlyContinue)) {      # it isn't there, or it is in a folder that you may not open
+         $why = try { [void] [IO.File]::GetAttributes($file) } catch { $_.Exception.InnerException }
+         return $(if ($why -is [UnauthorizedAccessException]) { $locked } else { 'file not found' })
+@@ -48,7 +51,7 @@ function Get-Maker([string] $Path) {
+ $filter = @{ Filter = '/system.webServer/isapiFilters/filter'; PSPath = 'MACHINE/WEBROOT/APPHOST' }
+ $parts  = @(Get-WebGlobalModule | ForEach-Object { [pscustomobject]@{ Kind = 'module'; Name = $_.Name; File = $_.Image } })
+ $found  = @(Get-WebConfiguration @filter); $broken = @()
+-foreach ($s in Get-ChildItem IIS:\Sites) { try { $found += @(Get-WebConfiguration @filter -Location $s.Name) } catch { $broken += "IIS can't read the settings of the site $($s.Name), so look there by hand. $($_.Exception.Message)" } }
++foreach ($s in Get-ChildItem IIS:\Sites | Where-Object { -not (Get-Away $_.physicalPath) }) { try { $found += @(Get-WebConfiguration @filter -Location $s.Name) } catch { $broken += "IIS can't read the settings of the site $($s.Name), so look there by hand. $($_.Exception.Message)" } }
+ $parts += @($found | ForEach-Object { [pscustomobject]@{ Kind = 'filter'; Name = $_.name; File = $_.path } })
+ Show 'Modules and filters in IIS that are not from Microsoft' ($parts | Sort-Object Kind, Name, File -Unique |
+     Select-Object Kind, Name, File, @{ n = 'Maker'; e = { Get-Maker $_.File } } | Where-Object { $_.Maker -ne 'Microsoft Corporation' })
+@@ -57,8 +60,9 @@ $broken
+ # A line in a settings file can load code as well: a module, a handler or a program. In the folder of a site that takes no administrator
+ $server  = @(Get-Item "$env:windir\System32\inetsrv\config\applicationHost.config", "$env:windir\Microsoft.NET\Framework*\v*\CONFIG\web.config" | ForEach-Object { $_.FullName })
+ $folders = @(Get-WebConfiguration '/system.applicationHost/sites/site/application/virtualDirectory' -PSPath 'MACHINE/WEBROOT/APPHOST' | ForEach-Object { [Environment]::ExpandEnvironmentVariables($_.physicalPath) } | Sort-Object -Unique)
++$left    = @($folders | Where-Object { Get-Away $_ })
+ $closed  = @()
+-$files   = @(foreach ($d in $folders) {
++$files   = @(foreach ($d in $folders | Where-Object { $_ -notin $left }) {
+     Get-ChildItem -LiteralPath $d -Recurse -Force -Filter web.config -ErrorAction SilentlyContinue -ErrorVariable no | ForEach-Object { $_.FullName }
+     $closed += @($no | ForEach-Object { if ("$($_.TargetObject)" -match '\\') { "$($_.TargetObject)" } else { $d } })      # for a disk that is gone, Windows only gives its letter
+ })
+@@ -76,6 +80,7 @@ $lines   = @(foreach ($f in @($server) + @($files | Sort-Object -Unique)) {
+ })
+ Show 'Code that the settings files load on top of that. Ask the owner of the site about each line' $lines
+ foreach ($c in $closed) { "I can't open $c, so look there by hand" }
++foreach ($f in $left) { "NOT OPENED: $f is on another computer. Is that computer yours? Then put '$(Get-Away $f)' into `$FileServers and run this again" }
+ 
+ $since = (Get-Date).AddDays(-$Days)
+ Show "Pages that ASP.NET compiled in the last $Days days" (Get-ChildItem "$env:windir\Microsoft.NET\Framework*\v*\Temporary ASP.NET Files" -Recurse -Filter *.compiled -ErrorAction SilentlyContinue |
+diff --git a/check/text/onprem/iis-machine-keys.ps1 b/check/text/onprem/iis-machine-keys.ps1
+index d0050b3..9d84345 100644
+--- a/check/text/onprem/iis-machine-keys.ps1
++++ b/check/text/onprem/iis-machine-keys.ps1
+@@ -1,7 +1,8 @@
+ & {
+-$Action = 'look'                    # 'look', 'replace' or 'undo'
+-$Site   = 'Default Web Site'        # the site that gets new keys, or an application below it: 'Default Web Site/app'
+-$Pair   = 'new'                     # 'new' makes a pair. On the next server of a farm, the file from the first one
++$Action      = 'look'                    # 'look', 'replace' or 'undo'
++$Site        = 'Default Web Site'        # the site that gets new keys, or an application below it: 'Default Web Site/app'
++$Pair        = 'new'                     # 'new' makes a pair. On the next server of a farm, the file from the first one
++$FileServers = @()                       # if a site has its folder on a file server of yours, the name of that server: 'files01'
+ 
+ $ErrorActionPreference = 'Stop'
+ if ($PSVersionTable.PSVersion.Major -gt 5) { throw 'Use Windows PowerShell (powershell.exe) for this. The IIS module needs it.' }
+@@ -13,13 +14,20 @@ $safe = Join-Path $env:ProgramFiles 'IR\machine-keys'
+ # Never show a key. The first characters of its hash are enough to see whether two servers have the same one
+ function Get-Mark([string] $Key) { if (-not $Key -or $Key -match 'AutoGenerate') { 'made by the server' } else { $h = [Security.Cryptography.SHA256]::Create(); 'set, mark ' + ([BitConverter]::ToString($h.ComputeHash([Text.Encoding]::ASCII.GetBytes($Key.ToUpper()))) -replace '-').Substring(0, 8) } }
+ 
++# The other computer that a path leads to, if you didn't name it above. Opening it would sign you in over there, and it can be the attacker's
++function Get-Away([string] $Path) { if ([Environment]::ExpandEnvironmentVariables($Path) -match '^[\\/]{2}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] } }
+ # Every site, and every application below one. Keys can only be set for these, or for the whole server
+ $every = @(foreach ($s in Get-ChildItem IIS:\Sites) {
+-    [pscustomobject]@{ Place = $s.Name; Site = $s.Name; Path = '/'; Pool = $s.applicationPool; Folder = $s.physicalPath }
+-    foreach ($a in Get-WebApplication -Site $s.Name) { [pscustomobject]@{ Place = "$($s.Name)$($a.path)"; Site = $s.Name; Path = $a.path; Pool = $a.applicationPool; Folder = $a.PhysicalPath } }
++    # ASP.NET also opens the folders above an application
++    $all = @(foreach ($a in $s.Collection) { foreach ($v in $a.Collection) { [pscustomobject]@{ Path = "$($a.path.TrimEnd('/'))$($v.path)".TrimEnd('/') + '/'; Folder = $v.physicalPath } } })
++    foreach ($a in @([pscustomobject]@{ path = '/'; applicationPool = $s.applicationPool; PhysicalPath = $s.physicalPath }) + @(Get-WebApplication -Site $s.Name)) {
++        $at = $a.path.TrimEnd('/') + '/'
++        [pscustomobject]@{ Place = "$($s.Name)$($a.path.TrimEnd('/'))"; Site = $s.Name; Path = $a.path; Pool = $a.applicationPool; Folder = $a.PhysicalPath; Opens = @($a.PhysicalPath) + @($all | Where-Object { $at.StartsWith($_.Path, [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { $_.Folder }) }
++    }
+ })
+ # Ask ASP.NET itself which keys it uses there. It knows every file that counts, also encrypted ones
+-function Get-Keys($Of) { [Web.Configuration.WebConfigurationManager]::OpenWebConfiguration($Of.Path, $Of.Site).GetSection('system.web/machineKey') }
++function Stop-Away($Of) { foreach ($f in $Of.Opens) { $name = Get-Away $f; if ($name) { throw "NOT OPENED: $f is on another computer. Is that computer yours? Then put '$name' into `$FileServers and run this again" } } }
++function Get-Keys($Of) { Stop-Away $Of; [Web.Configuration.WebConfigurationManager]::OpenWebConfiguration($Of.Path, $Of.Site).GetSection('system.web/machineKey') }
+ 
+ if ($Action -eq 'look') {
+     $rows = @(foreach ($e in $every) {
+@@ -27,7 +35,7 @@ if ($Action -eq 'look') {
+             $k = Get-Keys $e; $sign = Get-Mark $k.ValidationKey; $hide = Get-Mark $k.DecryptionKey
+             $file = if ($k.ElementInformation.Source) { $k.ElementInformation.Source } elseif ("$sign$hide" -match 'set, ') { 'the site above it, or the whole server' }
+             [pscustomobject]@{ Site = $e.Place; Signing = $sign; Encryption = $hide; File = $file }
+-        } catch { [pscustomobject]@{ Site = $e.Place; Signing = 'NOT READ'; Encryption = ''; File = $_.Exception.Message } }
++        } catch { $no = $_.Exception.Message; [pscustomobject]@{ Site = $e.Place; Signing = $(if ($no -like 'NOT OPENED*') { 'NOT OPENED' } else { 'NOT READ' }); Encryption = ''; File = $no -replace '^NOT OPENED: ' } }
+     })
+     # The files for the whole server. .NET 2.0 and 3.5 have their own
+     foreach ($f in Get-Item "$env:windir\Microsoft.NET\Framework*\v*\CONFIG\machine.config", "$env:windir\Microsoft.NET\Framework*\v*\CONFIG\web.config") {
+@@ -36,12 +44,13 @@ if ($Action -eq 'look') {
+         }
+     }
+     ($rows | Format-Table -AutoSize -Wrap | Out-String -Width 200).Trim()
+-    if (-not ($rows | Where-Object { "$($_.Signing) $($_.Encryption)" -match 'set, |NOT READ' })) { "`nNo site has fixed keys. The server makes its own" }
++    if (-not ($rows | Where-Object { "$($_.Signing) $($_.Encryption)" -match 'set, |NOT ' })) { "`nNo site has fixed keys. The server makes its own" }
+     return
+ }
+ 
+ $mine = @($every | Where-Object { $_.Place -eq $Site })
+ if (-not $mine) { throw "There is no site or application called $Site. There are: $(($every | ForEach-Object { $_.Place }) -join ', ')." }
++Stop-Away $mine[0]
+ $path   = "IIS:\Sites\$($Site -replace '/', '\')"
+ $folder = (Get-WebFilePath $path).FullName
+ if (-not $folder) { $folder = [Environment]::ExpandEnvironmentVariables($mine[0].Folder) }      # IIS can't open a folder with brackets in its name, but it knows where it is
+diff --git a/check/text/onprem/iis-save-evidence.ps1 b/check/text/onprem/iis-save-evidence.ps1
+index 2e67c1b..fb23ebf 100644
+--- a/check/text/onprem/iis-save-evidence.ps1
++++ b/check/text/onprem/iis-save-evidence.ps1
+@@ -1,7 +1,8 @@
+ & {
+-$To   = 'C:\IR'      # where the copy goes. A disk that you can take away is better
+-$Days = 30           # how many days of web logs to take
+-$Run  = $false       # $false only shows how much it is. $true copies
++$To          = 'C:\IR'     # where the copy goes. A disk that you can take away is better
++$Days        = 30          # how many days of web logs to take
++$FileServers = @()         # if a site has its folder or its log on a file server of yours, the name of that server: 'files01'
++$Run         = $false      # $false only shows how much it is. $true copies
+ 
+ $ErrorActionPreference = 'Stop'
+ if ($PSVersionTable.PSVersion.Major -gt 5) { throw 'Use Windows PowerShell (powershell.exe) for this. The IIS module needs it.' }
+@@ -13,6 +14,8 @@ netsh http flush logbuffer | Out-Null      # the web log is up to a minute behin
+ $since = (Get-Date).AddDays(-$Days)
+ $sites = @(Get-ChildItem IIS:\Sites)
+ $full  = { param($Path) if ("$Path") { [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables("$Path")) } }
++# The other computer that a path leads to, if you didn't name it above. Opening it would sign you in over there, and it can be the attacker's
++function Get-Away([string] $Path) { if ([Environment]::ExpandEnvironmentVariables($Path) -match '^[\\/]{2}(?![?.][\\/][a-z]:)(?:[?.][\\/]UNC[\\/])?([^\\/]*)' -and $Matches[1] -notin $FileServers) { $Matches[1] } }
+ 
+ # What an update, a restart or a clean-up can take away
+ $places = @(
+@@ -23,6 +26,11 @@ $places = @(
+     [pscustomobject]@{ Name = 'iis-settings'; Path = "$env:windir\System32\inetsrv\config"; All = $true }
+     [pscustomobject]@{ Name = 'tasks'; Path = "$env:windir\System32\Tasks"; All = $true }
+ )
++# An application or a virtual directory can have its folder outside the one of its site
++$folders = @(Get-WebConfiguration '/system.applicationHost/sites/site/application/virtualDirectory' -PSPath 'MACHINE/WEBROOT/APPHOST' | ForEach-Object { & $full $_.physicalPath } | Sort-Object -Unique)
++$left    = @($folders + @($places | ForEach-Object { $_.Path }) | Where-Object { Get-Away $_ })
++$folders = @($folders | Where-Object { $_ -notin $left })
++$places  = @($places | Where-Object { $_.Path -notin $left })
+ $gone   = @($places | Where-Object { -not (Test-Path -LiteralPath $_.Path) })
+ $places = @($places | Where-Object { $gone -notcontains $_ })
+ $size = 0
+@@ -33,6 +41,7 @@ foreach ($p in $places) {
+ }
+ foreach ($g in $gone) { "$($g.Name): there is no folder $($g.Path)" }
+ if ($gone) { 'A site has none when nobody visited it yet, when it keeps no log, or when somebody removed it.' }
++foreach ($l in $left) { "NOT OPENED: $l is on another computer. Is that computer yours? Then put '$(Get-Away $l)' into `$FileServers and run this again" }
+ $logs  = 'System', 'Application', 'Security', 'Microsoft-Windows-PowerShell/Operational', 'Windows PowerShell', 'Microsoft-Windows-TaskScheduler/Operational', 'Microsoft-Windows-Windows Defender/Operational', 'Microsoft-Windows-WMI-Activity/Operational'
+ $logs  = @($logs | Where-Object { Get-WinEvent -ListLog $_ -ErrorAction SilentlyContinue })
+ $size += [math]::Round(($logs | ForEach-Object { (Get-WinEvent -ListLog $_).FileSize } | Measure-Object -Sum).Sum / 1MB, 1)
+@@ -70,9 +79,8 @@ foreach ($p in $places) {
+     if ($lost) { $missed += $lost.FullName } elseif (($code | Measure-Object -Minimum).Minimum -ge 8) { $missed += $p.Path }
+ }
+ foreach ($l in $logs) { wevtutil epl $l (Join-Path $here "$($l -replace '[^\w.-]', '_').evtx"); if ($LASTEXITCODE) { $missed += $l } }
+-# The settings files, under their own paths. An application or a virtual directory can have its folder outside the one of its site
+-$folders = @(Get-WebConfiguration '/system.applicationHost/sites/site/application/virtualDirectory' -PSPath 'MACHINE/WEBROOT/APPHOST' | ForEach-Object { & $full $_.physicalPath } | Sort-Object -Unique)
+-$closed  = @()
++# The settings files, under their own paths
++$closed = @()
+ foreach ($d in $folders) {
+     foreach ($f in Get-ChildItem -LiteralPath $d -Recurse -Force -Filter web.config -ErrorAction SilentlyContinue -ErrorVariable no) {
+         try {
+@@ -82,7 +90,7 @@ foreach ($d in $folders) {
+     }
+     $closed += @($no | ForEach-Object { if ("$($_.TargetObject)" -match '\\') { "$($_.TargetObject)" } else { $d } })      # for a disk that is gone, Windows only gives its letter
+ }
+-$missed += $closed
++$missed += $closed + $left
+ $all  = @(Get-ChildItem -LiteralPath $here -Recurse -File -Force -ErrorAction SilentlyContinue -ErrorVariable long)
+ $hash = @($all | Get-FileHash -ErrorAction SilentlyContinue)
+ $hash | Select-Object Hash, Path | Export-Csv "$here\hashes.csv" -NoTypeInformation -Encoding UTF8
