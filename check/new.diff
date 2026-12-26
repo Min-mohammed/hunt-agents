@@ -1,5 +1,5 @@
 diff --git a/powershell/cloud-link-services.ps1 b/powershell/cloud-link-services.ps1
-index 66d24a6..3a90201 100644
+index 66d24a6..2fbb03a 100644
 --- a/powershell/cloud-link-services.ps1
 +++ b/powershell/cloud-link-services.ps1
 @@ -8,7 +8,15 @@ if ($PSVersionTable.PSVersion.Major -gt 5) { throw 'Use Windows PowerShell (powe
@@ -19,7 +19,27 @@ index 66d24a6..3a90201 100644
  if (-not $Servers) { $Servers = if ($Action -eq 'start') { @($before.Computer | Sort-Object -Unique) } else { @(Get-ADComputer -Filter 'OperatingSystem -like "*Server*" -and Enabled -eq $true' | ForEach-Object { if ($_.DNSHostName) { $_.DNSHostName } else { $_.Name } }) } }
  $work = {
      param($Action, $Before)
-@@ -33,7 +41,7 @@ $work = {
+@@ -18,14 +26,16 @@ $work = {
+         WindowsAzureGuestAgent = 'Azure VM agent (Run Command)'; RdAgent = 'Azure VM agent (Run Command)'
+     }
+     foreach ($s in Get-CimInstance Win32_Service | Where-Object { $known.ContainsKey($_.Name) }) {
+-        $problem = ''
++        $problem = ''; $goal = ''
+         try {
+-            if ($Action -eq 'stop') { Set-Service $s.Name -StartupType Disabled -ErrorAction Stop; Stop-Service $s.Name -Force -ErrorAction Stop }
++            $service = Get-Service $s.Name -ErrorAction Stop
++            if ($Action -eq 'stop') { Set-Service $s.Name -StartupType Disabled -ErrorAction Stop; $goal = 'Stopped'; if ($service.Status -notin 'Stopped', 'StopPending') { $service.Stop() } }
+             if ($Action -eq 'start') {
+                 $was = $Before | Where-Object { $_.Server -eq $env:COMPUTERNAME -and $_.Service -eq $s.Name }
+                 if ($was -and $was.StartMode -ne 'Disabled') { Set-Service $s.Name -StartupType $(if ($was.StartMode -eq 'Auto') { 'Automatic' } else { 'Manual' }) -ErrorAction Stop }
+-                if ($was -and $was.State -eq 'Running') { Start-Service $s.Name -ErrorAction Stop }
++                if ($was -and $was.State -eq 'Running') { $goal = 'Running'; if ($service.Status -notin 'Running', 'StartPending') { $service.Start() } }
+             }
++            if ($goal) { try { $service.WaitForStatus($goal, '00:01:00') } catch { throw "After a minute it still isn't $($goal.ToLower()). Run 'look' in a while." } }      # one that hangs must not hold up the rest
+         } catch { $problem = $_.Exception.Message }
+         $now = Get-CimInstance Win32_Service -Filter "Name='$($s.Name)'"
+         [pscustomobject]@{ Server = $env:COMPUTERNAME; What = $known[$s.Name]; Service = $s.Name; State = $s.State; StartMode = $s.StartMode; Now = "$($now.State), $($now.StartMode)"; RunsAs = $s.StartName; Problem = $problem }
+@@ -33,7 +43,7 @@ $work = {
  }
  $ask = @{ ComputerName = $Servers; ScriptBlock = $work; ThrottleLimit = 100; ErrorAction = 'SilentlyContinue' }
  if ($Action -eq 'stop') {      # write down what runs before anything stops. A second run adds what is new, and leaves the first record as it is
