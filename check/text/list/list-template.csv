@@ -1,0 +1,9 @@
+Type,Id
+user,name@example.com
+app,00000000-0000-0000-0000-000000000000
+identity,00000000-0000-0000-0000-000000000000
+vault,example-vault
+storage,examplestorage
+vm,/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-group/providers/Microsoft.Compute/virtualMachines/example-vm
+webapp,example-app
+other,example-sql-server

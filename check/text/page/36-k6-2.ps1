@@ -1,0 +1,1 @@
+New-AzRoleEligibilityScheduleRequest -Name (New-Guid).Guid -RequestType AdminRemove -Scope '<scope>' -PrincipalId '<principal-id>' -RoleDefinitionId '<role-definition-id>' -ExpirationType AfterDuration -ExpirationDuration PT1H -ScheduleInfoStartDateTime (Get-Date -Format o)
