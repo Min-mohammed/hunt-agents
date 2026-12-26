@@ -10,6 +10,7 @@ import { openPanel, setParam, setStolen, useHydrated, useParamInput, useStolen }
 import { CodeLines, Html } from './blocks';
 import { useChosen } from './envs';
 import { mitre } from './hunt';
+import { Rate } from './feedback';
 import { Icon } from './icons';
 
 export const chip = (on: boolean) => `h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-sm font-medium transition-colors ${on ? 'border-transparent bg-fd-foreground text-fd-background' : 'bg-fd-background text-fd-muted-foreground hover:text-fd-foreground'}`;
@@ -150,7 +151,7 @@ export function Services({ d }: { d: ServiceData[] }) {
         {list.map((s) => (
           <Accordion key={s.n} value={s.n} title={<span className="flex items-center gap-3"><Icon name={s.icon} className="size-4.5 shrink-0 text-fd-muted-foreground" />{s.n}</span>}>
             <div className="space-y-4 pb-1" onClick={(e) => { const k = (e.target as HTMLElement).closest<HTMLElement>('[data-param]')?.dataset.param; if (k) openPanel('params', k); }}>
-              {s.code.map((c) => <CodeBlock key={c.k} title={c.t} className="my-0!"><CodeLines c={c.c} /></CodeBlock>)}
+              {s.code.map((c) => <div key={c.k}><CodeBlock title={c.t} className="my-0!"><CodeLines c={c.c} /></CodeBlock><Rate id={c.i} what="script" className="mt-1 px-1" /></div>)}
               <p className="text-[0.9375rem] leading-relaxed"><span className="font-semibold">What it doesn’t stop: </span><Html as="span" h={s.left} className="md text-fd-muted-foreground" /></p>
               {s.page && <a href={toHref(s.page.u)} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-signal-ink underline underline-offset-4">The whole attack: {split(s.page.t).t}</a>}
             </div>

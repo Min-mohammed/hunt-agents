@@ -27,6 +27,7 @@ The console isn't part of this page. These are the parts of it that matter to so
 | Which permissions does it ask for? | [src/console/scopes.ts](@repo@/blob/main/src/console/scopes.ts), and [src/console/setup.ts](@repo@/blob/main/src/console/setup.ts) for the script that registers it |
 | Who does it talk to? | [src/console/api.ts](@repo@/blob/main/src/console/api.ts) is the only file that calls Microsoft Graph, Azure and the log service. Microsoft's library in `auth.ts` signs you in and renews the sign-in. [scripts/console.mjs](@repo@/blob/main/scripts/console.mjs) writes the list of addresses that the browser allows |
 | What can the AI guide do, and what does it see? | [src/ai/tools.ts](@repo@/blob/main/src/ai/tools.ts) and [src/ai/mask.ts](@repo@/blob/main/src/ai/mask.ts). [src/ai/brains.ts](@repo@/blob/main/src/ai/brains.ts) is the only file that calls an AI. The console without AI has none of the three |
+| What does feedback send? | [src/ui/feedback.tsx](@repo@/blob/main/src/ui/feedback.tsx) on the pages, and [inbox/src/save.js](@repo@/blob/main/inbox/src/save.js) where it arrives. [Send feedback](#/feedback) says it in words |
 | What happens to a list that I upload? | [src/lists/lists.ts](@repo@/blob/main/src/lists/lists.ts). It is read in the page and goes nowhere |
 
 [SECURITY.md](@repo@/blob/main/SECURITY.md) explains the whole design, and what it doesn't protect you from.

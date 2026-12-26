@@ -56,7 +56,7 @@ function partsOf(e: Env): Record<StepId, Part[]> {
       { t: 'Other ways to stop them', items: pick(e, 'lists', 'services', 'policies') },
     ].filter((p) => p.items.length),
     recover: [{ items: pick(e, slot('prove'), 'sweep', 'recover') }],
-    about: [{ items: pick(e, 'author', 'limits', 'dart', 'references', 'source', 'disclaimer', 'notices') }],
+    about: [{ items: pick(e, 'author', 'limits', 'changes', 'feedback', 'dart', 'references', 'source', 'disclaimer', 'notices') }],
   };
 }
 export const MENU = Object.fromEntries(ENV_IDS.map((e) => [e, partsOf(e)])) as Record<Env, Record<StepId, Part[]>>;

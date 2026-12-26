@@ -164,9 +164,32 @@ const { later } = JSON.parse(read('tests/onprem-tested.json'));
 const newer = (name) => later[name] ? `\n\n> [!NOTE]\n> One thing in this script is newer than its last run on Windows: ${later[name]}. So far, that has only run against a simulation. [What was tested](#/limits)` : '';
 // who built the site: the role, and a name with a link to a profile as soon as site.config.json has them (name, link)
 const { name: who, link: profile, role } = site.author, maker = who ? `**${who}**${profile ? ` ([LinkedIn profile](${profile}))` : ''}, a ${role}` : `a ${role}`;
+// what the page about feedback says, which depends on where it goes
+if (site.feedback && !/^https:\/\/[a-z0-9.-]+\/[\w/-]+$/.test(site.feedback)) warn('feedback in site.config.json is not an address such as https://example.com/api/feedback', site.feedback);
+const SENT = site.feedback ? `## What is sent
+
+Only when you press a button, and only this:
+
+- which query, script or page it is about,
+- the thumb,
+- the words that you wrote.
+
+The time is added when it arrives. No name, no cookie, and nothing that you filled in on this site, such as a tenant ID, goes with it. It goes to a small service in the author's own Azure subscription. As with every website, that service sees the internet address that a message comes from, but it doesn't write it down. Only the author can read what arrives. [The code that receives it](${site.repo}/tree/main/inbox) is short.
+
+Your words are kept as you wrote them. So leave out names, addresses, IDs and keys from your own systems. The form warns you when something looks like one, but it can't recognize everything.
+
+## Why the console opens a new tab
+
+The console, and the playbook in one file, send no feedback themselves. Their buttons open this page in a new tab instead, and the address of that tab says which query or script it is about, and which thumb you chose. Nothing is stored until you press the button here. That way the console's own list of addresses stays as short as it was, and nobody has to wonder what leaves a window that is signed in to a tenant.
+
+## If you want an answer
+
+There is none to what you send here, because nobody knows who wrote it. For an answer, [open an issue on GitHub](${site.repo}/issues). That needs an account, and everybody can read it.` : `## What is sent
+
+This site sends nothing itself. The button opens GitHub, which needs an account. You see the whole text there before you send it, and everybody can read it afterwards. So leave out names, addresses, IDs and keys from your own systems.`;
 const sources = files.map((f) => {
   // parts between <!-- only: console --> and <!-- /only --> belong to one of the builds. The AI build is a console too
-  const m = read('content/' + f).replaceAll('@maker@', maker).replaceAll('@repo@', site.repo).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const m = read('content/' + f).replaceAll('@feedback@', SENT).replaceAll('@maker@', maker).replaceAll('@repo@', site.repo).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error('No front matter in ' + f);
   // a script with file=name.ps1 comes from powershell/, where the tests run the very same file
   const body = m[2].replace(/^(```(powershell|bash) .*file=([\w-]+\.(?:ps1|sh)).*)\n```$/gm, (_, head, lang, name) => {
@@ -513,7 +536,7 @@ const GROUP_ENV = {
   'Web shells and footholds': ['azure', 'onprem'], 'AWS kill switches': ['aws'], 'Google Cloud kill switches': ['gcp'], 'On-premises kill switches': ['onprem'], 'Other kill switches': ['other'],
   'AWS attack scenarios': ['aws'], 'Google Cloud attack scenarios': ['gcp'], 'On-premises attack scenarios': ['onprem'], 'Other attack scenarios': ['other'],
 };
-const PAGE_ENV = { s15: ['azure', 'onprem'], lists: ['azure', 'onprem'], dart: ['azure', 'onprem'], ...Object.fromEntries(['start', 'words', 'scenarios', 'before', 'artex', 'kill', 'hunts', 'recover', 'limits', 'references', 'disclaimer', 'notices', 'source'].map((id) => [id, ENVS])) };
+const PAGE_ENV = { s15: ['azure', 'onprem'], lists: ['azure', 'onprem'], dart: ['azure', 'onprem'], ...Object.fromEntries(['start', 'words', 'scenarios', 'before', 'artex', 'kill', 'hunts', 'recover', 'limits', 'references', 'disclaimer', 'notices', 'source', 'changes', 'feedback'].map((id) => [id, ENVS])) };
 const CAT_ENV = { 'GitHub, Okta and hypervisors': ['other'], AWS: ['aws'], 'Google Cloud': ['gcp'], 'Windows domain and cloud sync': ['onprem', 'azure'], 'Web shells and servers': ['azure', 'onprem', 'other'], "How far they got, what's left": ENVS };
 // The same place in every environment. Changing the tab on one of these pages opens its counterpart.
 const SLOT = { overview: 'works', first15: 'first15', tokens: 'tokens', prepare: 'prepare', prove: 'prove', surface: 'surface', products: 'products', kill: 'switches', cloud: 'switches', aws: 'switches', gcp: 'switches', onprem: 'switches', other: 'switches', k10: 'lockdown', a8: 'lockdown', g6: 'lockdown', d10: 'lockdown' };
@@ -556,6 +579,28 @@ for (const p of pages) p.count = countWords([p.title, p.descText, ...FACT.map((k
 const spread = Object.fromEntries(words.map((w) => [w.id, pages.filter((p) => p.count[w.id]).length]));
 const wordsFor = (n, max) => words.filter((w) => w.chip !== false && n[w.id]).map((w) => ({ id: w.id, v: Math.min(n[w.id], 12) * Math.log(1 + pages.length / spread[w.id]) })).sort((a, b) => b.v - a.v).slice(0, max).map((x) => x.id);
 for (const p of pages) p.words = p.id === 'words' || p.tab === 'about' ? [] : wordsFor(p.count, 6);
+
+// ---------- feedback ----------
+// Every query and script gets a name of its own, page/title, so that feedback can say which one it is about. inbox/src/save.js has the same rule for these names
+const ID = /^[a-z0-9][a-z0-9-]{0,79}\/[a-z0-9][a-z0-9-]{0,79}$/, feedback = [];
+const rated = (id, t, u) => { if (!ID.test(id) || feedback.some((x) => x.id === id)) warn('feedback name', id); feedback.push({ id, t, u }); return id; };
+for (const p of pages) {
+  const taken = { page: 1 };
+  rated(`${p.id}/page`, p.title, p.path);
+  const name = (t) => { const s = slug(plain(t)).replace(/_/g, '-').slice(0, 60).replace(/^-+|-+$/g, '') || 'code', n = (taken[s] = (taken[s] ?? 0) + 1); return n > 1 ? `${s}-${n}` : s; };
+  const walk = (blocks) => {
+    for (const b of blocks) {
+      // plain text is a letter or a licence, unless it's a filter for Google's Logs Explorer
+      if (b.k === 'code' && (b.l !== 'text' || b.r || /^Logs Explorer/.test(b.t))) b.i = rated(`${p.id}/${name(b.f ?? (b.t || b.l))}`, `${p.title}: ${b.t || b.f || b.l}`, p.path);
+      else if (b.k === 'services') for (const s of b.d) for (const c of s.code) c.i = rated(`${p.id}/${name(`${s.n} ${c.k}`)}`, `${s.n}: ${c.t}`, p.path);
+      else if (b.k === 'comp' && b.n === 'fromlist') for (const [k, t] of [['paste', 'the script to paste'], ['file', 'the .csv script'], ['undo', 'the undo']]) rated(`${p.id}/from-list-${k}`, `${p.title}: ${t}`, p.path);
+      else if (b.k === 'tabs') b.i.forEach((x) => walk(x.b));
+      else if (b.b) walk(b.b);
+    }
+  };
+  walk(p.blocks);
+}
+for (const [id, h] of Object.entries(huntDefs)) for (const [k, t] of [['page', ''], ['s', ' (Microsoft Sentinel)'], ['x', ' (Defender XDR)']]) if (k === 'page' || !/\s/.test(h[k]) || h[k].startsWith('lib:')) rated(`hunt-${id}/${k}`, huntTitle(id) + t, '/hunts/' + id);
 
 // hunts that belong to no page still get their own page
 const hunts = {};
@@ -634,13 +679,15 @@ const light = ({ raw, ...v }) => v;
 const huntOut = (h) => ({ ...h, s: light(h.s), x: light(h.x), pages: h.pages.map((id) => ({ u: urlOf[id], t: byId[id].nav })) });
 const refOut = (k) => ({ k, g: refs[k].g, o: refs[k].o, t: refs[k].t, u: refs[k].u });
 const huntUrl = (id) => '/hunts/' + id;
+/** 2026-12-26 becomes 26 December 2026 */
+const day = (d) => { const t = new Date(d); return isNaN(t) ? warn('not a date', d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 
 for (const p of pages) {
   const blocks = JSON.parse(JSON.stringify(p.blocks), (k, v) => (k === 'raw' ? undefined : v));
   write(`pages/${p.id}.json`, {
     id: p.id, path: p.path, title: p.title, desc: p.desc, descText: p.descText, tab: p.tab, group: p.group, toc: p.toc, blocks,
     refs: p.refs.map(refOut), hunts: Object.fromEntries(p.hunts.map((id) => [id, huntOut(hunts[id])])),
-    words: p.words, meta: { tech: p.tech, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives },
+    words: p.words, checked: day(p.checked ?? site.checked), meta: { tech: p.tech, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives },
   });
   write(`md/${p.id}.md`, pageMd(p));
 }
@@ -655,7 +702,7 @@ for (const [id, h] of Object.entries(hunts)) {
     id: 'hunt-' + id, path: huntUrl(id), title: h.t, desc: h.look, descText: plain(h.look), tab: 'find', group: h.cat,
     toc: [{ title: 'The query', url: '#hunt-' + id, depth: 2 }, ...(h.pages.length ? [{ title: 'Where it fits', url: '#where-it-fits', depth: 2 }] : []), { title: 'Related hunts', url: '#related', depth: 2 }],
     blocks: [{ k: 'hunt', id, solo: true }, { k: 'huntmeta', pages: h.pages.map((p) => ({ u: urlOf[p], t: byId[p].title, d: byId[p].descText })), related }],
-    refs: [], hunts: { [id]: huntOut(h) }, words: wordsFor(countWords(h.t, [h.look, h.noise, h.next].map(plain).join(' ')), 4), meta: { mitre: h.m },
+    refs: [], hunts: { [id]: huntOut(h) }, checked: day(huntDefs[id].checked ?? site.checked), words: wordsFor(countWords(h.t, [h.look, h.noise, h.next].map(plain).join(' ')), 4), meta: { mitre: h.m },
   });
   write(`md/hunt-${id}.md`, huntMd(id, 1) + `\nSource: ${absolute(huntUrl(id))}\n`);
 }
@@ -669,6 +716,7 @@ write('site.json', {
   words: Object.fromEntries(words.map((w) => [w.id, { t: w.t, d: w.d }])),
   chart: Object.fromEntries(['gtig', 'mizan2', 'ms-secrets', 'storm3168', 'lab', 'rbac-ts', 'cae', 'access-tokens', 'mi-faq', 'refresh-tokens', 'real-sp'].map((k) => (refs[k] || warn('chart source', k), [k, { o: refs[k].o, t: refs[k].t, u: refs[k].u }]))),
 });
+write('feedback.json', feedback);
 write('refs.json', usedList.map((k) => ({ ...refOut(k), pages: [...refPages[k]].map((id) => ({ u: urlOf[id], t: byId[id].nav })) })));
 write('kv.json', JSON.parse(read('data/kv-sample.json')));
 const search = [];

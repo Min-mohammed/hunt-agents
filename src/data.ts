@@ -4,7 +4,7 @@ import { load } from '#pages';
 export type Risk = 'readonly' | 'reversible' | 'disruptive' | 'irreversible' | '';
 export type Tokens = (string | number)[][];
 /** f is the name of the script file that it came from, when it has one. n says what in it is newer than its last run on Windows */
-export interface CodeData { k: 'code'; l: string; t: string; r: Risk; c: Tokens; f?: string; n?: string }
+export interface CodeData { k: 'code'; l: string; t: string; r: Risk; c: Tokens; f?: string; n?: string; /** its name for feedback, in the few that aren't left out */ i?: string }
 export interface HuntSide { plat?: string; src?: string; c?: Tokens; none?: string }
 export interface Hunt { id: string; t: string; cat: string; m: string; s: HuntSide; x: HuntSide; lib: { id: string; u: string; t: string }[]; look: string; noise: string; next: string; pages: { u: string; t: string }[] }
 export interface SceneNode { x: number; y: number; icon: string; t: string; s?: string }
@@ -14,7 +14,7 @@ export interface SceneData { id?: string; labels?: { attack?: string; contain?: 
 export interface RunEvent { id: string; t: string; plane: string; h: string; d: string; needs?: string[]; gives?: string[]; link?: string; note?: string; goal?: boolean }
 export interface RunData { planes: Record<string, string>; events: RunEvent[]; cuts: { id: string; t: string; kind: 'Before' | 'During'; blocks: string[]; d: string }[] }
 export interface TargetData { groups: { name: string; items: { t: string; icon: string; take: string; who: string; life: string; s: { u: string; t: string }[] }[] }[] }
-export interface ServiceData { n: string; icon: string; cat: string; page?: { u: string; t: string }; left: string; code: { k: string; t: string; c: Tokens }[] }
+export interface ServiceData { n: string; icon: string; cat: string; page?: { u: string; t: string }; left: string; code: { k: string; t: string; c: Tokens; i: string }[] }
 export interface ProductPath { t: string; how: string; see: string; mitre: string[]; scenario?: { u: string; t: string }; hunts: { u: string; t: string }[] }
 export interface ProductItem { prod: string; icon: string; want: string; paths: ProductPath[]; contain: { u: string; t: string } }
 export interface ProductData { groups: { name: string; items: ProductItem[] }[] }
@@ -35,6 +35,8 @@ export type Block =
   | { k: 'products'; d: ProductData }
   | { k: 'words'; d: { id: string; t: string; w: string[] }[] }
   | { k: 'comp'; n: string; a?: string };
+/** Something that people can send feedback on: its name, what it's called, and the page it's on */
+export interface Rated { id: string; t: string; u: string }
 export interface Ref { k: string; g: string; o: string; t: string; u: string }
 export interface PageData {
   id: string; path: string; title: string; desc: string; descText: string; tab: string; group: string;
@@ -42,6 +44,8 @@ export interface PageData {
   blocks: Block[]; refs: Ref[]; hunts: Record<string, Hunt>;
   /** The words that this page explains under its title: ids in site.words */
   words: string[];
+  /** The day on which somebody last compared this page with its sources */
+  checked: string;
   meta: Partial<Record<'tech' | 'stolen' | 'cut' | 'seen' | 'mitre' | 'blast' | 'time' | 'undo' | 'who' | 'survives', string>>;
 }
 export interface PageInfo { id: string; path: string; title: string; nav: string; desc: string; tab: string; group: string; env: Env[]; slot?: string; short?: string; stolen?: string; cut?: string; seen?: string; mitre?: string; blast?: string; time?: string; undo?: string; who?: string; survives?: string; steps: number; hunts: number; waiting?: string[]; held?: boolean }
@@ -53,7 +57,7 @@ export type Area = 'cloud' | 'aws' | 'gcp' | 'onprem' | 'other';
 export type Env = 'azure' | 'aws' | 'gcp' | 'onprem' | 'other';
 /** t and s are the expert's names for what an attacker holds, p is the plain one */
 export interface MatrixRow { id: string; t: string; s: string; p: string; icon: string; v: Record<string, [Effect, string]> }
-export interface SiteData { name: string; url: string; title: string; tagline: string; description: string; library: string; repo: string; /** Without a name, the pages only say the role */ author: { role: string; name?: string; link?: string }; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
+export interface SiteData { name: string; url: string; title: string; tagline: string; description: string; library: string; repo: string; /** Without a name, the pages only say the role */ author: { role: string; name?: string; link?: string }; /** Where feedback goes: the address of the function in inbox/. Empty means GitHub */ feedback: string; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
 
 export const site = siteJson as unknown as SiteData;
 /** The first choice: where to cut */

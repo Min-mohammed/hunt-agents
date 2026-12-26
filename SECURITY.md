@@ -17,6 +17,12 @@ It is one HTML file. It runs in your browser, as the person who is signed in, an
 - **Pasted secrets.** Tokens, keys and SAS links are read in the page to find out whose they are, then dropped.
 - **Case files.** They hold names, IDs, addresses, query results and the requests that were sent. They also hold the scripts of the run commands that the console planned to delete, and a script can contain a password. Treat them as confidential. When you merge one, plans in it are dropped, and so is an undo that holds a request the console would never make. For a cut that came in with a file, the screen shows every request that undo would send before you send it. **Try again** on such a cut can send requests from the file too, and they pass the same gate.
 
+## Feedback
+
+The console and the playbook in one file can't send any. Their feedback buttons are links that open the live site's [feedback page](https://huntartex.com/feedback/) in a new tab. The address says which query, script or page it is about and which thumb was pressed. It never holds a value that you filled in.
+
+The playbook's own pages on the live site can send it. They have no sign-in and no access to a tenant, and their content security policy allows one address, the one under `feedback` in [`site.config.json`](site.config.json). A message holds the name of the query, script or page, the thumb, and what the person wrote. [`inbox/src/save.js`](inbox/src/save.js) receives it. It adds the time and writes the message into a table that visitors can't read. It keeps no internet address and sets no cookie, and Azure's request logging (Application Insights) isn't set up for it. The function has no password or key in its settings, and it isn't on the same address as the console.
+
 ## If you connect an AI
 
 This is only in `hunt-agents-ai.html`. The other two files have no code for it.

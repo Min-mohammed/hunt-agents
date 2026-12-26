@@ -13,6 +13,7 @@ import { Scene } from './scene';
 import { Run } from './run';
 import { Areas, Board, Matrix } from './board';
 import { KvStrip, SpeedChart } from './charts';
+import { FeedbackPage, Rate } from './feedback';
 import { FromList } from './lists';
 import { saveScript, ScriptKit } from './scripts';
 import { Steps } from './steps';
@@ -69,7 +70,7 @@ export function Code({ b }: { b: CodeData }) {
   // A script file holds its settings in the first lines. The rest stays folded, so that the steps around it can be read
   const folded = !!b.f && b.c.length > 24 && !open;
   const save = (e: MouseEvent) => { const pre = (e.currentTarget as HTMLElement).closest('figure')?.querySelector('pre'); if (pre) saveScript(b.f!, `${pre.textContent}\n`); };
-  return (
+  return (<>
     <CodeBlock
       title={b.t || LANG_NAME[b.l] || b.l}
       icon={<I aria-label={LANG_NAME[b.l]} className="size-3.5 shrink-0" />}
@@ -86,7 +87,8 @@ export function Code({ b }: { b: CodeData }) {
       <CodeLines c={b.c} />
       {folded && <button type="button" aria-expanded={false} onClick={() => setOpen(true)} className="absolute inset-x-0 bottom-0 flex h-24 cursor-pointer items-end justify-center bg-linear-to-t from-fd-card from-40% to-transparent pb-3 text-[0.8125rem] font-medium text-signal-ink hover:underline print:hidden">Show all {b.c.length} lines</button>}
     </CodeBlock>
-  );
+    {b.i && <Rate id={b.i} what={['kql', 'sql', 'text'].includes(b.l) ? 'query' : 'script'} className="-mt-2.5 mb-6 px-1" />}
+  </>);
 }
 
 export function HuntCode({ hunt }: { hunt: Hunt }) {
@@ -198,7 +200,7 @@ function Heading({ d, id, h, path }: { d: number; id: string; h: string; path: s
 }
 
 const COMPONENTS: Record<string, ComponentType<{ a?: never }>> = {
-  startbox: StartBox, speedchart: SpeedChart, scenariotable: ScenarioTable, killtable: KillTable, planner: Planner, holdcalc: HoldCalc, kvstrip: KvStrip, board: Board, matrix: Matrix, areas: Areas, huntindex: HuntIndex, reflist: RefList, fromlist: FromList, scriptkit: ScriptKit, steps: Steps,
+  startbox: StartBox, speedchart: SpeedChart, scenariotable: ScenarioTable, killtable: KillTable, planner: Planner, holdcalc: HoldCalc, kvstrip: KvStrip, board: Board, matrix: Matrix, areas: Areas, huntindex: HuntIndex, reflist: RefList, fromlist: FromList, scriptkit: ScriptKit, feedback: FeedbackPage, steps: Steps,
 };
 
 export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {

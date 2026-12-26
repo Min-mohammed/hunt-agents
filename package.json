@@ -16,7 +16,7 @@
     "build:web": "node scripts/web.mjs",
     "build": "npm run build:docs && npm run build:console && npm run build:ai && npm run build:web",
     "release": "npm run build && node scripts/release.mjs",
-    "test": "tsc --noEmit -p . && node tests/core.mjs && node tests/ai.mjs && node tests/dart.mjs && node tests/lists.mjs && node tests/agents.mjs && node tests/cloud.mjs && node tests/tabs.mjs && node tests/menu.mjs && node tests/onprem.mjs && node tests/github.mjs && node tests/seo.mjs && node scripts/detections.mjs --check"
+    "test": "tsc --noEmit -p . && node tests/core.mjs && node tests/ai.mjs && node tests/dart.mjs && node tests/lists.mjs && node tests/agents.mjs && node tests/cloud.mjs && node tests/tabs.mjs && node tests/menu.mjs && node tests/onprem.mjs && node tests/github.mjs && node tests/seo.mjs && node tests/inbox.mjs && node scripts/detections.mjs --check"
   },
   "dependencies": {
     "@azure/msal-browser": "^5.32.0",

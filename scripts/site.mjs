@@ -4,7 +4,7 @@
 // Run "npm run build" first.
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashesOf } from './head.mjs';
+import { hashesOf, site } from './head.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'), out = path.join(root, 'dist-site');
 fs.rmSync(out, { recursive: true, force: true });
@@ -14,10 +14,11 @@ fs.copyFileSync(path.join(root, 'dist-ai/index.html'), path.join(out, 'index.htm
 fs.copyFileSync(path.join(root, 'dist-docs/index.html'), path.join(out, 'playbook/index.html'));
 
 // The console carries its own content security policy. The playbook has none, and it shares an address with the console here,
-// so the server sends one: only the scripts in that file run, and it talks to nobody. The pages below /playbook/ get the same header.
+// so the server sends one: only the scripts in that file run. The pages below /playbook/ get the same header.
+// They can send feedback to the inbox, so it has that one address in it. The playbook in one file has no code that uses it.
 // They bring their scripts as files, so it has 'self' in it. Each of those pages has a stricter policy of its own.
 const hashes = [...new Set([...hashesOf(fs.readFileSync(path.join(out, 'playbook/index.html'), 'utf8')), ...hashesOf(below)])];
-const playbook = ["default-src 'none'", `script-src 'self' ${hashes.join(' ')}`, "style-src 'self' 'unsafe-inline'", "font-src 'self' data:", "img-src 'self' data:", "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "frame-ancestors 'none'"].join('; ');
+const playbook = ["default-src 'none'", `script-src 'self' ${hashes.join(' ')}`, "style-src 'self' 'unsafe-inline'", "font-src 'self' data:", "img-src 'self' data:", `connect-src ${site.feedback || "'none'"}`, "form-action 'none'", "base-uri 'none'", "frame-ancestors 'none'"].join('; ');
 fs.writeFileSync(path.join(out, 'staticwebapp.config.json'), JSON.stringify({
   globalHeaders: {
     'Content-Security-Policy': "frame-ancestors 'none'",

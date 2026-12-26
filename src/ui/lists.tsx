@@ -6,6 +6,7 @@ import { pathOf } from '../data';
 import { DEFAULTS, KINDS, ORDER, TEMPLATE, fileScript, forWindows, isGuid, kindOf, kit, pasteScript, readList, toCsv, undoPaste, type Choice, type Item, type Kind, type Reading } from '../lists/lists';
 import { toHref } from '../router';
 import { openPanel, useParamValues } from '../state';
+import { Rate } from './feedback';
 import { Icon, RiskBadge } from './icons';
 
 // ---------- the list, in memory only ----------
@@ -77,6 +78,7 @@ function Script({ text, title, name }: { text: string; title: string; name: stri
   return (
     <div data-script={name}>
       <CodeBlock title={title} viewportProps={{ className: 'max-h-[min(24rem,55dvh)]', tabIndex: 0, 'aria-label': title }}><Pre><code>{lines}</code></Pre></CodeBlock>
+      <Rate id={`lists/from-list-${name}`} what="script" className="-mt-1 px-1" />
     </div>
   );
 }

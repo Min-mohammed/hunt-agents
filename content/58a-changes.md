@@ -1,0 +1,29 @@
+---
+id: changes
+path: /changes
+title: What changed
+nav: What changed
+group: About this site
+desc: The corrections and additions to this site, the newest first, and what the date at the end of every page means.
+---
+
+The date at the end of a page says when it was last compared with its sources: the documentation of Microsoft, Amazon and Google, and the reports on attacks. It doesn't say that its scripts ran on a real system. [What was tested, and what wasn't](#/limits) says that.
+
+Clouds change without notice. The older the date, the more reason to check a command before you rely on it.
+
+## 26 December 2026
+
+- **Feedback.** Every query and script has a thumbs up, a thumbs down and a place to write. Every page says when it was last checked and has a link to report a mistake. [What is sent when you use them](#/feedback).
+- **On-premises scripts.** All of them have now run on Windows Server exactly as they are shown. The lists of programs no longer open one that lies on another computer, because Windows would sign you in over there.
+- **Lists that Excel changed.** The scripts that read a saved list now also read one with semicolons, which Excel writes in many countries. This is in [D7](#/d7) and [scenario 12](#/s12).
+- **IIS scripts and Microsoft Defender.** The scripts of [scenario 21](#/s21) no longer look into the process that holds passwords (LSASS). A rule of Microsoft Defender took that for a theft.
+- **Everything was checked.** Every claim, script and query was compared with its source. 129 of the 191 queries were corrected, and many scripts. If you copied a query or a script before 26 December 2026, 14:00 UTC, copy it again.
+- **On-premises kill switches.** New pages to shut an attacker out of [Active Directory and Windows servers](#/onprem), to protect [the most important machines](#/tier0), and on [IIS servers that were taken over](#/s21).
+- **AWS and Google Cloud.** New pages on attacks, hunts, detections and kill switches for [AWS](#/aws) and [Google Cloud](#/gcp).
+- **One menu in five steps**, page names in plain words, and an address of its own for every page.
+
+## 25 December 2026
+
+- **First version.** The playbook for Azure and Entra ID, the console and the AI guide.
+
+Every single change is in the [history on GitHub](@repo@/commits/main).

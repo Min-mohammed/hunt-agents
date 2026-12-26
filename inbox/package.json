@@ -1,0 +1,12 @@
+{
+  "name": "hunt-agents-inbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Takes the feedback that visitors send, and writes it into a table that only the owner can read.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.js",
+  "dependencies": {
+    "@azure/functions": "^4.0.0"
+  }
+}

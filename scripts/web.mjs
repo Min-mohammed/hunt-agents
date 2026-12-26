@@ -28,8 +28,8 @@ function page(made, { id, found = true }) {
   html = html.replace(/<link rel="icon" href="data:[^"]*" \/>/, '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />');
   if (chunk) swap('</head>', `  <link rel="modulepreload" crossorigin href="/${chunk}">\n  </head>`);
   html = html.replace(/<div id="app">[\s\S]*?<\/noscript><\/div>/, () => `<div id="app">${made.html}</div>`);
-  // only this site's own scripts run, and the page talks to nobody
-  const csp = ["default-src 'none'", `script-src 'self' ${[...new Set(hashesOf(html))].join(' ')}`, "style-src 'self' 'unsafe-inline'", "font-src 'self' data:", "img-src 'self' data:", "connect-src 'none'", "form-action 'none'", "base-uri 'none'"].join('; ');
+  // only this site's own scripts run, and the page can talk to one address: the inbox for feedback
+  const csp = ["default-src 'none'", `script-src 'self' ${[...new Set(hashesOf(html))].join(' ')}`, "style-src 'self' 'unsafe-inline'", "font-src 'self' data:", "img-src 'self' data:", `connect-src ${site.feedback || "'none'"}`, "form-action 'none'", "base-uri 'none'"].join('; ');
   swap('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />\n    <meta name="referrer" content="no-referrer" />`);
   return html;
 }
