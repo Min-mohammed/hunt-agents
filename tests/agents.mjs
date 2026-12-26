@@ -100,6 +100,9 @@ else {
   ok(/TooManyRequests/.test(trouble.refusedlist.error) && !trouble.refusedlist.csv.length, 'if the list breaks off halfway, no list is saved', trouble.refusedlist);
   w = state(trouble.off.world);
   ok(/FAILED agent Invoices/.test(trouble.off.text) && w.Invoices === '1' && w.Travel === '0' && w['Vendor template'] === '0', 'one refusal is shown, and the others still go off', trouble.off);
+  // Scenario 12: the lists that people change by hand
+  const edited = (() => { try { return execFileSync(pwsh, ['-NoProfile', '-NonInteractive', '-File', root + '/tests/edited-lists.ps1', root + '/content/22-s12.md'], { stdio: 'pipe', env }).toString(); } catch (e) { return `FAIL ${e.stdout}${e.stderr}`; } })();
+  ok((edited.match(/^PASS/gm) ?? []).length === 14 && !/FAIL/.test(edited), 'scenario 12: a changed list of administrators is read, also after Excel saved it with semicolons, and a list that nobody can read changes nothing', edited.replace(/^PASS.*\n/gm, ''));
   // Pasted into a window there is no try around a script, and a missing file then ends only one line. So these run on their own
   const alone = (text, files = {}) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'alone-'));

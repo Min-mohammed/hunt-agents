@@ -126,11 +126,13 @@ If no controller is clean, don't isolate the last one. Close it with [D4](#/d4),
 :::
 
 :::step distribution | If it hands out software | 15 min | Programs sent to every machine | disruptive
-Configuration Manager can run anything as SYSTEM on every client. WSUS sends updates to every machine that asks. Stop the services first. That takes seconds, and nothing new goes out.
+Configuration Manager can run anything as SYSTEM on every client. WSUS sends updates to every machine that asks. Stop the services first, so nothing new goes out.
 
 ```powershell risk=disruptive title="On the server: stop handing out software"
-$services = 'SMS_EXECUTIVE', 'SMS_SITE_COMPONENT_MANAGER', 'WsusService'
-Get-Service $services -ErrorAction SilentlyContinue | ForEach-Object { Stop-Service $_ -Force; Set-Service $_.Name -StartupType Disabled }
+$services = 'SMS_SITE_COMPONENT_MANAGER', 'SMS_EXECUTIVE', 'WsusService'
+Get-Service $services -ErrorAction SilentlyContinue | Set-Service -StartupType Disabled      # first all of them, so that none starts again
+Get-Service $services -ErrorAction SilentlyContinue | Where-Object { $_.Status -notin 'Stopped', 'StopPending' } | ForEach-Object { $_.Stop() }
+# Run the last line again until each one says Stopped. SMS_EXECUTIVE can take some minutes
 Get-Service $services -ErrorAction SilentlyContinue | Select-Object Name, Status, StartType
 ```
 

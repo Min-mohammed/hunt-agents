@@ -248,6 +248,8 @@ Set-Location (New-Item -ItemType Directory "$env:USERPROFILE\IR" -Force)
 
 Only you and that machine's administrators can open it. Keep a second copy on another clean machine, because without the lists there's no undo.
 
+To change a list, use Notepad. Excel is fine for reading one, but don't save it there. It can save the list in a form that the scripts can't read.
+
 ### Will they work from here?
 
 Run this once on every machine and with every account that you'd use in an emergency. It says which tools are missing, whether your account has enough rights, and which domain controllers don't take commands or don't copy changes.

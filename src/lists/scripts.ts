@@ -34,6 +34,7 @@ Before you run one
   It changes nothing, and says whether the others will work from this machine and with your account.
   Are scripts refused? Then run:  powershell.exe -ExecutionPolicy Bypass -File .\\onprem-ready.ps1
 - Stay in this folder. The scripts save their lists where your window is, and look for them there. Without the lists there is no undo.
+  To change a list, use Notepad. Excel can save it in a form that the scripts can't read.
 - Do a practice run now and then, while nothing is wrong.
 ${missing.length ? `\nNot filled in yet: ${missing.map((k) => `<${k}>`).join(', ')}. Put your values in the files, or set them on the page under Incident details and download again.\n` : ''}
 ${files.map((f) => `${seen.has(f.page) ? '' : (seen.add(f.page), `\n${f.page}\n`)}  ${f.name.padEnd(wide)}${f.title}`).join('\n')}

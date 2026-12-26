@@ -45,10 +45,14 @@ $here = Join-Path $To "$env:COMPUTERNAME-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 New-Item $here -ItemType Directory -Force | Out-Null
 icacls $here /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' | Out-Null      # the settings hold secrets, so administrators only
 
+function Get-Owned($All) {      # every program with its account, apart from LSASS. That one keeps the passwords, and to Defender opening it looks like a theft
+    $not = ($All | Where-Object { $_.Name -eq 'lsass.exe' } | Sort-Object CreationDate | Select-Object -First 1).ProcessId      # the oldest is the real one. A program that borrows its name starts later
+    Get-Process -IncludeUserName -Id @(Get-Process | Where-Object { $_.Id -ne $not } | ForEach-Object { $_.Id }) -ErrorAction SilentlyContinue
+}
 # What runs now comes first, because it changes while you copy
 $lists = [ordered]@{
-    'processes.csv'       = { $owner = @{}; Get-Process -IncludeUserName | ForEach-Object { $owner[[int] $_.Id] = $_.UserName }
-                              Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, CreationDate, @{ n = 'Account'; e = { $owner[[int] $_.ProcessId] } }, ExecutablePath, CommandLine }
+    'processes.csv'       = { $owner = @{}; $all = @(Get-CimInstance Win32_Process); Get-Owned $all | ForEach-Object { $owner[[int] $_.Id] = $_.UserName }
+                              $all | Select-Object ProcessId, ParentProcessId, Name, CreationDate, @{ n = 'Account'; e = { $owner[[int] $_.ProcessId] } }, ExecutablePath, CommandLine }
     'connections.csv'     = { Get-NetTCPConnection | Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, State, OwningProcess, CreationTime }
     'names-looked-up.csv' = { Get-DnsClientCache | Select-Object Entry, Data, TimeToLive }
     'services.csv'        = { Get-CimInstance Win32_Service | Select-Object Name, State, StartMode, StartName, PathName }
