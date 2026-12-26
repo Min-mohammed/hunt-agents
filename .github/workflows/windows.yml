@@ -10,15 +10,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - name: Stand-ins
-        run: .\check\stand.ps1
+      - name: The new texts
+        shell: bash
+        run: cp -r check/scripts check/next && git apply -p2 --directory=check/next check/new.diff && git status --short | head
+      - name: What changes in four scripts
+        run: .\check\next.ps1 -Root "$PWD\check"
       - name: Switch Defender on
         run: .\check\on.ps1
       - name: The site's files, as they are live
         env: { GH_TOKEN: '${{ github.token }}' }
         run: gh run download 51957726545 --repo ${{ github.repository }} --dir live; (Get-ChildItem live -Recurse -File).Count; exit 0
       - name: Defender reads every text
-        run: .\check\defender.ps1 -Folder check\text -Site live
+        if: always()
+        run: Copy-Item check\next check\text\next -Recurse; .\check\defender.ps1 -Folder check\text -Site live
       - name: Scripts that need no domain, for real
         if: always()
-        run: .\check\real.ps1 -Folder check\text\onprem
+        run: .\check\real.ps1 -Root "$PWD\check"
+      - name: The same with the texts that are on the site, to see the difference
+        if: always()
+        run: .\check\real.ps1 -Root "$PWD\check" -Scripts scripts

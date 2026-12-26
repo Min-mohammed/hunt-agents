@@ -16,7 +16,7 @@ function Read-Text([string] $Text) {      # without a file, the way a text is pa
 $sample = "'AMSI Test Sample: 7e72c3ce-861b-" + "4339-8740-0ac1484c1386'; 'read to the end'"
 $control = (Read-File $sample), (Read-Text $sample); "controls: as a file $($control[0]), as a text $($control[1])"
 
-$bad = @(); $n = 0
+$bad = @(); $n = 0; $comments = 0
 foreach ($f in Get-ChildItem $Folder -Recurse -Filter *.ps1 | Sort-Object FullName) {
     $n++; $text = [IO.File]::ReadAllText($f.FullName)
     $e = $null; [void] [Management.Automation.Language.Parser]::ParseInput("`$null = {`r`n$text`r`n}", [ref] $null, [ref] $e)
@@ -32,8 +32,6 @@ foreach ($place in @($Folder) + @($Site | Where-Object { $_ })) {
     & $cmd -Scan -ScanType 3 -File (Get-Item $place).FullName -DisableRemediation | Out-String; "exit $LASTEXITCODE"; if ($LASTEXITCODE) { $dirty++ }
 }
 "---- what Defender wrote down"
-$found = @(Get-MpThreatDetection | Where-Object { $_.InitialDetectionTime -ge $from -and "$($_.Resources)" -notlike "*$work*" }); "$($found.Count) things besides the controls"; $found | Format-List ThreatID, ProcessName, Resources, InitialDetectionTime | Out-String -Width 300
-Get-MpThreat | Format-List ThreatName, ThreatID | Out-String -Width 300
-Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1121, 1122, 1116, 1117; StartTime = $from } -ErrorAction SilentlyContinue | ForEach-Object { "$($_.TimeCreated.ToString('HH:mm:ss')) $($_.Id) $(($_.Message -replace '\s+', ' ').Substring(0, [math]::Min(420, ($_.Message -replace '\s+', ' ').Length)))" }
+$found = @(Get-MpThreatDetection | Where-Object { $_.InitialDetectionTime -ge $from -and $_.ThreatID -ne 2147694217 }); "$($found.Count) things besides Microsoft's test text"; $found | Format-List ThreatID, ProcessName, Resources, InitialDetectionTime | Out-String -Width 300
 if (($control | Where-Object { $_ -ne 'BLOCKED' })) { "A CONTROL WASN'T BLOCKED, so this proves nothing"; exit 1 }
 if ($bad -or $dirty -or $found) { exit 1 }
