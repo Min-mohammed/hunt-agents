@@ -126,7 +126,9 @@ else {
     fs.rmSync(dir, { recursive: true, force: true });
     // PowerShell 7 shows the failing line of the script in its error. Only what the script itself says counts
     const claims = said.replace(/\x1b\[[0-9;]*m/g, '').split('\n').filter((l) => !/^\s*(\d+ )?\s*\|/.test(l) && /\b(\d+ (of \d+ )?(enabled|applications|signed|federated|found|changes|addresses|app|external|owners|roles|members)\b|0 FAILED|None found|No registered|no app consents|Not changed)/.test(l));
-    return { title, claims, left, stopped: /not recognized|missing|could not|Could not/.test(said), said };
+    // PowerShell breaks a long error line where its window ends, and that is at 80 characters on some machines. So whether the script stopped is read from the text without those breaks
+    const flat = said.replace(/\x1b\[[0-9;]*m/g, '').replace(/\n\s*\|/g, '').replace(/\s+/g, ' ');
+    return { title, claims, left, stopped: /not recognized|missing|could not|Could not/.test(flat), said };
   };
   const quiet = [['32-', 'Revoke sessions for every user, administrators first'], ['33-', 'Save the accounts that are enabled now'], ['34-', "Enabled applications that Microsoft doesn't own"], ['39-', 'Disable every external user that was enabled'],
     ['12-', 'Remove the owners, so that nobody can turn it back on'], ['13-', 'Save app permissions and delegated permissions'], ['19-', 'List every app secret and certificate created since a date'], ['19-', 'List every federated credential on your app registrations'],
