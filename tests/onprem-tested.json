@@ -17,7 +17,7 @@
   "ca-stop-signins.ps1": "778c0fe316f5610008d317ba10b2bc06f45ffa19aab2b24e7bcf52b3bc26bb2c",
   "cloud-link-accounts.ps1": "acedf52d5d7174d70de76ea92f68de0f541e695c2b8c942f4da8485fcc9c28e4",
   "cloud-link-services.ps1": "4ea58cd39fee02224071798ec35920720b1e24e5d626b751556997ba5efcd9de",
-  "dc-list-agents.ps1": "f1a6e3c1a457994894e3d420627d657dd5f178f39221ea852f8c80cd768c47d4",
+  "dc-list-agents.ps1": "ed2b3523bd950d3f6192c54129b59280fa80896b31230639f6b702dd231e9530",
   "dc-own-password.ps1": "e0695e0b9dbc33dd416aba6cd46254df32cf6f7200c2200a685cbdb27c6a906a",
   "dc-take-over.ps1": "7499109237f48e796947e49f1f3043bf953eb3e2723e6037e3759123388ba9ba",
   "gpo-disable.ps1": "c9e85c2d2897de744a9cc16539104ae867dc4f0c1cb2da7f44ea669f631ee7e6",
@@ -27,7 +27,7 @@
   "gpo-stop-spread.ps1": "a6879fcf9bedfc71cfadaf403192f55fe60beedaf9e9a1f1baa5180f3219e31b",
   "host-local-only.ps1": "88060fa35f174f4ab9f1ecbb36480fcf7d9711fda5e6a5faa7a3371d3b21bfb5",
   "iis-check-updates.ps1": "222f33033e36aa9ee78eab22746171beef8d627d587a42908b33b351c5d017a1",
-  "iis-look.ps1": "d84b89ed3852c40b1fcc92e8e558de7b0fc52324d3088ffc69c39f3413ca7cbb",
+  "iis-look.ps1": "5256429614a4ad631aec26111e7bca32197782961cc12795bcf9657104ef4dbf",
   "iis-machine-keys.ps1": "7791bb83426e1d5fe322af64120fc4d24ffe216ad6bb6e9eb48d08ff0d1ce5fa",
   "iis-save-evidence.ps1": "7ae5b0d979e365462678071199e90aa6f527fc9e6f1032b4352d616f12e19d98",
   "iis-stop-sites.ps1": "af71a583057ede20c279561036e96014164cbe2a851649525ac6c6a31f7d1320",
@@ -116,10 +116,10 @@
    "elsewhere": "not run, needs VMware PowerCLI"
   },
   "tier0/isolate": {
-   "sha256": "e835e87665b224d148527cb83e640f882544d5efd3c931c759c338fa19271433"
+   "sha256": "ee596de49a155c691fc2af09e95d10d7ab79cf4e3c9458e0f510e6c4f242c838"
   },
   "tier0/isolate#2": {
-   "sha256": "eeb846400f60e03f1cd5cbae7fffc9baae8f36296b9c8832352217a36be7e2e4",
+   "sha256": "3c1b186a3618c2c02457c78df15d5101090e386f0885514b8dbcae467d62088a",
    "elsewhere": "not run, needs VMware PowerCLI"
   },
   "tier0/dc": {

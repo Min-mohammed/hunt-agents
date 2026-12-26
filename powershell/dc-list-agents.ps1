@@ -22,10 +22,12 @@ $work = {
         'powershell\.exe .*"& %windir%\\system32\\(WindowsPowerShell\\v1\.0\\Modules\\SmbShare\\DisableUnusedSmb1\.ps1) -Scenario \w+"$'
     )
     $makers = @{}; $locked = 'LOCKED, so nobody can tell'
+    $away = '^[\\/]{2}(?![?.][\\/][a-z]:)'      # a program on another computer. Opening it would sign you in over there, and that computer can be the attacker's
     function Get-Program([string] $Line) { if ($Line -match '^\s*"([^"]+)"' -or $Line -match '^\s*(.+?\.(exe|sys|dll|cmd|bat|ps1|vbs))(\s|$)') { [Environment]::ExpandEnvironmentVariables($Matches[1]) -replace '^\\SystemRoot', $env:SystemRoot -replace '^\\\?\?\\', '' -replace '^(?i)system32', "$env:SystemRoot\system32" } }
     function Get-Maker([string] $File) {
         if (-not $File) { return 'file not found' }
         if ($File -eq $locked) { return $locked }
+        if ($File -match $away) { return 'NOT OPENED, because it may be on another computer' }
         if (-not (Test-Path -LiteralPath $File -ErrorAction SilentlyContinue)) {      # it isn't there, or it is in a folder that you may not open
             $why = try { [void] [IO.File]::GetAttributes($File) } catch { $_.Exception.InnerException }
             return $(if ($why -is [UnauthorizedAccessException]) { $locked } else { 'file not found' })
@@ -59,7 +61,7 @@ $work = {
             foreach ($a in $t.Actions) {
                 if ($a.Execute) {
                     $file = [Environment]::ExpandEnvironmentVariables($a.Execute.Trim(' "'))
-                    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { $file = (Get-Command $file -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
+                    if ($file -notmatch $away -and -not (Test-Path -LiteralPath $file -PathType Leaf)) { $file = (Get-Command $file -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
                     # rundll32 with one of Windows' own files and no further orders does what that file does
                     if ($file -like '*\rundll32.exe' -and $a.Arguments -match '^\s*(?:/d )?"?(?:%(?:windir|systemroot)%\\system32\\)?([\w.]+\.dll)"?,\w+$') { $file = "$env:SystemRoot\system32\$($Matches[1])" }
                     $line = "$($a.Execute) $($a.Arguments)".Trim()
@@ -96,14 +98,17 @@ $work = {
         foreach ($p in @('password filter', $lsa, 'Notification Packages'), @('sign-in package', $lsa, 'Security Packages'), @('sign-in package', "$lsa\OSConfig", 'Security Packages'), @('sign-in package', $lsa, 'Authentication Packages')) {
             foreach ($n in (Get-ItemProperty -LiteralPath $p[1] -ErrorAction SilentlyContinue).($p[2])) { $n = "$n".Trim('" '); if ($n) { $n = $n -replace '\.dll$'; New-Row $p[0] $n 'loaded at start' 'SYSTEM' "$n.dll" $(if ($n -like '*\*') { "$n.dll" } else { "$env:SystemRoot\system32\$n.dll" }) } }
         }
-        $dns = (Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\DNS\Parameters' -ErrorAction SilentlyContinue).ServerLevelPluginDll; if ($dns) { New-Row 'DNS add-on' 'ServerLevelPluginDll' 'loaded at start' 'SYSTEM' $dns $dns }
+        foreach ($at in 'InternalParameters', 'Parameters') {      # Windows moved it to the first of these with the updates of October 2021
+            $dns = (Get-ItemProperty -LiteralPath "HKLM:\SYSTEM\CurrentControlSet\Services\DNS\$at" -ErrorAction SilentlyContinue).ServerLevelPluginDll
+            if ($dns) { New-Row 'DNS add-on' 'ServerLevelPluginDll' "loaded at start, in $at" 'SYSTEM' $dns $dns }
+        }
         foreach ($c in Get-CimInstance Win32_StartupCommand) { New-Row 'at sign-in' $c.Name $c.Location $c.User $c.Command (Get-Program $c.Command) }
     )
     foreach ($i in $items) {
         $maker = if ($i.Kind -eq 'WMI') { 'somebody made this one' } elseif ($i.Kind -eq 'HIDDEN task') { 'somebody hid this one' } else { Get-Maker $i.File }
         $tool  = $i.File -match "\\($tools)\.exe$" -and $i.Line -notmatch $known
         $own   = $i.Kind -eq 'task' -and $i.Name -notlike '\Microsoft\*'   # a task somebody made can start a Microsoft program with orders of their own
-        if ($maker -notmatch '^Microsoft' -or $own -or $tool -or $i.Name -match "^($agents)$" -or ($i.Name -eq 'Sense' -and $i.State -eq 'Running')) {
+        if ($maker -notmatch '^Microsoft' -or $own -or $tool -or $i.Kind -eq 'DNS add-on' -or $i.Name -match "^($agents)$" -or ($i.Name -eq 'Sense' -and $i.State -eq 'Running')) {
             [pscustomobject]@{ Controller = $env:COMPUTERNAME; Kind = $i.Kind; Name = $i.Name; State = $i.State; RunsAs = $i.As; Maker = $(if ($tool) { "$maker. It runs whatever it is told" } else { $maker }); Runs = $i.Line }
         }
     }

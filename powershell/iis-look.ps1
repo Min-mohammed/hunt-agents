@@ -36,6 +36,7 @@ Show 'Connections that these opened to other machines' (Get-NetTCPConnection -St
 $locked = 'LOCKED, so nobody can tell'
 function Get-Maker([string] $Path) {
     $file = [Environment]::ExpandEnvironmentVariables($Path.Trim('"'))
+    if ($file -match '^[\\/]{2}(?![?.][\\/][a-z]:)') { return 'NOT OPENED, because it may be on another computer' }      # opening it would sign you in over there, and that computer can be the attacker's
     if (-not (Test-Path -LiteralPath $file -ErrorAction SilentlyContinue)) {      # it isn't there, or it is in a folder that you may not open
         $why = try { [void] [IO.File]::GetAttributes($file) } catch { $_.Exception.InnerException }
         return $(if ($why -is [UnauthorizedAccessException]) { $locked } else { 'file not found' })

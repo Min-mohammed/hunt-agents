@@ -343,6 +343,7 @@ gpo-kaspersky: {g: On-premises Active Directory, o: Kaspersky Securelist, t: "Gr
 certutil: {g: On-premises Active Directory, o: Microsoft Learn, t: "certutil: flush cached revocation lists with ChainCacheResyncFiletime", u: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil"}
 locksmith: {g: On-premises Active Directory, o: Jake Hildreth on GitHub, t: "Locksmith: find common mistakes in certificate services", u: "https://github.com/jakehildreth/Locksmith"}
 autoruns: {g: On-premises Active Directory, o: Microsoft Learn, t: "Autoruns: everything that starts by itself on a Windows machine", u: "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns"}
+dns-addon: {g: On-premises Active Directory, o: 0patch, t: "Micropatch for remote code execution by DNS administrators (CVE-2021-40469)", u: "https://0patch.com/blog/micropatch-for-remote-code-execution-by"}
 maq: {g: On-premises Active Directory, o: Microsoft Learn, t: "Default limit to the number of machines a user can join to the domain", u: "https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/default-workstation-numbers-join-domain"}
 bloodhound: {g: On-premises Active Directory, o: SpecterOps, t: "BloodHound Community Edition", u: "https://bloodhound.specterops.io/get-started/introduction"}
 pingcastle: {g: On-premises Active Directory, o: Netwrix, t: "PingCastle, a health check for Active Directory", u: "https://netwrix.com/en/products/pingcastle"}

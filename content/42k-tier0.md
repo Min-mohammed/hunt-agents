@@ -63,13 +63,13 @@ From the best way to the last resort. If the attacker runs as administrator on t
 #### [Hypervisor](#tab/hyperv)
 
 ```powershell risk=disruptive title="On the Hyper-V host: note the switch, then pull the cable"
-Get-VMNetworkAdapter -VMName '<vm>' | Select-Object VMName, Name, SwitchName, MacAddress | Export-Csv '.\<vm>-network.csv' -NoTypeInformation
+Get-VMNetworkAdapter -VMName '<vm>' | Select-Object VMName, Name, SwitchName, MacAddress | Export-Csv '.\<vm>-network.csv' -NoTypeInformation -Encoding UTF8
 Get-VMNetworkAdapter -VMName '<vm>' | Disconnect-VMNetworkAdapter
 # Undo: Connect-VMNetworkAdapter -VMName '<vm>' -SwitchName '<switch>'
 ```
 
 ```powershell risk=disruptive title="VMware, with PowerCLI: pull the cable, also for the next start"
-Get-VM '<vm>' | Get-NetworkAdapter | Select-Object Parent, Name, NetworkName, MacAddress | Export-Csv '.\<vm>-network.csv' -NoTypeInformation
+Get-VM '<vm>' | Get-NetworkAdapter | Select-Object Parent, Name, NetworkName, MacAddress | Export-Csv '.\<vm>-network.csv' -NoTypeInformation -Encoding UTF8
 Get-VM '<vm>' | Get-NetworkAdapter | Set-NetworkAdapter -Connected:$false -StartConnected:$false -Confirm:$false
 # Undo: the same line with -Connected:$true -StartConnected:$true
 ```
