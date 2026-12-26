@@ -48,7 +48,7 @@ def test_role_undo_keeps_old_sessions_out_until_they_have_run_out(aws):
 
 def test_role_undo_after_they_have_run_out(aws):
     _web(aws)
-    aws.iam.put_role_policy(RoleName="web-role", PolicyName="IR-Contain-Sessions", PolicyDocument=json.dumps({"Version": "2012-10-17", "Statement": [{"Effect": "Deny", "Action": "*", "Resource": "*", "Condition": {"DateLessThan": {"aws:TokenIssueTime": ago(-8 * 3600)}}}]}))
+    aws.iam.put_role_policy(RoleName="web-role", PolicyName="IR-Contain-Sessions", PolicyDocument=json.dumps({"Version": "2012-10-17", "Statement": [{"Effect": "Deny", "Action": "*", "Resource": "*", "Condition": {"DateLessThan": {"aws:TokenIssueTime": ago(-13 * 3600)}}}]}))
     out = aws.run("aws-cut-role", RUN="undo")
     assert out.code == 0 and aws.iam.list_role_policies(RoleName="web-role")["PolicyNames"] == ["work"], out
 
@@ -64,16 +64,18 @@ def test_role_policy_that_vanished(aws, monkeypatch):
 
 def test_spot_machine(web):
     from moto.ec2.models import ec2_backends
+    web.ec2.modify_instance_attribute(InstanceId=web.id, InstanceInitiatedShutdownBehavior={"Value": "terminate"})
     i = ec2_backends["123456789012"]["us-east-1"].get_instance(web.id); i.spot = True; i.instance_lifecycle = "spot"
     out = web.run("aws-isolate-instance", RUN="yes")
     assert out.code == 0 and "Spot" in out, out
-    out = web.run("aws-isolate-instance", RUN="undo"); assert out.code == 0, out
+    out = web.run("aws-isolate-instance", RUN="undo"); assert out.code == 0 and "ec2:ModifyInstanceAttribute" not in out.changed, "the cut left these settings alone"
 
 
-def test_two_machines_of_one_group(web):
+@pytest.mark.parametrize("name", ["g", "a,b"])
+def test_two_machines_of_one_group(web, name):
     s, e = web.client("autoscaling"), web.ec2
     lt = e.create_launch_template(LaunchTemplateName="t", LaunchTemplateData={"ImageId": e.describe_images()["Images"][0]["ImageId"], "InstanceType": "t3.micro"})["LaunchTemplate"]["LaunchTemplateId"]
-    s.create_auto_scaling_group(AutoScalingGroupName="g", MinSize=2, MaxSize=2, LaunchTemplate={"LaunchTemplateId": lt}, VPCZoneIdentifier=web.net["SubnetId"])
+    s.create_auto_scaling_group(AutoScalingGroupName=name, MinSize=2, MaxSize=2, LaunchTemplate={"LaunchTemplateId": lt}, VPCZoneIdentifier=web.net["SubnetId"])
     a, b = (x["InstanceId"] for x in s.describe_auto_scaling_groups()["AutoScalingGroups"][0]["Instances"])
     paused = lambda: {p["ProcessName"] for p in s.describe_auto_scaling_groups()["AutoScalingGroups"][0]["SuspendedProcesses"]}
     for i in (a, b): assert web.run("aws-isolate-instance", INSTANCE=i, RUN="yes").code == 0
@@ -93,6 +95,9 @@ def test_images_that_are_public_already(buckets):
     out = buckets.run("aws-close-public", REGIONS="us-east-1"); assert ami in out and public(), out
     out = buckets.run("aws-close-public", RUN="yes", REGIONS="us-east-1")
     assert out.code == 0 and not public() and "10 minutes" in out, out
+    aws_sim.FAIL["ModifyImageAttribute"] = (400, "OperationNotPermitted")      # AWS can take 10 minutes to lift the block
+    out = buckets.run("aws-close-public", RUN="undo"); assert out.code != 0 and "Run undo again" in out and not public(), out
+    aws_sim.FAIL.clear()
     out = buckets.run("aws-close-public", RUN="undo"); assert out.code == 0 and public(), out
 
 

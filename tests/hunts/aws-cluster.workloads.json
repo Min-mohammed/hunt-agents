@@ -1,0 +1,57 @@
+{
+ "about": "A privileged DaemonSet or CronJob is found at the person who made it, not only a bare pod. Ordinary deployments and the cluster's own controllers stay out.",
+ "query": "aws-cluster",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AWSCloudWatch": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "Message": "{\"kind\": \"Event\", \"apiVersion\": \"audit.k8s.io/v1\", \"stage\": \"ResponseComplete\", \"user\": {\"username\": \"system:serviceaccount:shop:web\"}, \"verb\": \"create\", \"objectRef\": {\"resource\": \"daemonsets\", \"namespace\": \"shop\", \"name\": \"ds\"}, \"responseStatus\": {\"code\": 201}, \"sourceIPs\": [\"198.51.100.9\"], \"requestObject\": {\"kind\": \"DaemonSet\", \"spec\": {\"template\": {\"spec\": {\"hostPID\": true, \"containers\": [{\"name\": \"a\", \"image\": \"b\", \"securityContext\": {\"privileged\": true}}]}}}}}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "Message": "{\"kind\": \"Event\", \"apiVersion\": \"audit.k8s.io/v1\", \"stage\": \"ResponseComplete\", \"user\": {\"username\": \"system:serviceaccount:kube-system:daemon-set-controller\"}, \"verb\": \"create\", \"objectRef\": {\"resource\": \"pods\", \"namespace\": \"shop\", \"name\": \"ds-1\"}, \"responseStatus\": {\"code\": 201}, \"sourceIPs\": [\"198.51.100.9\"], \"requestObject\": {\"spec\": {\"hostPID\": true, \"containers\": [{\"name\": \"a\", \"image\": \"b\", \"securityContext\": {\"privileged\": true}}]}}}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "Message": "{\"kind\": \"Event\", \"apiVersion\": \"audit.k8s.io/v1\", \"stage\": \"ResponseComplete\", \"user\": {\"username\": \"eve\"}, \"verb\": \"patch\", \"objectRef\": {\"resource\": \"cronjobs\", \"namespace\": \"shop\", \"name\": \"cj\"}, \"responseStatus\": {\"code\": 200}, \"sourceIPs\": [\"198.51.100.9\"], \"requestObject\": {\"spec\": {\"jobTemplate\": {\"spec\": {\"template\": {\"spec\": {\"volumes\": [{\"name\": \"h\", \"hostPath\": {\"path\": \"/\"}}]}}}}}}}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "Message": "{\"kind\": \"Event\", \"apiVersion\": \"audit.k8s.io/v1\", \"stage\": \"ResponseComplete\", \"user\": {\"username\": \"oscar\"}, \"verb\": \"create\", \"objectRef\": {\"resource\": \"pods\", \"namespace\": \"shop\", \"name\": \"p\"}, \"responseStatus\": {\"code\": 201}, \"sourceIPs\": [\"198.51.100.9\"], \"requestObject\": {\"spec\": {\"hostPID\": true, \"containers\": [{\"name\": \"a\", \"image\": \"b\", \"securityContext\": {\"privileged\": true}}]}}}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:03:00Z",
+    "Message": "{\"kind\": \"Event\", \"apiVersion\": \"audit.k8s.io/v1\", \"stage\": \"ResponseComplete\", \"user\": {\"username\": \"dev\"}, \"verb\": \"create\", \"objectRef\": {\"resource\": \"deployments\", \"namespace\": \"shop\", \"name\": \"web\"}, \"responseStatus\": {\"code\": 201}, \"sourceIPs\": [\"198.51.100.9\"], \"requestObject\": {\"spec\": {\"template\": {\"spec\": {\"containers\": [{\"name\": \"a\", \"image\": \"b\"}]}}}}}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:03:01Z",
+    "Message": "{\"kind\": \"Event\", \"apiVersion\": \"audit.k8s.io/v1\", \"stage\": \"ResponseComplete\", \"user\": {\"username\": \"dev\"}, \"verb\": \"get\", \"objectRef\": {\"resource\": \"daemonsets\", \"namespace\": \"shop\", \"name\": \"ds\"}, \"responseStatus\": {\"code\": 200}, \"sourceIPs\": [\"198.51.100.9\"], \"requestObject\": {}}"
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "Who": "system:serviceaccount:shop:web",
+    "What": "pod with rights on the node",
+    "Times": 1
+   },
+   {
+    "Who": "eve"
+   },
+   {
+    "Who": "oscar"
+   }
+  ],
+  "absent": [
+   {
+    "Who": "dev"
+   }
+  ]
+ }
+}

@@ -43,7 +43,7 @@ foreach ($r in Read-Json @'
  {"id":"$rg/providers/Microsoft.Logic/workflows/flow-1","name":"flow-1","type":"microsoft.logic/workflows","location":"westeurope","properties":{}},
  {"id":"$rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-app","name":"id-app","type":"microsoft.managedidentity/userassignedidentities","location":"westeurope","properties":{"principalId":"22222222-2222-4222-8222-000000000004"}},
  {"id":"/subscriptions/$sub/providers/Microsoft.Authorization/roleAssignments/r1","type":"ra","properties":{"scope":"/subscriptions/$sub","principalId":"11111111-1111-4111-8111-000000000001","principalType":"User","roleDefinitionId":"/subscriptions/$sub/providers/Microsoft.Authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635"}},
- {"id":"$rg/providers/Microsoft.Authorization/roleAssignments/r2","type":"ra","properties":{"scope":"$rg","principalId":"22222222-2222-4222-8222-000000000004","principalType":"ServicePrincipal","roleDefinitionId":"/subscriptions/$sub/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c","condition":"@Resource[x] StringEquals 'y'","conditionVersion":"2.0"}},
+ {"id":"$rg/providers/Microsoft.Authorization/roleAssignments/r2","type":"ra","properties":{"scope":"$rg","principalId":"22222222-2222-4222-8222-000000000004","principalType":"ServicePrincipal","roleDefinitionId":"/subscriptions/$sub/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c","condition":"@Resource[x] StringEquals 'y'","conditionVersion":"2.0","description":"for the nightly job"}},
  {"id":"$rg/providers/Microsoft.Authorization/roleAssignments/r3","type":"ra","properties":{"scope":"$rg","principalId":"88888888-0000-4000-8000-000000000001","principalType":"Group","roleDefinitionId":"/subscriptions/$sub/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c"}},
  {"id":"$rg/providers/Microsoft.Authorization/roleAssignments/r4","type":"ra","properties":{"scope":"$rg","principalId":"99999999-9999-4999-8999-000000000001","principalType":"User","roleDefinitionId":"/subscriptions/$sub/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c"}}]
 '@) { $global:Arm[$r.id.ToLower()] = $r }
@@ -58,7 +58,7 @@ function Merge($To, $From) {
 function Copy-Json($o) { ConvertTo-Json -InputObject $o -Depth 30 | ConvertFrom-Json }
 function Stop-Call([string] $Text) { throw "Response status code does not indicate success: $Text" }
 
-function Get-MgContext { if ($global:SignedOut) { return }; [pscustomobject]@{ TenantId = $global:GraphTenant; AuthType = 'Delegated'; Scopes = $global:Scopes } }
+function Get-MgContext { if ($global:SignedOut) { return }; [pscustomobject]@{ TenantId = $global:GraphTenant; AuthType = $global:AuthType; Account = $(if ($global:AuthType -ne 'AppOnly') { 'me@contoso.com' }); ClientId = $(if ($global:AuthType -eq 'AppOnly') { '33333333-3333-4333-8333-000000000001' } elseif ($global:OwnApp) { $global:OwnApp } else { '14d82eec-204b-4c2f-b7e8-296a70dab67e' }); Scopes = $global:Scopes } }
 function Connect-MgGraph {
     param([string[]] $Scopes, [switch] $NoWelcome, $TenantId)
     # Asking for a permission that doesn't exist for a signed-in person fails the whole sign-in, so that's what happens here too
@@ -67,13 +67,20 @@ function Connect-MgGraph {
 }
 # The real modules bring these other names along, and a name like that wins over a function in a script
 Set-Alias Connect-Graph Connect-MgGraph -Scope Global; Set-Alias Disconnect-Graph Disconnect-MgGraph -Scope Global; Set-Alias Login-AzAccount Connect-AzAccount -Scope Global; Set-Alias Add-AzAccount Connect-AzAccount -Scope Global
-function Get-AzContext { [pscustomobject]@{ Tenant = [pscustomobject]@{ Id = $global:AzureTenant } } }
+function Get-AzContext { [pscustomobject]@{ Tenant = [pscustomobject]@{ Id = $global:AzureTenant }; Account = [pscustomobject]@{ Id = $global:AzureAccount; Type = 'User' } } }
+$global:AuthType = 'Delegated'; $global:AzureAccount = 'me@contoso.com'
+$global:EntraRoles = @{ '22222222-2222-4222-8222-000000000004' = @('Application Administrator') }
+# Faults a test can switch on: $Refuse and $RefuseGraph (403 on a change), $Throttle (429 on a search, always or only the first $ThrottleTimes times), $OwnApp (signed in through an app of their own), $Blind (403 on reading), $Power (a machine's state)
 $global:GraphTenant = $global:AzureTenant = 'cccccccc-0000-4000-8000-000000000001'
 $global:SignedOut = $true
 $global:Delegated = 'User.Read', 'User.Read.All', 'User.EnableDisableAccount.All', 'User.RevokeSessions.All', 'User-PasswordProfile.ReadWrite.All', 'Directory.AccessAsUser.All', 'Directory.Read.All', 'Application.Read.All', 'Application.ReadWrite.All', 'AppRoleAssignment.ReadWrite.All'
 $global:Ad = [System.Collections.Generic.List[string]]::new()
-function Disable-ADAccount { param($Identity, $Server) $global:Ad.Add("off $Identity $Server") }
-function Set-ADAccountPassword { param($Identity, $Server, [switch] $Reset, [securestring] $NewPassword) $global:Ad.Add("password $Identity $Server") }
+$global:AdOff = $false
+$global:Slept = 0
+function Start-Sleep { param([int] $Seconds) if ($Seconds -lt 5) { Microsoft.PowerShell.Utility\Start-Sleep -Seconds $Seconds } else { $global:Slept += $Seconds } }   # a long wait is only counted
+function Get-ADUser { param($Identity, $Server) [pscustomobject]@{ Enabled = -not $global:AdOff } }
+function Disable-ADAccount { param($Identity, $Server) $global:AdOff = $true; $global:Ad.Add("off $Identity $Server") }
+function Set-ADAccountPassword { param($Identity, $Server, [switch] $Reset, [securestring] $NewPassword) if ($global:NoReset) { throw 'Access is denied' }; $global:Ad.Add("password $Identity $Server") }
 
 function Invoke-MgGraphRequest {
     [CmdletBinding()] param([string] $Method, [string] $Uri, $Body, [string] $ContentType, [string] $OutputType)
@@ -82,8 +89,10 @@ function Invoke-MgGraphRequest {
     $u = [uri]::UnescapeDataString(($Uri -replace '^https://graph\.microsoft\.com/v1\.0'))
     $b = if ($Body) { $Body | ConvertFrom-Json }
     $path, $query = ($u -split '\?', 2)
+    if ($global:RefuseGraph -and $Method -ne 'GET' -and $path -like $global:RefuseGraph) { Stop-Call '403 (Forbidden).' }
     switch -Regex ($path) {
-        '^/me$' { return [pscustomobject]@{ id = '99999999-9999-4999-8999-000000000009' } }
+        '^/roleManagement/directory/roleAssignments$' { $id = if ($query -match "principalId eq '(.+?)'") { $Matches[1] }; return [pscustomobject]@{ value = @($global:EntraRoles[$id] | Where-Object { $_ } | ForEach-Object { [pscustomobject]@{ id = 'x'; principalId = $id; roleDefinition = [pscustomobject]@{ displayName = $_ } } }) } }
+        '^/me$' { if ($global:AuthType -eq 'AppOnly' -or $global:NoMe) { Stop-Call '400 (Bad Request).' }; return [pscustomobject]@{ id = '99999999-9999-4999-8999-000000000009' } }
         '^/users$' { $mail = if ($query -match "mail eq '(.+?)'&") { $Matches[1] -replace "''", "'" }; return [pscustomobject]@{ value = @($global:People | Where-Object { $_.mail -eq $mail }) } }
         '^/users/([^/]+)(/.+)?$' {
             $who = $Matches[1]; $sub2 = $Matches[2]; $x = $global:People | Where-Object { $_.id -eq $who -or $_.userPrincipalName -eq $who }
@@ -119,9 +128,11 @@ function Invoke-AzRestMethod {
     if ($query -notmatch '^api-version=\d{4}-\d\d-\d\d(-preview)?$') { return Answer 400 @{ error = @{ message = 'no api version' } } }
     if ($key -eq '/subscriptions') { return Answer 200 @{ value = @(@{ subscriptionId = $sub }) } }
     if ($key -eq '/providers/microsoft.resourcegraph/resources') {
+        if ($global:Throttle -and $b.query -like $global:Throttle -and ($null -eq $global:ThrottleTimes -or $global:ThrottleTimes-- -gt 0)) { return Answer 429 @{ error = @{ code = 'RateLimiting'; message = 'Please provide below info when asking for support' } } }
         $ids = @(([regex]"in~ \(([^)]*)\)").Matches($b.query) | ForEach-Object { $_.Groups[1].Value.Split(',') } | ForEach-Object { $_.Trim(" '") })
         $rows = if ($b.query -like 'authorizationresources*') { @($global:Arm.Values | Where-Object { $_.type -eq 'ra' -and $_.properties.principalId -in $ids }) + @($global:Stale | Where-Object { $_.properties.principalId -in $ids }) }
-        elseif ($b.query -like '*mv-expand policy*') { foreach ($v in $global:Arm.Values | Where-Object type -EQ 'microsoft.keyvault/vaults') { foreach ($a in $v.properties.accessPolicies | Where-Object { $_.objectId -in $ids }) { @{ id = $v.id; name = $v.name; policy = $a } } } }
+        elseif ($b.query -like '*mv-expand policy*') { foreach ($v in $global:Arm.Values | Where-Object type -EQ 'microsoft.keyvault/vaults') { $limit = if ($b.query -match 'accessPolicies limit (\d+)') { [int]$Matches[1] } else { 128 }   # what the real service does
+            foreach ($a in $v.properties.accessPolicies | Select-Object -First $limit | Where-Object { $_.objectId -in $ids }) { @{ id = $v.id; name = $v.name; policy = $a } } } }
         else { $t = if ($b.query -match "type =~ '([^']+)'") { $Matches[1] }; $global:Arm.Values | Where-Object { $_.name -in $ids -and $(if ($t) { $_.type -eq $t } else { $_.properties.publicNetworkAccess }) } | ForEach-Object { @{ id = $_.id; name = $_.name } } }
         # in pages of two, to test that nothing is lost after the first one
         $rows = @($rows | Where-Object { $_ }); $from = [int]$b.options.'$skipToken'; $out = @{ data = @($rows | Select-Object -Skip $from -First 2) }; if ($rows.Count -gt $from + 2) { $out.'$skipToken' = "$($from + 2)" }
@@ -133,9 +144,10 @@ function Invoke-AzRestMethod {
         $v = $global:Arm[$Matches[1]]; $verb = $Matches[2]; foreach ($a in $b.properties.accessPolicies) { $v.properties.accessPolicies = @($v.properties.accessPolicies | Where-Object objectId -NE $a.objectId); if ($verb -eq 'add') { $v.properties.accessPolicies += $a } }
         return Answer 200 @{}
     }
+    if ($global:Blind -and $Method -eq 'GET' -and $key -like $global:Blind) { return Answer 403 @{ error = @{ message = 'You may not read this.' } } }
     if ($key -match '/basicpublishingcredentialspolicies/') { if ($Method -eq 'PUT') { $global:Arm[$key] = [pscustomobject]@{ type = 'policy'; properties = $b.properties } }; return Answer 200 $(if ($global:Arm[$key]) { $global:Arm[$key] } else { @{ properties = @{ allow = $true } } }) }
     if ($key -match '^(.+/sites/[^/]+)/slots$') { $at = $key; return Answer 200 @{ value = @($global:Arm.GetEnumerator() | Where-Object { $_.Key -like "$at/*" -and $_.Key -notlike '*policies*' } | ForEach-Object { $_.Value }) } }
-    if ($key -match '/instanceview$') { return Answer 200 @{ statuses = @(@{ code = 'ProvisioningState/succeeded' }, @{ code = $(if ($global:Off) { 'PowerState/deallocated' } else { 'PowerState/running' }) }) } }
+    if ($key -match '/instanceview$') { return Answer 200 @{ statuses = @(@{ code = 'ProvisioningState/succeeded' }, @{ code = $(if ($global:Off) { 'PowerState/deallocated' } elseif ($global:Power) { $global:Power } else { 'PowerState/running' }) }) } }
     if ($Method -eq 'POST') {
         switch -Regex ($key) {
             '/deallocate$' { $global:Off = $true; return Answer 202 $null }

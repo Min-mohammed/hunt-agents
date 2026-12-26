@@ -1,0 +1,118 @@
+{
+ "about": "One secret read, a password and factors reset together, and users made by an account that never made any each give a row. The personnel tool and a plain password reset do not.",
+ "query": "other-okta",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "OktaSystemLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "EventOriginalType": "app.oauth2.client.read_client_secret",
+    "ActorUsername": "secret",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "EventOriginalType": "user.account.reset_password",
+    "ActorUsername": "takeover",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:01Z",
+    "EventOriginalType": "user.mfa.factor.reset_all",
+    "ActorUsername": "takeover",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "EventOriginalType": "user.lifecycle.create",
+    "ActorUsername": "maker",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:01Z",
+    "EventOriginalType": "application.user_membership.add",
+    "ActorUsername": "maker",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:03:00Z",
+    "EventOriginalType": "system.api_token.create",
+    "ActorUsername": "token",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-15T09:00:00Z",
+    "EventOriginalType": "user.lifecycle.create",
+    "ActorUsername": "hr",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:04:00Z",
+    "EventOriginalType": "user.lifecycle.create",
+    "ActorUsername": "hr",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:04:01Z",
+    "EventOriginalType": "application.user_membership.add",
+    "ActorUsername": "hr",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:05:00Z",
+    "EventOriginalType": "user.account.reset_password",
+    "ActorUsername": "helpdesk",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:06:00Z",
+    "EventOriginalType": "user.mfa.factor.reset_all",
+    "ActorUsername": "helpdesk2",
+    "SrcIpAddr": "203.0.113.5",
+    "HttpUserAgent": "python-requests/2.32"
+   }
+  ]
+ },
+ "expect": {
+  "count": 4,
+  "contains": [
+   {
+    "Who": "secret"
+   },
+   {
+    "Who": "takeover"
+   },
+   {
+    "Who": "maker",
+    "NewMaker": true
+   },
+   {
+    "Who": "token"
+   }
+  ],
+  "absent": [
+   {
+    "Who": "hr"
+   },
+   {
+    "Who": "helpdesk"
+   },
+   {
+    "Who": "helpdesk2"
+   }
+  ]
+ }
+}

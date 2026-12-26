@@ -1,0 +1,122 @@
+{
+ "about": "The Sentinel version knows the same tunnel and callback services as the Defender version.",
+ "query": "s-tunnels",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AZFWApplicationRule": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "Fqdn": "abc.webhook.site",
+    "SourceIp": "10.0.0.0",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "Fqdn": "x.oast.fun",
+    "SourceIp": "10.0.0.1",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "Fqdn": "x.oastify.com",
+    "SourceIp": "10.0.0.2",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "Fqdn": "x.burpcollaborator.net",
+    "SourceIp": "10.0.0.3",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "Fqdn": "x.interact.sh",
+    "SourceIp": "10.0.0.4",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "Fqdn": "x.m.pipedream.net",
+    "SourceIp": "10.0.0.5",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "Fqdn": "x.ngrok.io",
+    "SourceIp": "10.0.0.6",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:07Z",
+    "Fqdn": "a.trycloudflare.com",
+    "SourceIp": "10.0.0.7",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:08Z",
+    "Fqdn": "region1.v2.argotunnel.com",
+    "SourceIp": "10.0.0.8",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:09Z",
+    "Fqdn": "h2.cftunnel.com",
+    "SourceIp": "10.0.0.9",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:10Z",
+    "Fqdn": "a.euw.devtunnels.ms",
+    "SourceIp": "10.0.0.10",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:11Z",
+    "Fqdn": "a.serveo.net",
+    "SourceIp": "10.0.0.11",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:12Z",
+    "Fqdn": "a.free.beeceptor.com",
+    "SourceIp": "10.0.0.12",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:13Z",
+    "Fqdn": "a.requestrepo.com",
+    "SourceIp": "10.0.0.13",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:14Z",
+    "Fqdn": "transfer.sh",
+    "SourceIp": "10.0.0.14",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:15Z",
+    "Fqdn": "vpn1.softether.net",
+    "SourceIp": "10.0.0.15",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:16Z",
+    "Fqdn": "www.contoso.com",
+    "SourceIp": "10.0.0.16",
+    "Action": "Allow"
+   }
+  ]
+ },
+ "expect": {
+  "count": 16,
+  "absent": [
+   {
+    "Host": "10.0.0.16"
+   }
+  ]
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "about": "A request to the metadata address from inside a web process starts no command, and still shows",
+ "query": "s-imds-host",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "DeviceNetworkEvents": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "DeviceName": "web01",
+    "ActionType": "ConnectionSuccess",
+    "RemoteIP": "169.254.169.254",
+    "RemotePort": 80,
+    "InitiatingProcessFileName": "w3wp.exe",
+    "InitiatingProcessAccountName": "defaultapppool"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:05Z",
+    "DeviceName": "lin01",
+    "ActionType": "ConnectionSuccess",
+    "RemoteIP": "169.254.169.254",
+    "RemotePort": 80,
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:06Z",
+    "DeviceName": "web01",
+    "ActionType": "ConnectionSuccess",
+    "RemoteIP": "169.254.169.254",
+    "RemotePort": 80,
+    "InitiatingProcessFileName": "WindowsAzureGuestAgent.exe",
+    "InitiatingProcessAccountName": "system"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:07Z",
+    "DeviceName": "web01",
+    "ActionType": "ConnectionSuccess",
+    "RemoteIP": "10.0.0.9",
+    "RemotePort": 1433,
+    "InitiatingProcessFileName": "w3wp.exe",
+    "InitiatingProcessAccountName": "defaultapppool"
+   }
+  ],
+  "DeviceProcessEvents": [
+   {
+    "TimeGenerated": "2026-12-20T11:00:00Z",
+    "DeviceName": "lin02",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "curl",
+    "ProcessCommandLine": "curl -H Metadata:true http://169.254.169.254/metadata/identity/oauth2/token?resource=https://vault.azure.net",
+    "AccountName": "www-data",
+    "ActionType": "ProcessCreated"
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "Host": "web01",
+    "Parent": "w3wp.exe"
+   },
+   {
+    "Host": "lin01",
+    "Parent": "php-fpm8.4"
+   },
+   {
+    "Host": "lin02"
+   }
+  ],
+  "absent": [
+   {
+    "Parent": "WindowsAzureGuestAgent.exe"
+   }
+  ]
+ }
+}

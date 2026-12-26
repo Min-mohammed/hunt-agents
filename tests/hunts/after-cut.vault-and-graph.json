@@ -1,0 +1,17 @@
+{
+ "about": "A vault read logged in AzureDiagnostics and a Graph call that a user made through an app show up after the cut.",
+ "query": "after-cut",
+ "fill": {"HUNT_START": "2026-12-19", "HUNT_END": "2026-12-21", "CUT_TIME": "2026-12-20 12:00:00", "SP_ID": "11110000-aaaa-4aaa-8aaa-000000000001", "MI_ID": "22220000-aaaa-4aaa-8aaa-000000000002", "USER_ID": "33330000-aaaa-4aaa-8aaa-000000000003", "RESPONDER_ID": "44440000-aaaa-4aaa-8aaa-000000000004", "ATTACKER_IP": "198.51.100.24", "UAMI_ID": "/subscriptions/s1/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-app", "KNOWN_EGRESS_IP": "203.0.113.1"},
+ "rows": {
+  "AzureDiagnostics": [
+   {"TimeGenerated": "2026-12-20T13:00:00Z", "ResourceType": "VAULTS", "Category": "AuditEvent", "OperationName": "SecretGet", "id_s": "https://kv1.vault.azure.net/secrets/db", "CallerIPAddress": "198.51.100.24", "httpStatusCode_d": 200, "clientInfo_s": "python-requests/2.31", "identity_claim_appid_g": "app-1", "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-app/providers/microsoft.keyvault/vaults/kv1", "identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g": "11110000-aaaa-4aaa-8aaa-000000000001"},
+   {"TimeGenerated": "2026-12-20T13:00:00Z", "ResourceType": "VAULTS", "Category": "AuditEvent", "OperationName": "SecretGet", "id_s": "https://kv1.vault.azure.net/secrets/db", "CallerIPAddress": "198.51.100.24", "httpStatusCode_d": 403, "clientInfo_s": "python-requests/2.31", "identity_claim_appid_g": "app-1", "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-app/providers/microsoft.keyvault/vaults/kv1", "identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g": "11110000-aaaa-4aaa-8aaa-000000000001"},
+   {"TimeGenerated": "2026-12-20T11:00:00Z", "ResourceType": "VAULTS", "Category": "AuditEvent", "OperationName": "SecretGet", "id_s": "https://kv1.vault.azure.net/secrets/db", "CallerIPAddress": "198.51.100.24", "httpStatusCode_d": 200, "clientInfo_s": "python-requests/2.31", "identity_claim_appid_g": "app-1", "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-app/providers/microsoft.keyvault/vaults/kv1", "identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g": "11110000-aaaa-4aaa-8aaa-000000000001"}
+  ],
+  "MicrosoftGraphActivityLogs": [
+   {"TimeGenerated": "2026-12-20T13:00:00Z", "ServicePrincipalId": "55550000-aaaa-4aaa-8aaa-000000000005", "UserId": "33330000-aaaa-4aaa-8aaa-000000000003", "RequestMethod": "GET", "RequestUri": "https://graph.microsoft.com/v1.0/users", "IPAddress": "198.51.100.24", "ResponseStatusCode": 200},
+   {"TimeGenerated": "2026-12-20T13:00:00Z", "ServicePrincipalId": "55550000-aaaa-4aaa-8aaa-000000000005", "UserId": "55550000-aaaa-4aaa-8aaa-000000000005", "RequestMethod": "GET", "RequestUri": "https://graph.microsoft.com/v1.0/users", "IPAddress": "198.51.100.24", "ResponseStatusCode": 200}
+  ]
+ },
+ "expect": {"count": 3, "contains": [{"Plane": "Key Vault", "Outcome": "Allowed", "Events": 1}, {"Plane": "Key Vault", "Outcome": "Refused"}, {"Plane": "Microsoft Graph", "ObjectId": "33330000-aaaa-4aaa-8aaa-000000000003", "Outcome": "Allowed"}], "absent": [{"ObjectId": "55550000-aaaa-4aaa-8aaa-000000000005"}]}
+}

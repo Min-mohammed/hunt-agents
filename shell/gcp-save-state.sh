@@ -12,7 +12,11 @@ missed=''
 save() { # name, then the call. Goes on when you have no right to one of them
   local name=$1; shift
   echo "reading $name" >&2
-  if gcloud "$@" --format json > "$dir/$name.json" 2> "$dir/error"; then return; fi
+  if gcloud "$@" --format json > "$dir/$name.json" 2> "$dir/error"; then
+    # gcloud ends well when it can't reach a zone, and only warns. What it did read stays
+    if grep -q 'did not succeed' "$dir/error"; then missed="$missed $name(partly)"; echo "  ONLY PARTLY READ: $name. $(grep -v '^$' "$dir/error" | tr '\n' ' ' | cut -c1-400)" >&2; fi
+    return
+  fi
   rm -f "$dir/$name.json"
   missed="$missed $name"; echo "  NOT READ: $name. $(grep -v '^$' "$dir/error" | head -1 | cut -c1-160)" >&2
 }
@@ -21,12 +25,13 @@ save roles projects get-iam-policy "$PROJECT"
 save roles-from-above projects get-ancestors-iam-policy "$PROJECT"
 save service-accounts iam service-accounts list
 for account in $(jq -r '.[]?.email' "$dir/service-accounts.json" 2> /dev/null || true); do
-  save "keys-$account" iam service-accounts keys list --iam-account "$account"
+  save "keys-$account" iam service-accounts keys list --iam-account "$account" --managed-by user      # Google changes its own keys by itself
   save "roles-on-$account" iam service-accounts get-iam-policy "$account"
 done
 save project compute project-info describe      # with the SSH keys and scripts that every machine gets
 save machines compute instances list
 save own-roles iam roles list --project "$PROJECT"
+for role in $(jq -r '.[]?.name | split("/") | last' "$dir/own-roles.json" 2> /dev/null || true); do save "own-role-$role" iam roles describe "$role" --project "$PROJECT"; done      # the list leaves out what a role may do
 save firewall compute firewall-rules list
 save buckets storage buckets list
 for bucket in $(jq -r '.[]?.name' "$dir/buckets.json" 2> /dev/null || true); do save "bucket-roles-$bucket" storage buckets get-iam-policy "gs://$bucket"; done

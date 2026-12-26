@@ -34,28 +34,44 @@ clock() {
 }
 has() { aws iam list-role-policies --role-name "$ROLE" --query PolicyNames --output json | jq -e --arg n "$1" 'index($n)' > /dev/null; }
 
+old_ones() {      # refuses every session from before the time you give it
+  aws iam put-role-policy --role-name "$ROLE" --policy-name IR-Contain-Sessions --policy-document \
+    "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Deny\", \"Action\": \"*\", \"Resource\": \"*\", \"Condition\": {\"DateLessThan\": {\"aws:TokenIssueTime\": \"$1\"}}}]}"
+}
+
 if [ "$RUN" = no ]; then echo "Practice run. RUN=yes with WHAT=$WHAT would block it."; exit; fi
 if [ "$RUN" = undo ]; then
-  has IR-Contain-Sessions || has IR-Contain-All || { echo "Neither rule is on $ROLE. If you cut it a moment ago, wait a minute and run this again."; exit; }
-  # Stolen credentials work again as soon as the rule about old sessions goes. So it stays until the longest session has run out
-  if has IR-Contain-Sessions; then
-    cut=$(aws iam get-role-policy --role-name "$ROLE" --policy-name IR-Contain-Sessions --query 'PolicyDocument.Statement[0].Condition.DateLessThan."aws:TokenIssueTime"' --output text)
-    over=$(jq -rn --arg cut "$cut" --argjson max "$(jq '[.MaxSessionDuration // 3600, 21600] | max' <<< "$role")" '($cut | fromdate) + $max | todate')
-    if [ "$OLD" = yes ] || [[ $(clock 0) > $over ]]; then aws iam delete-role-policy --role-name "$ROLE" --policy-name IR-Contain-Sessions; echo "Sessions from before $cut are no longer refused."
-    else echo "New sessions work. Those from before $cut stay refused, because stolen ones haven't run out yet. Run undo again after $over to take that rule away."; fi
+  # Read once. If this call is refused, that must not pass for "the rule isn't there"
+  rules=$(aws iam list-role-policies --role-name "$ROLE" --query PolicyNames --output json) || { echo "NOT OPENED. The rules on $ROLE can't be read, so nothing was changed. Run undo again." >&2; exit 1; }
+  on() { jq -e --arg n "$1" 'index($n)' <<< "$rules" > /dev/null; }
+  on IR-Contain-Sessions || on IR-Contain-All || { echo "Neither rule is on $ROLE. If you cut it a moment ago, wait a minute and run this again."; exit; }
+  # After WHAT=all, someone may have taken sessions since the cut. Only IR-Contain-All refuses those, so the rule about old sessions moves up to now before that one goes
+  if [ "$OLD" = no ] && on IR-Contain-All; then
+    now=$(clock 30)
+    moved() { [ "$(aws iam get-role-policy --role-name "$ROLE" --policy-name IR-Contain-Sessions --query 'PolicyDocument.Statement[0].Condition.DateLessThan."aws:TokenIssueTime"' --output text)" = "$now" ]; }
+    { old_ones "$now" && again moved; } || { echo "NOT OPENED. The rule about old sessions couldn't be moved to now, so $ROLE stays cut off. Run undo again." >&2; exit 1; }
   fi
-  if has IR-Contain-All; then aws iam delete-role-policy --role-name "$ROLE" --policy-name IR-Contain-All; echo "The role is open again."; fi
+  # Stolen credentials work again as soon as the rule about old sessions goes. So it stays until the longest session has run out
+  if on IR-Contain-Sessions || { [ "$OLD" = no ] && on IR-Contain-All; }; then
+    cut=$(aws iam get-role-policy --role-name "$ROLE" --policy-name IR-Contain-Sessions --query 'PolicyDocument.Statement[0].Condition.DateLessThan."aws:TokenIssueTime"' --output text)
+    over=$(jq -rn --arg cut "$cut" --argjson max "$(jq '[.MaxSessionDuration // 3600, .MaxSigninSessionDuration // 43200, 21600] | max' <<< "$role")" '($cut | fromdate) + $max | todate')
+    if [ "$OLD" = yes ] || [[ $(clock 0) > $over ]]; then aws iam delete-role-policy --role-name "$ROLE" --policy-name IR-Contain-Sessions; echo "Sessions from before $cut are no longer refused."
+    else
+      echo "Sessions from after $cut work. Those from before stay refused, because stolen ones haven't run out yet. Run undo again after $over to take that rule away."
+      if on IR-Contain-All; then echo "Wait half a minute before you restart anything, or it gets a session that is refused too."; fi
+    fi
+  fi
+  if on IR-Contain-All; then aws iam delete-role-policy --role-name "$ROLE" --policy-name IR-Contain-All; echo "The role is open again."; fi
   exit
 fi
 now=$(clock 30)      # half a minute ahead, as Amazon's own console does it
 if [ "$WHAT" = all ]; then
   aws iam put-role-policy --role-name "$ROLE" --policy-name IR-Contain-All --policy-document '{"Version": "2012-10-17", "Statement": [{"Effect": "Deny", "Action": "*", "Resource": "*"}]}'
 fi
-aws iam put-role-policy --role-name "$ROLE" --policy-name IR-Contain-Sessions --policy-document \
-  "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Deny\", \"Action\": \"*\", \"Resource\": \"*\", \"Condition\": {\"DateLessThan\": {\"aws:TokenIssueTime\": \"$now\"}}}]}"
+old_ones "$now"
 there() { has IR-Contain-Sessions && { [ "$WHAT" = sessions ] || has IR-Contain-All; }; }
 if ! again there; then echo "NOT CUT. The rule isn't there. Someone else may have taken it away. Freeze the account from above instead." >&2; exit 1; fi
 if [ "$WHAT" = all ]; then echo "$ROLE is cut off, for old and new sessions."
 else echo "Every session of $ROLE from before $now is cut off. Whoever can still take the role gets a new one, so close that way too."; fi
-echo "Some requests can still pass for up to 10 minutes. Run this once more after that."
+echo "Some requests can still pass for about 11 minutes. Run this once more after 15. That also ends sessions that your own programs started in between, so restart those after the second run."
 )

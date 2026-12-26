@@ -5,7 +5,7 @@ import type { Mode } from './types';
 export function setupScript(mode: Mode, url: string): string {
   const scopes = [...READ_SCOPES, ...(mode === 'contain' ? WRITE_SCOPES : [])];
   return `# Hunt ARTEX Console: create your own app registration. Azure Cloud Shell (Bash), signed in as Cloud Application Administrator or higher
-# Safe to run again. To remove everything it made: az ad app delete --id <App ID>
+# Safe to run again. To remove the app: az ad app delete --id <App ID>. It stays under Deleted applications for 30 days
 set -euo pipefail
 NAME="Hunt ARTEX Console${mode === 'hunt' ? ' (hunt only)' : ''}"
 URL="${url}"
@@ -22,7 +22,9 @@ FOUND=$(jq '[.[].resourceAccess[]] | length' hunt-agents-access.json)
 # 2. The app: this tenant only, a browser app without a secret
 APP=$(az ad app create --display-name "$NAME" --sign-in-audience AzureADMyOrg --required-resource-accesses @hunt-agents-access.json --query appId -o tsv)
 OBJ=$(az ad app show --id "$APP" --query id -o tsv)
-az rest --method PATCH --url "https://graph.microsoft.com/v1.0/applications/$OBJ" --headers Content-Type=application/json --body "{\\"spa\\":{\\"redirectUris\\":[\\"$URL\\"]}}"
+# Sign-in addresses that are already there stay, so that a colleague who uses another one isn't shut out
+SPA=$(az ad app show --id "$APP" --query spa.redirectUris -o json | jq -nc --arg url "$URL" '{spa: {redirectUris: (([inputs][0] // []) + [$url] | unique)}}')
+az rest --method PATCH --url "https://graph.microsoft.com/v1.0/applications/$OBJ" --headers Content-Type=application/json --body "$SPA"
 SP=$(az ad sp show --id "$APP" --query id -o tsv 2>/dev/null || az ad sp create --id "$APP" --query id -o tsv)
 
 # 3. Only people you assign can sign in to it. You are the first
@@ -38,5 +40,6 @@ az ad app permission grant --id "$APP" --api $ARM --scope user_impersonation -o 
 az ad app permission grant --id "$APP" --api $LOGS --scope Data.Read -o none
 
 echo; echo "Tenant ID:  $(az account show --query tenantId -o tsv)"; echo "App ID:     $APP"
+echo "Sign-in addresses, which should all be yours: $(jq -r '.spa.redirectUris | join(" ")' <<<"$SPA")"
 echo "Give a colleague access: Entra admin center, Enterprise apps, $NAME, Users and groups"`;
 }

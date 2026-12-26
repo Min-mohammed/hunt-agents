@@ -4,25 +4,48 @@ gcp-r-horizons: {g: Google Cloud attack reporting, o: Google Cloud, t: "Cloud Th
 gcp-r-november: {g: Google Cloud attack reporting, o: Google Threat Intelligence, t: "AI Threat Tracker: Agentic Threat Activity Crosses a Significant Threshold (16 November 2026)", u: "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold"}
 gcp-r-audit: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Audit Logs overview: what is always on, and what is off by default", u: "https://docs.cloud.google.com/logging/docs/audit"}
 gcp-r-retention: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Logging quotas and retention periods", u: "https://docs.cloud.google.com/logging/quotas"}
+gcp-r-logbuckets: {g: Google Cloud, o: Google Cloud documentation, t: "Store log entries", u: "https://docs.cloud.google.com/logging/docs/store-log-entries"}
 gcp-r-actas: {g: Google Cloud, o: Google Cloud documentation, t: "Example logs for service accounts: keys, tokens and impersonation", u: "https://docs.cloud.google.com/iam/docs/audit-logging/examples-service-accounts"}
 gcp-r-sabest: {g: Google Cloud, o: Google Cloud documentation, t: "Best practices for using service accounts securely", u: "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts"}
+gcp-r-sadelete: {g: Google Cloud, o: Google Cloud documentation, t: "Delete and undelete service accounts", u: "https://docs.cloud.google.com/iam/docs/service-accounts-delete-undelete"}
+gcp-r-computeiam: {g: Google Cloud, o: Google Cloud documentation, t: "Compute Engine IAM roles and permissions", u: "https://docs.cloud.google.com/compute/docs/access/iam"}
+gcp-r-clone: {g: Google Cloud, o: Google Cloud documentation, t: "Duplicate a disk with clones", u: "https://docs.cloud.google.com/compute/docs/disks/clone-duplicate-disks"}
+gcp-r-cmek: {g: Google Cloud, o: Google Cloud documentation, t: "Customer-managed encryption keys (CMEK)", u: "https://docs.cloud.google.com/kms/docs/cmek"}
+gcp-r-testperm: {g: Google Cloud, o: Google Cloud documentation, t: "Method: projects.testIamPermissions", u: "https://docs.cloud.google.com/resource-manager/reference/rest/v1/projects/testIamPermissions"}
+gcp-r-shell: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Shell quotas and limits", u: "https://docs.cloud.google.com/shell/docs/quotas-limits"}
 gcp-r-defaultsa: {g: Google Cloud, o: Google Cloud documentation, t: "Service accounts on Compute Engine: the default account and its Editor role", u: "https://docs.cloud.google.com/compute/docs/access/service-accounts"}
 gcp-r-defaults: {g: Google Cloud, o: Google Cloud documentation, t: "Secure by default organizations: what new organizations enforce", u: "https://docs.cloud.google.com/resource-manager/docs/secure-by-default-organizations"}
 gcp-r-metadata: {g: Google Cloud, o: Google Cloud documentation, t: "View and query VM metadata: the required header", u: "https://docs.cloud.google.com/compute/docs/metadata/querying-metadata"}
 gcp-r-ssh: {g: Google Cloud, o: Google Cloud documentation, t: "Add SSH keys to VMs, for one machine or a whole project", u: "https://docs.cloud.google.com/compute/docs/connect/add-ssh-keys"}
+gcp-r-iap: {g: Google Cloud, o: Google Cloud documentation, t: "Use IAP for TCP forwarding", u: "https://docs.cloud.google.com/iap/docs/using-tcp-forwarding"}
+gcp-r-iap-log: {g: Google Cloud, o: Google Cloud documentation, t: "Best practices for auditing SSH access", u: "https://docs.cloud.google.com/compute/docs/connect/ssh-best-practices/auditing"}
 gcp-r-startup: {g: Google Cloud, o: Google Cloud documentation, t: "Use startup scripts on Linux VMs", u: "https://docs.cloud.google.com/compute/docs/instances/startup-scripts/linux"}
 gcp-r-compute-log: {g: Google Cloud, o: Google Cloud documentation, t: "Compute Engine audit logging: metadata values are left out", u: "https://docs.cloud.google.com/compute/docs/logging/audit-logging"}
-gcp-r-run: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Run service identity", u: "https://docs.cloud.google.com/run/docs/securing/service-identity"}
+gcp-r-vm-deleted: {g: Google Cloud, o: Google Cloud documentation, t: "Troubleshooting VM shutdowns and reboots", u: "https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-reboots"}
+gcp-r-run: {g: Google Cloud, o: Google Cloud documentation, t: "Introduction to service identity (Cloud Run)", u: "https://docs.cloud.google.com/run/docs/securing/service-identity"}
+gcp-r-run-public: {g: Google Cloud, o: Google Cloud documentation, t: "Allowing public (unauthenticated) access to Cloud Run", u: "https://docs.cloud.google.com/run/docs/authenticating/public"}
+gcp-r-run-scale: {g: Google Cloud, o: Google Cloud documentation, t: "Manual scaling", u: "https://docs.cloud.google.com/run/docs/configuring/services/manual-scaling"}
 gcp-r-build: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Build default service account", u: "https://docs.cloud.google.com/build/docs/cloud-build-service-account"}
 gcp-r-gke: {g: Google Cloud, o: Google Cloud documentation, t: "Workload Identity Federation for GKE", u: "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"}
 gcp-r-gke-log: {g: Google Cloud, o: Google Cloud documentation, t: "GKE audit logging", u: "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/audit-logging"}
+gcp-r-gke-policy: {g: Google Cloud, o: Google Cloud documentation, t: "Audit policy", u: "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/audit-policy"}
 gcp-r-secret-log: {g: Google Cloud, o: Google Cloud documentation, t: "Secret Manager audit logging", u: "https://docs.cloud.google.com/secret-manager/docs/audit-logging"}
 gcp-r-storage-log: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Audit Logs with Cloud Storage: public reads are never logged", u: "https://docs.cloud.google.com/storage/docs/audit-logging"}
 gcp-r-sql-log: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud SQL audit logging", u: "https://docs.cloud.google.com/sql/docs/mysql/audit-logging"}
 gcp-r-signed: {g: Google Cloud, o: Google Cloud documentation, t: "Signed URLs", u: "https://docs.cloud.google.com/storage/docs/access-control/signed-urls"}
+gcp-r-signedv2: {g: Google Cloud, o: Google Cloud documentation, t: "V2 signing process, the older way to sign a URL", u: "https://docs.cloud.google.com/storage/docs/access-control/signed-urls-v2"}
+gcp-r-signurl: {g: Google Cloud, o: Google Cloud documentation, t: "gcloud storage sign-url", u: "https://docs.cloud.google.com/sdk/gcloud/reference/storage/sign-url"}
 gcp-r-hmac: {g: Google Cloud, o: Google Cloud documentation, t: "HMAC keys for Cloud Storage", u: "https://docs.cloud.google.com/storage/docs/authentication/hmackeys"}
+gcp-r-consistency: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Storage consistency", u: "https://docs.cloud.google.com/storage/docs/consistency"}
 gcp-r-soft: {g: Google Cloud, o: Google Cloud documentation, t: "Soft delete in Cloud Storage", u: "https://docs.cloud.google.com/storage/docs/soft-delete"}
-gcp-r-projects: {g: Google Cloud, o: Google Cloud documentation, t: "Create and manage projects: deletion after 30 days", u: "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects"}
+gcp-r-projects: {g: Google Cloud, o: Google Cloud documentation, t: "Delete and restore projects", u: "https://docs.cloud.google.com/resource-manager/docs/delete-restore-projects"}
+gcp-r-setiam: {g: Google Cloud, o: Google Cloud documentation, t: "Method: projects.setIamPolicy", u: "https://docs.cloud.google.com/resource-manager/reference/rest/v1/projects/setIamPolicy"}
+gcp-r-sqldelete: {g: Google Cloud, o: Google Cloud documentation, t: "Delete instances", u: "https://docs.cloud.google.com/sql/docs/mysql/delete-instance"}
+gcp-r-kms-restore: {g: Google Cloud, o: Google Cloud documentation, t: "Destroy and restore key versions", u: "https://docs.cloud.google.com/kms/docs/destroy-restore"}
 gcp-r-wif: {g: Google Cloud, o: Google Cloud documentation, t: "Best practices for Workload Identity Federation", u: "https://docs.cloud.google.com/iam/docs/best-practices-for-using-workload-identity-federation"}
+gcp-r-wif-manage: {g: Google Cloud, o: Google Cloud documentation, t: "Manage workload identity pools and providers", u: "https://docs.cloud.google.com/iam/docs/manage-workload-identity-pools-providers"}
+gcp-r-wif-pipe: {g: Google Cloud, o: Google Cloud documentation, t: "Configure Workload Identity Federation with deployment pipelines", u: "https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines"}
+gcp-r-wif-logs: {g: Google Cloud, o: Google Cloud documentation, t: "Example logs for Workload Identity Federation", u: "https://docs.cloud.google.com/iam/docs/audit-logging/examples-workload-identity"}
 gcp-r-apikeys: {g: Google Cloud, o: Google Cloud documentation, t: "Manage API keys", u: "https://docs.cloud.google.com/docs/authentication/api-keys"}
+gcp-r-geminikey: {g: Google Cloud, o: Google AI for Developers, t: "Using Gemini API keys: standard keys and authorization keys", u: "https://ai.google.dev/gemini-api/docs/api-key"}
 gcp-r-samples: {g: Google Cloud, o: Panther, t: "Detection rules with sample Google Cloud audit logs", u: "https://github.com/panther-labs/panther-analysis"}

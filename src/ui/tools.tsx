@@ -196,7 +196,7 @@ const c = (m: Move, t: string, id: string, a: string | undefined, time: string):
 const ASSETS: { g: string; items: { id: string; t: string; hold: number; cuts: Cut[] }[] }[] = [
   { g: 'People', items: [
     { id: 'cookie', t: 'Browser cookie or session', hold: 90, cuts: [c(2, 'Disable the user', 's11', 'disable', 'Immediate for new tokens'), c(2, 'End the user’s sessions', 's11', 'revoke', 'Minutes'), c(3, 'Remove the user’s Azure roles', 's11', 'azure', 'Up to 10 min'), c(5, 'Remove sign-in methods they added', 's11', 'methods', 'Minutes'), c(5, 'Disable the user’s devices', 's11', 'devices', 'Minutes'), c(5, 'End sessions in other apps', 's11', 'apps', 'Hours'), c(7, 'Reset, re-register, re-enable', 's11', 'reset', '30 min')] },
-    { id: 'password', t: 'User password', hold: 90, cuts: [c(2, 'Disable accounts that answered', 's10', 'disable', 'Immediate for new tokens'), c(4, 'Close trusted-network exceptions', 's10', 'mfa', 'Minutes'), c(4, 'Block older sign-in protocols', 's10', 'legacy', 'Minutes'), c(7, 'Reset passwords', 's10', 'reset', '30 min')] },
+    { id: 'password', t: 'User password', hold: 90, cuts: [c(2, 'Disable accounts that answered', 's10', 'disable', 'Immediate for new tokens'), c(3, 'Remove the user’s Azure roles', 's11', 'azure', 'Up to 10 min'), c(4, 'Close trusted-network exceptions', 's10', 'mfa', 'Minutes'), c(4, 'Block older sign-in protocols', 's10', 'legacy', 'Minutes'), c(7, 'Reset passwords', 's10', 'reset', '30 min')] },
     { id: 'admin', t: 'An administrator, or Global Administrator', hold: 90, cuts: [c(2, 'Remove every administrator you didn’t confirm', 's12', 'roles', 'Minutes'), c(3, 'Remove root access to Azure', 's12', 'root', 'Up to 10 min'), c(5, 'Restore domain trust', 's12', 'domains', 'Minutes'), c(5, 'Restore Conditional Access', 's12', 'policies', 'Minutes'), c(5, 'Remove passes and methods from administrators', 's12', 'passes', 'Minutes')] },
     { id: 'guest', t: 'A guest or partner account', hold: 90, cuts: [c(2, 'Block other tenants', 'k9', 'xtap', 'Minutes'), c(2, 'Disable guests', 'k9', 'guests', 'Minutes'), c(3, 'Remove Azure delegations', 'k9', 'lighthouse', 'Minutes')] },
   ] },
@@ -215,9 +215,9 @@ const ASSETS: { g: string; items: { id: string; t: string; hold: number; cuts: C
     { id: 'ai', t: 'AI service keys', hold: 0, cuts: [c(3, 'Throw out the account that listed them', 's13', 'evict', 'Up to 10 min'), c(4, 'Turn off key authentication', 's13', 'localauth', 'Minutes'), c(7, 'Regenerate both keys', 's13', 'keys', 'Minutes')] },
   ] },
   { g: 'Machines and control', items: [
-    { id: 'shell', t: 'A web shell or a shell on a server', hold: 1500, cuts: [c(2, 'Isolate the server', 's18', 'isolate', 'Minutes'), c(1, 'Save memory and disk', 's18', 'evidence', '30 min'), c(3, 'Take away the server’s rights in Azure', 's18', 'identity', 'Up to 10 min'), c(5, 'Remove every copy of the page', 's18', 'remove', 'Hours'), c(5, 'Remove tasks, services and accounts', 's20', 'hosts', 'Minutes per host'), c(7, 'Change what the server could read', 's18', 'rotate', 'Hours')] },
+    { id: 'shell', t: 'A web shell or a shell on a server', hold: 1500, cuts: [c(2, 'Isolate the server', 's18', 'isolate', 'Minutes'), c(2, 'Save memory and disk, once it’s isolated', 's18', 'evidence', '30 min'), c(3, 'Take away the server’s rights in Azure', 's18', 'identity', 'Up to 10 min'), c(5, 'Remove every copy of the page', 's18', 'remove', 'Hours'), c(5, 'Remove tasks, services and accounts', 's20', 'hosts', 'Minutes per host'), c(7, 'Change what the server could read', 's18', 'rotate', 'Hours')] },
     { id: 'owner', t: 'Owner or Contributor in Azure', hold: 90, cuts: [c(2, 'Throw out the account, and take its roles away', 's8', 'evict', 'Up to 10 min'), c(3, 'Remove roles granted during the window', 's8', 'roles', 'Up to 10 min'), c(4, 'Remove network rules they added', 's8', 'net', 'Minutes'), c(5, 'Clean the machines they touched', 's8', 'machines', 'Hours')] },
-    { id: 'iis', t: 'An IIS server, without an upload', hold: 1500, cuts: [c(2, 'Take the site offline', 's21', 'offline', 'Minutes'), c(1, 'Save the evidence', 's21', 'evidence', '30 min'), c(3, 'Take away the server’s rights in Azure', 's18', 'identity', 'Up to 10 min'), c(5, 'Patch, restart and check', 's21', 'patch', 'An hour'), c(5, 'Look for what stayed behind', 's21', 'stayed', 'Hours'), c(7, 'Replace the machine keys', 's21', 'keys', '30 min'), c(7, 'Replace what the server could read', 's21', 'rotate', 'Hours')] },
+    { id: 'iis', t: 'An IIS server, without an upload', hold: 1500, cuts: [c(2, 'Take the site offline', 's21', 'offline', 'Minutes'), c(2, 'Save the evidence, once it’s offline', 's21', 'evidence', '30 min'), c(3, 'Take away the server’s rights in Azure', 's18', 'identity', 'Up to 10 min'), c(5, 'Patch, restart and check', 's21', 'patch', 'An hour'), c(5, 'Look for what stayed behind', 's21', 'stayed', 'Hours'), c(7, 'Replace the machine keys', 's21', 'keys', '30 min'), c(7, 'Replace what the server could read', 's21', 'rotate', 'Hours')] },
     { id: 'delete', t: 'Resources are being deleted', hold: 90, cuts: [c(2, 'Take away the rights of every account involved', 's17', 'evict', 'Up to 10 min'), c(4, 'Lock what is left', 's17', 'lock', 'Seconds each'), c(4, 'Refuse deletes by policy', 's17', 'deny', 'About 5 min'), c(4, 'Protect the backups', 's17', 'backups', 'Minutes'), c(7, 'Recover in order', 's17', 'recover', 'Hours to days')] },
   ] },
   { g: 'Your own network', items: [
@@ -228,6 +228,11 @@ const ASSETS: { g: string; items: { id: string; t: string; hold: number; cuts: C
   ] },
 ];
 export const plannerUrls = ASSETS.flatMap((g) => g.items.flatMap((i) => i.cuts.map((x) => x.u)));
+
+/** Move by move. Within a move, saving evidence comes after the quick cuts, because it takes half an hour. */
+const slow = (x: Cut) => +(x.m === 2 && x.u.endsWith('evidence'));
+export const inOrder = (cuts: Cut[]) => cuts.sort((a, b) => a.m - b.m || slow(a) - slow(b));
+export const cutsOf = (id: string) => ASSETS.flatMap((g) => g.items).find((i) => i.id === id)!.cuts;
 
 export function Planner() {
   const picked = useStolen(), on = useMemo(() => new Set(picked), [picked]);
@@ -241,10 +246,11 @@ export function Planner() {
     items.flatMap((i) => i.cuts).forEach((x) => m.set(x.u, x));
     if (cloud) m.set('prove', c(6, 'Replay an old token on every service', 'prove', undefined, '1 hour or more'));
     if (home) m.set('try', c(6, 'Try an old administrator password, and compare the krbtgt versions', 'd10', 'prove-it', '15 min'));
-    return [...m.values()].sort((a, b) => a.m - b.m);
+    return inOrder([...m.values()]);
   }, [on]);
   const hold = Math.max(0, ...items.map((i) => i.hold)), long = hold >= 1500 ? '25 hours' : hold >= 600 ? '10 hours' : '90 minutes';
-  const text = () => cuts.map((x, i) => `${i + 1}. [ ] ${MOVES[x.m]}: ${x.t} (${x.time})`).join('\n') + (hold ? `\nHold: ${long} after the last token was issued` : '');
+  const stretch = cloud && hold < 1500 ? 'If a token lifetime policy applies, or an app asks for long-lived tokens, allow a day. A person’s token with continuous access evaluation can last 28 hours if the cut doesn’t reach the service.' : '';
+  const text = () => cuts.map((x, i) => `${i + 1}. [ ] ${MOVES[x.m]}: ${x.t} (${x.time})`).join('\n') + (hold ? `\nHold: ${long} after the last token was issued${stretch && `. ${stretch}`}` : '');
   return (
     <div className="not-prose my-7 overflow-hidden rounded-2xl border bg-fd-card">
       <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
@@ -276,7 +282,7 @@ export function Planner() {
             </li>
           ))}
         </ol>
-        {hold > 0 && <p className="mt-5 rounded-xl border border-signal-ink/40 bg-signal/10 px-4 py-3 text-[0.9375rem] leading-relaxed"><strong className="font-semibold">Hold for {long}</strong> after the last {cloud ? 'token' : 'ticket'} was issued, before anything gets its rights back. {hold >= 1500 ? 'A managed identity could be involved, and its tokens last about a day.' : hold >= 600 ? 'A Kerberos ticket lasts ten hours, unless your company changed that.' : ''}</p>}
+        {hold > 0 && <p className="mt-5 rounded-xl border border-signal-ink/40 bg-signal/10 px-4 py-3 text-[0.9375rem] leading-relaxed"><strong className="font-semibold">Hold for {long}</strong> after the last {cloud ? 'token' : 'ticket'} was issued, before anything gets its rights back. {hold >= 1500 ? 'A managed identity could be involved, and its tokens last about a day.' : hold >= 600 ? 'A Kerberos ticket lasts ten hours, unless your company changed that.' : ''} {stretch}</p>}
         {on.has('admin') && <p className="mt-3 flex flex-wrap items-center gap-x-2 text-[0.9375rem]">If the attacker is active right now, use <a href={toHref(pathOf('k10'))} className="font-medium text-signal-ink underline underline-offset-4">full lockdown</a> instead.</p>}
         {on.has('domadmin') && <p className="mt-3 text-[0.9375rem]">If they undo what you do, use the <a href={toHref(pathOf('d10'))} className="font-medium text-signal-ink underline underline-offset-4">full on-premises lockdown</a> instead.</p>}
       </div>
@@ -287,9 +293,10 @@ export function Planner() {
 // ---------- hold time ----------
 const TOKENS = [
   { t: 'Managed identity token', min: 25 * 60, why: 'Azure caches these for about 24 hours. The extra hour covers a token handed out just before your cut.' },
-  { t: 'App-only token', min: 90, why: 'Microsoft advises assuming access until 90 minutes after the last token was issued.' },
-  { t: 'User access token', min: 90, why: 'Most services accept a token until it expires, 60 to 90 minutes after issue.' },
-  { t: 'Guest, or an app with continuous access evaluation you can’t confirm', min: 28 * 60, why: 'Tokens in these sessions can last up to 28 hours if no revocation event reaches the service.' },
+  { t: 'App-only token', min: 90, why: 'Microsoft advises assuming access until 90 minutes after the last token was issued, or longer if a token lifetime policy applies, up to a day. An app that asks for continuous access evaluation can hold a token for up to 24 hours.' },
+  { t: 'User access token', min: 90, why: 'Most services accept a token until it expires, 60 to 90 minutes after issue. A token lifetime policy can stretch that to a day.' },
+  { t: 'Access token of a guest', min: 90, why: 'Continuous access evaluation doesn’t cover guests, so this counts with the usual 60 to 90 minutes. Microsoft gives no separate number for guests, and a token lifetime policy can stretch it to a day.' },
+  { t: 'User token with continuous access evaluation, if you can’t confirm that the cut arrived', min: 28 * 60, why: 'Tokens in these sessions can last up to 28 hours if no revocation event reaches the service.' },
   { t: 'User delegation SAS', min: 7 * 24 * 60, why: 'It can be valid for up to seven days. Revoke the delegation keys instead of waiting.' },
 ];
 export function HoldCalc() {

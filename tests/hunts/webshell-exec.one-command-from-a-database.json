@@ -1,0 +1,118 @@
+{
+ "about": "One command is enough for a row, from a database and from a web server. Databases are marked, so that they come first.",
+ "platform": "xdr",
+ "query": "webshell-exec",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "DeviceName": "db-mysqld",
+    "InitiatingProcessFileName": "mysqld",
+    "AccountName": "svc",
+    "FileName": "sh",
+    "ProcessCommandLine": "sh -c id"
+   },
+   {
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "DeviceName": "db-mysqld.exe",
+    "InitiatingProcessFileName": "mysqld.exe",
+    "AccountName": "svc",
+    "FileName": "sh",
+    "ProcessCommandLine": "sh -c id"
+   },
+   {
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "DeviceName": "db-mariadbd",
+    "InitiatingProcessFileName": "mariadbd",
+    "AccountName": "svc",
+    "FileName": "sh",
+    "ProcessCommandLine": "sh -c id"
+   },
+   {
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "DeviceName": "db-postgres",
+    "InitiatingProcessFileName": "postgres",
+    "AccountName": "svc",
+    "FileName": "sh",
+    "ProcessCommandLine": "sh -c id"
+   },
+   {
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "DeviceName": "db-sqlservr.exe",
+    "InitiatingProcessFileName": "sqlservr.exe",
+    "AccountName": "svc",
+    "FileName": "sh",
+    "ProcessCommandLine": "sh -c id"
+   },
+   {
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "DeviceName": "web-one",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "AccountName": "svc",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c convert"
+   },
+   {
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "DeviceName": "web-three",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "AccountName": "svc",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c whoami"
+   },
+   {
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "DeviceName": "web-three",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "AccountName": "svc",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c hostname"
+   },
+   {
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "DeviceName": "web-three",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "AccountName": "svc",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c systeminfo"
+   }
+  ]
+ },
+ "expect": {
+  "count": 7,
+  "contains": [
+   {
+    "DeviceName": "db-mysqld",
+    "IsDatabase": true
+   },
+   {
+    "DeviceName": "db-mysqld.exe",
+    "IsDatabase": true
+   },
+   {
+    "DeviceName": "db-mariadbd",
+    "IsDatabase": true
+   },
+   {
+    "DeviceName": "db-postgres",
+    "IsDatabase": true
+   },
+   {
+    "DeviceName": "db-sqlservr.exe",
+    "IsDatabase": true
+   },
+   {
+    "DeviceName": "web-three",
+    "IsDatabase": false
+   },
+   {
+    "DeviceName": "web-one",
+    "IsDatabase": false
+   }
+  ]
+ }
+}

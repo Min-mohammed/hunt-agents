@@ -31,9 +31,9 @@ loot:
   sec: {t: "Secrets, valid until changed"}
   shell: {t: Shell on a machine}
 cuts:
-  - {at: [actor, user], pos: 0.5, t: Switch off the user, d: "The key is refused, and so is every other way to sign in as that user. The role session goes on.", time: Up to 10 min, kill: [akia]}
-  - {at: [actor, role], pos: 0.55, t: Refuse the role's old sessions, d: "A rule on the role refuses every session that was issued before this moment.", time: Up to 10 min, kill: [asia]}
-  - {at: [role, org], t: Freeze the account from above, d: "A policy in the organization refuses everything in the account. An administrator inside it can't take it away.", time: Up to 10 min, kill: [akia, asia]}
+  - {at: [actor, user], pos: 0.5, t: Switch off the user, d: "The key is refused, and so is every other way to sign in as that user. The role session goes on.", time: Allow 11 min, kill: [akia]}
+  - {at: [actor, role], pos: 0.55, t: Refuse the role's old sessions, d: "A rule on the role refuses every session that was issued before this moment.", time: Allow 11 min, kill: [asia]}
+  - {at: [role, org], t: Freeze the account from above, d: "A policy in the organization refuses everything in the account. An administrator inside it can't take it away.", time: Allow 11 min, kill: [akia, asia]}
   - {at: [actor, vm], pos: 0.6, t: Isolate the machine, d: "None of the cuts above reaches a shell. This one closes its network.", time: 3 minutes each, kill: [shell]}
   - {at: [role, data], t: Change the secrets, d: "Once nothing can read the new values any more.", time: Hours, kill: [sec]}
 ```
@@ -48,7 +48,7 @@ So most cuts in AWS are a **deny**. A deny wins over every allow, and it reaches
 | --- | --- | --- |
 | On a user | The user, its keys, and the sessions made with [GetSessionToken](#/aws-tokens) | Any administrator in the account |
 | On a role, for old sessions | Every session issued before the cut | Any administrator in the account |
-| On the account, from the organization | Everyone in the account, the root user too[^aws-scp] | Only someone in the management account |
+| On the account, from the organization | Every user and role in the account, the root user too. Not the roles that only an AWS service can use[^aws-scp] | Only someone in the management account, or in an account that it let manage these policies[^aws-org-delegate] |
 | On a bucket or a secret | Everyone you don't name, including people from outside | Whoever may change that policy |
 
 If the attacker is an administrator, start at the third row. They undo the others in seconds.
@@ -73,7 +73,7 @@ This is the part that is easy to miss. Each item on the left has to be cut by it
 1. **Follow the key before you count yourself done.** The key is where it began. The role sessions are where it is now.
 2. **Deny first, switch off second.** With the deny in place, the user can't make a new key in the moment before the old one goes off. The scripts work in that order.
 3. **Cut from above when they are an administrator.** Inside the account, their word counts as much as yours.
-4. **Cut twice.** A change needs time to reach all of AWS. Someone who revoked credentials 410 times saw single requests get through for about 5 to 10 minutes.[^aws-410] An attacker who watches for the cut can use that time to make a new key.[^aws-window] Run every cut again after 10 minutes.
+4. **Cut twice.** A change needs time to reach all of AWS. Someone who revoked credentials 410 times saw single requests get through for about 11 minutes in the worst case, and AWS promises no limit.[^aws-410] An attacker who watches for the cut can use the first seconds, about 4 according to one source, to make a new key or take your rule away.[^aws-window] Run every cut again after 15 minutes.
 5. **Isolate their machines, and don't delete them.** They hold the best evidence you'll get.
 
 ## What a cut doesn't reach

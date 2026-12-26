@@ -1,0 +1,125 @@
+{
+ "about": "One command from a web server or database is enough, also under php-fpm8.4 and Tomcat 11",
+ "query": "s-webshell-exec",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "DeviceName": "db01",
+    "InitiatingProcessFileName": "postgres",
+    "FileName": "dash",
+    "ProcessCommandLine": "sh -c id",
+    "AccountName": "postgres",
+    "ActionType": "ProcessCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "DeviceName": "lin01",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "dash",
+    "ProcessCommandLine": "sh -c whoami",
+    "AccountName": "www-data",
+    "ActionType": "ProcessCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:10Z",
+    "DeviceName": "web02",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c whoami",
+    "AccountName": "tomcat",
+    "ActionType": "ProcessCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "DeviceName": "web03",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c whoami",
+    "AccountName": "www-data",
+    "ActionType": "ProcessCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "DeviceName": "web03",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c hostname",
+    "AccountName": "www-data",
+    "ActionType": "ProcessCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "DeviceName": "web03",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c systeminfo",
+    "AccountName": "www-data",
+    "ActionType": "ProcessCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "DeviceName": "lin01",
+    "InitiatingProcessFileName": "sshd",
+    "FileName": "bash",
+    "ProcessCommandLine": "-bash",
+    "AccountName": "ann",
+    "ActionType": "ProcessCreated"
+   }
+  ],
+  "SecurityEvent": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "Computer": "sql01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Program Files\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Binn\\sqlservr.exe",
+    "NewProcessName": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "cmd.exe /c whoami",
+    "SubjectUserName": "web01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "Computer": "pc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\explorer.exe",
+    "NewProcessName": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "cmd.exe",
+    "SubjectUserName": "ann"
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "Host": "db01"
+   },
+   {
+    "Host": "lin01",
+    "Service": "php-fpm8.4"
+   },
+   {
+    "Host": "web02"
+   },
+   {
+    "Host": "sql01"
+   },
+   {
+    "Host": "web03",
+    "Distinct": 3
+   }
+  ],
+  "absent": [
+   {
+    "Service": "sshd"
+   },
+   {
+    "Host": "pc01"
+   }
+  ]
+ }
+}

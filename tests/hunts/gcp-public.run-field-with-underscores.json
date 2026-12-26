@@ -1,0 +1,86 @@
+{
+ "about": "A Cloud Run service with its sign-in check off is found when the log writes the field with underscores.",
+ "query": "gcp-public",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "GCPResourceName": "snake"
+   },
+   {
+    "GCPResourceName": "camel"
+   }
+  ]
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:12Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "run.googleapis.com",
+    "MethodName": "google.cloud.run.v2.Services.UpdateService",
+    "GCPResourceName": "snake",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "service": {
+      "invoker_iam_disabled": true
+     }
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:13Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "run.googleapis.com",
+    "MethodName": "google.cloud.run.v2.Services.UpdateService",
+    "GCPResourceName": "camel",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "service": {
+      "invokerIamDisabled": true
+     }
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:14Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "run.googleapis.com",
+    "MethodName": "google.cloud.run.v2.Services.UpdateService",
+    "GCPResourceName": "checked",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "service": {
+      "invoker_iam_disabled": false
+     }
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   }
+  ]
+ }
+}

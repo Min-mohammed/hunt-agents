@@ -1,0 +1,79 @@
+{
+ "about": "A tool under another file name is marked as renamed. A service whose name joins the tool's name to another word is not, nor is a program that still has its original name.",
+ "platform": "xdr",
+ "query": "x-remote-tools",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceId": "d1",
+    "DeviceName": "d1",
+    "FileName": "RemotePCService.exe",
+    "ProcessVersionInfoProductName": "RemotePC",
+    "ProcessVersionInfoOriginalFileName": "",
+    "InitiatingProcessFileName": "services.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceId": "d1",
+    "DeviceName": "d1",
+    "FileName": "svchost32.exe",
+    "ProcessVersionInfoProductName": "AnyDesk",
+    "ProcessVersionInfoOriginalFileName": "",
+    "InitiatingProcessFileName": "services.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceId": "d1",
+    "DeviceName": "d1",
+    "FileName": "update.exe",
+    "ProcessVersionInfoProductName": "ScreenConnect",
+    "ProcessVersionInfoOriginalFileName": "ScreenConnect.WindowsClient.exe",
+    "InitiatingProcessFileName": "services.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceId": "d1",
+    "DeviceName": "d1",
+    "FileName": "Remote Access.exe",
+    "ProcessVersionInfoProductName": "SimpleHelp",
+    "ProcessVersionInfoOriginalFileName": "Remote Access.exe",
+    "InitiatingProcessFileName": "services.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceId": "d1",
+    "DeviceName": "d1",
+    "FileName": "notepad.exe",
+    "ProcessVersionInfoProductName": "Notepad",
+    "ProcessVersionInfoOriginalFileName": "NOTEPAD.EXE",
+    "InitiatingProcessFileName": "services.exe"
+   }
+  ]
+ },
+ "expect": {
+  "count": 4,
+  "contains": [
+   {
+    "Tool": "RemotePC",
+    "Renamed": false
+   },
+   {
+    "Tool": "AnyDesk",
+    "Renamed": true
+   },
+   {
+    "Tool": "ScreenConnect",
+    "Renamed": true
+   },
+   {
+    "Tool": "SimpleHelp",
+    "Renamed": false
+   }
+  ]
+ }
+}

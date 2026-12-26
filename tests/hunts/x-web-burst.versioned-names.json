@@ -1,0 +1,264 @@
+{
+ "about": "A web program whose name carries a version (php-fpm8.4, tomcat11.exe) counts. A login shell does not.",
+ "platform": "xdr",
+ "query": "x-web-burst",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 0",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 1",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 2",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 3",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 4",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 5",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 6",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 7",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 8",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 9",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 0",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 1",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 2",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 3",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 4",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 5",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 6",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 7",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 8",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 9",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 0",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 1",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 2",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 3",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 4",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 5",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 6",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 7",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 8",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "bash",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd 9",
+    "AccountName": "www"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "DeviceName": "a"
+   },
+   {
+    "DeviceName": "b"
+   }
+  ]
+ }
+}

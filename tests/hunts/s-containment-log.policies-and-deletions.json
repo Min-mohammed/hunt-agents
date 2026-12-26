@@ -1,0 +1,231 @@
+{
+ "about": "New sign-in policies, deleted users and apps, and devices switched off show as cuts",
+ "query": "s-containment-log",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "AuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationName": "Add Conditional Access policy",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "OperationName": "Update Conditional Access policy",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "OperationName": "Delete user",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:03:00Z",
+    "OperationName": "Delete application",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:04:00Z",
+    "OperationName": "Remove service principal",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:05:00Z",
+    "OperationName": "Delete device",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:06:00Z",
+    "OperationName": "Delete Conditional Access policy",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:07:00Z",
+    "OperationName": "Delete user flow",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:08:00Z",
+    "OperationName": "Add device",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:00Z",
+    "OperationName": "Update device",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": [
+       {
+        "displayName": "AccountEnabled",
+        "oldValue": "[true]",
+        "newValue": "[false]"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:21:00Z",
+    "OperationName": "Update device",
+    "Result": "success",
+    "InitiatedBy": {
+     "user": {
+      "userPrincipalName": "ir@contoso.com"
+     }
+    },
+    "TargetResources": [
+     {
+      "displayName": "t",
+      "modifiedProperties": []
+     }
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "count": 7,
+  "contains": [
+   {
+    "Action": "Add Conditional Access policy"
+   },
+   {
+    "Action": "Update Conditional Access policy"
+   },
+   {
+    "Action": "Delete user"
+   },
+   {
+    "Action": "Delete application"
+   },
+   {
+    "Action": "Remove service principal"
+   },
+   {
+    "Action": "Delete device"
+   },
+   {
+    "Action": "Update device"
+   }
+  ],
+  "absent": [
+   {
+    "Action": "Delete Conditional Access policy"
+   },
+   {
+    "Action": "Delete user flow"
+   },
+   {
+    "Action": "Add device"
+   }
+  ]
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "about": "A public IPv6 address is found, and so is an address that cannot be read. Private addresses of both kinds are not.",
+ "platform": "xdr",
+ "query": "x-kv-scripted",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "CloudKeyVaultEvents": [
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "six",
+    "VaultName": "v",
+    "RequestUri": "https://v/secrets/a",
+    "HttpStatusCode": 200,
+    "IPAddress": "2001:db8::5",
+    "UserAgentHeader": "curl/8.5"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "four",
+    "VaultName": "v",
+    "RequestUri": "https://v/secrets/a",
+    "HttpStatusCode": 200,
+    "IPAddress": "198.51.100.23",
+    "UserAgentHeader": "curl/8.5"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "none",
+    "VaultName": "v",
+    "RequestUri": "https://v/secrets/a",
+    "HttpStatusCode": 200,
+    "IPAddress": "",
+    "UserAgentHeader": "curl/8.5"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "p4",
+    "VaultName": "v",
+    "RequestUri": "https://v/secrets/a",
+    "HttpStatusCode": 200,
+    "IPAddress": "10.0.0.4",
+    "UserAgentHeader": "curl/8.5"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "p6",
+    "VaultName": "v",
+    "RequestUri": "https://v/secrets/a",
+    "HttpStatusCode": 200,
+    "IPAddress": "fd00::4",
+    "UserAgentHeader": "curl/8.5"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "l6",
+    "VaultName": "v",
+    "RequestUri": "https://v/secrets/a",
+    "HttpStatusCode": 200,
+    "IPAddress": "fe80::1",
+    "UserAgentHeader": "curl/8.5"
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "AccountObjectId": "six"
+   },
+   {
+    "AccountObjectId": "four"
+   },
+   {
+    "AccountObjectId": "none"
+   }
+  ]
+ }
+}

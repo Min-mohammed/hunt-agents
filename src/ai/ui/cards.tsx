@@ -5,7 +5,7 @@ import { switchById } from '../../console/actions';
 import { addEntity, useCase } from '../../console/case';
 import { resolveClues, readClues } from '../../console/clues';
 import { HUNTS, NEEDS, namesIn } from '../../console/hunts';
-import { kindName } from '../../console/report';
+import { kindName, sure } from '../../console/report';
 import { decide, getSession, sweep, useSession } from '../../console/session';
 import { Button, Choice, CopyButton, KIND_ICON, Verdicts, plural, utc } from '../../console/ui/bits';
 import { acceptIocs, agree, ask, fixQuery, patchCard, runHunts, runQuery, setDesk, toBoard, useDesk } from '../desk';
@@ -88,7 +88,7 @@ function Query({ c }: { c: CardOf<'query'> }) {
             <Button look="quiet" onClick={() => setText(c.kql)}><Pencil aria-hidden className="size-4" />Change it</Button><CopyButton look="quiet" text={() => c.kql} />
           </>}
         </div>
-        {r && <div className="mt-4 border-t pt-3"><p className="font-medium"><span className="me-2 font-mono text-xs text-signal-ink">{r.id}</span>{r.rows.length ? plural(r.n, 'row') : 'Nothing found'}</p><ul className="mt-2 divide-y">{r.rows.slice(0, 3).map((x, i) => <li key={i} className="py-2"><RowView r={x} /></li>)}</ul>{r.rows.length > 0 && <div className="-ms-4"><CopyButton look="quiet" label={`Copy ${r.rows.length === 1 ? 'the row' : `all ${r.rows.length} rows`}`} text={() => JSON.stringify(r.rows, null, 1)} /></div>}{found.length > 0 && <Names list={found.map((x) => x.ref)} label={found.map((x) => x.name)} why={`A query found it: ${c.t}`} />}</div>}
+        {r && <div className="mt-4 border-t pt-3"><p className="font-medium"><span className="me-2 font-mono text-xs text-signal-ink">{r.id}</span>{r.rows.length ? plural(r.n, 'row') : 'Nothing found'}</p>{r.cut && <p className="mt-1 text-sm text-amber">There may be more rows than these.</p>}<ul className="mt-2 divide-y">{r.rows.slice(0, 3).map((x, i) => <li key={i} className="py-2"><RowView r={x} /></li>)}</ul>{r.rows.length > 0 && <div className="-ms-4"><CopyButton look="quiet" label={`Copy ${r.rows.length === 1 ? 'the row' : `all ${r.rows.length} rows`}`} text={() => JSON.stringify(r.rows, null, 1)} /></div>}{found.length > 0 && <Names list={found.map((x) => x.ref)} label={found.map((x) => x.name)} why={`A query found it: ${c.t}`} />}</div>}
       </div>
     </Frame>
   );
@@ -139,7 +139,7 @@ function JudgeRow({ c, x, again }: { c: CardOf<'judge'>; x: Judge; again?: boole
 }
 function StepRow({ c, x, n, again }: { c: CardOf<'cuts'>; x: Step; n: number; again?: boolean }) {
   const k = useCase(), e = k?.entities.find((y) => y.id === x.entity || y.name.toLowerCase() === x.name.toLowerCase()), [note, setNote] = useState(''), [busy, setBusy] = useState(false), I = e ? KIND_ICON[e.kind] : null;
-  const cuts = k?.cuts.filter((y) => y.target === e?.id && y.ran && y.state !== 'undone') ?? [], held = cuts.length > 0 && cuts.every((y) => y.checks.length && y.checks.every((z) => z.ok !== false));
+  const cuts = k?.cuts.filter((y) => y.target === e?.id && y.ran && y.state !== 'undone') ?? [], held = cuts.length > 0 && cuts.every(sure);
   return (
     <li className="px-4 py-4"><div className="flex gap-3"><span className="num mt-px font-mono text-sm font-medium text-signal-ink">{n}</span><div className="min-w-0 flex-1">
       <p className="flex items-center gap-2 leading-snug font-semibold [overflow-wrap:anywhere]">{I && <I aria-hidden className="size-4 shrink-0 text-fd-muted-foreground" />}{e?.name ?? x.name}</p>

@@ -1,0 +1,361 @@
+{
+ "about": "An existing rule opened by a patch is found (row from Microsoft's sample data), and so are IPv6, a new rule with no source, and a firewall policy. Outgoing, refusing and tagged rules are not.",
+ "query": "gcp-public",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.patch",
+    "GCPResourceName": "projects/shop-prod/global/firewalls/patched",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "@type": "type.googleapis.com/compute.firewalls.patch",
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ]
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    },
+    "ResourceOriginalState": {
+     "alloweds": [
+      {
+       "IPProtocol": "all"
+      }
+     ],
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "10.0.0.0/8"
+     ]
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "projects/shop-prod/global/firewalls/v6",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "::/0"
+     ]
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "projects/shop-prod/global/firewalls/nosource",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "direction": "INGRESS",
+     "name": "nosource"
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "beta.compute.firewalls.insert",
+    "GCPResourceName": "projects/shop-prod/global/firewalls/plain",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ]
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "projects/shop-prod/global/firewalls/egress",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "direction": "EGRESS",
+     "destinationRanges": [
+      "0.0.0.0/0"
+     ]
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:01Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "projects/shop-prod/global/firewalls/tagged",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "direction": "INGRESS",
+     "sourceTags": [
+      "web"
+     ]
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:02Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "projects/shop-prod/global/firewalls/deny",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "denieds": [
+      {
+       "IPProtocol": "all"
+      }
+     ],
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ]
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:03Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.patch",
+    "GCPResourceName": "projects/shop-prod/global/firewalls/denypatch",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ]
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    },
+    "ResourceOriginalState": {
+     "denieds": [
+      {
+       "IPProtocol": "all"
+      }
+     ]
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:04Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.patch",
+    "GCPResourceName": "projects/shop-prod/global/firewalls/logonly",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "logConfig": {
+      "enable": false
+     }
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.networkFirewallPolicies.addRule",
+    "GCPResourceName": "policy-allow",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "action": "allow",
+     "direction": "INGRESS",
+     "match": {
+      "srcIpRanges": [
+       "0.0.0.0/0"
+      ]
+     }
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:01Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.networkFirewallPolicies.addRule",
+    "GCPResourceName": "policy-deny",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "action": "deny",
+     "direction": "INGRESS",
+     "match": {
+      "srcIpRanges": [
+       "0.0.0.0/0"
+      ]
+     }
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "GCPResourceName": "projects/shop-prod/global/firewalls/patched"
+   },
+   {
+    "GCPResourceName": "projects/shop-prod/global/firewalls/v6"
+   },
+   {
+    "GCPResourceName": "projects/shop-prod/global/firewalls/nosource"
+   },
+   {
+    "GCPResourceName": "projects/shop-prod/global/firewalls/plain"
+   },
+   {
+    "GCPResourceName": "policy-allow"
+   }
+  ]
+ }
+}

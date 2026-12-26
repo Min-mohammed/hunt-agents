@@ -1,0 +1,120 @@
+{
+ "about": "An extension put on three whole scale sets is found, and so are extensions on three Arc machines. Two kinds of extension on one scale set are one machine.",
+ "query": "run-fanout",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachinescalesets/set0/extensions/customscript",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachinescalesets/set1/extensions/customscript",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachinescalesets/set2/extensions/customscript",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "OperationNameValue": "MICROSOFT.HYBRIDCOMPUTE/MACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.hybridcompute/machines/m0/extensions/customscript",
+    "Caller": "arc",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "OperationNameValue": "MICROSOFT.HYBRIDCOMPUTE/MACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.hybridcompute/machines/m1/extensions/customscript",
+    "Caller": "arc",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "OperationNameValue": "MICROSOFT.HYBRIDCOMPUTE/MACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.hybridcompute/machines/m2/extensions/customscript",
+    "Caller": "arc",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachinescalesets/set0/extensions/a",
+    "Caller": "ops",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:07Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachinescalesets/set0/extensions/b",
+    "Caller": "ops",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:08Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachinescalesets/set0/extensions/c",
+    "Caller": "ops",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Caller": "eve",
+    "Machines": 3
+   },
+   {
+    "Caller": "arc",
+    "Machines": 3
+   }
+  ],
+  "absent": [
+   {
+    "Caller": "ops"
+   }
+  ]
+ }
+}

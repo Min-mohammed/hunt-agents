@@ -21,7 +21,7 @@ case $state in terminated | shutting-down) stop "$INSTANCE is already being dele
 vpc=$(jq -r .VpcId <<< "$vm")
 group=$(jq -r '[.Tags[]? | select(.Key == "aws:autoscaling:groupName") | .Value][0] // ""' <<< "$vm")
 profile=$(aws ec2 describe-iam-instance-profile-associations --filters "Name=instance-id,Values=$INSTANCE" --query "IamInstanceProfileAssociations[?State=='associated'] | [0].{id: AssociationId, arn: IamInstanceProfile.Arn}" --output json)
-file="before-$INSTANCE.json"; paused="paused-$group.txt"
+file="before-$INSTANCE.json"; paused="paused-${group//\//%2F}.txt"      # a group's name can have a / in it
 spot=$(jq -r '.InstanceLifecycle == "spot"' <<< "$vm")
 
 echo "$INSTANCE, $(jq -r '[.Tags[]? | select(.Key == "Name") | .Value][0] // "no name"' <<< "$vm"), $state, started $(jq -r .LaunchTime <<< "$vm")"
@@ -43,12 +43,24 @@ if [ "$RUN" = undo ]; then
   if [ -n "$arn" ] && [ "$profile" = null ]; then try aws ec2 associate-iam-instance-profile --instance-id "$INSTANCE" --iam-instance-profile "Arn=$arn"; fi
   [ "$(jq -r .protected "$file")" = true ] || [ "$spot" = true ] || try aws ec2 modify-instance-attribute --instance-id "$INSTANCE" --no-disable-api-termination
   if [ "$(jq -r .state "$file")" = running ] && [ "$state" != running ]; then try aws ec2 start-instances --instance-ids "$INSTANCE"; fi
+  [ "$spot" = true ] || [ "$(jq -r '.shutdown // empty' "$file")" != terminate ] || try aws ec2 modify-instance-attribute --instance-id "$INSTANCE" --instance-initiated-shutdown-behavior terminate
   # shellcheck disable=SC2046
   if [ -n "$group" ] && [ -s "$paused" ]; then
-    others=$(aws ec2 describe-instances --filters "Name=tag:aws:autoscaling:groupName,Values=$group" --output json | jq -r '[.Reservations[].Instances[] | select(any(.NetworkInterfaces[]?.Groups[]; .GroupName == "IR-Contain")) | .InstanceId] | join(" ")')
+    others=$(aws ec2 describe-instances --filters "$(jq -nc --arg g "$group" '[{Name: "tag:aws:autoscaling:groupName", Values: [$g]}]')" --output json | jq -r '[.Reservations[].Instances[] | select(any(.NetworkInterfaces[]?.Groups[]; .GroupName == "IR-Contain")) | .InstanceId] | join(" ")')
+    health=$(aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names "$group" --query 'AutoScalingGroups[0].HealthCheckType' --output text) || health="unknown"
     if [ -n "$others" ]; then echo "The Auto Scaling group stays paused, because it would delete $others, which is still isolated."
-    elif aws autoscaling resume-processes --auto-scaling-group-name "$group" --scaling-processes $(cat "$paused"); then rm "$paused"
-    else echo "FAILED: the Auto Scaling group is still paused" >&2; failed=1; fi
+    else
+      # A group deletes a machine that isn't running or healthy. So it stays paused until this one is
+      if [ "$(jq -r .state "$file")" = running ]; then
+        echo "Waiting until $INSTANCE is running and healthy. That can take 10 minutes or more."
+        { aws ec2 wait instance-running --instance-ids "$INSTANCE" && aws ec2 wait instance-status-ok --instance-ids "$INSTANCE"; } || { echo "NOT FINISHED. $INSTANCE isn't healthy yet. The Auto Scaling group stays paused, or it would delete the machine. Run undo again later." >&2; exit 1; }
+      fi
+      if [ "$health" != EC2 ]; then
+        echo "The Auto Scaling group stays paused, because it doesn't only look at the machine itself. Its health check is: $health. Make sure that this one says $INSTANCE is healthy. Then start the group again, in this folder:"
+        echo "  aws autoscaling resume-processes --region $REGION --auto-scaling-group-name $(printf %q "$group") --scaling-processes $(xargs < "$paused") && rm $(printf %q "$paused")"
+      elif aws autoscaling resume-processes --auto-scaling-group-name "$group" --scaling-processes $(cat "$paused"); then rm "$paused"
+      else echo "FAILED: the Auto Scaling group is still paused" >&2; failed=1; fi
+    fi
   fi
   [ "$failed" = 0 ] || exit 1
   mv "$file" "$file.undone-$(date -u +%Y%m%d-%H%M%S)"      # the next incident starts a new record
@@ -58,7 +70,8 @@ fi
 
 if [ ! -s "$file" ]; then
   protected=$(aws ec2 describe-instance-attribute --instance-id "$INSTANCE" --attribute disableApiTermination --query DisableApiTermination.Value --output json)
-  jq --argjson profile "$profile" --argjson protected "$protected" '{state: .State.Name, nics: [.NetworkInterfaces[] | {id: .NetworkInterfaceId, groups: [.Groups[].GroupId]}], profile: $profile, protected: $protected}' <<< "$vm" > "$file"
+  shutdown=$(aws ec2 describe-instance-attribute --instance-id "$INSTANCE" --attribute instanceInitiatedShutdownBehavior --query InstanceInitiatedShutdownBehavior.Value --output text)
+  jq --argjson profile "$profile" --argjson protected "$protected" --arg shutdown "$shutdown" '{state: .State.Name, nics: [.NetworkInterfaces[] | {id: .NetworkInterfaceId, groups: [.Groups[].GroupId]}], profile: $profile, protected: $protected, shutdown: $shutdown}' <<< "$vm" > "$file"
 fi
 if [ -n "$group" ]; then
   more=$(aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names "$group" --output json | jq -r '["Terminate", "HealthCheck", "ReplaceUnhealthy", "AZRebalance"] - [.AutoScalingGroups[0].SuspendedProcesses[]?.ProcessName] | join(" ")')
@@ -66,7 +79,7 @@ if [ -n "$group" ]; then
   if [ -n "$more" ]; then echo "$more" >> "$paused"; try aws autoscaling suspend-processes --auto-scaling-group-name "$group" --scaling-processes $more; fi
 fi
 
-# A security group with no rules lets nothing in or out. A new one starts with a rule that lets everything out, so that goes first
+# A security group with no rules lets nothing in or out, except DNS and a few other services of Amazon's that these groups don't filter. A new one starts with a rule that lets everything out, so that goes first
 sg=$(aws ec2 describe-security-groups --filters "Name=vpc-id,Values=$vpc" Name=group-name,Values=IR-Contain --output json | jq -r '.SecurityGroups[0].GroupId // ""')
 if [ -z "$sg" ]; then
   sg=$(aws ec2 create-security-group --group-name IR-Contain --description 'Incident containment, no traffic' --vpc-id "$vpc" --query GroupId --output text)
@@ -87,6 +100,8 @@ for eni in $(jq -r '.NetworkInterfaces[].NetworkInterfaceId' <<< "$vm"); do try 
 
 [ "$profile" = null ] || try aws ec2 disassociate-iam-instance-profile --association-id "$(jq -r .id <<< "$profile")"
 [ "$spot" = true ] || try aws ec2 modify-instance-attribute --instance-id "$INSTANCE" --disable-api-termination
+# That doesn't stop a shutdown from inside, which deletes a machine that is set to terminate
+[ "$spot" = true ] || [ "$(jq -r '.shutdown // empty' "$file")" != terminate ] || try aws ec2 modify-instance-attribute --instance-id "$INSTANCE" --instance-initiated-shutdown-behavior stop
 if copies=$(aws ec2 create-snapshots --instance-specification "InstanceId=$INSTANCE" --description "Evidence from $INSTANCE" --copy-tags-from-source volume --query 'Snapshots[].SnapshotId' --output text); then echo "Copies of its disks: $copies"
 else echo "FAILED: the disks were not copied" >&2; failed=1; fi
 [ "$AFTER" = leave ] || [ "$state" != running ] || try aws ec2 stop-instances --instance-ids "$INSTANCE"
@@ -96,5 +111,5 @@ again closed || { echo "STILL OPEN: $open" >&2; failed=1; }
 again no_rules || { echo "STILL OPEN: $sg has rules in it, or can't be read" >&2; failed=1; }
 [ "$failed" = 0 ] || { echo "Not finished. Look at the lines above, and run it again." >&2; exit 1; }
 echo "$INSTANCE is isolated. The record for undo is $PWD/$file"
-[ "$AFTER" = stop ] || echo "Connections that were open can stay open. If someone is on it now, run this again with AFTER=stop, once you have its memory."
+[ "$AFTER" = stop ] || echo "Connections that were open can stay open, and DNS still works. If someone is on it now, run this again with AFTER=stop. That ends both, and what is in its memory is lost."
 )

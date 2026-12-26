@@ -82,6 +82,11 @@ def modify_attribute(self):
     i = self._get_param("InstanceId")
     if self._get_param("DisableApiTermination") is not None and getattr(self.ec2_backend.get_instance(i), "spot", False):
         raise error("UnsupportedOperation", "Not for Spot Instances")
+    # moto takes this one without a word, and keeps the old value
+    shutdown = (self.querystring.get("InstanceInitiatedShutdownBehavior.Value") or [None])[0]
+    if shutdown:
+        self.ec2_backend.get_instance(i).instance_initiated_shutdown_behavior = shutdown
+        return ActionResult({})
     return _attribute(self)
 
 

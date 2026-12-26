@@ -1,0 +1,42 @@
+{
+ "about": "A lookup of the worm's servers shows in the table that the current DNS connector fills",
+ "query": "iis-worm",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "DeviceNetworkEvents": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "DeviceName": "web01",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "RemoteIP": "203.0.113.9",
+    "RemoteUrl": "www.microsoft.com",
+    "RemotePort": 443
+   }
+  ],
+  "ASimDnsActivityLogs": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "SrcIpAddr": "10.0.0.4",
+    "DnsQuery": "down.zhzy999.net",
+    "EventProduct": "DNS Server"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "SrcIpAddr": "10.0.0.6",
+    "DnsQuery": "www.microsoft.com",
+    "EventProduct": "DNS Server"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Host": "10.0.0.4"
+   }
+  ]
+ }
+}

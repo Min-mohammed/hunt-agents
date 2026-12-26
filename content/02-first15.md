@@ -32,7 +32,7 @@ Seven moves, in this order, whatever the attack. Do moves 2 to 5 within the same
 | --- | --- | --- |
 | 1. Save how it is | Export policies, roles, app credentials and network rules. Start from [Set up your access and tools](#/prepare) | It is your evidence and your way back |
 | 2. Throw them out | Disable the users and apps the attacker signs in with, and end their sessions | Otherwise they can undo everything that follows |
-| 3. Take rights away | Remove Azure roles, vault access policies and database users from every stolen identity | The only cut that also works on tokens already stolen |
+| 3. Take rights away | Remove Azure roles, vault access policies and database users from every stolen identity | The cut that works on Azure tokens already stolen, wherever they are used from |
 | 4. Close the network | Turn off public access on vaults, storage and databases | Stops stolen tokens from outside, even if you missed a role |
 | 5. Stop new tokens | Remove credentials, detach identities, block metadata endpoints | Useless on its own, essential with move 3 |
 | 6. Wait and check | Try an old token, then wait until the longest-lived one has run out | See [Check that they're really out](#/prove) |
@@ -51,7 +51,7 @@ Call before you need it. Use a phone, not the tenant's email or Teams.
 | --- | --- |
 | Your cyber insurer and your lawyers | The number on the policy. Many policies want a call before you hire anyone |
 | Microsoft | [Microsoft Incident Response](https://www.microsoft.com/en-us/security/business/microsoft-incident-response), or a support request with the highest severity |
-| United States | CISA, day and night: 1-844-729-2472, report@cisa.gov, [cisa.gov/report](https://www.cisa.gov/report) |
+| United States | CISA, day and night. It publishes two numbers: (888) 282-0870,[^cisa-central] and 1-844-729-2472 (1-844-Say-CISA), which its 30 November 2026 advisory on agentic attack tools, ARTEX among them, gives with contact@cisa.dhs.gov.[^cisa-agentic] Report page: [cisa.gov/report](https://www.cisa.gov/report) |
 | United Kingdom | [gov.uk/report-cyber](https://www.gov.uk/report-cyber) sends you to the right authority |
 | Saudi Arabia | National Cybersecurity Authority: 936, is@nca.gov.sa, [nca.gov.sa](https://nca.gov.sa/en/report-incident) |
 | Australia | ASD's ACSC, day and night: 1300 292 371, [cyber.gov.au](https://www.cyber.gov.au/report-a-cyber-security-incident) |

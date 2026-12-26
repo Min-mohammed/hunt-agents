@@ -1,0 +1,78 @@
+{
+ "about": "Twelve digits in the name of a role are no account. A bare account number still is, alone or in a list.",
+ "query": "aws-new-identities",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "UserIdentityArn": "digits",
+    "TrustsAccounts": []
+   },
+   {
+    "UserIdentityArn": "bare",
+    "TrustsAccounts": [
+     "[\"999988887777\"]"
+    ]
+   }
+  ],
+  "absent": [
+   {
+    "UserIdentityArn": "list",
+    "TrustsAccounts": []
+   }
+  ]
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T09:01:10Z",
+    "AwsEventId": "e70",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateRole",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "digits",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"digits\", \"assumeRolePolicyDocument\": \"{\\n \\\"Version\\\": \\\"2012-10-17\\\",\\n \\\"Statement\\\": [\\n  {\\n   \\\"Effect\\\": \\\"Allow\\\",\\n   \\\"Principal\\\": {\\n    \\\"AWS\\\": \\\"arn:aws:iam::111122223333:role/aws-reserved/sso-123456789012\\\"\\n   },\\n   \\\"Action\\\": \\\"sts:AssumeRole\\\"\\n  }\\n ]\\n}\"}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:11Z",
+    "AwsEventId": "e71",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateRole",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "bare",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"bare\", \"assumeRolePolicyDocument\": \"{\\n \\\"Version\\\": \\\"2012-10-17\\\",\\n \\\"Statement\\\": [\\n  {\\n   \\\"Effect\\\": \\\"Allow\\\",\\n   \\\"Principal\\\": {\\n    \\\"AWS\\\": \\\"999988887777\\\"\\n   },\\n   \\\"Action\\\": \\\"sts:AssumeRole\\\"\\n  }\\n ]\\n}\"}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:12Z",
+    "AwsEventId": "e72",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateRole",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "list",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"list\", \"assumeRolePolicyDocument\": \"{\\n \\\"Version\\\": \\\"2012-10-17\\\",\\n \\\"Statement\\\": [\\n  {\\n   \\\"Effect\\\": \\\"Allow\\\",\\n   \\\"Principal\\\": {\\n    \\\"AWS\\\": [\\n     \\\"111122223333\\\",\\n     \\\"999988887777\\\",\\n     \\\"arn:aws:iam::444455556666:root\\\"\\n    ]\\n   },\\n   \\\"Action\\\": \\\"sts:AssumeRole\\\"\\n  }\\n ]\\n}\"}"
+   }
+  ]
+ }
+}

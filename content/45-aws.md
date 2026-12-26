@@ -24,16 +24,16 @@ These act on AWS accounts. If the same attacker is in Entra ID or Azure, those h
 | Tries what the key may do, partly with dry runs. One burst was 27 calls in 23 seconds[^gtig] | Google, FBI | [A1](#/a1) |
 | Makes a key pair, takes a public address, and starts a small machine as a jump host[^gtig] | Google | [A4](#/a4) |
 | Mounts copies of your disks on machines it started[^gtig] | Google | [A4](#/a4), [A5](#/a5) |
-| Searches the logs for customer names, passwords and more keys[^dd-artex] | Datadog | [A1](#/a1) |
-| Lists secrets, reads and changes a production one, and copies and deletes objects in S3[^arctic] | Arctic Wolf, for AntiFox | [A5](#/a5) |
-| Writes to a website's bucket through leaked S3 keys, to replace its landing page[^checkpoint] | Check Point | [A5](#/a5) |
+| Searches the logs for the names of financial firms, for passwords and for more keys[^dd-artex] | Datadog | [A1](#/a1) |
+| Lists secrets, reads and changes a production one, and copies and deletes objects in S3[^arctic][^aws-arctic-blog] | Arctic Wolf, for AntiFox | [A5](#/a5) |
+| Writes to a bucket of iOS apps and landing pages through leaked S3 keys[^checkpoint] | Check Point | [A5](#/a5) |
 | Registers itself in a public Cognito user pool and trades that for AWS credentials[^dd-artex] | Datadog | [A6](#/a6) |
 | Runs on stolen AI keys[^aws-ti-artex], and looks for models in Bedrock[^arctic] | Amazon, and Arctic Wolf for AntiFox | [A7](#/a7) |
 | Abuses a pipeline's trust with the cloud, and takes its secrets and Terraform state[^wiz-artex] | Wiz, for ARTEX-Harvester | [A5](#/a5), [A2](#/a2) |
 
 AntiFox is a fork of ARTEX.[^antifox-fork] Arctic Wolf's report covers the fork, so those rows say so.
 
-It works in seconds, and it takes the next identity as soon as one is refused. That's why every page here starts with finding what the first key turned into.
+It works in seconds, and it takes the next identity as soon as one is refused. That's why [A1](#/a1/trace) starts with finding what the first key turned into.
 
 ## What each switch stops
 
@@ -86,7 +86,7 @@ rows:
       a1: ["no", The shell doesn't need the key any more.]
       a2: [part, "It loses its AWS access and keeps the machine."]
       a3: [part, "It loses its AWS access and keeps the machine."]
-      a4: [stop, "No new connections. Stop the machine to end the open ones as well."]
+      a4: [stop, "No new connections, but DNS still works. Stop the machine to end that and the open ones as well."]
       a5: ["no", The shell isn't in S3.]
       a6: ["no", The shell needs no sign-up.]
       a7: ["no", The shell isn't a model.]
@@ -155,7 +155,7 @@ rows:
 
 ## How long a cut takes
 
-Allow 10 minutes. Someone who revoked AWS credentials 410 times found that the first refusals came within seconds, and that single requests still got through for about 5 to 10 minutes, whichever way they were revoked.[^aws-410] An attacker who watches for the cut can use the first seconds to give themselves a new key.[^aws-window] So run each cut a second time after 10 minutes, and then look:
+Allow at least 11 minutes. Someone who revoked AWS credentials 410 times found that the first refusals usually came within seconds, and that single requests still got through for about 5 minutes on connections that were kept open and about 10 on new ones, whichever way they were revoked. For DynamoDB and Lambda, a connection that was kept open wasn't refused at all for the first 4 to 5 minutes. The longest was 10 minutes and 46 seconds, and AWS promises no limit.[^aws-410] An attacker who watches for the cut can use the first seconds to give themselves a new key.[^aws-window] So run each cut a second time after 15 minutes. Wait 15 more, because the log needs that long, and then look:
 
 {{query:aws-after}}
 
@@ -166,10 +166,12 @@ A simulation follows the documentation. These points depend on your account, or 
 | Script | What we can't be sure of | What it does about it |
 | --- | --- | --- |
 | [A6](#/a6) | Whether Amazon keeps authenticator apps and passkeys when it changes a user pool. The documentation doesn't say[^aws-mfa] | Compares them before and after, and puts them back. **Try this one on a copy of your pool first** |
+| [A6](#/a6) | Whether Amazon accepts the change for a pool that has only authenticator apps, or one that holds a text for both kinds of verification email | Says FAILED if Amazon refuses. Then turn off self-registration in the console, as [A6](#/a6/close) says |
 | [A5](#/a5), for secrets | Secrets that another service manages, such as a database password in RDS. Amazon can refuse a change[^aws-managed-secret] | Names each one as still open. Change it in that service |
 | [A3](#/a3) | Whether your own role gets in afterwards, and whether there is room. An account can have 10 of these policies[^aws-scp-limits] | Says that it's not frozen when Amazon refuses. Sign in with your role right after the freeze |
 | [A4](#/a4) | Network interfaces that an AWS service manages, and networks shared from another account | Names each interface that is still open |
-| [A2](#/a2) | How long single requests get through | Nothing can. Run it again after 10 minutes |
+| [A2](#/a2) | How long single requests get through | Nothing can. Run it again after 15 minutes |
+| [A1](#/a1), [A2](#/a2) | Whether a sign-in that was made with `aws login` gets past the cut or the undo when it renews itself. The documentation doesn't say | Nothing. End those sign-ins by hand, as [A2](#/a2/signins) says |
 | [A1](#/a1), for very busy keys | How long the trace takes. CloudTrail answers two requests a second, 50 events each | Goes on slowly, and names every region that it couldn't read |
 
 ## Find it first

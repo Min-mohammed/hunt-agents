@@ -1,0 +1,186 @@
+{
+ "about": "A new tool from the usual address shows, and so does a new address. A new version of the usual tool does not. A person of an outside directory is found by subject.",
+ "query": "gcp-new-login",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-10T09:00:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0 command/gcloud.compute.instances.list invocation-id/a"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-10T09:00:00Z",
+    "PrincipalEmail": "ana@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0 command/gcloud.compute.instances.list invocation-id/a"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "ana@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-10T09:00:00Z",
+    "PrincipalEmail": "bob@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0 command/gcloud.compute.instances.list invocation-id/a"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "bob@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "PrincipalEmail": "ana@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/549.0.0 command/gcloud.compute.instances.list invocation-id/b"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "ana@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "PrincipalEmail": "bob@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0 command/gcloud.compute.instances.list invocation-id/c"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "bob@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:03:00Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/locations/global/workforcePools/corp/subject/ana"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:04:00Z",
+    "PrincipalEmail": "build@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "build@shop-prod.iam.gserviceaccount.com"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "Person": "dev@example.com",
+    "New": "tool"
+   },
+   {
+    "Person": "bob@example.com",
+    "New": "address"
+   },
+   {
+    "Person": "principal://iam.googleapis.com/locations/global/workforcePools/corp/subject/ana",
+    "New": "address"
+   }
+  ],
+  "absent": [
+   {
+    "Person": "ana@example.com"
+   }
+  ]
+ }
+}

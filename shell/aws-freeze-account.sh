@@ -1,7 +1,7 @@
 (
 # Run this in the organization's management account, or as its delegated administrator for policies
 RUN=no                              # no only shows. yes freezes the account. undo opens it again
-WHAT=all                            # all: every action by everybody. models: only Bedrock and SageMaker endpoints
+WHAT=all                            # all: every action by everybody. models: only Bedrock, SageMaker endpoints and Claude Platform on AWS
 ACCOUNT='{{AWS_ACCOUNT}}'           # the account to freeze
 KEEP='{{AWS_RESPONDER_ROLE}}'       # the ARN of a role in that account which keeps working. It's yours
 
@@ -13,7 +13,7 @@ again() { for _ in 1 2 3 4 5; do if "$@"; then return; fi; sleep 3; done; return
 case $RUN in no | yes | undo) ;; *) stop "RUN has to be no, yes or undo." ;; esac
 case $WHAT in
   all) actions='["*"]' ;;
-  models) actions='["bedrock:*", "bedrock-mantle:*", "bedrock-agentcore:*", "sagemaker:InvokeEndpoint", "sagemaker:InvokeEndpointAsync", "sagemaker:InvokeEndpointWithResponseStream"]' ;;
+  models) actions='["bedrock:*", "bedrock-mantle:*", "bedrock-agentcore:*", "aws-external-anthropic:*", "sagemaker:Invoke*"]' ;;
   *) stop "WHAT has to be all or models." ;;
 esac
 [[ $KEEP =~ ^arn:aws[a-z-]*:iam::$ACCOUNT:role/[A-Za-z0-9_+=,.@/-]+$ ]] || stop "KEEP has to be the ARN of one role in account $ACCOUNT, without a wildcard."
@@ -49,5 +49,5 @@ else
 fi
 if ! on; then aws organizations attach-policy --policy-id "$id" --target-id "$ACCOUNT" || { echo "NOT FROZEN. The policy $title exists, but AWS didn't attach it. An account can have 10 of them. Take one away, or freeze its organizational unit by hand." >&2; exit 1; }; fi
 again on || { echo "NOT FROZEN. The policy exists but isn't attached." >&2; exit 1; }
-echo "$title is attached. Only $KEEP still gets through. Some requests can pass for up to 10 minutes."
+echo "$title is attached. Only $KEEP still gets through. Some requests can still pass for about 11 minutes. Run this once more after 15, to see that it's still attached."
 )

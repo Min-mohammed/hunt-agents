@@ -1,0 +1,50 @@
+{
+ "about": "GetCallerIdentity, which AWS answers whatever the policy says, does not count as a call that worked.",
+ "platform": "sentinel",
+ "query": "aws-after",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21",
+  "CUT_TIME": "2026-12-20T09:00:00Z",
+  "AWS_KEY": "AKIAX",
+  "AWS_ROLE": ""
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T08:55:00Z",
+    "EventName": "ListUsers",
+    "UserIdentityAccessKeyId": "AKIAX",
+    "UserIdentityArn": "arn:x",
+    "SourceIpAddress": "198.51.100.23",
+    "ErrorCode": ""
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:05:00Z",
+    "EventName": "ListBuckets",
+    "UserIdentityAccessKeyId": "AKIAX",
+    "UserIdentityArn": "arn:x",
+    "SourceIpAddress": "198.51.100.23",
+    "ErrorCode": "AccessDenied"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:30:00Z",
+    "EventName": "GetCallerIdentity",
+    "UserIdentityAccessKeyId": "AKIAX",
+    "UserIdentityArn": "arn:x",
+    "SourceIpAddress": "198.51.100.23",
+    "ErrorCode": ""
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Worked": 0,
+    "Refused": 1,
+    "Why": "the key"
+   }
+  ]
+ }
+}

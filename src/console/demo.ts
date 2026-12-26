@@ -178,7 +178,8 @@ export class DemoApi implements Api {
       r.properties.accessPolicies = rest[1] === 'remove' ? r.properties.accessPolicies.filter((x: J) => !l.some((y) => y.objectId === x.objectId)) : [...r.properties.accessPolicies, ...l];
       return r;
     }
-    if (a === 'regenerateKey' || a === 'revokeUserDelegationKeys' || a === 'revokeTokens' || a === 'newpassword') return undefined;
+    if (a === 'regenerateKey') { r.properties.keyCreationTime = { ...r.properties.keyCreationTime, [b.keyName]: new Date().toISOString() }; return undefined; }
+    if (a === 'revokeUserDelegationKeys' || a === 'revokeTokens' || a === 'newpassword') return undefined;
     if (a === 'federatedIdentityCredentials') {
       if (!rest[1]) return { value: r.fics.map((x: J) => ({ id: `${r.id}/federatedIdentityCredentials/${x.name}`, ...x })) };
       const i = r.fics.findIndex((x: J) => x.name === rest[1]);

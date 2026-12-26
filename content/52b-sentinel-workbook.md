@@ -10,7 +10,7 @@ desc: One screen in Microsoft Sentinel with the hunts for Azure, AWS, Google Clo
 
 The workbook **Agent-Driven Intrusion Hunting** is the picture, and the [detections](#/detections) are the alarm. It only reads. Nothing runs until you open it, and it raises no alerts.
 
-It's free and public, under the MIT License.[^det-workbook]
+It's free and public, under the MIT License.[^lib]
 
 ## What you get
 
@@ -79,7 +79,7 @@ Each run makes a **new** workbook. To replace the old one, add `workbookId="<its
 ## First run
 
 1. Open **Workbooks**, **My workbooks**, and select the workbook. Choose your **Subscriptions** and **Workspaces** at the top.
-2. The **Hunt window** starts at 30 days. In a big workspace, begin with one day, because web logs over 30 days are a large scan.
+2. The **Hunt window** starts at 7 days. Set it to 30 days to look further back. In a big workspace, begin with one day, because web logs over 30 days are a large scan.
 3. Read **Start**. Write down every log that is missing. It's a blind spot, and not a clean result.
 4. Open **Overview** and begin with the highest score. Select a row to see its timeline.
 5. Put addresses, accounts and apps that you confirmed into the **Suspect** boxes. **Sweep and investigate** then shows every trace of them.
@@ -113,6 +113,6 @@ A workbook waits until somebody looks. To be called, import the rules as well.
 
 ## How it was tested
 
-Its author, who also runs this site, tested the import and the queries in a real Sentinel workspace. Not every optional log was there, and AWS CloudTrail is one that may be missing in yours.[^det-workbook]
+Its author, who also runs this site, tested the first import and the queries of that time in a real Sentinel workspace. The queries of the current version ran on Microsoft's Kusto emulator and were checked against the documented tables. Not every optional log will be in your workspace. AWS CloudTrail is one that may be missing.[^lib]
 
 For this page, the steps and parameters were compared with the files and Microsoft's documentation. The import wasn't repeated.

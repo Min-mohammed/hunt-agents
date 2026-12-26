@@ -1,0 +1,34 @@
+{
+ "about": "A tool that runs under another name is found by the name inside the file, as in the Defender version.",
+ "query": "remote-tools",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "DeviceName": "a",
+    "FileName": "svc.exe",
+    "FolderPath": "C:\\x\\svc.exe",
+    "ProcessVersionInfoOriginalFileName": "AnyDesk.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "DeviceName": "b",
+    "FileName": "word.exe",
+    "FolderPath": "C:\\x\\word.exe",
+    "ProcessVersionInfoOriginalFileName": "word.exe"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Tool": "svc.exe"
+   }
+  ]
+ }
+}

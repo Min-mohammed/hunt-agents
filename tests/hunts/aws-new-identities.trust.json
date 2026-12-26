@@ -1,0 +1,160 @@
+{
+ "about": "Trust in an account shows when it is written as a bare number, in a list, as an ARN or as a star. The own account and a service do not.",
+ "query": "aws-new-identities",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000074",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateRole",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/bare",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEBARE",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"r-bare\", \"assumeRolePolicyDocument\": \"{\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Effect\\\": \\\"Allow\\\", \\\"Principal\\\": {\\\"AWS\\\": \\\"222222222222\\\"}, \\\"Action\\\": \\\"sts:AssumeRole\\\", \\\"Condition\\\": {\\\"StringEquals\\\": {\\\"aws:SourceAccount\\\": \\\"999999999999\\\"}}}]}\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000075",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateRole",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/star",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLESTAR",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"r-star\", \"assumeRolePolicyDocument\": \"{\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Effect\\\": \\\"Allow\\\", \\\"Principal\\\": {\\\"AWS\\\": \\\"*\\\"}, \\\"Action\\\": \\\"sts:AssumeRole\\\", \\\"Condition\\\": {\\\"StringEquals\\\": {\\\"aws:SourceAccount\\\": \\\"999999999999\\\"}}}]}\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000076",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "UpdateAssumeRolePolicy",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/star2",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLETAR2",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"r-star2\", \"policyDocument\": \"{\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Effect\\\": \\\"Allow\\\", \\\"Principal\\\": \\\"*\\\", \\\"Action\\\": \\\"sts:AssumeRole\\\", \\\"Condition\\\": {\\\"StringEquals\\\": {\\\"aws:SourceAccount\\\": \\\"999999999999\\\"}}}]}\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000077",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateRole",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/arn",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE/ARN",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"r-arn\", \"assumeRolePolicyDocument\": \"{\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Effect\\\": \\\"Allow\\\", \\\"Principal\\\": {\\\"AWS\\\": \\\"arn:aws:iam::222222222222:root\\\"}, \\\"Action\\\": \\\"sts:AssumeRole\\\", \\\"Condition\\\": {\\\"StringEquals\\\": {\\\"aws:SourceAccount\\\": \\\"999999999999\\\"}}}]}\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000078",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateRole",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/list",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLELIST",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"r-list\", \"assumeRolePolicyDocument\": \"{\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Effect\\\": \\\"Allow\\\", \\\"Principal\\\": {\\\"AWS\\\": [\\\"111111111111\\\", \\\"333333333333\\\"]}, \\\"Action\\\": \\\"sts:AssumeRole\\\", \\\"Condition\\\": {\\\"StringEquals\\\": {\\\"aws:SourceAccount\\\": \\\"999999999999\\\"}}}]}\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000079",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateRole",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/own",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE/OWN",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"r-own\", \"assumeRolePolicyDocument\": \"{\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Effect\\\": \\\"Allow\\\", \\\"Principal\\\": {\\\"AWS\\\": \\\"111111111111\\\"}, \\\"Action\\\": \\\"sts:AssumeRole\\\", \\\"Condition\\\": {\\\"StringEquals\\\": {\\\"aws:SourceAccount\\\": \\\"999999999999\\\"}}}]}\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000080",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateRole",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/svc",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE/SVC",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleName\": \"r-svc\", \"assumeRolePolicyDocument\": \"{\\\"Version\\\": \\\"2012-10-17\\\", \\\"Statement\\\": [{\\\"Effect\\\": \\\"Allow\\\", \\\"Principal\\\": {\\\"Service\\\": \\\"ec2.amazonaws.com\\\"}, \\\"Action\\\": \\\"sts:AssumeRole\\\", \\\"Condition\\\": {\\\"StringEquals\\\": {\\\"aws:SourceAccount\\\": \\\"999999999999\\\"}}}]}\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   }
+  ]
+ },
+ "expect": {
+  "count": 7,
+  "contains": [
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/bare",
+    "TrustsAccounts": [
+     "[\"222222222222\"]"
+    ]
+   },
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/star",
+    "TrustsAccounts": [
+     "[\"everyone (*)\"]"
+    ]
+   },
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/star2",
+    "TrustsAccounts": [
+     "[\"everyone (*)\"]"
+    ]
+   },
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/arn",
+    "TrustsAccounts": [
+     "[\"222222222222\"]"
+    ]
+   },
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/list",
+    "TrustsAccounts": [
+     "[\"333333333333\"]"
+    ]
+   },
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/own",
+    "TrustsAccounts": []
+   },
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/svc",
+    "TrustsAccounts": []
+   }
+  ]
+ }
+}

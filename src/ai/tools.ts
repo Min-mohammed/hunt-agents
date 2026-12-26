@@ -3,7 +3,7 @@ import type { Api } from '../console/api';
 import { getCase, uid } from '../console/case';
 import { isGuid, isIp, readClues, resolveClues } from '../console/clues';
 import { switchById } from '../console/actions';
-import { HUNTS } from '../console/hunts';
+import { HUNTS, foundNothing } from '../console/hunts';
 import { mentions } from '../console/identities';
 import { getSession } from '../console/session';
 import { PARAMS } from '../state';
@@ -201,5 +201,5 @@ export function tools(d: Desk): Tool[] {
 /** What the results of some hunts look like now, for the answer that asked for them */
 export function resultsOf(ids: string[], mark: string, text: (f: Parameters<typeof handle>[0], mark: string, rows: number) => string): string {
   const c = getCase()!;
-  return ids.map((id) => { const l = c.findings.filter((f) => f.hunt === id), hits = l.filter((f) => f.state === 'hit'); return hits.length ? hits.map((f) => text(f, mark, 6)).join('\n') : l.some((f) => f.state === 'none') ? `${id}: ran and found nothing.` : l.length ? `${id}: couldn’t look. ${l.map((f) => f.note).filter(Boolean).join(' ')}` : `${id}: hasn’t run, somebody stopped it.`; }).join('\n\n');
+  return ids.map((id) => { const l = c.findings.filter((f) => f.hunt === id), hits = l.filter((f) => f.state === 'hit'); return hits.length ? hits.map((f) => text(f, mark, 6)).join('\n') : l.some((f) => f.state === 'none') ? foundNothing(l, `${id}: ran and found nothing.`) : l.length ? `${id}: couldn’t look. ${l.map((f) => f.note).filter(Boolean).join(' ')}` : `${id}: hasn’t run.`; }).join('\n\n');
 }

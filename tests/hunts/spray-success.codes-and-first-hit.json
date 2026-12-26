@@ -1,0 +1,1559 @@
+{
+ "about": "Every code that comes after the password check is listed, also when the first guess was the right one; expired and disabled accounts are listed for checking; a sign-in long before the spray is not.",
+ "query": "spray-success",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21",
+  "KNOWN_EGRESS_IP": "203.0.113.10"
+ },
+ "rows": {
+  "SigninLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v0@contoso.com",
+    "UserId": "id-v0",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:01Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v1@contoso.com",
+    "UserId": "id-v1",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:02Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v2@contoso.com",
+    "UserId": "id-v2",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:03Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v3@contoso.com",
+    "UserId": "id-v3",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:04Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v4@contoso.com",
+    "UserId": "id-v4",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:05Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v5@contoso.com",
+    "UserId": "id-v5",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:06Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v6@contoso.com",
+    "UserId": "id-v6",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:07Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v7@contoso.com",
+    "UserId": "id-v7",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:08Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v8@contoso.com",
+    "UserId": "id-v8",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:09Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v9@contoso.com",
+    "UserId": "id-v9",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:10Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v10@contoso.com",
+    "UserId": "id-v10",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:11Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v11@contoso.com",
+    "UserId": "id-v11",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:12Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v12@contoso.com",
+    "UserId": "id-v12",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:13Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v13@contoso.com",
+    "UserId": "id-v13",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:14Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v14@contoso.com",
+    "UserId": "id-v14",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:15Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v15@contoso.com",
+    "UserId": "id-v15",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:16Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v16@contoso.com",
+    "UserId": "id-v16",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:17Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v17@contoso.com",
+    "UserId": "id-v17",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:18Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v18@contoso.com",
+    "UserId": "id-v18",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:19Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v19@contoso.com",
+    "UserId": "id-v19",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:20Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v20@contoso.com",
+    "UserId": "id-v20",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:21Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v21@contoso.com",
+    "UserId": "id-v21",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:22Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v22@contoso.com",
+    "UserId": "id-v22",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:23Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v23@contoso.com",
+    "UserId": "id-v23",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:24Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v24@contoso.com",
+    "UserId": "id-v24",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:25Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v25@contoso.com",
+    "UserId": "id-v25",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:26Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v26@contoso.com",
+    "UserId": "id-v26",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:27Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v27@contoso.com",
+    "UserId": "id-v27",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:28Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v28@contoso.com",
+    "UserId": "id-v28",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:29Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v29@contoso.com",
+    "UserId": "id-v29",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:30Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v0@contoso.com",
+    "UserId": "id-v0",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:31Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v1@contoso.com",
+    "UserId": "id-v1",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:32Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v2@contoso.com",
+    "UserId": "id-v2",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:33Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v3@contoso.com",
+    "UserId": "id-v3",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:34Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v4@contoso.com",
+    "UserId": "id-v4",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:35Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v5@contoso.com",
+    "UserId": "id-v5",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:36Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v6@contoso.com",
+    "UserId": "id-v6",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:37Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v7@contoso.com",
+    "UserId": "id-v7",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:38Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v8@contoso.com",
+    "UserId": "id-v8",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:39Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v9@contoso.com",
+    "UserId": "id-v9",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:40Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v10@contoso.com",
+    "UserId": "id-v10",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:41Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v11@contoso.com",
+    "UserId": "id-v11",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:42Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v12@contoso.com",
+    "UserId": "id-v12",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:43Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v13@contoso.com",
+    "UserId": "id-v13",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:44Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v14@contoso.com",
+    "UserId": "id-v14",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:45Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v15@contoso.com",
+    "UserId": "id-v15",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:46Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v16@contoso.com",
+    "UserId": "id-v16",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:47Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v17@contoso.com",
+    "UserId": "id-v17",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:48Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v18@contoso.com",
+    "UserId": "id-v18",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:49Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v19@contoso.com",
+    "UserId": "id-v19",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:50Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v20@contoso.com",
+    "UserId": "id-v20",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:51Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v21@contoso.com",
+    "UserId": "id-v21",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:52Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v22@contoso.com",
+    "UserId": "id-v22",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:53Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v23@contoso.com",
+    "UserId": "id-v23",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:54Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v24@contoso.com",
+    "UserId": "id-v24",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:55Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v25@contoso.com",
+    "UserId": "id-v25",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:56Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v26@contoso.com",
+    "UserId": "id-v26",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:57Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v27@contoso.com",
+    "UserId": "id-v27",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:58Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v28@contoso.com",
+    "UserId": "id-v28",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:59Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v29@contoso.com",
+    "UserId": "id-v29",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v0@contoso.com",
+    "UserId": "id-v0",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:01Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v1@contoso.com",
+    "UserId": "id-v1",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:02Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v2@contoso.com",
+    "UserId": "id-v2",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:03Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v3@contoso.com",
+    "UserId": "id-v3",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:04Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v4@contoso.com",
+    "UserId": "id-v4",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:05Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v5@contoso.com",
+    "UserId": "id-v5",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:06Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v6@contoso.com",
+    "UserId": "id-v6",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:07Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v7@contoso.com",
+    "UserId": "id-v7",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:08Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v8@contoso.com",
+    "UserId": "id-v8",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:09Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v9@contoso.com",
+    "UserId": "id-v9",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:10Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v10@contoso.com",
+    "UserId": "id-v10",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:11Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v11@contoso.com",
+    "UserId": "id-v11",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:12Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v12@contoso.com",
+    "UserId": "id-v12",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:13Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v13@contoso.com",
+    "UserId": "id-v13",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:14Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v14@contoso.com",
+    "UserId": "id-v14",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:15Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v15@contoso.com",
+    "UserId": "id-v15",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:16Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v16@contoso.com",
+    "UserId": "id-v16",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:17Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v17@contoso.com",
+    "UserId": "id-v17",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:18Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v18@contoso.com",
+    "UserId": "id-v18",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:19Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v19@contoso.com",
+    "UserId": "id-v19",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:20Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v20@contoso.com",
+    "UserId": "id-v20",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:21Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v21@contoso.com",
+    "UserId": "id-v21",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:22Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v22@contoso.com",
+    "UserId": "id-v22",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:23Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v23@contoso.com",
+    "UserId": "id-v23",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:24Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v24@contoso.com",
+    "UserId": "id-v24",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:25Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v25@contoso.com",
+    "UserId": "id-v25",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:26Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v26@contoso.com",
+    "UserId": "id-v26",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:27Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v27@contoso.com",
+    "UserId": "id-v27",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:28Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v28@contoso.com",
+    "UserId": "id-v28",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:29Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v29@contoso.com",
+    "UserId": "id-v29",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:30Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v0@contoso.com",
+    "UserId": "id-v0",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:31Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v1@contoso.com",
+    "UserId": "id-v1",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:32Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v2@contoso.com",
+    "UserId": "id-v2",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:33Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v3@contoso.com",
+    "UserId": "id-v3",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:34Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v4@contoso.com",
+    "UserId": "id-v4",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:35Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v5@contoso.com",
+    "UserId": "id-v5",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:36Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v6@contoso.com",
+    "UserId": "id-v6",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:37Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v7@contoso.com",
+    "UserId": "id-v7",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:38Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v8@contoso.com",
+    "UserId": "id-v8",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:39Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v9@contoso.com",
+    "UserId": "id-v9",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:40Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v10@contoso.com",
+    "UserId": "id-v10",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:41Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v11@contoso.com",
+    "UserId": "id-v11",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:42Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v12@contoso.com",
+    "UserId": "id-v12",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:43Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v13@contoso.com",
+    "UserId": "id-v13",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:44Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v14@contoso.com",
+    "UserId": "id-v14",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:45Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v15@contoso.com",
+    "UserId": "id-v15",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:46Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v16@contoso.com",
+    "UserId": "id-v16",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:47Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v17@contoso.com",
+    "UserId": "id-v17",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:48Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v18@contoso.com",
+    "UserId": "id-v18",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:49Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v19@contoso.com",
+    "UserId": "id-v19",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:50Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v20@contoso.com",
+    "UserId": "id-v20",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:51Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v21@contoso.com",
+    "UserId": "id-v21",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:52Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v22@contoso.com",
+    "UserId": "id-v22",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:53Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v23@contoso.com",
+    "UserId": "id-v23",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:54Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v24@contoso.com",
+    "UserId": "id-v24",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:55Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v25@contoso.com",
+    "UserId": "id-v25",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:56Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v26@contoso.com",
+    "UserId": "id-v26",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:57Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v27@contoso.com",
+    "UserId": "id-v27",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:58Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v28@contoso.com",
+    "UserId": "id-v28",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:59Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "v29@contoso.com",
+    "UserId": "id-v29",
+    "ResultType": "50126",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "mfarefused@contoso.com",
+    "UserId": "id-mfarefused",
+    "ResultType": "500121",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "nomfa@contoso.com",
+    "UserId": "id-nomfa",
+    "ResultType": "50072",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "device@contoso.com",
+    "UserId": "id-device",
+    "ResultType": "53000",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "joined@contoso.com",
+    "UserId": "id-joined",
+    "ResultType": "53001",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "client@contoso.com",
+    "UserId": "id-client",
+    "ResultType": "53002",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "risk@contoso.com",
+    "UserId": "id-risk",
+    "ResultType": "53004",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "policy@contoso.com",
+    "UserId": "id-policy",
+    "ResultType": "530032",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "ca@contoso.com",
+    "UserId": "id-ca",
+    "ResultType": "53003",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "ok@contoso.com",
+    "UserId": "id-ok",
+    "ResultType": "0",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:50Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "first@contoso.com",
+    "UserId": "id-first",
+    "ResultType": "50076",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "expired@contoso.com",
+    "UserId": "id-expired",
+    "ResultType": "50055",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "disabled@contoso.com",
+    "UserId": "id-disabled",
+    "ResultType": "50057",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T03:00:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "before@contoso.com",
+    "UserId": "id-before",
+    "ResultType": "0",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "nobody@contoso.com",
+    "UserId": "id-nobody",
+    "ResultType": "50034",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s",
+    "AutonomousSystemNumber": "1"
+   }
+  ],
+  "AADNonInteractiveUserSignInLogs": []
+ },
+ "expect": {
+  "count": 12,
+  "contains": [
+   {
+    "UserPrincipalName": "mfarefused@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "nomfa@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "device@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "joined@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "client@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "risk@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "policy@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "ca@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "ok@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "first@contoso.com",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": "False"
+   },
+   {
+    "UserPrincipalName": "expired@contoso.com",
+    "PasswordWasRight": "Check: expired or disabled account"
+   },
+   {
+    "UserPrincipalName": "disabled@contoso.com",
+    "PasswordWasRight": "Check: expired or disabled account"
+   }
+  ],
+  "absent": [
+   {
+    "UserPrincipalName": "before@contoso.com"
+   },
+   {
+    "UserPrincipalName": "nobody@contoso.com"
+   }
+  ]
+ }
+}

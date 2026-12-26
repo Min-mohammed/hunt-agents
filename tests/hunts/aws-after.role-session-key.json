@@ -1,0 +1,50 @@
+{
+ "about": "With the key of a role's session, the role's other sessions aren't taken for the same user",
+ "query": "aws-after",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22",
+  "CUT_TIME": "2026-12-20 12:00:00",
+  "AWS_KEY": "ASIAEXAMPLESTOLEN001",
+  "AWS_ROLE": ""
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLESTOLEN001",
+    "UserIdentityArn": "arn:aws:sts::111122223333:assumed-role/web/i-0abc",
+    "EventName": "ListBuckets",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:00Z",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLEFRESH0001",
+    "UserIdentityArn": "arn:aws:sts::111122223333:assumed-role/web/i-0abc",
+    "EventName": "ListBuckets",
+    "ErrorCode": "",
+    "SourceIpAddress": "203.0.113.5",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:00Z",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLESTOLEN001",
+    "UserIdentityArn": "arn:aws:sts::111122223333:assumed-role/web/i-0abc",
+    "EventName": "ListUsers",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Why": "the key"
+   }
+  ]
+ }
+}

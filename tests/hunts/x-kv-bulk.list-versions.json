@@ -1,0 +1,58 @@
+{
+ "about": "An identity that lists the versions of secrets in three vaults is found, as in the Sentinel version. One vault is not.",
+ "platform": "xdr",
+ "query": "x-kv-bulk",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "CloudKeyVaultEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActivityName": "SecretListVersions",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "VaultName": "v0",
+    "RequestUri": "https://v0.vault.azure.net/secrets/a/versions",
+    "HttpStatusCode": 200,
+    "IPAddress": "198.51.100.23"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActivityName": "SecretListVersions",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "VaultName": "v1",
+    "RequestUri": "https://v1.vault.azure.net/secrets/a/versions",
+    "HttpStatusCode": 200,
+    "IPAddress": "198.51.100.23"
+   },
+   {
+    "Timestamp": "2026-12-20T09:02:00Z",
+    "ActivityName": "SecretListVersions",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "VaultName": "v2",
+    "RequestUri": "https://v2.vault.azure.net/secrets/a/versions",
+    "HttpStatusCode": 200,
+    "IPAddress": "198.51.100.23"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000003",
+    "VaultName": "v1",
+    "RequestUri": "https://v1.vault.azure.net/secrets/a",
+    "HttpStatusCode": 200,
+    "IPAddress": "198.51.100.23"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "Vaults": 3
+   }
+  ]
+ }
+}

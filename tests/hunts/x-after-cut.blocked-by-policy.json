@@ -1,0 +1,14 @@
+{
+ "about": "A write that Azure Policy stopped is not a refusal, because the identity still has its rights. A missing role is one.",
+ "platform": "xdr",
+ "query": "x-after-cut",
+ "fill": {"HUNT_START": "2026-12-19", "HUNT_END": "2026-12-21", "CUT_TIME": "2026-12-20T10:00:00Z", "SP_ID": "aaaaaaaa-0000-0000-0000-000000000001", "MI_ID": "aaaaaaaa-0000-0000-0000-000000000002", "USER_ID": "aaaaaaaa-0000-0000-0000-000000000003", "APP_ID": "aaaaaaaa-0000-0000-0000-000000000004", "RESPONDER_ID": "bbbbbbbb-0000-0000-0000-000000000009"},
+ "rows": {
+  "CloudAuditEvents": [
+   {"Timestamp": "2026-12-20T11:00:00Z", "DataSource": "Azure", "ReportId": "r171", "OperationName": "Microsoft.Storage/storageAccounts/write", "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/p", "IPAddress": "198.51.100.1", "Isp": "x", "RawEventData": {"status": "Failed", "caller": "aaaaaaaa-0000-0000-0000-000000000001", "operationId": "o171", "subStatus": "Forbidden", "properties": "{\"statusCode\": \"Forbidden\", \"statusMessage\": \"{\\\"error\\\": {\\\"code\\\": \\\"RequestDisallowedByPolicy\\\", \\\"message\\\": \\\"x\\\"}}\"}"}},
+   {"Timestamp": "2026-12-20T11:00:00Z", "DataSource": "Azure", "ReportId": "r172", "OperationName": "Microsoft.Storage/storageAccounts/write", "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/q", "IPAddress": "198.51.100.2", "Isp": "x", "RawEventData": {"status": {"value": "Failed"}, "caller": "aaaaaaaa-0000-0000-0000-000000000001", "operationId": "o172", "subStatus": {"value": "Forbidden"}, "properties": {"statusCode": "Forbidden", "statusMessage": "{\"error\": {\"code\": \"RequestDisallowedByPolicy\", \"message\": \"x\"}}"}}},
+   {"Timestamp": "2026-12-20T11:00:00Z", "DataSource": "Azure", "ReportId": "r173", "OperationName": "Microsoft.Storage/storageAccounts/write", "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/r", "IPAddress": "198.51.100.3", "Isp": "x", "RawEventData": {"status": "Failed", "caller": "aaaaaaaa-0000-0000-0000-000000000001", "operationId": "o173", "subStatus": "Forbidden", "properties": "{\"statusCode\": \"Forbidden\", \"statusMessage\": \"{\\\"error\\\": {\\\"code\\\": \\\"AuthorizationFailed\\\", \\\"message\\\": \\\"x\\\"}}\"}"}}
+  ]
+ },
+ "expect": {"count": 3, "contains": [{"SourceIp": "198.51.100.1", "Outcome": "Failed, not refused"}, {"SourceIp": "198.51.100.2", "Outcome": "Failed, not refused"}, {"SourceIp": "198.51.100.3", "Outcome": "Refused"}]}
+}

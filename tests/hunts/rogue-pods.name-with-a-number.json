@@ -1,0 +1,235 @@
+{
+ "about": "The ARTEX names are found when a number or other letters touch them, such as artex1.",
+ "query": "rogue-pods",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AKSAudit": [
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "artex1"
+    },
+    "User": {
+     "username": "dev@contoso.com"
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "image": "nginx"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "artx11420k-pod"
+    },
+    "User": {
+     "username": "dev@contoso.com"
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "image": "nginx"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "my-artex2-x"
+    },
+    "User": {
+     "username": "dev@contoso.com"
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "image": "nginx"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "zzartx0000"
+    },
+    "User": {
+     "username": "dev@contoso.com"
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "image": "nginx"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "ARTEX-probe"
+    },
+    "User": {
+     "username": "dev@contoso.com"
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "image": "nginx"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "artx-pod"
+    },
+    "User": {
+     "username": "dev@contoso.com"
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "image": "nginx"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "billing"
+    },
+    "User": {
+     "username": "dev@contoso.com"
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "image": "nginx"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "art-export"
+    },
+    "User": {
+     "username": "dev@contoso.com"
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "image": "nginx"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 6,
+  "contains": [
+   {
+    "Name": "artex1"
+   },
+   {
+    "Name": "artx11420k-pod"
+   },
+   {
+    "Name": "my-artex2-x"
+   },
+   {
+    "Name": "zzartx0000"
+   },
+   {
+    "Name": "ARTEX-probe"
+   },
+   {
+    "Name": "artx-pod"
+   }
+  ],
+  "absent": [
+   {
+    "Name": "billing"
+   },
+   {
+    "Name": "art-export"
+   }
+  ]
+ }
+}

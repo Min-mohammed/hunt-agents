@@ -35,8 +35,8 @@ groups:
             scenario: xs1
             hunts: [other-github]
           - t: A runner of the attacker's own
-            how: "**Reported.** The secrets went to a file on a self-hosted runner, so they never showed in the job's log.[^safedep] At a victim of Eye Security's, removed runners came back every eight minutes.[^eye]"
-            see: "`register_self_hosted_runner` in the audit log, and names like `sink-` or `grw` that nobody knows."
+            how: "**Reported.** The secrets went to a file on a self-hosted runner, so they never showed in the job's log.[^safedep] SafeDep can't see who registered that runner. At a victim of Eye Security's, the agents registered runners again every eight minutes all night.[^eye]"
+            see: "`repo.register_self_hosted_runner` or `org.register_self_hosted_runner` in the audit log. Then names like `sink-` or `grw` that nobody knows, in the list of runners: the audit log doesn't give the name when a runner is registered."
             mitre: [T1543, T1078]
             scenario: xs1
             hunts: [other-github]
@@ -47,12 +47,12 @@ groups:
         paths:
           - t: Copying private repositories
             how: "**Reported.** Wiz saw stolen accounts for a code platform used to copy private repositories.[^wiz-artex] It doesn't name the platform."
-            see: "`git.clone` by one account for many repositories within an hour."
+            see: "`git.clone` by one account for many repositories within an hour. GitHub keeps these events for seven days, and its settings page doesn't show them. [Export them now](#/xs1).[^gh-audit]"
             mitre: [T1213.003]
             scenario: xs1
             hunts: [other-github]
           - t: Tokens found elsewhere
-            how: "**Reported in part.** Rapid7 found 35 GitHub tokens among an operator's files. It saw no proof that they were used.[^rapid7-artex]"
+            how: "**Reported in part.** Rapid7 found 35 likely GitHub tokens among an operator's files. It didn't test them, and saw no proof that they were used.[^rapid7-artex]"
             see: "A token used from an address that it never used before."
             mitre: [T1528]
             scenario: xs1
@@ -63,7 +63,7 @@ groups:
         want: "The keys to production, which a build server needs for its work."
         paths:
           - t: Taking the build server
-            how: "**Reported for a similar tool.** Wiz describes a takeover with CyberStrikeAI: from Jenkins into seven clusters, by changing the build before a person had approved it.[^wiz-artex] For ARTEX, Rapid7 saw Jenkins only on a list of targets.[^rapid7-artex]"
+            how: "**Reported for a similar tool.** In a CyberStrikeAI intrusion that began with a stolen Terraform-runner session, Wiz saw code run on the Jenkins server. The attacker's own files show that the production Jenkinsfile was also changed to run before its approval gate.[^wiz-artex] For ARTEX, Rapid7 found a claim in the operator's files that an open Jenkins was used, and couldn't confirm it.[^rapid7-artex]"
             see: "The Java process of Jenkins starts a shell outside of a build."
             mitre: [T1190, T1195.002]
             scenario: s16
@@ -76,7 +76,7 @@ groups:
         want: "Every application behind it. A token of an administrator is enough."
         paths:
           - t: A stolen management token
-            how: "**Reported.** The operator had tokens that never changed, passwords of service accounts, and client secrets. With them the agent made users, gave administrators new passwords and factors, and read the secrets of other applications.[^okta-artex]"
+            how: "**Reported.** The operator had tokens that never changed, passwords of service accounts, and client secrets. With them the agent made users, gave administrators new passwords and factors, and read the secrets of other applications. Okta has since stopped client secrets from being read after they are created.[^okta-artex]"
             see: "One token that makes users, resets factors and reads client secrets in the same hour."
             mitre: [T1078.004, T1098, T1136.003]
             scenario: xs2
@@ -99,13 +99,13 @@ groups:
         want: "A place on your network that looks like an employee at home."
         paths:
           - t: Stolen settings and keys
-            how: "**Reported.** At a Greek government body the agent found VPN settings in somebody's sent mail, and the key in an old leak. It put them together and came in.[^vapor] The FBI lists stolen VPN settings too.[^fbi]"
+            how: "**Reported.** At a Greek government body the agent found VPN settings in somebody's sent mail. With a client key that the operator said came from an email leak of May 2024, it came in.[^vapor] The FBI lists stolen VPN settings too.[^fbi]"
             see: "A known user from an unknown network, at an odd hour."
             mitre: [T1078, T1133, T1552.001]
             scenario: xs4
             hunts: [tunnel-tools]
           - t: A flaw in the device
-            how: "**Reported in part.** Unit 42 saw more than a dozen VPN devices attacked in an hour, and doesn't say that it worked.[^u42-artex] In December many such flaws were used by people with AI agents, but that report doesn't name ARTEX.[^infratrust]"
+            how: "**Reported in part.** Unit 42 saw more than a dozen VPN devices attacked in an hour, and doesn't say that it worked.[^u42-artex] A December report on network device flaws says that attackers make growing use of AI agents to find and exploit flaws. It doesn't name ARTEX.[^infratrust]"
             see: "Little. These devices keep few logs, and an attacker can erase them. Send the logs elsewhere."
             mitre: [T1190]
             scenario: xs4
@@ -124,7 +124,7 @@ groups:
             scenario: xs3
             hunts: [rogue-pods]
           - t: A tool that starts work without a sign-in
-            how: "**Reported.** At a second American pharmaceutical company, a service that starts jobs asked for no password. It gave root in the production cluster.[^vapor]"
+            how: "**Reported.** At a second American pharmaceutical company, a service that starts jobs asked for no password. It gave root in the production container environment. CrowdStrike doesn't name the platform.[^vapor]"
             see: "Jobs that nobody planned, started from outside."
             mitre: [T1190, T1609]
             scenario: xs3
@@ -143,13 +143,13 @@ groups:
         want: "Mail, files and chats, and the passwords people send each other."
         paths:
           - t: An app with a stolen secret
-            how: "**Reported.** An application that may read all mailboxes needs no user. Todyl counted about 81 files and 2,279 mailbox items in one case.[^todyl]"
+            how: "**Reported.** An application that may read all mailboxes needs no user. Across one operator's campaign, Todyl counted at least 81 files and about 2,279 mailbox items.[^todyl]"
             see: "One application that reads many mailboxes within minutes."
             mitre: [T1528, T1114.002]
             scenario: s2
             hunts: [graph-burst, graph-suspects]
           - t: A replayed session
-            how: "**Reported.** A stolen session needs no password and no second factor.[^todyl]"
+            how: "**Reported in part.** Todyl saw users' Azure DevOps sessions and refresh tokens replayed, and Conditional Access blocked every token replay it saw on 3 November. It doesn't say that mail or files were reached this way.[^todyl]"
             see: "The same session from two networks."
             mitre: [T1550.001]
             scenario: s11
@@ -194,4 +194,4 @@ groups:
 
 ## Elsewhere on this site
 
-Your own domain, web servers and databases are under [On-premises](#/onprem-products). Azure DevOps is in [scenario 16](#/s16), AKS in [scenario 6](#/s6). [X1 to X5](#/other) are the switches for everything on this page.
+Your own domain, web servers and databases are under [On-premises](#/onprem-products). Azure DevOps is in [scenario 16](#/s16), AKS in [scenario 6](#/s6). [X1 to X5](#/other) are the switches for remote access, machines, web sites, backups and hypervisors, and code and pipelines. For Okta, Kubernetes and Microsoft 365, use the scenarios linked above.

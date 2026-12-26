@@ -1,0 +1,27 @@
+{
+ "about": "A write that Azure Policy blocked is not a refusal of rights, a plain Forbidden is. A change in the Entra audit log after the cut is shown.",
+ "query": "after-cut",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21",
+  "CUT_TIME": "2026-12-20 08:00:00",
+  "SP_ID": "11110000-aaaa-4aaa-8aaa-000000000001",
+  "MI_ID": "22220000-aaaa-4aaa-8aaa-000000000002",
+  "USER_ID": "33330000-aaaa-4aaa-8aaa-000000000003",
+  "RESPONDER_ID": "44440000-aaaa-4aaa-8aaa-000000000004",
+  "KNOWN_EGRESS_IP": "203.0.113.1"
+ },
+ "rows": {
+  "AzureActivity": [
+   {"TimeGenerated": "2026-12-20T09:00:00Z", "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/WRITE", "ActivityStatusValue": "Failure", "ActivitySubstatusValue": "Forbidden", "Caller": "11110000-aaaa-4aaa-8aaa-000000000001", "CallerIpAddress": "198.51.100.24", "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"11110000-aaaa-4aaa-8aaa-000000000001\"}", "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/a", "CorrelationId": "0", "Properties": "{\"statusCode\":\"Forbidden\",\"statusMessage\":\"{\\\"error\\\":{\\\"code\\\":\\\"RequestDisallowedByPolicy\\\"}}\"}"},
+   {"TimeGenerated": "2026-12-20T09:00:01Z", "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE", "ActivityStatusValue": "Failure", "ActivitySubstatusValue": "Forbidden", "Caller": "22220000-aaaa-4aaa-8aaa-000000000002", "CallerIpAddress": "198.51.100.24", "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"22220000-aaaa-4aaa-8aaa-000000000002\"}", "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/b", "CorrelationId": "1", "Properties": "{\"statusCode\":\"Forbidden\",\"statusMessage\":\"AuthorizationFailed\"}"}
+  ],
+  "AuditLogs": [
+   {"TimeGenerated": "2026-12-20T09:00:00Z", "OperationName": "Reset password (by admin)", "Result": "success", "InitiatedBy": {"user": {"userPrincipalName": "eve@contoso.com", "id": "33330000-aaaa-4aaa-8aaa-000000000003", "ipAddress": "198.51.100.24"}}, "TargetResources": [{"displayName": "target", "id": "t"}]},
+   {"TimeGenerated": "2026-12-20T09:00:01Z", "OperationName": "Add member to group", "Result": "failure", "InitiatedBy": {"user": {"userPrincipalName": "eve@contoso.com", "id": "33330000-aaaa-4aaa-8aaa-000000000003", "ipAddress": "198.51.100.24"}}, "TargetResources": [{"displayName": "target", "id": "t"}]},
+   {"TimeGenerated": "2026-12-20T09:00:02Z", "OperationName": "Update user", "Result": "success", "InitiatedBy": {"user": {"userPrincipalName": "eve@contoso.com", "id": "44440000-aaaa-4aaa-8aaa-000000000004", "ipAddress": "198.51.100.24"}}, "TargetResources": [{"displayName": "target", "id": "t"}]},
+   {"TimeGenerated": "2026-12-20T07:00:03Z", "OperationName": "Update user", "Result": "success", "InitiatedBy": {"user": {"userPrincipalName": "eve@contoso.com", "id": "33330000-aaaa-4aaa-8aaa-000000000003", "ipAddress": "198.51.100.24"}}, "TargetResources": [{"displayName": "target", "id": "t"}]}
+  ]
+ },
+ "expect": {"count": 4, "contains": [{"Plane": "Resource Manager", "ObjectId": "11110000-aaaa-4aaa-8aaa-000000000001", "Outcome": "Failed, not refused"}, {"Plane": "Resource Manager", "ObjectId": "22220000-aaaa-4aaa-8aaa-000000000002", "Outcome": "Refused"}, {"Plane": "Entra ID", "ObjectId": "33330000-aaaa-4aaa-8aaa-000000000003", "Outcome": "Allowed", "Events": 1}, {"Plane": "Entra ID", "ObjectId": "33330000-aaaa-4aaa-8aaa-000000000003", "Outcome": "Failed, not refused"}]}
+}

@@ -1,4 +1,4 @@
-import { get, list, type Api } from './api';
+import { ApiError, explain, get, list, type Api } from './api';
 import type { Entity, Kind, Row } from './types';
 
 /** What a pasted value turned out to be. Secrets are recognized, explained and dropped. They are never stored. */
@@ -69,11 +69,13 @@ export function readClues(input: string): Clue[] {
 
 type Found = Omit<Entity, 'id' | 'added' | 'why' | 'verdict' | 'facts'> & { facts?: [string, string][] };
 interface DirObj { '@odata.type': string; id: string; displayName: string; userPrincipalName?: string; appId?: string; servicePrincipalType?: string; alternativeNames?: string[]; accountEnabled?: boolean; appOwnerOrganizationId?: string }
+/** Looked up by ID, a person comes back without this. Then it is left out, because nobody knows it */
+const state = (t: string, on?: boolean): [string, string][] => (typeof on === 'boolean' ? [[t, on ? 'Enabled' : 'Disabled']] : []);
 export function fromDirectory(o: DirObj, home?: string): Found | null {
-  if (o['@odata.type'] === '#microsoft.graph.user' || o.userPrincipalName) return { kind: 'user', ref: o.id, name: o.userPrincipalName ?? o.displayName, facts: [['Name', o.displayName], ['Account', o.accountEnabled === false ? 'Disabled' : 'Enabled']] };
+  if (o['@odata.type'] === '#microsoft.graph.user' || o.userPrincipalName) return { kind: 'user', ref: o.id, name: o.userPrincipalName ?? o.displayName, facts: [['Name', o.displayName], ...state('Account', o.accountEnabled)] };
   if (o['@odata.type'] === '#microsoft.graph.servicePrincipal' || o.servicePrincipalType) {
     const mi = o.servicePrincipalType === 'ManagedIdentity', rid = o.alternativeNames?.find((x) => x.startsWith('/subscriptions/'));
-    return { kind: mi ? 'mi' : 'app', ref: o.id, name: o.displayName, appId: o.appId, facts: [['Kind', mi ? (rid && /userAssignedIdentities/i.test(rid) ? 'Managed identity, shared' : 'Managed identity of one resource') : o.appOwnerOrganizationId && home && o.appOwnerOrganizationId !== home ? 'App from another tenant' : 'App'], ...(rid ? [['Resource', rid] as [string, string]] : []), ['Sign-in', o.accountEnabled === false ? 'Disabled' : 'Enabled']] };
+    return { kind: mi ? 'mi' : 'app', ref: o.id, name: o.displayName, appId: o.appId, facts: [['Kind', mi ? (rid && /userAssignedIdentities/i.test(rid) ? 'Managed identity, shared' : 'Managed identity of one resource') : o.appOwnerOrganizationId && home && o.appOwnerOrganizationId !== home ? 'App from another tenant' : 'App'], ...(rid ? [['Resource', rid] as [string, string]] : []), ...state('Sign-in', o.accountEnabled)] };
   }
   return null;
 }
@@ -104,16 +106,24 @@ export async function resolveClues(api: Api, clues: Clue[]): Promise<{ found: { 
       else notes.push(`${c.v} isn’t a user, app or managed identity in this tenant.`);
     } else if (c.k === 'token') {
       const { oid, tid, exp, aud, ipaddr } = c.claims as { oid?: string; tid?: string; exp?: number; aud?: string; ipaddr?: string };
-      if (tid && tid !== home) { notes.push('That token belongs to another tenant, so it can’t open anything here directly.'); continue; }
-      const o = objs.find((x) => x.id === oid), e = o && fromDirectory(o, home), left = exp ? Math.round((exp * 1000 - Date.now()) / 60_000) : 0;
-      const life = !exp ? '' : left > 0 ? `It works for another ${left > 90 ? Math.round(left / 60) + ' hours' : left + ' minutes'}.` : 'It has already expired.';
-      notes.push(`A token for ${String(aud ?? 'an API').replace(/^https?:\/\//, '')}${e ? ` that belongs to ${e.name}` : ''}. ${life} It was read on this device and not kept.`);
+      const left = exp ? Math.round((exp * 1000 - Date.now()) / 60_000) : 0;
+      const life = !exp ? '' : left > 0 ? `It works for another ${left > 90 ? Math.round(left / 60) + ' hours' : left + ' minutes'}.` : 'It has already expired.', what = String(aud ?? 'an API').replace(/^https?:\/\//, '');
+      if (tid && tid !== home) { notes.push(`A token for ${what} from another tenant, ${tid}. ${life} It can still open something here if that tenant manages your Azure through Azure Lighthouse. To check, search for “Service providers” in the Azure portal. It was read on this device and not kept.`); continue; }
+      const o = objs.find((x) => x.id === oid), e = o && fromDirectory(o, home);
+      notes.push(`A token for ${what}${e ? ` that belongs to ${e.name}` : ''}. ${life} It was read on this device and not kept.`);
       if (e) found.push({ e, why: 'Someone holds its token' });
       if (ipaddr && isIp(ipaddr)) notes.push(`The token was issued to the address ${ipaddr}.`);
     } else if (c.k === 'upn') {
-      const u = await get<DirObj>(api, 'graph', `/v1.0/users/${encodeURIComponent(c.v)}?$select=id,displayName,userPrincipalName,accountEnabled`).catch(() => null), e = u && fromDirectory(u);
-      if (e) found.push({ e, why: 'You pasted the name' });
-      else notes.push(`${c.v} isn’t an account in this tenant.`);
+      const PERSON = '$select=id,displayName,userPrincipalName,accountEnabled', v = c.v.replace(/'/g, "''"), at = v.lastIndexOf('@');
+      try {
+        const u = await get<DirObj>(api, 'graph', `/v1.0/users/${encodeURIComponent(c.v)}?${PERSON}`).then((x) => [x], (e) => {
+          if (!(e instanceof ApiError && [400, 404].includes(e.status))) throw e;
+          // a guest signs in with an address, but is stored here as name_theirdomain#EXT#@yourtenant. And a mail address can differ from the sign-in name
+          return list<DirObj>(api, 'graph', `/v1.0/users?$filter=${encodeURIComponent(`mail eq '${v}' or otherMails/any(x:x eq '${v}') or startswith(userPrincipalName,'${v.slice(0, at)}_${v.slice(at + 1)}#EXT#')`)}&${PERSON}`);
+        });
+        for (const x of u) { const e = fromDirectory(x); if (e) found.push({ e, why: 'You pasted the name' }); }
+        if (!u.length) notes.push(`No account in this tenant has ${c.v} as its sign-in name or e-mail address.`);
+      } catch (e) { if (!(e instanceof ApiError)) throw e; notes.push(`${c.v} couldn’t be looked up, so it may still be an account here. ${explain(e)}`); }
     } else if (c.k === 'resource') {
       const r = res.find((x) => x.id.toLowerCase() === c.v.toLowerCase());
       if (r) found.push({ e: await place(r), why: 'You pasted its ID' });
@@ -123,7 +133,7 @@ export async function resolveClues(api: Api, clues: Clue[]): Promise<{ found: { 
       if (r) found.push({ e: fromResource(r), why: 'You pasted its address' });
       else notes.push(`${c.v} isn’t in a subscription you can see.`);
     } else if (c.k === 'sas' || c.k === 'secret') {
-      if (c.k === 'sas') notes.push(`A SAS link to ${c.account}. ${c.until ? (Date.parse(c.until) > Date.now() ? `It works until ${c.until.slice(0, 16).replace('T', ' ')} UTC.` : 'It has already expired.') : ''} ${c.signer === 'user' ? 'Revoking the user delegation keys ends it.' : c.signer === 'policy' ? 'Deleting its stored access policy ends it.' : 'Only a new account key ends it.'} The link was not kept.`);
+      if (c.k === 'sas') notes.push(`A SAS link to ${c.account}. ${c.until ? (Date.parse(c.until) > Date.now() ? `It works until ${c.until.slice(0, 16).replace('T', ' ')} UTC.` : 'It has already expired.') : ''} ${c.signer === 'user' ? 'Revoking the user delegation keys ends it.' : c.signer === 'policy' ? 'Deleting its stored access policy ends it.' : 'New account keys end it, and so does switching off shared-key access.'} The link was not kept.`);
       else notes.push(`${c.what}. It was not kept.${c.account ? '' : ' Paste the app’s ID as well, so I know which app to stop.'}`);
       if (c.account) {
         const r = (await named('storage', c.account))[0];
@@ -170,7 +180,7 @@ export async function follow(api: Api, e: Entity): Promise<{ e: Found; why: stri
   if (e.kind === 'user') {
     const own = await list<DirObj>(api, 'graph', `/v1.0/users/${e.ref}/ownedObjects?$top=100`, 100), apps = own.filter((o) => o['@odata.type'] === '#microsoft.graph.application').slice(0, 20);
     const sps = [...own.filter((o) => o['@odata.type'] === '#microsoft.graph.servicePrincipal'), ...(await Promise.all(apps.map((a) => list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${encodeURIComponent(`appId eq '${a.appId}'`)}&${SP}`).then((l) => l[0]))))].filter(Boolean);
-    for (const o of new Map(sps.map((x) => [x.id, x])).values()) { const f = fromDirectory(o, home); if (f) out.push({ e: f, why: `${e.name} owns it, and an owner can add a secret to it` }); }
+    for (const o of new Map(sps.map((x) => [x.id, x])).values()) { const f = fromDirectory(o, home); if (f) out.push({ e: f, why: `${e.name} owns it, and an owner can often add a secret to it` }); }
   }
   return out;
 }

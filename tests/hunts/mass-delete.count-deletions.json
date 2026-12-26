@@ -1,0 +1,750 @@
+{
+ "about": "Each deletion counts once, although the log has a start and an end row for it, and backup vaults and other databases count too",
+ "query": "mass-delete",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv0",
+    "ActivityStatusValue": "Start",
+    "Caller": "two-vaults-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "a0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv0",
+    "ActivityStatusValue": "Accept",
+    "Caller": "two-vaults-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "a0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv0",
+    "ActivityStatusValue": "Success",
+    "Caller": "two-vaults-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "a0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv1",
+    "ActivityStatusValue": "Start",
+    "Caller": "two-vaults-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "a1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv1",
+    "ActivityStatusValue": "Accept",
+    "Caller": "two-vaults-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "a1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv1",
+    "ActivityStatusValue": "Success",
+    "Caller": "two-vaults-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "a1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv10",
+    "ActivityStatusValue": "Start",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv10",
+    "ActivityStatusValue": "Accept",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv10",
+    "ActivityStatusValue": "Success",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv11",
+    "ActivityStatusValue": "Start",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv11",
+    "ActivityStatusValue": "Accept",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv11",
+    "ActivityStatusValue": "Success",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv12",
+    "ActivityStatusValue": "Start",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv12",
+    "ActivityStatusValue": "Accept",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv12",
+    "ActivityStatusValue": "Success",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv13",
+    "ActivityStatusValue": "Start",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv13",
+    "ActivityStatusValue": "Accept",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv13",
+    "ActivityStatusValue": "Success",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv14",
+    "ActivityStatusValue": "Start",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv14",
+    "ActivityStatusValue": "Accept",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv14",
+    "ActivityStatusValue": "Success",
+    "Caller": "attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "b4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv0",
+    "ActivityStatusValue": "Start",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv0",
+    "ActivityStatusValue": "Accept",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv0",
+    "ActivityStatusValue": "Success",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv1",
+    "ActivityStatusValue": "Start",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv1",
+    "ActivityStatusValue": "Accept",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv1",
+    "ActivityStatusValue": "Success",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv2",
+    "ActivityStatusValue": "Start",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv2",
+    "ActivityStatusValue": "Accept",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv2",
+    "ActivityStatusValue": "Success",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv3",
+    "ActivityStatusValue": "Start",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv3",
+    "ActivityStatusValue": "Accept",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv3",
+    "ActivityStatusValue": "Success",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv4",
+    "ActivityStatusValue": "Start",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv4",
+    "ActivityStatusValue": "Accept",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv4",
+    "ActivityStatusValue": "Success",
+    "Caller": "backup-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "d4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/BACKUPINSTANCES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv/backupinstances/x",
+    "ActivityStatusValue": "Start",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/BACKUPINSTANCES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv/backupinstances/x",
+    "ActivityStatusValue": "Accept",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.DATAPROTECTION/BACKUPVAULTS/BACKUPINSTANCES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dataprotection/backupvaults/bv/backupinstances/x",
+    "ActivityStatusValue": "Success",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.DOCUMENTDB/DATABASEACCOUNTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.documentdb/databaseaccounts/x",
+    "ActivityStatusValue": "Start",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.DOCUMENTDB/DATABASEACCOUNTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.documentdb/databaseaccounts/x",
+    "ActivityStatusValue": "Accept",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.DOCUMENTDB/DATABASEACCOUNTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.documentdb/databaseaccounts/x",
+    "ActivityStatusValue": "Success",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORPOSTGRESQL/FLEXIBLESERVERS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbforpostgresql/flexibleservers/x",
+    "ActivityStatusValue": "Start",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORPOSTGRESQL/FLEXIBLESERVERS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbforpostgresql/flexibleservers/x",
+    "ActivityStatusValue": "Accept",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORPOSTGRESQL/FLEXIBLESERVERS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbforpostgresql/flexibleservers/x",
+    "ActivityStatusValue": "Success",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORMYSQL/FLEXIBLESERVERS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbformysql/flexibleservers/x",
+    "ActivityStatusValue": "Start",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORMYSQL/FLEXIBLESERVERS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbformysql/flexibleservers/x",
+    "ActivityStatusValue": "Accept",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORMYSQL/FLEXIBLESERVERS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbformysql/flexibleservers/x",
+    "ActivityStatusValue": "Success",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.SQL/MANAGEDINSTANCES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.sql/managedinstances/x",
+    "ActivityStatusValue": "Start",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.SQL/MANAGEDINSTANCES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.sql/managedinstances/x",
+    "ActivityStatusValue": "Accept",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.SQL/MANAGEDINSTANCES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.sql/managedinstances/x",
+    "ActivityStatusValue": "Success",
+    "Caller": "database-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "e4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Start",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Failure",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f0",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Start",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Failure",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Start",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Failure",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f2",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:03:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Start",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:03:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Failure",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f3",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:04:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Start",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:04:00Z",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv30",
+    "ActivityStatusValue": "Failure",
+    "Caller": "refused-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "f4",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.AUTHORIZATION/LOCKS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.authorization/locks/keep",
+    "ActivityStatusValue": "Start",
+    "Caller": "lock-remover",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "g1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:01:00Z",
+    "OperationNameValue": "MICROSOFT.AUTHORIZATION/LOCKS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.authorization/locks/keep",
+    "ActivityStatusValue": "Accept",
+    "Caller": "lock-remover",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "g1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:02:00Z",
+    "OperationNameValue": "MICROSOFT.AUTHORIZATION/LOCKS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.authorization/locks/keep",
+    "ActivityStatusValue": "Success",
+    "Caller": "lock-remover",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "g1",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "Caller": "attacker",
+    "Attempts": 5,
+    "Succeeded": 5,
+    "Failed": 0
+   },
+   {
+    "Caller": "backup-attacker",
+    "Attempts": 5
+   },
+   {
+    "Caller": "database-attacker",
+    "Attempts": 5
+   },
+   {
+    "Caller": "refused-attacker",
+    "Attempts": 5,
+    "Succeeded": 0,
+    "Failed": 5
+   },
+   {
+    "Caller": "lock-remover",
+    "LockDeletes": 1
+   }
+  ],
+  "absent": [
+   {
+    "Caller": "two-vaults-admin"
+   }
+  ]
+ }
+}

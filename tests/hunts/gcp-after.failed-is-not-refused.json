@@ -1,0 +1,103 @@
+{
+ "about": "Not found and already exists are no refusals, permission denied and not signed in are",
+ "query": "gcp-after",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22",
+  "CUT_TIME": "2026-12-20 12:00:00",
+  "GCP_ACCOUNT": "build@proj-a.iam.gserviceaccount.com"
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "Timestamp": "2026-12-20T10:00:00Z",
+    "PrincipalEmail": "build@proj-a.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "build@proj-a.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:05:00Z",
+    "Timestamp": "2026-12-20T13:05:00Z",
+    "PrincipalEmail": "build@proj-a.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "build@proj-a.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {
+     "code": 5
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:06:00Z",
+    "Timestamp": "2026-12-20T13:06:00Z",
+    "PrincipalEmail": "build@proj-a.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "build@proj-a.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {
+     "code": 6
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:07:00Z",
+    "Timestamp": "2026-12-20T13:07:00Z",
+    "PrincipalEmail": "build@proj-a.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "build@proj-a.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {
+     "code": 7
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:16:00Z",
+    "Timestamp": "2026-12-20T13:16:00Z",
+    "PrincipalEmail": "build@proj-a.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "build@proj-a.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {
+     "code": 16
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Why": "the account",
+    "Worked": 0,
+    "Refused": 2,
+    "FailedNotRefused": 2
+   }
+  ]
+ }
+}

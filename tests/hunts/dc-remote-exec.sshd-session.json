@@ -1,0 +1,54 @@
+{
+ "about": "A command over a newer OpenSSH server shows",
+ "query": "dc-remote-exec",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "SecurityEvent": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "Computer": "dc01",
+    "EventID": 4768,
+    "TargetUserName": "ann"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Program Files\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "cmd.exe /c whoami",
+    "SubjectUserName": "ann"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\services.exe",
+    "NewProcessName": "C:\\Windows\\System32\\svchost.exe",
+    "CommandLine": "svchost.exe -k netsvcs",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "Computer": "srv01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Program Files\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "cmd.exe /c dir",
+    "SubjectUserName": "ann"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Computer": "dc01",
+    "Runs": "cmd.exe /c whoami"
+   }
+  ]
+ }
+}

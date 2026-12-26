@@ -58,7 +58,7 @@ groups:
             scenario: os1
             hunts: [dcsync, forged-ticket]
           - t: Stolen tickets and hashes
-            how: "**Reported.** Google saw tries with tickets, hashes, WinRM and Kerberos relay. Endpoint protection stopped them.[^gtig]"
+            how: "**Reported.** Google saw tries with tickets, hashes, WinRM and Kerberos relay. They ran into limits on Windows service accounts. Then endpoint protection blocked them, and defenders cut off the server.[^gtig]"
             see: "A network sign-in on the controller from a machine that never does that, then a program started from afar."
             mitre: [T1550.002, T1550.003, T1021.006]
             scenario: os1
@@ -76,7 +76,7 @@ groups:
         paths:
           - t: A template that lets you choose the name
             how: "**Reported in part.** Google saw the agent list templates and check which ones allow sign-in.[^gtig] The lab run shows the rest: an ordinary service account asked for a certificate in the administrator's name and got it.[^mizan2] Microsoft calls this weakness ESC1.[^esc1]"
-            see: "Event 4887 on the authority, where the person who asks and the name in the certificate differ. Then event 4768 with pre-authentication type 16."
+            see: "Event 4887 on the authority names who asked. The name in the certificate isn't always in it,[^cs-esc1] so [read the authority's database](#/d6/abuse) too. Then event 4768 with pre-authentication type 16."
             mitre: [T1649]
             scenario: os2
             hunts: [certs]
@@ -86,7 +86,7 @@ groups:
         want: "Administrator rights on one more server, without breaking anything."
         paths:
           - t: Reading the local administrator passwords
-            how: "**Reported.** LAPS keeps each machine's password in the directory. Whoever has the right to read it, has the machine. CrowdStrike and the FBI both saw it.[^vapor][^fbi]"
+            how: "**Reported.** LAPS keeps each machine's password in the directory. Whoever has the right to read it, has the machine. CrowdStrike saw it, and the FBI's notice lists it too.[^vapor][^fbi]"
             see: "A question to the directory that names the LAPS fields."
             mitre: [T1555]
             scenario: os3
@@ -103,11 +103,11 @@ groups:
         want: "Old passwords in policy files. And a way to run a program on every machine."
         paths:
           - t: Passwords in preference files
-            how: "**Reported.** Old policies could set a local password, and wrote it into a file that every account in the domain can read. The key to it has been public for years. The FBI lists it.[^fbi]"
-            see: "Many files opened under SYSVOL by one account. That is hard to tell from normal traffic."
+            how: "**Reported in part.** Old policies could set a local password, and wrote it into a file that every account in the domain can read. The key to it has been public for years. The FBI lists the technique, and describes no case.[^fbi]"
+            see: "Many files opened under SYSVOL by one account. That is hard to tell from normal traffic, and no hunt here looks for it. [List the files with a password in them](#/os5/list) instead."
             mitre: [T1552.006]
             scenario: os5
-            hunts: [onprem-shares]
+            hunts: []
           - t: A policy that runs a program everywhere
             how: "**Not reported.** Whoever may edit a policy can give every machine a task."
             see: "A changed policy outside your change calendar."
@@ -167,11 +167,11 @@ groups:
         want: "A session, then root, then the systems beside it. These servers hold mail passwords and access to other tools."
         paths:
           - t: Two unknown flaws in a row
-            how: "**Reported.** DIVD's own help desk. An administrator signed in, and 1.3 seconds later their session was in other hands. About 45 minutes after the agent first used it, it was root.[^divd-report][^divd-case]"
+            how: "**Reported.** DIVD's own help desk. An administrator signed in, and 1.3 seconds later their session was in other hands. About 45 minutes after the attacker first used that session, they were root. DIVD says that they likely used ARTEX.[^divd-report]"
             see: "The application starts a shell. Then a new service, a timed job, or a network card that listens to everything."
             mitre: [T1190, T1068, T1557.002]
             scenario: os4
-            hunts: [onprem-app, footholds]
+            hunts: [onprem-app]
         contain: os4
       - prod: Exchange and other mail servers
         icon: mail
@@ -184,10 +184,10 @@ groups:
             hunts: []
           - t: Looking for Exchange on the inside
             how: "**Reported in part.** Google saw the agent search the network for Exchange servers.[^gtig] It doesn't say that it got in."
-            see: "One machine that connects to many servers on port 443 within seconds."
+            see: "One machine that connects to many servers on port 443 within seconds. No hunt here looks for it."
             mitre: [T1046]
             scenario: s21
-            hunts: [iis-exposed]
+            hunts: []
         contain: x3
   - name: Files and machines
     items:
@@ -196,7 +196,7 @@ groups:
         want: "Whole folders, and the password files in them."
         paths:
           - t: Copying a share
-            how: "**Lab only.** Ninety files from a finance share in one go, with a tool that Windows has built in. A cluster's administrator file lay on a share too.[^mizan2]"
+            how: "**Lab only.** Ninety files from the Treasury share in one go, with a tool that Windows has built in. A cluster's administrator file lay on a share too.[^mizan2]"
             see: "Event 5140 from one account on many servers, or `robocopy` to a temporary folder."
             mitre: [T1039, T1074.001]
             scenario: os5
@@ -207,14 +207,14 @@ groups:
         want: "The passwords that Windows remembers for its users."
         paths:
           - t: Saved passwords and copied registry files
-            how: "**Lab only.** Six saved remote desktop passwords came from one workstation, and with them the way to a controller.[^mizan2]"
+            how: "**Lab only.** One workstation held six saved remote desktop entries, for three servers. The agent got one administrator's password out of them, and minutes later that password signed in to Entra ID.[^mizan2]"
             see: "`reg save` with SAM or SECURITY, or `rundll32` with `comsvcs`."
             mitre: [T1003.002, T1555.004]
             scenario: os5
             hunts: [onprem-shares]
           - t: Names asked on the local network
-            how: "**Reported.** A machine that can't find a name asks everybody nearby. The attacker answers, and passes the sign-in on to a server. The FBI lists it.[^fbi]"
-            see: "A server signs in at another server with the wrong address. There is no good hunt for it. Switch the old name protocols off, and require SMB signing."
+            how: "**Reported in part.** A machine that can't find a name asks everybody nearby. The attacker answers, and passes the sign-in on to a server. The FBI lists the technique, and describes no case.[^fbi]"
+            see: "A server signs in at another server with the wrong address. There is no good hunt for it. Switch the old name protocols off, and require SMB signing.[^smb-sign] That protects file sharing only. Domain controllers need LDAP signing and channel binding as well,[^ldap-cbt] and the web pages of a certificate authority need Extended Protection.[^fbi]"
             mitre: [T1557.001]
             hunts: []
         contain: x2
@@ -222,12 +222,12 @@ groups:
         icon: terminal
         want: "The password file, SSH keys, and a quiet place to stay."
         paths:
-          - t: SSH with captured passwords
-            how: "**Reported.** Microsoft saw it move over SSH with passwords it had found, and read `/etc/shadow`.[^ms-artex]"
-            see: "An SSH sign-in from a server that never does that."
+          - t: SSH with captured credentials
+            how: "**Reported.** Microsoft saw it move over SSH with credentials it had captured, and read `/etc/shadow`.[^ms-artex]"
+            see: "An SSH sign-in from a server that never does that. For services and timed jobs, look on the server itself, with [scenario 20](#/s20/hosts)."
             mitre: [T1021.004, T1003.008]
             scenario: s20
-            hunts: [footholds, tunnel-tools]
+            hunts: [tunnel-tools]
         contain: x2
 ```
 

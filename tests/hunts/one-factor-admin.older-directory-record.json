@@ -1,0 +1,119 @@
+{
+ "about": "An administrator whose directory record was last written 13 days before the window is still recognized",
+ "query": "one-factor-admin",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "IdentityInfo": [
+   {
+    "TimeGenerated": "2026-12-06T01:00:00Z",
+    "AccountObjectId": "quiet-admin",
+    "AssignedRoles": [
+     "Global Administrator"
+    ],
+    "IsAccountEnabled": true
+   },
+   {
+    "TimeGenerated": "2026-12-19T01:00:00Z",
+    "AccountObjectId": "fresh-admin",
+    "AssignedRoles": [
+     "User Administrator"
+    ],
+    "IsAccountEnabled": true
+   },
+   {
+    "TimeGenerated": "2026-12-06T01:00:00Z",
+    "AccountObjectId": "mfa-admin",
+    "AssignedRoles": [
+     "Global Administrator"
+    ],
+    "IsAccountEnabled": true
+   },
+   {
+    "TimeGenerated": "2026-12-06T01:00:00Z",
+    "AccountObjectId": "person",
+    "AssignedRoles": [],
+    "IsAccountEnabled": true
+   },
+   {
+    "TimeGenerated": "2026-12-19T01:00:00Z",
+    "AccountObjectId": "failed-admin",
+    "AssignedRoles": [
+     "Global Administrator"
+    ],
+    "IsAccountEnabled": true
+   }
+  ],
+  "SigninLogs": [
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "UserId": "quiet-admin",
+    "UserPrincipalName": "quiet-admin@contoso.com",
+    "ResultType": "0",
+    "AuthenticationRequirement": "singleFactorAuthentication",
+    "AppDisplayName": "Azure Portal",
+    "IPAddress": "203.0.113.9"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "UserId": "fresh-admin",
+    "UserPrincipalName": "fresh-admin@contoso.com",
+    "ResultType": "0",
+    "AuthenticationRequirement": "singleFactorAuthentication",
+    "AppDisplayName": "Azure Portal",
+    "IPAddress": "203.0.113.9"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "UserId": "mfa-admin",
+    "UserPrincipalName": "mfa-admin@contoso.com",
+    "ResultType": "0",
+    "AuthenticationRequirement": "multiFactorAuthentication",
+    "AppDisplayName": "Azure Portal",
+    "IPAddress": "203.0.113.9"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "UserId": "person",
+    "UserPrincipalName": "person@contoso.com",
+    "ResultType": "0",
+    "AuthenticationRequirement": "singleFactorAuthentication",
+    "AppDisplayName": "Azure Portal",
+    "IPAddress": "203.0.113.9"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "UserId": "failed-admin",
+    "UserPrincipalName": "failed-admin@contoso.com",
+    "ResultType": "50126",
+    "AuthenticationRequirement": "singleFactorAuthentication",
+    "AppDisplayName": "Azure Portal",
+    "IPAddress": "203.0.113.9"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "UserId": "quiet-admin"
+   },
+   {
+    "UserId": "fresh-admin"
+   }
+  ],
+  "absent": [
+   {
+    "UserId": "mfa-admin"
+   },
+   {
+    "UserId": "person"
+   },
+   {
+    "UserId": "failed-admin"
+   }
+  ]
+ }
+}

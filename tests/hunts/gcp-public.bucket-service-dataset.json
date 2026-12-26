@@ -1,0 +1,321 @@
+{
+ "about": "Closing a bucket is not shown as opening it. A Cloud Run service with its sign-in check off and a dataset opened by an update are found.",
+ "query": "gcp-public",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.setIamPermissions",
+    "GCPResourceName": "opened",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {
+     "@type": "type.googleapis.com/google.iam.v1.logging.AuditData",
+     "policyDelta": {
+      "bindingDeltas": [
+       {
+        "action": "ADD",
+        "member": "allUsers",
+        "role": "roles/storage.objectViewer"
+       }
+      ]
+     }
+    },
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.setIamPermissions",
+    "GCPResourceName": "closed",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {
+     "@type": "type.googleapis.com/google.iam.v1.logging.AuditData",
+     "policyDelta": {
+      "bindingDeltas": [
+       {
+        "action": "REMOVE",
+        "member": "allAuthenticatedUsers",
+        "role": "roles/storage.objectViewer"
+       }
+      ]
+     }
+    },
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.setIamPermissions",
+    "GCPResourceName": "closed2",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {
+     "policyDelta": {
+      "bindingDeltas": [
+       {
+        "action": "REMOVE",
+        "member": "allUsers",
+        "role": "r"
+       },
+       {
+        "action": "ADD",
+        "member": "user:a@example.com",
+        "role": "r"
+       }
+      ]
+     }
+    },
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "run.googleapis.com",
+    "MethodName": "google.cloud.run.v1.Services.ReplaceService",
+    "GCPResourceName": "run1",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "service": {
+      "metadata": {
+       "annotations": {
+        "run.googleapis.com/invoker-iam-disabled": "True"
+       }
+      }
+     }
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:01Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "run.googleapis.com",
+    "MethodName": "google.cloud.run.v2.Services.UpdateService",
+    "GCPResourceName": "run2",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "service": {
+      "invokerIamDisabled": true
+     }
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:02Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "run.googleapis.com",
+    "MethodName": "google.cloud.run.v1.Services.ReplaceService",
+    "GCPResourceName": "run3",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "service": {
+      "metadata": {
+       "annotations": {
+        "run.googleapis.com/invoker-iam-disabled": "False"
+       }
+      }
+     }
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:03Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "run.googleapis.com",
+    "MethodName": "google.cloud.run.v1.Services.SetIamPolicy",
+    "GCPResourceName": "run4",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {
+     "policy": {
+      "bindings": [
+       {
+        "role": "roles/run.invoker",
+        "members": [
+         "allUsers"
+        ]
+       }
+      ]
+     }
+    },
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "bigquery.googleapis.com",
+    "MethodName": "google.cloud.bigquery.v2.DatasetService.UpdateDataset",
+    "GCPResourceName": "ds1",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {
+     "datasetChange": {
+      "reason": "UPDATE",
+      "dataset": {
+       "acl": {
+        "policy": {
+         "bindings": [
+          {
+           "role": "roles/bigquery.dataViewer",
+           "members": [
+            "allAuthenticatedUsers"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:01Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "bigquery.googleapis.com",
+    "MethodName": "google.cloud.bigquery.v2.DatasetService.PatchDataset",
+    "GCPResourceName": "ds2",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {
+     "datasetChange": {
+      "reason": "UPDATE",
+      "dataset": {
+       "acl": {
+        "policy": {
+         "bindings": [
+          {
+           "role": "roles/bigquery.dataViewer",
+           "members": [
+            "user:a@example.com"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "GCPResourceName": "opened"
+   },
+   {
+    "GCPResourceName": "run1"
+   },
+   {
+    "GCPResourceName": "run2"
+   },
+   {
+    "GCPResourceName": "run4"
+   },
+   {
+    "GCPResourceName": "ds1"
+   }
+  ],
+  "absent": [
+   {
+    "GCPResourceName": "closed"
+   },
+   {
+    "GCPResourceName": "closed2"
+   },
+   {
+    "GCPResourceName": "run3"
+   },
+   {
+    "GCPResourceName": "ds2"
+   }
+  ]
+ }
+}

@@ -1,0 +1,151 @@
+{
+ "about": "The three hunts for a web server that asks for the machine's token know the same programs, with a version in the name or without one.",
+ "query": "s-imds-host",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceNetworkEvents": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "ubuntu",
+    "InitiatingProcessFileName": "apache2",
+    "InitiatingProcessParentFileName": "systemd"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "php",
+    "InitiatingProcessFileName": "php-fpm",
+    "InitiatingProcessParentFileName": "systemd"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "php84",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "InitiatingProcessParentFileName": "systemd"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "tomcat11",
+    "InitiatingProcessFileName": "Tomcat11.exe",
+    "InitiatingProcessParentFileName": "services.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "py",
+    "InitiatingProcessFileName": "python3.12",
+    "InitiatingProcessParentFileName": "bash"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "sqllinux",
+    "InitiatingProcessFileName": "sqlservr",
+    "InitiatingProcessParentFileName": "systemd"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "pg",
+    "InitiatingProcessFileName": "postgres.exe",
+    "InitiatingProcessParentFileName": "services.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:07Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "iis",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "InitiatingProcessParentFileName": "svchost.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:08Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "sh",
+    "InitiatingProcessFileName": "curl",
+    "InitiatingProcessParentFileName": "php-fpm8.4"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:09Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "admin",
+    "InitiatingProcessFileName": "curl",
+    "InitiatingProcessParentFileName": "bash"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:10Z",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessAccountName": "svc",
+    "InitiatingProcessCommandLine": "x",
+    "DeviceName": "agent",
+    "InitiatingProcessFileName": "waagent",
+    "InitiatingProcessParentFileName": "systemd"
+   }
+  ]
+ },
+ "expect": {
+  "count": 8,
+  "contains": [
+   {
+    "Host": "ubuntu"
+   },
+   {
+    "Host": "php"
+   },
+   {
+    "Host": "php84"
+   },
+   {
+    "Host": "tomcat11"
+   },
+   {
+    "Host": "py"
+   },
+   {
+    "Host": "sqllinux"
+   },
+   {
+    "Host": "pg"
+   },
+   {
+    "Host": "iis"
+   }
+  ],
+  "absent": [
+   {
+    "Host": "sh"
+   },
+   {
+    "Host": "admin"
+   },
+   {
+    "Host": "agent"
+   }
+  ]
+ }
+}

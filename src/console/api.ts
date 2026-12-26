@@ -32,8 +32,8 @@ export interface Api {
   send<T>(c: Call, who?: string): Promise<Answer<T>>;
   /** Azure Resource Graph, over every subscription this person can see, with roles from above included */
   rg<T extends Row>(kql: string): Promise<T[]>;
-  /** `span` is needed only for a window that starts more than 30 days ago, which Microsoft Graph would cut short */
-  logs(ws: Workspace, kql: string, hunt: string, span?: string): Promise<Table>;
+  /** `span` is needed for a query that reads further back than 30 days, which Microsoft Graph would cut short, and for one that somebody wrote here (`hunt` is 'custom'), which has no window of its own. The tested hunts have one, and some read what came before it, so the workspace doesn't get a second window for them. `via` says that Graph answered instead of the workspace itself */
+  logs(ws: Workspace, kql: string, hunt: string, span?: string): Promise<Table & { via?: 'graph' }>;
   xdr(kql: string, hunt: string, span?: string): Promise<Table>;
 }
 
@@ -138,6 +138,8 @@ export class LiveApi implements Api {
     return (this.subs ??= list<{ subscriptionId: string; displayName: string; state: string }>(this, 'arm', '/subscriptions?api-version=2022-12-01').then((l) => (l.forEach((s) => subNames.set(s.subscriptionId.toLowerCase(), s.displayName)), l).filter((s) => s.state !== 'Deleted').map((s) => s.subscriptionId)));
   }
   async rg<T extends Row>(kql: string): Promise<T[]> {
+    // without a fixed order, a row can fall between two pages
+    if (/\|\s*project\s+id\s*,[^|]*$/i.test(kql)) kql += '\n| order by id asc';
     const subscriptions = await this.subscriptions(), out: T[] = [];
     if (!subscriptions.length) return out;
     for (let skip: string | undefined, first = true; first || skip; first = false) {
@@ -149,10 +151,10 @@ export class LiveApi implements Api {
   }
 
   /** Sentinel has two doors. The first is the Log Analytics API. If the browser can't use it, Microsoft Graph can query the same workspace. */
-  async logs(ws: Workspace, kql: string, _hunt = '', span?: string): Promise<Table> {
+  async logs(ws: Workspace, kql: string, hunt = '', span?: string): Promise<Table & { via?: 'graph' }> {
     if (!this.logsDown) {
       try {
-        const { r, text } = await this.raw(`https://api.loganalytics.azure.com/v1/workspaces/${ws.guid}/query`, SCOPE.logs, 'POST', { query: kql }, { Prefer: 'wait=170' }, 3);
+        const { r, text } = await this.raw(`https://api.loganalytics.azure.com/v1/workspaces/${ws.guid}/query`, SCOPE.logs, 'POST', { query: kql, ...(span && hunt === 'custom' ? { timespan: span } : {}) }, { Prefer: 'wait=170' }, 3);
         if (!r.ok) this.fail(r, text);
         const j = JSON.parse(text) as { tables: { name: string; columns: { name: string }[]; rows: unknown[][] }[]; error?: { message: string } }, t = j.tables[0], cols = t.columns.map((c) => c.name);
         return { cols, rows: t.rows.map((row) => Object.fromEntries(row.map((v, i) => [cols[i], v]))), cut: !!j.error };
@@ -161,7 +163,7 @@ export class LiveApi implements Api {
         this.logsDown = true;
       }
     }
-    return this.hunting(kql, ws.guid, span);
+    return { ...(await this.hunting(kql, ws.guid, span)), via: 'graph' };
   }
   xdr = (kql: string, _hunt = '', span?: string) => this.hunting(kql, undefined, span);
   private async hunting(kql: string, workspaceId?: string, timespan?: string): Promise<Table> {

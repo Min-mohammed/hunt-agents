@@ -48,7 +48,7 @@ A token says who somebody is. On every request, Google looks up whether that acc
 
 | Switch | What happens to a token they already have | How long it takes |
 | --- | --- | --- |
-| Turn the service account off, [G1](#/g1) | Refused everywhere, in every project | Google recommends it for stopping a token at once[^gcp-creds] |
+| Turn the service account off, [G1](#/g1) | Refused everywhere, in every project | At once, says Google[^gcp-keys]. [Check it yourself](#/gcp-prove) |
 | Take the roles away, [G2](#/g2) | Still valid, and opens nothing where the role is gone | Usually 2 minutes, sometimes 7 or longer[^gcp-prop] |
 
 Use the first for a service account. Use both when the attacker owns the project.
@@ -57,7 +57,7 @@ Use the first for a service account. Use both when the attacker owns the project
 
 ## Cut a person in three places
 
-A person signs in to Google, and not to your project. Suspending the person, changing the password or signing them out ends the next sign-in. It doesn't end an access token that the attacker already has.[^gcp-creds] So for a person you do three things, and [G1](#/g1/person) lists them: take the roles away, suspend the person, and remove the Google Cloud CLI from their connected apps.
+A person signs in to Google, and not to your project. Suspending the person, changing the password or signing them out ends the next sign-in. It doesn't end an access token that the attacker already has.[^gcp-creds] So for a person you do three things, and [G1](#/g1/person) lists them: take the roles away, suspend the person, and remove two entries from their connected apps: **Google Cloud CLI**, and **Google Auth Library**, which is the saved sign-in for programs.[^gcp-creds]
 
 ## Roles come from above
 
@@ -68,7 +68,7 @@ A project sits in a folder or directly in an organization. A role that was given
 | Organization or folder | Every project below | There, with an account that may change it. See [G2](#/g2/above) |
 | Project | Everything in the project | [G2](#/g2/one) |
 | One bucket, secret or service account | Only that | On the thing itself. [G4](#/g4) covers data |
-| Nowhere, because no role is needed | API keys and public buckets | [G5](#/g5) and [G4](#/g4) |
+| Nowhere, because no role is needed | Standard API keys and public buckets | [G5](#/g5) and [G4](#/g4) |
 
 An organization can also have **deny policies**, which win over every role.[^gcp-deny] They only cover some permissions and need the Deny Admin role on the organization, so set one up on a quiet day or leave it.
 
@@ -78,13 +78,13 @@ An organization can also have **deny policies**, which win over every role.[^gcp
 2. **Leave it off for an hour.** A stolen token works again if you turn the account on before it has run out.[^gcp-creds] If your organization allows longer tokens, wait up to 12 hours.
 3. **Look above the project first.** Otherwise the attacker keeps a role that you never see in the project's own list.
 4. **Follow the accounts it became.** Making tokens for another account isn't logged by default, so ask who was *allowed* to do it, and not only who did.
-5. **Suspend their machines, and don't delete them.** Suspending keeps the memory for you to read.
+5. **Suspend their machines, and don't delete them.** Suspending keeps the memory, for up to 60 days.[^gcp-suspend] Google's page doesn't give a way to read it while the machine is suspended. If you need the memory and can wait, capture it first.
 
 ## What a cut doesn't reach
 
-- **API keys.** They belong to the project and need no account. [G5](#/g5) deletes them.
+- **API keys.** A standard key belongs to the project and needs no account. A key that is bound to a service account works as that account.[^gcp-r-apikeys] [G5](#/g5) deletes both kinds.
 - **Public data and signed links.** Neither asks who you are. [What ends a stolen key or token](#/gcp-tokens) covers both.
-- **Google Workspace.** Mail and Drive have their own administrators. A person who is suspended there is out of both.
+- **Google Workspace.** Mail and Drive have their own administrators. Suspending a person there stops new sign-ins. A token that somebody already has can go on working in Google Cloud,[^gcp-creds] so take the roles away too.
 - **Other clouds.** If the same attacker is in Azure, AWS or your own network, use the tabs at the top.
 
 ## Where to go now

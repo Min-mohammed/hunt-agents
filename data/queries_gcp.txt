@@ -2,9 +2,11 @@
 GCPAuditLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
 | extend CallerIp = tostring(RequestMetadata.callerIp), Agent = tostring(RequestMetadata.callerSuppliedUserAgent), Code = toint(Status.code)
-| where isnotempty(PrincipalEmail) and CallerIp != "private"
+// Google may hide a person's address on a refused read. An outside identity has a subject and no address. Neither may drop out here.
+| extend Who = case(isnotempty(PrincipalEmail), PrincipalEmail, isnotempty(tostring(AuthenticationInfo.principalSubject)), tostring(AuthenticationInfo.principalSubject), isnotempty(CallerIp), "name not in the log", "")
+| where isnotempty(Who) and CallerIp != "private"
 | summarize Calls = count(), Services = dcount(ServiceName), Methods = dcount(MethodName), Refused = countif(Code == 7), Projects = dcount(ProjectId), Agents = make_set(Agent, 5), Sample = make_set(MethodName, 20)
-    by PrincipalEmail, CallerIp, bin(TimeGenerated, 5m)
+    by Who, CallerIp, bin(TimeGenerated, 5m)
 | where Services >= 6 or Refused >= 10 or Projects >= 5
 | sort by Refused desc, Services desc
 | take 200
@@ -30,19 +32,26 @@ GCPAuditLogs
 | take 200
 
 ### gcp-new-login | A person's sign-in used from a new address or tool | Sentinel (GCPAuditLogs) | Initial Access > Valid Accounts: Cloud Accounts (T1078.004)
-let known = GCPAuditLogs
-    | where TimeGenerated between (hunt_window_start - 14d .. hunt_window_start)
-    | where PrincipalEmail has "@" and PrincipalEmail !endswith "gserviceaccount.com"
-    | distinct PrincipalEmail, CallerIp = tostring(RequestMetadata.callerIp);
-GCPAuditLogs
-| where TimeGenerated between (hunt_window_start .. hunt_window_end)
-| where PrincipalEmail has "@" and PrincipalEmail !endswith "gserviceaccount.com"
-| extend CallerIp = tostring(RequestMetadata.callerIp), Agent = tostring(RequestMetadata.callerSuppliedUserAgent), Code = toint(Status.code)
+// A tool is the first word of the user agent, so a new version isn't a new tool. The same tool from the usual address, such as a taken-over laptop, doesn't show here.
+// Some calls name no tool, or name it in a way that can't be read. From the usual address they say "no tool named" and stand last.
+// Google may hide the name on a refused read. Those calls are in the hunt for one account and many services.
+let people = GCPAuditLogs
+    | where TimeGenerated between (hunt_window_start - 14d .. hunt_window_end)
+    | extend Subject = tostring(AuthenticationInfo.principalSubject)
+    | extend Person = case(PrincipalEmail has "@" and PrincipalEmail !endswith "gserviceaccount.com", PrincipalEmail, isempty(PrincipalEmail) and Subject has "workforcePools", Subject, "")
+    | where isnotempty(Person)
+    | extend CallerIp = tostring(RequestMetadata.callerIp), Agent = tostring(RequestMetadata.callerSuppliedUserAgent), Code = toint(Status.code)
+    | extend Tool = tolower(extract(@"^([A-Za-z][\w-]*)", 1, Agent));
+let known = people | where TimeGenerated < hunt_window_start | distinct Person, CallerIp, Tool;
+people
+| where TimeGenerated >= hunt_window_start
 | where isnotempty(CallerIp) and CallerIp != "private"
-| join kind=leftanti known on PrincipalEmail, CallerIp
+| join kind=leftanti known on Person, CallerIp, Tool
+| join kind=leftouter (known | distinct Person, CallerIp | extend Seen = true) on Person, CallerIp
+| extend New = case(Seen != true or isnull(Seen), "address", isempty(Tool), "no tool named", "tool")
 | summarize Calls = count(), Refused = countif(Code > 0), Projects = make_set(ProjectId, 20), Methods = make_set(MethodName, 30), Agents = make_set(Agent, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
-    by PrincipalEmail, CallerIp
-| sort by Refused desc, Calls desc
+    by Person, CallerIp, New
+| sort by iff(New == "no tool named", 1, 0) asc, Refused desc, Calls desc
 | take 200
 
 ### gcp-act-as | Who acted as which service account | Sentinel (GCPAuditLogs) | Privilege Escalation > Abuse Elevation Control Mechanism: Temporary Elevated Cloud Access (T1548.005)
@@ -51,7 +60,7 @@ let made = GCPAuditLogs
     | where TimeGenerated between (hunt_window_start .. hunt_window_end)
     | where ServiceName == "iamcredentials.googleapis.com" and MethodName has_any ("GenerateAccessToken", "GenerateIdToken", "SignBlob", "SignJwt")
     | extend Target = extract(@"serviceAccounts/([^/:]+)", 1, tostring(Request.name)), Code = toint(Status.code)
-    | project TimeGenerated, Actor = PrincipalEmail, Target, Evidence = "made a token", MethodName, CallerIp = tostring(RequestMetadata.callerIp), Failed = Code > 0;
+    | project TimeGenerated, Actor = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), Target, Evidence = "made a token", MethodName, CallerIp = tostring(RequestMetadata.callerIp), Failed = Code > 0;
 let used = GCPAuditLogs
     | where TimeGenerated between (hunt_window_start .. hunt_window_end)
     | where isnotempty(AuthenticationInfo.serviceAccountDelegationInfo)
@@ -67,11 +76,12 @@ union made, used
 | take 200
 
 ### gcp-secrets | Secrets read in bulk | Sentinel (GCPAuditLogs) | Credential Access > Credentials from Password Stores: Cloud Secrets Management Stores (T1555.006)
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
 // Needs data access logs for Secret Manager. They are off until someone turns them on.
 GCPAuditLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
 | where ServiceName == "secretmanager.googleapis.com" and MethodName has_any ("AccessSecretVersion", "ListSecrets")
-| extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Secret = extract(@"secrets/([^/]+)", 1, GCPResourceName)
+| extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Secret = extract(@"secrets/([^/]+)", 1, GCPResourceName)
 | summarize Reads = countif(MethodName has "AccessSecretVersion" and (isnull(Code) or Code == 0)), Refused = countif(Code == 7), Lists = countif(MethodName has "ListSecrets"),
             Secrets = make_set_if(Secret, MethodName has "AccessSecretVersion", 200), Agents = make_set(tostring(RequestMetadata.callerSuppliedUserAgent), 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
     by PrincipalEmail, CallerIp, ProjectId, bin(TimeGenerated, 10m)
@@ -82,11 +92,12 @@ GCPAuditLogs
 | take 200
 
 ### gcp-way-back | New accounts, keys and strong roles | Sentinel (GCPAuditLogs) | Persistence > Account Manipulation: Additional Cloud Credentials (T1098.001)
-let strong = dynamic(["roles/owner", "roles/editor", "roles/iam.serviceAccountTokenCreator", "roles/iam.serviceAccountUser", "roles/iam.serviceAccountKeyAdmin", "roles/iam.serviceAccountAdmin", "roles/iam.securityAdmin",
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
+let strong = dynamic(["roles/owner", "roles/editor", "roles/admin", "roles/writer", "roles/iam.serviceAccountTokenCreator", "roles/iam.serviceAccountUser", "roles/iam.serviceAccountKeyAdmin", "roles/iam.serviceAccountAdmin", "roles/iam.securityAdmin",
     "roles/resourcemanager.projectIamAdmin", "roles/resourcemanager.organizationAdmin", "roles/iam.workloadIdentityPoolAdmin", "roles/iam.workloadIdentityUser"]);
 let window = GCPAuditLogs
     | where TimeGenerated between (hunt_window_start .. hunt_window_end)
-    | extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code);
+    | extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code);
 let credentials = window
     | extend Change = case(
         MethodName endswith "CreateServiceAccountKey", "new service account key",
@@ -113,21 +124,40 @@ union credentials, roles, invited
 | sort by TimeGenerated asc
 | take 500
 
-### gcp-public | Something was opened to everyone | Sentinel (GCPAuditLogs) | Defense Evasion > Impair Defenses: Disable or Modify Cloud Firewall (T1562.007)
+### gcp-public | Something was opened to everyone | Sentinel (GCPAuditLogs) | Defense Impairment > Disable or Modify System Firewall: Cloud Firewall (T1686.001)
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
+// Where the log lists what changed, only additions count. Where it holds the whole policy, any change to something that is already public shows too.
 let window = GCPAuditLogs
     | where TimeGenerated between (hunt_window_start .. hunt_window_end)
-    | extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code)
+    | extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code)
     | where isnull(Code) or Code == 0;
 union
     (window
-    | where MethodName has_any ("SetIamPolicy", "setIamPermissions", "SetIamPermissions", "CreateService")
-    | extend Text = strcat(tostring(ServiceData), tostring(Request), tostring(Metadata))
+    | where MethodName has_any ("SetIamPolicy", "setIamPermissions", "SetIamPermissions", "CreateService", "InsertDataset", "PatchDataset", "UpdateDataset")
+    | extend Deltas = ServiceData.policyDelta.bindingDeltas
+    | extend Text = iff(array_length(Deltas) > 0, strcat_array(extract_all(@'(\{[^{}]*"action":"ADD"[^{}]*\})', tostring(Deltas)), " "), strcat(tostring(ServiceData), tostring(Request), tostring(Metadata)))
     | where Text has_any ("allUsers", "allAuthenticatedUsers")
     | extend Opened = case(ServiceName == "storage.googleapis.com", "bucket", ServiceName == "run.googleapis.com", "Cloud Run service", ServiceName has "cloudfunctions", "function", ServiceName has "bigquery", "BigQuery dataset", ServiceName)),
     (window
+    | where ServiceName == "run.googleapis.com" and MethodName has_any ("CreateService", "ReplaceService", "UpdateService")
+    | where tostring(Request) matches regex @'(?i)(invoker-iam-disabled|invoker_?iam_?disabled)"\s*:\s*"?true'
+    | extend Opened = "Cloud Run service, sign-in check off"),
+    (window
+    // A patch holds only what changed, so the rest of the rule comes from its earlier state. A new rule with no source at all is open to everyone.
+    // A long call can be in the log twice, and the second entry may hold no rule. Only an entry that holds one counts.
+    // A rule that is open already shows when a patch changes its ports or switches it on.
     | where MethodName has "firewalls.insert" or MethodName has "firewalls.patch" or MethodName has "firewalls.update"
-    | where tostring(Request) has "0.0.0.0/0" and tostring(Request) has "alloweds"
+    | extend Sources = tostring(Request.sourceRanges), Before = tostring(ResourceOriginalState.sourceRanges)
+    | where Sources contains '"0.0.0.0/0"' or Sources contains '"::/0"'
+        or (MethodName has "firewalls.insert" and isnotempty(Request.alloweds) and tostring(Request.direction) != "EGRESS" and Sources in ("", "[]") and tostring(Request.sourceTags) in ("", "[]") and tostring(Request.sourceServiceAccounts) in ("", "[]"))
+        or (MethodName has "firewalls.patch" and isempty(Sources) and (Before contains '"0.0.0.0/0"' or Before contains '"::/0"')
+            and (isnotempty(Request.alloweds) or (tostring(Request.disabled) == "false" and tostring(ResourceOriginalState.disabled) == "true")))
+    | where tostring(Request) !has "denieds" and not(MethodName has "firewalls.patch" and tostring(ResourceOriginalState) has "denieds")
     | extend Opened = "network, to the whole internet"),
+    (window
+    | where MethodName matches regex @"(?i)firewallPolicies\.(addRule|patchRule)$"
+    | where tostring(Request) matches regex @'"srcIpRanges"\s*:\s*\[[^\]]*"(0\.0\.0\.0/0|::/0)"' and not(tostring(Request) matches regex @'"action"\s*:\s*"(deny|goto_next)')
+    | extend Opened = "network, to the whole internet (firewall policy)"),
     (window
     | where MethodName has "cloudsql.instances." and tostring(Request) has "0.0.0.0/0"
     | extend Opened = "database, to the whole internet")
@@ -136,10 +166,12 @@ union
 | take 200
 
 ### gcp-machine-access | A key or a script was put on a machine through its metadata | Sentinel (GCPAuditLogs) | Persistence > Account Manipulation: SSH Authorized Keys (T1098.004)
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
 // Google leaves the new value out of the log. It shows who changed the metadata and on what, and not which key or script went in.
+// Tunnel connections show only if data access logs are on for Identity-Aware Proxy. They are off by default.
 GCPAuditLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
-| extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Agent = tostring(RequestMetadata.callerSuppliedUserAgent)
+| extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Agent = tostring(RequestMetadata.callerSuppliedUserAgent)
 | extend What = case(
     MethodName has "setCommonInstanceMetadata", "every machine in the project",
     MethodName has "instances.setMetadata", "one machine",
@@ -154,14 +186,23 @@ GCPAuditLogs
 | sort by FirstSeen asc
 | take 200
 
-### gcp-new-machine | New machines and copies of disks | Sentinel (GCPAuditLogs) | Defense Evasion > Modify Cloud Compute Infrastructure: Create Cloud Instance (T1578.002)
+### gcp-new-machine | New machines and copies of disks | Sentinel (GCPAuditLogs) | Defense Impairment > Modify Cloud Compute Infrastructure: Create Cloud Instance (T1578.002)
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
 GCPAuditLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
 | where ServiceName == "compute.googleapis.com"
-| where MethodName has_any ("instances.insert", "instances.bulkInsert", "snapshots.insert", "disks.createSnapshot", "disks.insert", "images.insert", "machineImages.insert", "instances.attachDisk", "addresses.insert")
-| extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code)
+// Disks kept in two zones, instant snapshots and bulk calls have method names of their own.
+| extend Step = case(
+    MethodName has_any ("instances.insert", "instances.bulkInsert", "regionInstances.bulkInsert"), "machine",
+    MethodName has_any ("disks.createSnapshot", "regionDisks.createSnapshot", "snapshots.insert", "regionSnapshots.insert", "instantSnapshots.insert", "regionInstantSnapshots.insert", "instantSnapshotGroups.insert", "regionInstantSnapshotGroups.insert"), "copy of a disk",
+    MethodName has_any ("images.insert", "machineImages.insert"), "image",
+    MethodName has "instances.attachDisk", "disk attached",
+    MethodName has "addresses.insert", "public address",
+    MethodName has_any ("disks.insert", "disks.bulkInsert", "regionDisks.insert", "regionDisks.bulkInsert"), "disk",
+    "")
+| where isnotempty(Step)
+| extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code)
 | extend RunsAs = tostring(Request.serviceAccounts[0].email), Size = extract(@"machineTypes/([\w-]+)", 1, tostring(Request.machineType))
-| extend Step = case(MethodName has_any ("instances.insert", "instances.bulkInsert"), "machine", MethodName has_any ("disks.createSnapshot", "snapshots.insert"), "copy of a disk", MethodName has_any ("images.insert", "machineImages.insert"), "image", MethodName has "attachDisk", "disk attached", MethodName has "addresses.insert", "public address", "disk")
 // A long call can be in the log twice, when it starts and when it ends.
 | where isnotempty(CallerIp)
 | summarize Steps = make_set(Step), Machines = make_set_if(GCPResourceName, Step == "machine", 50), Copies = dcountif(GCPResourceName, Step == "copy of a disk"), Sizes = make_set_if(Size, isnotempty(Size), 10), RunsAs = make_set_if(RunsAs, isnotempty(RunsAs), 10),
@@ -172,11 +213,12 @@ GCPAuditLogs
 | take 200
 
 ### gcp-buckets | Buckets listed, tested and emptied | Sentinel (GCPAuditLogs) | Collection > Data from Cloud Storage (T1530)
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
 // Needs data access logs for Cloud Storage. Reads of public objects never appear here, whatever you turn on.
 GCPAuditLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
 | where ServiceName == "storage.googleapis.com"
-| extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Bucket = extract(@"buckets/([^/]+)", 1, GCPResourceName), Object = extract(@"objects/(.+)$", 1, GCPResourceName)
+| extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Bucket = extract(@"buckets/([^/]+)", 1, GCPResourceName), Object = extract(@"objects/(.+)$", 1, GCPResourceName)
 | summarize Lists = countif(MethodName in ("storage.objects.list", "storage.buckets.list")), Reads = countif(MethodName == "storage.objects.get" and (isnull(Code) or Code == 0)), Refused = countif(Code == 7),
             Written = make_set_if(Object, MethodName == "storage.objects.create", 1000), Deleted = make_set_if(Object, MethodName == "storage.objects.delete", 1000), Buckets = make_set(Bucket, 50),
             StateFiles = make_set_if(GCPResourceName, Object endswith ".tfstate" or Object has "terraform", 20), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
@@ -188,9 +230,10 @@ GCPAuditLogs
 | take 200
 
 ### gcp-deploy | Code deployed to Cloud Run, functions or builds | Sentinel (GCPAuditLogs) | Execution > Serverless Execution (T1648)
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
 GCPAuditLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
-| extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code)
+| extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code)
 | extend Where = case(
     ServiceName == "run.googleapis.com" and MethodName has_any ("CreateService", "ReplaceService", "UpdateService", "CreateJob", "ReplaceJob", "UpdateJob", "RunJob"), "Cloud Run",
     ServiceName == "cloudfunctions.googleapis.com" and MethodName has_any ("CreateFunction", "UpdateFunction"), "Cloud Functions",
@@ -206,11 +249,12 @@ GCPAuditLogs
 | sort by FirstSeen asc
 | take 200
 
-### gcp-ai | AI switched on, or used far more than before | Sentinel (GCPAuditLogs) | Impact > Resource Hijacking: Cloud Service Hijacking (T1496.004)
-// Calls to the models need data access logs for Vertex AI. Calls with a Gemini API key have no account, so look for those in the usage page.
+### gcp-ai | AI switched on, or used a lot | Sentinel (GCPAuditLogs) | Impact > Resource Hijacking: Cloud Service Hijacking (T1496.004)
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
+// "A lot" is 500 calls in an hour, whatever is normal for you. Calls to the models need data access logs for Vertex AI. Calls with a Gemini API key have no account, so look for those in the usage page.
 let window = GCPAuditLogs
     | where TimeGenerated between (hunt_window_start .. hunt_window_end)
-    | extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Text = tostring(Request);
+    | extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Text = tostring(Request);
 let switched = window
     | where (MethodName has_any ("ServiceUsage.EnableService", "ServiceUsage.BatchEnableServices") and strcat(GCPResourceName, Text) has_any ("aiplatform", "generativelanguage", "discoveryengine", "cloudaicompanion", "notebooks"))
         or (ServiceName == "cloudquotas.googleapis.com" and MethodName has_any ("CreateQuotaPreference", "UpdateQuotaPreference"))
@@ -226,11 +270,12 @@ union switched, calls
 | take 200
 
 ### gcp-cluster | Commands, secrets and rights in a Kubernetes cluster | Sentinel (GCPAuditLogs) | Execution > Container Administration Command (T1609)
-// Reads of secrets need data access logs for Kubernetes. Changes are always logged.
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
+// Reads of secrets need data access logs for Kubernetes. Changes are logged by default.
 GCPAuditLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
 | where ServiceName == "k8s.io"
-| extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Text = tostring(Request)
+| extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Text = tostring(Request)
 | extend Sign = case(
     MethodName has "pods.exec" or MethodName has "pods.attach", "command in a pod",
     MethodName has "secrets.list" or MethodName has "secrets.get", "secrets read",
@@ -245,15 +290,18 @@ GCPAuditLogs
 | take 200
 
 ### gcp-database | Databases opened, copied or read for passwords | Sentinel (GCPAuditLogs) | Collection > Data from Information Repositories: Databases (T1213.006)
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
 // Cloud SQL logs exports and new passwords only with data access logs on. BigQuery logs its queries by itself.
 GCPAuditLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
-| extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Text = strcat(tostring(Request), tostring(Metadata), tostring(ServiceData))
+| extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code), Text = strcat(tostring(Request), tostring(Metadata), tostring(ServiceData))
+| extend Sql = extract(@'"query"\s*:\s*"((?:[^"\\]|\\.)*)"', 1, Text)
 | extend Sign = case(
     MethodName == "cloudsql.instances.connect", "connected to Cloud SQL",
     MethodName == "cloudsql.instances.export", "Cloud SQL copied to a bucket",
     MethodName in ("cloudsql.instances.clone", "cloudsql.instances.restoreBackup"), "Cloud SQL copied to another instance",
     MethodName in ("cloudsql.users.create", "cloudsql.users.update"), "database user or password changed",
+    ServiceName has "bigquery" and Sql has "INFORMATION_SCHEMA" and Sql matches regex @"(?i)(password|passwd|secret|api_?key|credential|token)", "BigQuery searched for columns or tables with passwords",
     ServiceName has "bigquery" and Text has "INFORMATION_SCHEMA", "BigQuery searched for tables",
     ServiceName has "bigquery" and Text matches regex @"(?i)(password|secret|api_?key|credential|token)" and Text matches regex @"(?i)\bselect\b", "BigQuery searched for passwords",
     ServiceName has "bigquery" and (Text has "extractConfig" or Text has "EXPORT DATA"), "BigQuery copied to a bucket",
@@ -264,22 +312,24 @@ GCPAuditLogs
 | take 200
 
 ### gcp-destroy | Deletions in a row, and logging turned off | Sentinel (GCPAuditLogs) | Impact > Data Destruction (T1485)
+// Somebody from an outside identity provider has no address in the log, only a subject. It stands in PrincipalEmail here.
+// Deleted objects need data access logs for Cloud Storage. They show from 100 in ten minutes, everything else from five.
 let window = GCPAuditLogs
     | where TimeGenerated between (hunt_window_start .. hunt_window_end)
-    | extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code);
+    | extend PrincipalEmail = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code);
 let blind = window
-    | where (ServiceName == "logging.googleapis.com" and MethodName has_any ("DeleteSink", "UpdateSink", "DeleteBucket", "UpdateBucket", "CreateExclusion", "UpdateExclusion", "DeleteLog"))
+    | where (ServiceName == "logging.googleapis.com" and MethodName has_any ("DeleteSink", "UpdateSink", "DeleteBucket", "UpdateBucket", "UpdateBucketAsync", "UpdateSettings", "CreateExclusion", "UpdateExclusion", "DeleteLog"))
         or (MethodName has "SetIamPolicy" and tostring(ServiceData.policyDelta.auditConfigDeltas) has "REMOVE")
         or (MethodName has "DisableService" and strcat(GCPResourceName, tostring(Request)) has_any ("logging", "securitycenter", "monitoring"))
     | summarize Calls = count(), Refused = countif(Code > 0), Targets = make_set(GCPResourceName, 50), Methods = make_set(MethodName, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by PrincipalEmail, CallerIp, ProjectId
     | extend Sign = "logging changed";
 let gone = window
     | where isnotempty(CallerIp) and CallerIp != "private"
-    | where MethodName has_any ("DeleteProject", "DestroyCryptoKeyVersion", "DestroySecretVersion", "DeleteSecret", "DeleteLien", "DeleteBackup", "backupRuns", "buckets", "instances", "snapshots", "disks", "DeleteCluster", "DeleteDataset", "DeleteTable", "datasets", "tables")
+    | where MethodName has_any ("DeleteProject", "DestroyCryptoKeyVersion", "DestroySecretVersion", "DeleteSecret", "DeleteLien", "DeleteBackup", "backupRuns", "buckets", "objects", "instances", "snapshots", "regionSnapshots", "instantSnapshots", "regionInstantSnapshots", "disks", "regionDisks", "DeleteCluster", "DeleteDataset", "DeleteTable", "datasets", "tables")
     | where MethodName has "delete" or MethodName contains "Delete" or MethodName contains "Destroy"
-    | summarize Calls = count(), Refused = countif(Code > 0), Targets = make_set(GCPResourceName, 50), Methods = make_set(MethodName, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by PrincipalEmail, CallerIp, ProjectId, bin(TimeGenerated, 10m)
-    | where Calls >= 5 or Methods has_any ("DeleteProject", "DestroyCryptoKeyVersion", "DeleteLien")
-    | extend Sign = "deletions";
+    | extend Sign = iff(MethodName has "objects", "objects deleted", "deletions")
+    | summarize Calls = count(), Refused = countif(Code > 0), Targets = make_set(GCPResourceName, 50), Methods = make_set(MethodName, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by PrincipalEmail, CallerIp, ProjectId, Sign, bin(TimeGenerated, 10m)
+    | where Calls >= iff(Sign == "objects deleted", 100, 5) or Methods has_any ("DeleteProject", "DestroyCryptoKeyVersion", "DeleteLien");
 union blind, gone
 | project FirstSeen, LastSeen, Sign, PrincipalEmail, CallerIp, ProjectId, Calls, Refused, Methods, Targets
 | sort by FirstSeen asc

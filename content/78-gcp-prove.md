@@ -40,6 +40,8 @@ Then start this in a second window. The address in `TRY` has to be one that the 
 
 It tries once before you cut, and stops if the token is refused already. It asks Google how long the token has, and stops two minutes before the end. After that, Google refuses the token for its age, and that proves nothing about your cut.
 
+It can run for almost an hour. Cloud Shell ends a session after 40 minutes without input,[^gcp-r-shell] and we don't know whether the lines that the script prints count. So press Enter in that window now and then.
+
 | Answer | What it means |
 | --- | --- |
 | 401 | The token itself is refused. That is [G1](#/g1) |
@@ -56,6 +58,14 @@ Set [the time of your cut](#params), and wait until it's at least 15 minutes ago
 
 {{query:gcp-after}}
 
+| Column | What it means |
+| --- | --- |
+| `Worked` | Google did what was asked. `LastWorked` has the time of the last one. If that is more than 10 minutes after the cut, and you can't explain the row, the cut isn't complete |
+| `Refused` | Google said that the caller wasn't allowed, or wasn't signed in |
+| `FailedNotRefused` | Every other error |
+
+`FailedNotRefused` stays open until you have looked at it: the call failed for another reason, such as a name that doesn't exist, so it doesn't show that the attacker is out.
+
 If data access logs were off, this shows changes only. Reads would be missing, and an empty answer isn't good news.
 
 ## 3. Trace it once more
@@ -65,7 +75,7 @@ Run [the trace](#/g1/trace) again for every account. Compare it with the first o
 | The new trace shows | It means |
 | --- | --- |
 | Only refused calls since the cut | The cut holds, and they're still trying |
-| Nothing since the cut | They stopped, or moved to an account that you don't know |
+| Nothing since the cut | They stopped, or moved to an account that you don't know. After [G1](#/g1) an empty list proves little: Google's overview of the audit logs doesn't say whether calls with a refused token are written down[^gcp-r-audit] |
 | An account in **Service accounts it acted as** that wasn't there before | Cut it with [G1](#/g1), and start this page again |
 | Something new in **What it changed** | They were faster than the cut. Take it away |
 
@@ -77,7 +87,7 @@ Run [the copy](#/gcp-prepare/save-the-state-before-you-change-it) again and lay 
 diff -rq gcp-state-BEFORE gcp-state-AFTER
 ```
 
-Look first at `roles.json`, at `roles-from-above.json`, and at the files that begin with `keys-`. A machine's file changes by itself now and then.
+Look first at `roles.json`, at `roles-from-above.json`, and at the files that begin with `keys-` and `own-role-`. A machine's file changes by itself now and then.
 
 ## 5. Watch for somebody undoing it
 
@@ -89,7 +99,7 @@ Don't say "contained" until every line is true. Print the list and have two peop
 
 - [ ] The old token was refused while it still had time left, and stayed refused.
 - [ ] [G2](#/g2/look) as a practice run shows no member that you can't explain, in the project and above it.
-- [ ] The hunt in step 2 returns no row that was allowed.
+- [ ] The hunt in step 2 shows nothing that worked more than 10 minutes after the cut, apart from calls that you can explain, and you have looked at every row where `FailedNotRefused` isn't 0.
 - [ ] Every account that the trace found is off, and has been off for [its whole hold](#/gcp-tokens/work-out-your-hold).
 - [ ] No API key and no HMAC key is left that nobody owns. `storage-keys.json` has the HMAC keys of service accounts, and [people have some of their own](#/gcp-tokens/keys-that-are-easy-to-forget).
 - [ ] No service account gives an outsider the right to act as it. The files that begin with `roles-on-` show who may.

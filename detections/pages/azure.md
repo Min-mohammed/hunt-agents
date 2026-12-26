@@ -9,7 +9,7 @@ slot: detections
 desc: Nine rules that search your logs every hour and warn you, for Defender XDR and Microsoft Sentinel. Start here to see what each portal knows about AWS and Google Cloud too.
 ---
 
-A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule and calls you. Start with these rules in quiet times, because a rule only sees what happens after you switch it on.
+A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule and calls you. Start with these rules in quiet times, because a rule sees little or nothing of what happened before you switched it on.
 
 There are rules for [AWS](#/aws-detections) and [Google Cloud](#/gcp-detections) too.
 
@@ -22,7 +22,7 @@ Advanced hunting in the Defender portal covers Azure well. For AWS and Google Cl
 
 | Route | Azure | AWS | Google Cloud |
 | --- | --- | --- | --- |
-| **Defender XDR alone**, with Defender for Cloud | Yes. `CloudAuditEvents` and `CloudKeyVaultEvents`[^xdr-audit][^xdr-kv] | Partly. The table has a value for AWS, and the import of CloudTrail is a preview[^det-audit-aws] | Partly, in the same way[^det-audit-gcp] |
+| **Defender XDR alone**, with Defender for Cloud | Yes. `CloudAuditEvents`, and `CloudKeyVaultEvents` (preview) for subscriptions with Defender for Key Vault[^xdr-audit][^xdr-kv] | Partly. The table has a value for AWS.[^xdr-audit] The import of CloudTrail is a preview, made to analyze permissions[^det-audit-aws] | Partly, in the same way[^det-audit-gcp] |
 | **Microsoft Sentinel**, also from advanced hunting | Yes. `AzureActivity` and `AZKVAuditLogs` | **Yes, our choice.** `AWSCloudTrail`[^det-connect-aws] | **Yes, our choice.** `GCPAuditLogs`[^det-connect-gcp] |
 | **The cloud's own tools** | Not needed here | Amazon Athena over the CloudTrail files | Logs Explorer alerts, and SQL in Observability Analytics |
 
@@ -54,20 +54,24 @@ CloudAuditEvents
 
 1. In the Defender portal, open **Investigation & response**, **Hunting**, **Advanced hunting**. Paste the **Defender XDR** version and run it.
 2. Select **Create detection rule**. Give it the name and the severity from this page.
-3. Set the frequency to **Every hour**. Each run then looks back four hours.[^det-custom]
+3. Set the frequency to **Every hour**. The first run covers the past 30 days, so ordinary work can raise alerts once. Each later run looks back four hours.[^det-custom]
 4. Map the entities. For most rules here that is the address and the Azure resource, because the table has no column for the caller.
 5. Leave the automatic actions empty at first. Save.
 
-The queries have no time filter on purpose, because Defender adds one. You need Security Administrator or Security Operator.[^det-custom]
+The queries have no time filter on purpose, because Defender adds one. You need Security Administrator, or the permission **Security settings (manage)**. Security Operator is enough only if role-based access control is off in Defender for Endpoint. If it's on, that role also needs **Manage Security Settings**.[^det-custom]
 
-The **Microsoft Sentinel** version can be saved the same way if your workspace is connected.
+The **Microsoft Sentinel** version can be saved the same way if your workspace is connected. For that you need Microsoft Sentinel Contributor.[^det-custom]
 
 #### [Microsoft Sentinel](#tab/sentinel)
 
 1. Download [sentinel-azure.json](@raw@/detections/sentinel-azure.json). It holds all nine rules.
 2. In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
 3. Every rule arrives **switched off**. Open one, run its query over 30 days, set the number, and exclude what you know.
-4. Switch it on. It runs every hour over the last two hours, because the logs can be late. Alerts for the same account join one incident for 24 hours.
+4. Switch it on. It runs every hour over the last two hours, because the logs can be late. So the same event can raise an alert in two runs.[^det-schedule] Compare the times in the row before you decide that it happened again.
+
+In the Azure portal, alerts for the same account join one incident for 24 hours. In the Defender portal, Defender decides how to group them, and may do it differently.[^det-grouping]
+
+The rules put the caller into the account's `FullName`, a field that Microsoft keeps only for old rules.[^det-entities] For an application the caller is an ID and not a name, so don't count on Sentinel to link it to the same application in other alerts. Search for the ID yourself.
 
 If the import complains about a table, connect that log first: **Azure Activity**, and the Key Vault diagnostic setting that writes to its own table.
 
@@ -89,11 +93,12 @@ You need Microsoft Sentinel Contributor. You can also [open the file in the Azur
 
 - **Reads.** The Azure Activity Log doesn't record most of them, so quiet looking around stays quiet.
 - **Slow attackers.** Each rule counts within a few hours. One secret a day never reaches ten.
+- **Several addresses.** Most Defender XDR versions count for each address, because `CloudAuditEvents` has no column for the caller. An attacker who changes address can stay under the number, and people behind one company address are added together. The Sentinel versions count for each caller.
 - **Microsoft Entra ID sign-ins.** The [hunts](#/hunts) cover those, and the [workbook](#/sentinel-workbook) shows them together.
 - **Other names.** The name rule is easy to escape. The rest look at what is done, not at what it's called.
 
 ## How they were tested
 
-Every query ran on Microsoft's Kusto emulator with made-up logs. Each had to find the planted attacker and nobody else, with ordinary work and near misses in the same table. The vault rule also ran over ThreatDefence's published sample of a real intrusion, and found that attacker and nothing else.[^det-td]
+Every query ran on Microsoft's Kusto emulator with made-up logs. Each had to find the planted attacker and nobody else, with ordinary work and near misses in the same table. Microsoft doesn't list the words that the Defender table uses for the result of a call, or the names of the vault operations in its preview table. The tests assume the words of the Azure logs. If your tenant uses other words, the Defender versions also show refused calls, and the vault rule also counts writing and listing. The vault rule also ran over ThreatDefence's published sample of a real intrusion, and found that attacker and nothing else.[^det-td]
 
 None of them ran in a real tenant. The import file was compared with Microsoft's published format, and not imported.

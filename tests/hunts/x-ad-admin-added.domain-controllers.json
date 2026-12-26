@@ -1,0 +1,37 @@
+{
+ "about": "A computer that is put into the group Domain Controllers is found, as in the Sentinel version.",
+ "query": "x-ad-admin-added",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "IdentityDirectoryEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActionType": "Group Membership changed",
+    "AdditionalFields": {
+     "TO.GROUP": "Domain Controllers"
+    },
+    "TargetAccountDisplayName": "PC1$"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:01Z",
+    "ActionType": "Group Membership changed",
+    "AdditionalFields": {
+     "TO.GROUP": "Readers"
+    },
+    "TargetAccountDisplayName": "bob"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Group": "Domain Controllers"
+   }
+  ]
+ }
+}

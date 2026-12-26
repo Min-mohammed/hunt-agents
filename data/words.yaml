@@ -9,7 +9,7 @@
     - {id: entra, t: Entra ID, d: "Microsoft's sign-in service for the cloud. It checks who you are when you open Microsoft 365, Azure and many other apps. It used to be called Azure AD."}
     - {id: token, t: Token, is: "(?:access |app-only |identity |sign-in )?tokens?", d: "A digital visitor badge. You get it when you sign in. From then on, systems look at the badge and no longer ask for your password. Whoever copies it can use it until it runs out."}
     - {id: refresh-token, t: Refresh token, is: "refresh tokens?", d: "A token that fetches new tokens. It can last for 90 days, so a stolen one is worth more than an ordinary token."}
-    - {id: prt, t: Primary Refresh Token, is: "primary refresh tokens?|PRT", d: "The sign-in that a Windows computer keeps for its user, so that they don't have to sign in to every app. A stolen one opens them all."}
+    - {id: prt, t: Primary Refresh Token, is: "primary refresh tokens?|PRT", d: "The sign-in that a computer or phone keeps for its user, so that they don't have to sign in to every app. A stolen one opens them all."}
     - {id: cookie, t: Cookie, is: "(?:session )?cookies?", d: "A small note that your browser keeps, so that a website remembers that you're signed in. Whoever steals it is signed in as you, without your password."}
     - {id: session, t: Session, is: "sessions?", d: "The time between signing in and signing out. When a session is ended, you have to sign in again."}
     - {id: mfa, t: "Second factor, or MFA", is: "MFA|second factors?|multifactor", d: "A second proof when you sign in, such as a tap on your phone. It helps against a stolen password. It doesn't help against a stolen token, because the token is handed out after the check."}
@@ -44,7 +44,7 @@
     - {id: azure, t: Azure, chip: false, d: "Microsoft's cloud, where companies rent machines, databases and storage."}
     - {id: subscription, t: Subscription, is: "subscriptions?", d: "A part of Azure with a bill and rights of its own. A company often has many."}
     - {id: control-plane, t: Control plane, is: "control planes?|resource manager", d: "The part of a cloud where things are created, changed and deleted. Whoever rules it rules everything that runs there. In Azure it's called Resource Manager."}
-    - {id: azure-role, t: Azure role, is: "azure roles?|RBAC", d: "A right in Azure, such as Reader, Contributor or Owner. When you take it away, tokens that were already stolen lose it too, within about 10 minutes."}
+    - {id: azure-role, t: Azure role, is: "azure roles?|RBAC", d: "A right in Azure, such as Reader, Contributor or Owner. When you take it away, stolen tokens lose it too, usually within 10 minutes. It can take hours if it came from a management group or, for a managed identity, from a group."}
     - {id: key-vault, t: Key Vault, is: "key vaults?", d: "Azure's safe for passwords, keys and certificates. Programs fetch them from there."}
     - {id: storage-account, t: Storage account, is: "storage accounts?", d: "Azure's place for files and backups. Its master keys open everything in it."}
     - {id: sas, t: SAS token, is: "SAS(?: tokens?| links?)?", d: "A link that opens files in a storage account without a sign-in, until its end date."}
@@ -66,7 +66,7 @@
     - {id: active-directory, t: Active Directory, d: "The system that knows every account and computer in a Windows network, and decides who gets in."}
     - {id: domain, t: Domain, chip: false, is: "domains?", d: "A group of Windows computers and accounts that Active Directory manages together."}
     - {id: domain-controller, t: Domain controller, is: "domain controllers?", d: "A server that runs Active Directory. It holds the secrets of every account, so attackers want it most."}
-    - {id: domain-administrator, t: Domain administrator, is: "domain admin(?:istrator)?s?", d: "The highest role in a Windows network."}
+    - {id: domain-administrator, t: Domain administrator, is: "domain admin(?:istrator)?s?", d: "The highest role in one Windows domain. If a network has several domains, the group Enterprise Admins can change all of them."}
     - {id: kerberos, t: Kerberos ticket, is: "kerberos(?: tickets?)?|tickets?", d: "The visitor badge of a Windows network. You get it when you sign in, and it opens servers for you, usually for ten hours."}
     - {id: krbtgt, t: krbtgt, d: "The account whose password protects every sign-in ticket in a Windows network. Whoever has it can make a ticket in anybody's name."}
     - {id: golden-ticket, t: Forged ticket, first: true, is: "(?:forged|golden) tickets?", d: "A ticket that the attacker made with the key of krbtgt. It works until that key has been changed twice. Also called a golden ticket."}

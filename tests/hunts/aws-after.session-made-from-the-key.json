@@ -1,0 +1,72 @@
+{
+ "about": "A session that was made from the stolen key has another key ID and address, and still shows",
+ "query": "aws-after",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22",
+  "CUT_TIME": "2026-12-20 12:00:00",
+  "AWS_KEY": "AKIAIOSFODNN7EXAMPLE",
+  "AWS_ROLE": ""
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "GetSessionToken",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:00Z",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLESESSION01",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "ListSecrets",
+    "ErrorCode": "",
+    "SourceIpAddress": "203.0.113.77",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:00Z",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLESESSION02",
+    "UserIdentityArn": "arn:aws:sts::111122223333:federated-user/x",
+    "EventName": "ListUsers",
+    "ErrorCode": "",
+    "SourceIpAddress": "203.0.113.78",
+    "RecipientAccountId": "111122223333",
+    "SessionIssuerArn": "arn:aws:iam::111122223333:user/ci",
+    "SessionIssuerType": "IAMUser"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:02:00Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEFRIEND001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ann",
+    "EventName": "ListBuckets",
+    "ErrorCode": "",
+    "SourceIpAddress": "203.0.113.79",
+    "RecipientAccountId": "111122223333"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Why": "the same user",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLESESSION01",
+    "Worked": 1
+   },
+   {
+    "Why": "the same user",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLESESSION02"
+   }
+  ],
+  "absent": [
+   {
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ann"
+   }
+  ]
+ }
+}

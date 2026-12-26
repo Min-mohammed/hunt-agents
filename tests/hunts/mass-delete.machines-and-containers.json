@@ -1,0 +1,131 @@
+{
+ "about": "Machines, restore points, clusters, blob containers and file shares deleted in a row are found. Five deleted network cards are not.",
+ "query": "mass-delete",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachines/x",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "0"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/RESTOREPOINTCOLLECTIONS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/restorepointcollections/x",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "OperationNameValue": "MICROSOFT.CONTAINERSERVICE/MANAGEDCLUSTERS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.containerservice/managedclusters/x",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "2"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "OperationNameValue": "MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.storage/storageaccounts/blobservices/containers/x",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "3"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "OperationNameValue": "MICROSOFT.STORAGE/STORAGEACCOUNTS/FILESERVICES/SHARES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.storage/storageaccounts/fileservices/shares/x",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "4"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "OperationNameValue": "MICROSOFT.NETWORK/NETWORKINTERFACES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.network/networkinterfaces/n0",
+    "Caller": "ops",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "n0"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "OperationNameValue": "MICROSOFT.NETWORK/NETWORKINTERFACES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.network/networkinterfaces/n1",
+    "Caller": "ops",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "n1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:07Z",
+    "OperationNameValue": "MICROSOFT.NETWORK/NETWORKINTERFACES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.network/networkinterfaces/n2",
+    "Caller": "ops",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "n2"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:08Z",
+    "OperationNameValue": "MICROSOFT.NETWORK/NETWORKINTERFACES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.network/networkinterfaces/n3",
+    "Caller": "ops",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "n3"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:09Z",
+    "OperationNameValue": "MICROSOFT.NETWORK/NETWORKINTERFACES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.network/networkinterfaces/n4",
+    "Caller": "ops",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "CorrelationId": "n4"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Caller": "eve",
+    "Attempts": 5
+   }
+  ]
+ }
+}

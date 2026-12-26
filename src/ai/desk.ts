@@ -2,15 +2,17 @@ import { useSyncExternalStore } from 'react';
 import { edit, entityId, addEntity, getCase, log, now, uid } from '../console/case';
 import { explain } from '../console/api';
 import { fillIn } from '../console/fillin';
-import { fill, HUNTS } from '../console/hunts';
+import { CUT_SHORT, fill, HUNTS, reads, viaGraph, whyNot } from '../console/hunts';
 import { decide, getSession, sweep } from '../console/session';
 import { readClues, resolveClues } from '../console/clues';
 import { setParam } from '../state';
 import { AiError, tooBig, type Brain, type Tool, type Turn } from './brains';
+import { atLimit } from './kql';
 import { REF, outcomes, caseText, clip, fence, findingOf, forget, handle, isCommon, keepQuery, knownText, learnNames, openBook, readRef, resultText, rowsText, snap, teach } from './facts';
 import { Mask, refang } from './mask';
 import { RULES, SECOND, TASKS } from './rules';
 import { reader, resultsOf, strange, tools } from './tools';
+import type { Table } from '../console/types';
 import type { Card, CardOf, Judge, Msg, Review, Second, TaskId } from './types';
 
 /** Everything the AI part remembers. It lives in this page only and is gone when the page closes. The key is inside `brain`, and nothing else ever holds it. */
@@ -220,11 +222,14 @@ export async function runQuery(cardId: string) {
   if (!c || c.stop || !api || !k || (c.src === 'sentinel' && !src?.use)) return;
   patchCard<'query'>(cardId, () => ({ state: 'running', error: undefined }));
   try {
-    const q = fill(c.kql, k, api), span = `${k.from}/${k.to}`, t = c.src === 'sentinel' ? await api.logs(src!.use!, q, 'custom', span) : await api.xdr(q, 'custom', span), x = keepQuery(c.t, c.src, t);
-    log('hunt', `Ran a query the AI guide wrote: ${c.t}`, { d: `${t.rows.length} rows` });
+    const q = fill(c.kql, k, api), span = `${reads(q, k.from)}/${k.to}`, t: Table & { via?: 'graph' } = c.src === 'sentinel' ? await api.logs(src!.use!, q, 'custom', span) : await api.xdr(q, 'custom', span);
+    if (t.cut && !t.rows.length) throw new Error(CUT_SHORT);
+    const full = atLimit(q, t.rows.length), x = keepQuery(c.t, c.src, { ...t, cut: t.cut || full });
+    const via = `${t.cut ? ' Only part of the answer came back.' : full ? ' There may be more: the query stops at 200 rows.' : ''}${t.via ? ` ${viaGraph(src!.use!)}` : ''}`;
+    log('hunt', `Ran a query the AI guide wrote: ${c.t}`, { d: `${t.rows.length} rows.${via}` });
     patchCard<'query'>(cardId, () => ({ state: 'done', ref: x.id }));
-    if (s.brain && !s.busy) await ask({ say: `The query is done. What does it show?`, task: 'after', tell: t.rows.length ? `Your query “${c.t}” ran and gave ${t.rows.length} rows, as result ${x.id}:\n${fence(clip(rowsText(x, 1, 20, 500), 12_000), uid())}\nSay what they show and what to do next.` : `Your query “${c.t}” ran and found nothing in the hunt window. Say what that rules out, and what it doesn’t.` });
-  } catch (e) { patchCard<'query'>(cardId, () => ({ state: 'failed', error: explain(e) })); }
+    if (s.brain && !s.busy) await ask({ say: `The query is done. What does it show?`, task: 'after', tell: t.rows.length ? `Your query “${c.t}” ran and gave ${t.rows.length} rows, as result ${x.id}.${via}\n${fence(clip(rowsText(x, 1, 20, 500), 12_000), uid())}\nSay what they show and what to do next.` : `Your query “${c.t}” ran and found nothing in the hunt window. Say what that rules out, and what it doesn’t.${via}` });
+  } catch (e) { patchCard<'query'>(cardId, () => ({ state: 'failed', error: whyNot(e) })); }
 }
 export const fixQuery = (c: CardOf<'query'>) => ask({ say: 'The query failed. Fix it.', task: 'after', tell: `Your query “${c.t}” failed. Microsoft says: ${c.error}\n\n${c.kql}\n\nWrite a corrected one with write_query. If a table or column doesn’t exist here, use what does.` });
 /** Puts the ticked values on the board as suspects, into the queries, and into the playbook’s scripts */

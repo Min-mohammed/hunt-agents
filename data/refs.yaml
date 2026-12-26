@@ -1,12 +1,15 @@
 # key: {t: title, u: url, o: publisher, g: group, p: local path used to verify, r: 'read' if opened in full this session}
 ms-artex: {g: ARTEX reporting, o: Microsoft Security Blog, t: "What defenders need to know about ARTEX, the agentic AI framework threat actors abuse (25 November 2026)", u: "https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/"}
-ms-storm0940: {g: ARTEX reporting, o: Microsoft Security Blog, t: "Storm-0940 uses ARTEX in the ConnectWise supply chain compromise (21 October 2026)", u: "https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/"}
+ms-storm0940: {g: ARTEX reporting, o: Microsoft Security Blog, t: "AI-driven, large-scale nation-state campaign using ARTEX enables supply chain compromise (21 October 2026)", u: "https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/"}
 ms-secrets: {g: ARTEX reporting, o: Microsoft Security Blog, t: "Threat actors use agentic AI tooling to find and abuse exposed secrets (5 November 2026)", u: "https://www.microsoft.com/en-us/security/blog/2026/11/05/threat-actors-use-agentic-ai-tooling-to-find-and-abuse-exposed-secrets/"}
+cw-adv: {g: ARTEX reporting, o: ConnectWise, t: "Latest Advisories (Cloud Backup, first published 16 October 2026)", u: "https://www.connectwise.com/company/trust/advisories"}
 gtig: {g: ARTEX reporting, o: Google Threat Intelligence and Mandiant, t: "ARTEX and Friends: Enter Agentic Offensive Frameworks (30 October 2026)", u: "https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks"}
+cisa-agentic: {g: ARTEX reporting, o: "CISA, copy hosted by the American Hospital Association", t: "Defending Against Malicious Use of Agentic Offensive Frameworks (30 November 2026)", u: "https://www.aha.org/system/files/media/file/2026/12/isa-advisory-defending-against-malicious-us-of-agentic-ai-frameworks-11-30-2026.pdf"}
+cisa-central: {g: ARTEX reporting, o: CISA, t: "CISA Central", u: "https://www.cisa.gov/central"}
 fbi: {g: ARTEX reporting, o: FBI, t: "FLASH-20261113-001: Threat Overview of ARTEX (13 November 2026)", u: "https://www.ic3.gov/CSA/2026/261113.pdf"}
-native: {g: ARTEX reporting, o: Native Security, t: "FBI-tracked ARTEX campaigns across AWS, Azure and Entra", u: "https://www.native.security/attack-reviews/artex-agent-campaigns-2026"}
+native: {g: ARTEX reporting, o: Native Security, t: "FBI-tracked ARTEX campaigns: AI agents across AWS, Azure and Entra", u: "https://www.native.security/attack-reviews/artex-agent-campaigns-2026"}
 td-artex: {g: ARTEX reporting, o: ThreatDefence, t: "Agentic Attack Detections: ARTEX rules, indicators and source-code signals", u: "https://github.com/ThreatDefence/agentic-attack-detections/tree/main/frameworks/artex"}
-storm2949: {g: ARTEX reporting, o: Microsoft Security Blog, t: "Storm-2949 turned a compromised identity into a cloud-wide breach (18 May 2026, not attributed to ARTEX)", u: "https://www.microsoft.com/en-us/security/blog/2026/05/18/storm-2949-turned-compromised-identity-into-cloud-wide-breach/"}
+storm2949: {g: ARTEX reporting, o: Microsoft Security Blog, t: "How Storm-2949 turned a compromised identity into a cloud-wide breach (18 May 2026, not attributed to ARTEX)", u: "https://www.microsoft.com/en-us/security/blog/2026/05/18/storm-2949-turned-compromised-identity-into-cloud-wide-breach/"}
 lab: {g: Independent testing, o: HackerNoon, t: "Testing Access Token Revocation in Microsoft Entra ID and Microsoft Graph (6 December 2026, one author, Microsoft Graph only)", u: "https://hackernoon.com/testing-access-token-revocation-in-microsoft-entra-id-and-microsoft-graph"}
 sentinel-host: {g: ARTEX reporting, o: Azure-Sentinel on GitHub, t: "Hunting query: ARTEX agent framework running on a monitored host", u: "https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/MultipleDataSources/ARTEXAgentFrameworkOnHost.yaml", p: "sentinel:Hunting Queries/MultipleDataSources/ARTEXAgentFrameworkOnHost.yaml"}
 sentinel-burst: {g: ARTEX reporting, o: Azure-Sentinel on GitHub, t: "Hunting query: burst of offensive tools launched by one process", u: "https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/DeviceProcess/AgenticOffensiveFrameworkToolBurst.yaml", p: "sentinel:Hunting Queries/DeviceProcess/AgenticOffensiveFrameworkToolBurst.yaml"}
@@ -16,6 +19,7 @@ pb-token: {g: Microsoft response guidance, o: Microsoft Learn, t: "Token theft p
 pb-app: {g: Microsoft response guidance, o: Microsoft Learn, t: "Compromised and malicious applications investigation", u: "https://learn.microsoft.com/en-us/security/operations/incident-response-playbook-compromised-malicious-app"}
 pb-spray: {g: Microsoft response guidance, o: Microsoft Learn, t: "Password spray investigation", u: "https://learn.microsoft.com/security/compass/incident-response-playbook-password-spray"}
 revoke-user: {g: Microsoft response guidance, o: Microsoft Learn, t: "Revoke user access in an emergency", p: "entra:identity/users/users-revoke-access.md"}
+role-groups: {g: Microsoft response guidance, o: Microsoft Learn, t: "Use Microsoft Entra groups to manage role assignments", p: "entra:identity/role-based-access-control/groups-concept.md"}
 emergency: {g: Microsoft response guidance, o: Microsoft Learn, t: "Manage emergency access accounts", p: "entra:identity/role-based-access-control/security-emergency-access.md"}
 adfs-emerg: {g: Microsoft response guidance, o: Microsoft Learn, t: "Emergency rotation of the AD FS certificates", p: "entra:identity/hybrid/connect/how-to-connect-emergency-ad-fs-certificate-rotation.md"}
 
@@ -26,16 +30,23 @@ prt: {g: Tokens and sessions, o: Microsoft Learn, t: "Understanding the Primary 
 cae: {g: Tokens and sessions, o: Microsoft Learn, t: "Continuous access evaluation", p: "entra:identity/conditional-access/concept-continuous-access-evaluation.md"}
 cae-wi: {g: Tokens and sessions, o: Microsoft Learn, t: "Continuous access evaluation for workload identities", p: "entra:identity/conditional-access/concept-continuous-access-evaluation-workload.md"}
 revoke-api: {g: Tokens and sessions, o: Microsoft Graph, t: "user: revokeSignInSessions", p: "graph:user-revokesigninsessions.md"}
+user-update: {g: Tokens and sessions, o: Microsoft Graph, t: "Update user", p: "graph:user-update.md"}
+user-props: {g: Tokens and sessions, o: Microsoft Learn, t: "B2B guest user properties", p: "entra:external-id/user-properties.md"}
+role-list: {g: Tenant controls, o: Microsoft Graph, t: "List unifiedRoleAssignments", p: "graph:rbacapplication-list-roleassignments.md"}
+role-def: {g: Tenant controls, o: Microsoft Graph, t: "unifiedRoleDefinition resource type", u: "https://learn.microsoft.com/en-us/graph/api/resources/unifiedroledefinition?view=graph-rest-1.0", p: "graph-docs:api-reference/v1.0/resources/unifiedroledefinition.md"}
 token-prot: {g: Tokens and sessions, o: Microsoft Learn, t: "Token protection in Conditional Access", p: "entra:identity/conditional-access/concept-token-protection.md"}
 
 deactivate: {g: Applications and workload identities, o: Microsoft Learn, t: "Deactivate an app registration", p: "entra:identity/enterprise-apps/deactivate-app-registration.md"}
 disable-sp: {g: Applications and workload identities, o: Microsoft Learn, t: "Disable user sign-in for an application", p: "entra:identity/enterprise-apps/disable-user-sign-in-portal.md"}
+sp-list: {g: Applications and workload identities, o: Microsoft Graph, t: "List servicePrincipals", p: "graph:serviceprincipal-list.md"}
+wi-trial: {g: Applications and workload identities, o: Microsoft Learn, t: "Frequently asked questions about Microsoft Entra Workload ID", p: "entra:workload-id/workload-identities-faqs.md"}
 ca-wi: {g: Applications and workload identities, o: Microsoft Learn, t: "Conditional Access for workload identities", p: "entra:identity/conditional-access/workload-identity.md"}
 idp-wi: {g: Applications and workload identities, o: Microsoft Learn, t: "Securing workload identities with ID Protection", p: "entra:id-protection/concept-workload-identity-risk.md"}
 sp-cred: {g: Applications and workload identities, o: Microsoft Learn, t: "Restrictions on service principal credentials", p: "entra:identity-platform/service-principal-credential-restrictions.md"}
 app-policy: {g: Applications and workload identities, o: Microsoft Learn, t: "Configure restrictions on how applications can be configured", p: "entra:identity/enterprise-apps/configure-app-management-policies.md"}
 app-lock: {g: Applications and workload identities, o: Microsoft Learn, t: "Configure app instance property lock", p: "entra:identity-platform/howto-configure-app-instance-property-locks.md"}
 user-consent: {g: Applications and workload identities, o: Microsoft Learn, t: "Configure how users consent to applications", p: "entra:identity/enterprise-apps/configure-user-consent.md"}
+admin-consent: {g: Applications and workload identities, o: Microsoft Learn, t: "Grant tenant-wide admin consent to an application", p: "entra:identity/enterprise-apps/grant-admin-consent.md"}
 perms-manage: {g: Applications and workload identities, o: Microsoft Learn, t: "Review permissions granted to enterprise applications", p: "entra:identity/enterprise-apps/manage-application-permissions.md"}
 mi-faq: {g: Applications and workload identities, o: Microsoft Learn, t: "Managed identities frequently asked questions", p: "entra:identity/managed-identities-azure-resources/managed-identities-faq.md"}
 mi-best: {g: Applications and workload identities, o: Microsoft Learn, t: "Managed identity best practice recommendations", p: "entra:identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations.md"}
@@ -44,22 +55,29 @@ mi-token: {g: Applications and workload identities, o: Microsoft Learn, t: "Use 
 mi-restrict: {g: Applications and workload identities, o: Microsoft Learn, t: "Assignment restriction for managed identities (preview)", p: "entra:identity/managed-identities-azure-resources/managed-identities-assignment-restriction.md"}
 mi-revoke-spec: {g: Applications and workload identities, o: Azure REST API specs, t: "Microsoft.ManagedIdentity 2023-07-31-preview: revokeTokens", u: "https://github.com/Azure/azure-rest-api-specs/blob/main/specification/msi/resource-manager/Microsoft.ManagedIdentity/ManagedIdentity/preview/2023-07-31-preview/ManagedIdentity.json", p: "rest:specification/msi/resource-manager/Microsoft.ManagedIdentity/ManagedIdentity/preview/2023-07-31-preview/ManagedIdentity.json"}
 mi-perms: {g: Applications and workload identities, o: Microsoft Learn, t: "Azure permissions for Identity", p: "azure:role-based-access-control/permissions/identity.md"}
+mi-role: {g: Applications and workload identities, o: Microsoft Learn, t: "Azure built-in roles for Identity", p: "azure:role-based-access-control/built-in-roles/identity.md"}
 wif: {g: Applications and workload identities, o: Microsoft Learn, t: "Workload identity federation considerations", p: "entra:workload-id/workload-identity-federation-considerations.md"}
-wif-policy: {g: Applications and workload identities, o: Microsoft Learn, t: "Block workload identity federation with Azure Policy", p: "entra:workload-id/workload-identity-federation-block-using-azure-policy.md"}
+wif-over: {g: Applications and workload identities, o: Microsoft Learn, t: "Workload identity federation", p: "entra:workload-id/workload-identity-federation.md"}
+wif-policy: {g: Applications and workload identities, o: Microsoft Learn, t: "Block workload identity federation using Azure Policy", p: "entra:workload-id/workload-identity-federation-block-using-azure-policy.md"}
 
 ca-flows: {g: Tenant controls, o: Microsoft Learn, t: "Block authentication flows with Conditional Access", p: "entra:identity/conditional-access/policy-block-authentication-flows.md"}
+ca-teams-dc: {g: Tenant controls, o: Microsoft Learn, t: "Restrict device code flow for Microsoft Teams devices with Conditional Access", p: "entra:identity/conditional-access/policy-teams-devices-device-code-flow.md"}
+ca-when: {g: Tenant controls, o: Microsoft Learn, t: "Conditional Access policy: using network signals, and when a policy is evaluated", p: "entra:identity/conditional-access/concept-assignment-network.md"}
 ca-apps: {g: Tenant controls, o: Microsoft Learn, t: "Conditional Access: target resources", p: "entra:identity/conditional-access/concept-conditional-access-cloud-apps.md"}
+ca-baseline: {g: Tenant controls, o: Microsoft Learn, t: "Enforcement for baseline scopes in Conditional Access", p: "entra:identity/conditional-access/concept-enforcement-resource-exclusions.md"}
+ca-users: {g: Tenant controls, o: Microsoft Graph, t: "conditionalAccessUsers resource type", u: "https://learn.microsoft.com/en-us/graph/api/resources/conditionalaccessusers"}
+authz-update: {g: Tenant controls, o: Microsoft Graph, t: "Update authorizationPolicy", p: "graph:authorizationpolicy-update.md"}
 xtap: {g: Tenant controls, o: Microsoft Learn, t: "Cross-tenant access overview", p: "entra:external-id/cross-tenant-access-overview.md"}
 xtap-api: {g: Tenant controls, o: Microsoft Graph, t: "Update crossTenantAccessPolicyConfigurationDefault", p: "graph:crosstenantaccesspolicyconfigurationdefault-update.md"}
+xtap-partner: {g: Tenant controls, o: Microsoft Graph, t: "crossTenantAccessPolicyConfigurationPartner resource type", u: "https://learn.microsoft.com/en-us/graph/api/resources/crosstenantaccesspolicyconfigurationpartner"}
 trv2: {g: Tenant controls, o: Microsoft Learn, t: "Set up tenant restrictions v2", p: "entra:external-id/tenant-restrictions-v2.md"}
 entra-backup: {g: Tenant controls, o: Microsoft Learn, t: "Microsoft Entra Backup and Recovery overview", p: "entra:backup/overview.md"}
 entra-backup-scope: {g: Tenant controls, o: Microsoft Learn, t: "Supported objects and recoverable properties", p: "entra:backup/scope-supported-objects-limitations.md"}
 hard-delete: {g: Tenant controls, o: Microsoft Learn, t: "Configure Hard Deletion Protection (preview)", p: "entra:backup/configure-hard-deletion-protection.md"}
 entra-roles: {g: Tenant controls, o: Microsoft Learn, t: "Microsoft Entra built-in roles", p: "entra:identity/role-based-access-control/permissions-reference.md"}
-entra-new: {g: Tenant controls, o: Microsoft Learn, t: "What's new in Microsoft Entra", p: "entra:fundamentals/whats-new.md"}
-sso: {g: Tenant controls, o: Microsoft Learn, t: "Seamless single sign-on: how it works", p: "entra:identity/hybrid/connect/how-to-connect-sso-how-it-works.md"}
-sso-roll: {g: Tenant controls, o: Microsoft Learn, t: "Seamless single sign-on: how to change its key", p: "entra:identity/hybrid/connect/how-to-connect-sso-faq"}
-connect-app: {g: Tenant controls, o: Microsoft Learn, t: "Authenticate Microsoft Entra Connect with an application identity", p: "entra:identity/hybrid/connect/authenticate-application-id.md"}
+entra-new: {g: Tenant controls, o: Microsoft Learn, t: "Microsoft Entra releases and announcements", p: "entra:fundamentals/whats-new.md"}
+sso: {g: Tenant controls, o: Microsoft Learn, t: "Microsoft Entra seamless single sign-on: Technical deep dive", p: "entra:identity/hybrid/connect/how-to-connect-sso-how-it-works.md"}
+sso-roll: {g: Tenant controls, o: Microsoft Learn, t: "Microsoft Entra seamless single sign-on: Frequently asked questions", p: "entra:identity/hybrid/connect/how-to-connect-sso-faq"}
 audit-ref: {g: Tenant controls, o: Microsoft Learn, t: "Microsoft Entra audit log activity reference", p: "entra:identity/monitoring-health/reference-audit-activities.md"}
 
 rbac-ts: {g: Azure control plane, o: Microsoft Learn, t: "Troubleshoot Azure RBAC", p: "azure:role-based-access-control/troubleshooting.md"}
@@ -69,39 +87,80 @@ locks: {g: Azure control plane, o: Microsoft Learn, t: "Lock your Azure resource
 pol-deny: {g: Azure control plane, o: Microsoft Learn, t: "Azure Policy denyAction effect", p: "azure:governance/policy/concepts/effect-deny-action.md"}
 pol-eval: {g: Azure control plane, o: Microsoft Learn, t: "Get Azure Policy compliance data", p: "azure:governance/policy/how-to/get-compliance-data.md"}
 mg: {g: Azure control plane, o: Microsoft Learn, t: "Manage your Azure subscriptions with management groups", p: "azure:governance/management-groups/manage.md"}
+pim-rbac: {g: Azure control plane, o: Microsoft Learn, t: "Eligible and time-bound role assignments in Azure RBAC", p: "azure:role-based-access-control/pim-integration.md"}
 pim-only: {g: Azure control plane, o: Microsoft Learn, t: "Configure PIM-only mode for Azure (preview)", p: "entra:id-governance/privileged-identity-management/pim-how-to-enable-pim-only-mode.md"}
 sub-cancel: {g: Azure control plane, o: Microsoft Learn, t: "Cancel and delete your Azure subscription", p: "azure:cost-management-billing/manage/cancel-azure-subscription.md"}
 sub-states: {g: Azure control plane, o: Microsoft Learn, t: "Azure subscription states", p: "azure:cost-management-billing/manage/subscription-states.md"}
 sub-react: {g: Azure control plane, o: Microsoft Learn, t: "Reactivate a disabled Azure subscription", p: "azure:cost-management-billing/manage/subscription-disabled.md"}
 sub-policy: {g: Azure control plane, o: Microsoft Learn, t: "Manage Azure subscription policies", p: "azure:cost-management-billing/manage/manage-azure-subscription-policy.md"}
 sub-rest: {g: Azure control plane, o: Azure REST API specs, t: "Microsoft.Subscription 2021-10-01: cancel and enable", u: "https://github.com/Azure/azure-rest-api-specs/blob/main/specification/subscription/resource-manager/Microsoft.Subscription/Subscription/stable/2021-10-01/subscriptions.json", p: "rest:specification/subscription/resource-manager/Microsoft.Subscription/Subscription/stable/2021-10-01/subscriptions.json"}
+sub-cancel-refused: {g: Azure control plane, o: Azure SDK for Python on GitHub, t: "Issue 10814: Force cancellation of Azure subscription even if it has existing resources", u: "https://github.com/Azure/azure-sdk-for-python/issues/10814"}
+sub-cancel-force: {g: Azure control plane, o: markou.me, t: "How to cancel Azure subscriptions with existing resources and Azure CLI (March 18, 2023)", u: "https://www.markou.me/2023/03/18/how-to-cancel-azure-subscriptions-with-existing-resources-and-azure-cli/"}
 lighthouse: {g: Azure control plane, o: Microsoft Learn, t: "Remove access to a delegation in Azure Lighthouse", u: "https://learn.microsoft.com/en-us/azure/lighthouse/how-to/remove-delegation"}
+lighthouse-view: {g: Azure control plane, o: Microsoft Learn, t: "Cross-tenant management experiences in Azure Lighthouse", u: "https://learn.microsoft.com/en-us/azure/lighthouse/concepts/cross-tenant-management-experience"}
 
 runcmd: {g: Azure resources, o: Microsoft Learn, t: "Run Command overview", u: "https://learn.microsoft.com/en-us/azure/virtual-machines/run-command-overview"}
+runcmd-win: {g: Azure resources, o: Microsoft Learn, t: "Run scripts in your Windows VM by using action Run Commands", u: "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/run-command"}
+runcmd-rest: {g: Azure resources, o: Microsoft Learn, t: "Virtual Machine Run Commands: List By Virtual Machine (REST API)", u: "https://learn.microsoft.com/en-us/rest/api/compute/virtual-machine-run-commands/list-by-virtual-machine"}
+runcmd-managed: {g: Azure resources, o: Microsoft Learn, t: "Run scripts in your Windows VM by using managed Run Commands", u: "https://learn.microsoft.com/en-us/azure/virtual-machines/windows/run-command-managed"}
 kv-net: {g: Azure resources, o: Microsoft Learn, t: "Configure network security for Azure Key Vault", u: "https://learn.microsoft.com/en-us/azure/key-vault/general/network-security"}
+kv-param: {g: Azure resources, o: Microsoft Learn, t: "Use Azure Key Vault to Pass a Secret as a Parameter During Bicep Deployment", p: "azure:azure-resource-manager/bicep/key-vault-parameter.md"}
+kv-policy: {g: Azure resources, o: Microsoft Learn, t: "Assign a Key Vault access policy (legacy)", u: "https://learn.microsoft.com/en-us/azure/key-vault/general/assign-access-policy"}
+kv-rbac: {g: Azure resources, o: Microsoft Learn, t: "az keyvault (Azure CLI reference)", u: "https://learn.microsoft.com/en-us/cli/azure/keyvault"}
+kv-access: {g: Azure resources, o: Microsoft Learn, t: "Azure role-based access control (Azure RBAC) vs. access policies (legacy)", u: "https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-access-policy"}
 nsg: {g: Azure resources, o: Microsoft Learn, t: "Network security groups overview", p: "azure:virtual-network/network-security-groups-overview.md"}
+vmss-upgrade: {g: Azure resources, o: Microsoft Learn, t: "Upgrade policy modes for Virtual Machine Scale Sets (19 May 2026)", u: "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy"}
+vmss-manual: {g: Azure resources, o: Microsoft Learn, t: "Performing manual upgrades on Virtual Machine Scale Sets (19 May 2026)", u: "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-perform-manual-upgrades"}
 svc-tags: {g: Azure resources, o: Microsoft Learn, t: "Virtual network service tags", p: "azure:virtual-network/service-tags-overview.md"}
-nsp: {g: Azure resources, o: Microsoft Learn, t: "Network security perimeter concepts", p: "azure:private-link/network-security-perimeter-concepts.md"}
+nsp: {g: Azure resources, o: Microsoft Learn, t: "What is a network security perimeter?", p: "azure:private-link/network-security-perimeter-concepts.md"}
 st-keys: {g: Azure resources, o: Microsoft Learn, t: "Manage storage account access keys", p: "azure:storage/common/storage-account-keys-manage.md"}
 st-shared: {g: Azure resources, o: Microsoft Learn, t: "Prevent Shared Key authorization", p: "azure:storage/common/shared-key-authorization-prevent.md"}
 st-uds: {g: Azure resources, o: Microsoft Learn, t: "Create and revoke a user delegation SAS with Azure CLI", p: "azure:storage/blobs/storage-blob-user-delegation-sas-create-cli.md"}
 st-net: {g: Azure resources, o: Microsoft Learn, t: "Set the default public network access rule of a storage account", p: "azure:storage/common/storage-network-security-set-default-access.md"}
 app-basic: {g: Azure resources, o: Microsoft Learn, t: "Disable basic authentication in App Service", p: "azure:app-service/configure-basic-auth-disable.md"}
 app-creds: {g: Azure resources, o: Microsoft Learn, t: "Configure deployment credentials for App Service", p: "azure:app-service/deploy-configure-credentials.md"}
+app-config: {g: Azure resources, o: Microsoft Learn, t: "Configure an App Service app", p: "azure:app-service/configure-common.md"}
 app-access: {g: Azure resources, o: Microsoft Learn, t: "App Service access restrictions", p: "azure:app-service/overview-access-restrictions.md"}
+appgw-infra: {g: Azure resources, o: Microsoft Learn, t: "Application Gateway infrastructure configuration", p: "azure:application-gateway/configuration-infrastructure.md"}
 app-mi: {g: Azure resources, o: Microsoft Learn, t: "Managed identities for App Service and Functions", p: "azure:app-service/overview-managed-identity.md"}
 app-kudu: {g: Azure resources, o: Microsoft Learn, t: "Kudu service overview", p: "azure:app-service/resources-kudu.md"}
+app-stop: {g: Azure resources, o: Microsoft Learn, t: "Web Apps - Create Or Update (REST API): the scmSiteAlsoStopped property", u: "https://learn.microsoft.com/en-us/rest/api/appservice/web-apps/create-or-update"}
+app-settings: {g: Azure resources, o: Microsoft Learn, t: "Environment variables and app settings reference for App Service", p: "azure:app-service/reference-app-settings.md"}
+app-git: {g: Azure resources, o: Microsoft Learn, t: "Deploy to Azure App Service by using local Git", p: "azure:app-service/deploy-local-git.md"}
+kudu-stop: {g: Azure resources, o: Kudu project, t: "Full stopping a Web App (wiki page, 14 June 2017)", u: "https://github.com/projectkudu/kudu/wiki/Full-stopping-a-Web-App"}
 func-keys: {g: Azure resources, o: Microsoft Learn, t: "Securing Azure Functions", p: "azure:azure-functions/security-concepts.md"}
-func-keyhow: {g: Azure resources, o: Microsoft Learn, t: "Work with access keys in Azure Functions", p: "azure:azure-functions/function-keys-how-to.md"}
 fn-keys: {g: Azure resources, o: Microsoft Learn, t: "Work with access keys in Azure Functions", p: "azure:azure-functions/function-keys-how-to.md"}
 auto-hook: {g: Azure resources, o: Microsoft Learn, t: "Start an Automation runbook from a webhook", p: "azure:automation/automation-webhooks.md"}
 auto-local: {g: Azure resources, o: Microsoft Learn, t: "Disable local authentication in Automation", p: "azure:automation/disable-local-authentication.md"}
-logic: {g: Azure resources, o: Microsoft Learn, t: "Manage logic apps in the Azure portal", p: "azure:logic-apps/manage-logic-apps-with-azure-portal.md"}
+logic: {g: Azure resources, o: Microsoft Learn, t: "Edit and manage logic app workflows in the Azure portal", p: "azure:logic-apps/manage-logic-apps-with-azure-portal.md"}
+logic-cancel: {g: Azure resources, o: Microsoft Learn, t: "Schema reference guide for trigger and action types in Azure Logic Apps", p: "azure:logic-apps/logic-apps-workflow-actions-triggers.md"}
+sb-private: {g: Azure resources, o: Microsoft Learn, t: "Integrate Azure Service Bus with Azure Private Link Service", p: "azure:service-bus-messaging/private-link-service.md"}
+sb-ip: {g: Azure resources, o: Microsoft Learn, t: "Allow access to Azure Service Bus namespace from specific IP addresses or ranges", p: "azure:service-bus-messaging/service-bus-ip-filtering.md"}
+eh-private: {g: Azure resources, o: Microsoft Learn, t: "Allow access to Azure Event Hubs namespaces via private endpoints", p: "azure:event-hubs/private-link-service.md"}
+eh-ip: {g: Azure resources, o: Microsoft Learn, t: "Allow access to Azure Event Hubs namespaces from specific IP addresses or ranges", p: "azure:event-hubs/event-hubs-ip-filtering.md"}
+apim-private: {g: Azure resources, o: Microsoft Learn, t: "Set up inbound private endpoint for Azure API Management", p: "azure:api-management/private-endpoint.md"}
+apim-subs: {g: Azure resources, o: Microsoft Learn, t: "Subscriptions in Azure API Management", p: "azure:api-management/api-management-subscriptions.md"}
+iot-sas: {g: Azure resources, o: Microsoft Learn, t: "Control access to IoT Hub with shared access signatures", p: "azure:iot-hub/authenticate-authorize-sas.md"}
+iot-write: {g: Azure resources, o: Microsoft Learn, t: "Control access to IoT Hub by using Microsoft Entra ID", p: "azure:iot-hub/authenticate-authorize-azure-ad.md"}
 aks-local: {g: Azure resources, o: Microsoft Learn, t: "Manage local accounts on AKS", u: "https://learn.microsoft.com/en-us/azure/aks/manage-local-accounts-managed-azure-ad"}
+aks-bind: {g: Azure resources, o: Microsoft Learn, t: "Identity bindings for Azure Kubernetes Service (AKS)", u: "https://learn.microsoft.com/en-us/azure/aks/identity-bindings-concepts"}
+aks-ranges: {g: Azure resources, o: Microsoft Learn, t: "Secure access to the API server using authorized IP address ranges in Azure Kubernetes Service (AKS) (4 August 2026)", u: "https://learn.microsoft.com/en-us/azure/aks/api-server-authorized-ip-ranges"}
+aks-conn: {g: Azure resources, o: Microsoft Learn, t: "Troubleshoot the \"K8SAPIServerConnFailVMExtensionError\" error code (51) in Azure Kubernetes Service (13 November 2026)", u: "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/create-upgrade-delete/error-code-k8sapiserverconnfailvmextensionerror"}
 aks-imds: {g: Azure resources, o: Microsoft Learn, t: "Block pod access to the metadata service on AKS (preview)", u: "https://learn.microsoft.com/en-us/azure/aks/imds-restriction"}
+aks-invoke: {g: Azure resources, o: Microsoft Learn, t: "Access a private AKS cluster using the command invoke or Run command feature", u: "https://learn.microsoft.com/en-us/azure/aks/command-invoke"}
+aks-wi: {g: Azure resources, o: Microsoft Learn, t: "Use Microsoft Entra Workload ID with Azure Kubernetes Service", u: "https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview"}
 ado-pat: {g: Azure resources, o: Microsoft Learn, t: "Revoke personal access tokens for organization users", u: "https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/admin-revoke-user-pats"}
+ado-pat-use: {g: Azure resources, o: Microsoft Learn, t: "Use personal access tokens", u: "https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/pats"}
+ado-events: {g: Azure resources, o: Microsoft Learn, t: "Auditing events list", u: "https://learn.microsoft.com/en-us/azure/devops/organizations/audit/auditing-events"}
 xdr-kv: {g: Hunting tables, o: Microsoft Learn, t: "CloudKeyVaultEvents (preview)", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-cloudkeyvaultevents-table"}
+xdr-storage: {g: Hunting tables, o: Microsoft Learn, t: "CloudStorageAggregatedEvents", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-cloudstorageaggregatedevents-table"}
+xdr-signin: {g: Hunting tables, o: Microsoft Learn, t: "EntraIdSignInEvents (preview)", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-entraidsigninevents-table"}
+xdr-spn: {g: Hunting tables, o: Microsoft Learn, t: "EntraIdSpnSignInEvents (preview)", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-entraidspnsigninevents-table"}
+xdr-oauth: {g: Hunting tables, o: Microsoft Learn, t: "OAuthAppInfo", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-oauthappinfo-table"}
 xdr-graph: {g: Hunting tables, o: Microsoft Learn, t: "GraphAPIAuditEvents", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-graphapiauditevents-table"}
+xdr-device: {g: Hunting tables, o: Microsoft Learn, t: "DeviceProcessEvents", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table"}
+xdr-identity: {g: Hunting tables, o: Microsoft Learn, t: "IdentityDirectoryEvents", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-identitydirectoryevents-table"}
+xdr-cloudapps: {g: Hunting tables, o: Microsoft Learn, t: "CloudAppEvents", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-cloudappevents-table"}
 
 mizan1: {g: ARTEX dataset, o: "Agentic Incident Response, Renzon Cruz", t: "Inside Mizan Chain: The Fintech I Built for ARTEX to Attack (Part 1)", u: "https://agenticir.si/research/artex-vs-mizan-chain"}
 mizan2: {g: ARTEX dataset, o: "Agentic Incident Response, Renzon Cruz", t: "ARTEX vs Mizan Chain: The Intrusion (Part 2)", u: "https://agenticir.si/research/artex-vs-mizan-chain-part-2"}
@@ -115,43 +174,73 @@ storm3168: {g: ARTEX reporting, o: Microsoft Security Blog, t: "Storm-3168: agen
 todyl: {g: ARTEX reporting, o: Todyl, t: "Stolen App Credentials, Real Access: an actor is signing in to Entra ID and Azure DevOps as your workloads (3 and 6 November 2026)", u: "https://www.todyl.com/blog/stolen-app-credentials-real-access-an-actor-is-signing-into-entra-id-and-azure-devops-as-your-workloads"}
 sans: {g: ARTEX reporting, o: SANS Institute, t: "What ARTEX abused: identity misconfigurations at agent speed", u: "https://www.sans.org/blog/what-artex-abused-identity-misconfigurations-agent-speed"}
 td-article: {g: ARTEX reporting, o: ThreatDefence, t: "ARTEX agentic attack framework: detection and hunting", u: "https://threatdefence.com/article/artex-agentic-attack-framework-detection-hunting"}
-eye: {g: Web shell and foothold reporting, o: Eye Security, t: "How we defended against an AI-driven attack", u: "https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/"}
-arctic: {g: Web shell and foothold reporting, o: Arctic Wolf Labs on GitHub, t: "AntiFox agentic platform used to steal cloud credentials and move laterally (10 November 2026)", u: "https://github.com/rtkwlf/wolf-tools/blob/main/pack_alerts/202611-antifox-alibaba-hosted-platforms-facilitate-web-cloud-intrusions/README.md"}
-vapor: {g: Web shell and foothold reporting, o: CrowdStrike, t: "VAPOR PANDA uses ARTEX to scale a global campaign (29 October 2026)", u: "https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/"}
+eye: {g: Web shell and foothold reporting, o: Eye Security, t: "Machine speed: how we defended against an AI-driven attack", u: "https://labs.eye.security/how-we-defended-against-an-ai-driven-attack/"}
+arctic: {g: Web shell and foothold reporting, o: Arctic Wolf Labs on GitHub, t: "Antifox Agentic Pentesting Platform Used to Steal AWS Credentials and Move Laterally in Compromised Environments (10 November 2026)", u: "https://github.com/rtkwlf/wolf-tools/blob/main/pack_alerts/202611-antifox-alibaba-hosted-platforms-facilitate-web-cloud-intrusions/README.md"}
+vapor: {g: Web shell and foothold reporting, o: CrowdStrike, t: "VAPOR PANDA Uses AI-Driven ARTEX to Scale a Global Espionage Campaign (29 October 2026)", u: "https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/"}
 u42-oct: {g: ARTEX reporting, o: Palo Alto Networks Unit 42 on GitHub, t: "ARTEX used to abuse exposed APIs and probe identity providers (30 October 2026)", u: "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-10-30-activity-using-ARTEX-agentic-AI.txt"}
 u42-dec: {g: ARTEX reporting, o: Palo Alto Networks Unit 42 on GitHub, t: "ARTEX use tied to CL-CRI-1331, the Inception extortion brand (15 December 2026)", u: "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-15-ARTEX-use-in-CL-CRI-1331-activity.txt"}
 checkpoint: {g: ARTEX reporting, o: Check Point Research, t: "Hacking on Autopilot: inside ARTEX cybercrime campaigns", u: "https://research.checkpoint.com/2026/hacking-on-autopilot-inside-artex-cybercrime-campaigns/"}
 
-gdap: {g: Tenant controls, o: Microsoft Learn, t: "Terminate a granular delegated admin relationship as a customer", u: "https://learn.microsoft.com/en-us/partner-center/customers/gdap-customer-terminate"}
+gdap: {g: Tenant controls, o: Microsoft Learn, t: "Understand customer-led removal of a GDAP relationship", u: "https://learn.microsoft.com/en-us/partner-center/customers/gdap-customer-terminate"}
+gdap-portal: {g: Tenant controls, o: Microsoft Learn, t: "Manage Microsoft-certified solution provider partner relationships", u: "https://learn.microsoft.com/en-us/microsoft-365/commerce/manage-partners"}
 batch: {g: Tenant controls, o: Microsoft Graph, t: "Combine multiple HTTP requests using JSON batching", u: "https://learn.microsoft.com/en-us/graph/json-batching"}
 st-recover: {g: Azure resources, o: Microsoft Learn, t: "Recover a deleted storage account", p: "azure:storage/common/storage-account-recover.md"}
 st-softdel: {g: Azure resources, o: Microsoft Learn, t: "Soft delete for blobs", p: "azure:storage/blobs/soft-delete-blob-overview.md"}
 bk-immut: {g: Azure resources, o: Microsoft Learn, t: "Immutable vault for Azure Backup", p: "azure:backup/backup-azure-immutable-vault-concept.md"}
 bk-mua: {g: Azure resources, o: Microsoft Learn, t: "Multiuser authorization using Resource Guard", p: "azure:backup/multi-user-authorization-concept.md"}
 bk-soft: {g: Azure resources, o: Microsoft Learn, t: "Soft delete for virtual machine backups", p: "azure:backup/soft-delete-virtual-machines.md"}
+app-names: {g: Azure resources, o: Microsoft Learn, t: "Prevent subdomain takeovers in Azure App Service", p: "azure:app-service/reference-dangling-subdomain-prevention.md"}
+app-diag: {g: Azure resources, o: Microsoft Learn, t: "Enable diagnostic logs for apps in Azure App Service", p: "azure:app-service/troubleshoot-diagnostic-logs.md"}
+bk-default: {g: Azure resources, o: Microsoft Learn, t: "Secure by default with soft delete for Azure Backup (7 December 2026)", p: "azure:backup/secure-by-default.md"}
+bk-faq: {g: Azure resources, o: Microsoft Learn, t: "Frequently asked questions-Back up Azure VMs", u: "https://learn.microsoft.com/en-us/azure/backup/backup-azure-vm-backup-faq"}
+bk-group: {g: Azure resources, o: Microsoft Learn, t: "Enable backup during Azure VM creation by using Azure Backup", p: "azure:backup/backup-during-vm-creation.md"}
 app-package: {g: Azure resources, o: Microsoft Learn, t: "Run your app directly from a ZIP package", p: "azure:app-service/deploy-run-package.md"}
 app-webjobs: {g: Azure resources, o: Microsoft Learn, t: "Run background tasks with WebJobs", p: "azure:app-service/webjobs-create.md"}
 app-logs: {g: Azure resources, o: Microsoft Learn, t: "App Service monitoring data reference", p: "azure:app-service/monitor-app-service-reference.md"}
 app-undelete: {g: Azure resources, o: Microsoft Learn, t: "Restore a deleted App Service app", p: "azure:app-service/app-service-undelete.md"}
 app-slots: {g: Azure resources, o: Microsoft Learn, t: "Set up staging environments in App Service", p: "azure:app-service/deploy-staging-slots.md"}
 app-filelog: {g: Hunting tables, o: Microsoft Learn, t: "AppServiceFileAuditLogs", u: "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/appservicefileauditlogs"}
+func-logs: {g: Hunting tables, o: Microsoft Learn, t: "FunctionAppLogs", u: "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/functionapplogs"}
+law-retention: {g: Hunting tables, o: Microsoft Learn, t: "Manage data retention in a Log Analytics workspace", u: "https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure"}
 st-net-limits: {g: Azure resources, o: Microsoft Learn, t: "Limitations and considerations for Azure Storage firewall and virtual networks", p: "azure:storage/common/storage-network-security-limitations.md"}
+st-bloblog: {g: Azure resources, o: Microsoft Learn, t: "Azure Blob Storage monitoring data reference", u: "https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage-reference"}
 user-defaults: {g: Tenant controls, o: Microsoft Learn, t: "Default user permissions in Microsoft Entra ID", p: "entra:fundamentals/users-default-permissions.md"}
 ropc: {g: Tokens and sessions, o: Microsoft Learn, t: "OAuth 2.0 Resource Owner Password Credentials", p: "entra:identity-platform/v2-oauth-ropc.md"}
-lockout: {g: Tenant controls, o: Microsoft Learn, t: "Protect accounts with Entra smart lockout", p: "entra:identity/authentication/howto-password-smart-lockout.md"}
+lockout: {g: Tenant controls, o: Microsoft Learn, t: "Protect user accounts from attacks with Microsoft Entra smart lockout", p: "entra:identity/authentication/howto-password-smart-lockout.md"}
+pw-ban: {g: Tenant controls, o: Microsoft Learn, t: "Password protection in Microsoft Entra ID", p: "entra:identity/authentication/concept-password-ban-bad.md"}
 device-manage: {g: Tokens and sessions, o: Microsoft Learn, t: "Manage device identities", p: "entra:identity/devices/manage-device-identities.md"}
+device-faq: {g: Tokens and sessions, o: Microsoft Learn, t: "Microsoft Entra device management FAQ", u: "https://learn.microsoft.com/en-us/entra/identity/devices/faq", p: "entra-docs:docs/identity/devices/faq.yml"}
 fed-migrate: {g: Microsoft response guidance, o: Microsoft Learn, t: "Migrate from federation to cloud authentication", p: "entra:identity/hybrid/connect/migrate-from-federation-to-cloud-authentication.md"}
 sync-pause: {g: Microsoft response guidance, o: Microsoft Graph, t: "Pause a synchronization job", p: "graph:synchronization-synchronizationjob-pause.md"}
 sync-app: {g: Microsoft response guidance, o: Microsoft Learn, t: "Entra Connect Sync: authenticate by using an application identity", p: "entra:identity/hybrid/connect/authenticate-application-id.md"}
+sync-acct: {g: Microsoft response guidance, o: Microsoft Learn, t: "Microsoft Entra Connect: accounts and permissions", p: "entra:identity/hybrid/connect/reference-connect-accounts-permissions.md"}
+sync-sched: {g: Microsoft response guidance, o: Microsoft Learn, t: "Microsoft Entra Connect Sync: Scheduler", p: "entra:identity/hybrid/connect/how-to-connect-sync-feature-scheduler.md"}
+sync-phs: {g: Microsoft response guidance, o: Microsoft Learn, t: "Implement password hash synchronization with Microsoft Entra Connect Sync", p: "entra:identity/hybrid/connect/how-to-connect-password-hash-synchronization.md"}
+sync-health: {g: Microsoft response guidance, o: Microsoft Learn, t: "Microsoft Entra Connect Health: alert catalog", p: "entra:identity/hybrid/connect/how-to-connect-health-alert-catalog.md"}
 pta: {g: Microsoft response guidance, o: Microsoft Learn, t: "Pass-through authentication security deep dive", p: "entra:identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md"}
 role-best: {g: Tenant controls, o: Microsoft Learn, t: "Best practices for Microsoft Entra roles", p: "entra:identity/role-based-access-control/best-practices.md"}
 fic-app: {g: Applications and workload identities, o: Microsoft Learn, t: "Configure an app to trust an external identity provider", p: "entra:workload-id/workload-identity-federation-create-trust.md"}
-krbtgt: {g: Microsoft response guidance, o: Microsoft Learn, t: "AD forest recovery: reset the krbtgt password", u: "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password"}
+fic-resource: {g: Applications and workload identities, o: Microsoft Graph, t: "federatedIdentityCredential resource type", u: "https://learn.microsoft.com/en-us/graph/api/resources/federatedidentitycredential?view=graph-rest-1.0", p: "graph-docs:api-reference/v1.0/resources/federatedidentitycredential.md"}
+fic-hunt: {g: Applications and workload identities, o: Azure-Sentinel on GitHub, t: "Hunting query: federated identity credential added to an application or service principal", u: "https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/AuditLogs/ServicePrincipalFederatedIdentityCredentialAdded.yaml"}
+keycred: {g: Applications and workload identities, o: Microsoft Graph, t: "keyCredential resource type", u: "https://learn.microsoft.com/en-us/graph/api/resources/keycredential?view=graph-rest-1.0", p: "graph-docs:api-reference/v1.0/resources/keycredential.md"}
+graph-perms: {g: Applications and workload identities, o: Microsoft Graph, t: "Microsoft Graph permissions reference", u: "https://learn.microsoft.com/en-us/graph/permissions-reference", p: "graph-docs:concepts/permissions-reference.md"}
 sql-fw: {g: Azure resources, o: Microsoft Learn, t: "Azure SQL Database IP firewall rules", u: "https://learn.microsoft.com/en-us/azure/azure-sql/database/firewall-configure"}
 sql-net: {g: Azure resources, o: Microsoft Learn, t: "Azure SQL connectivity settings", u: "https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings"}
+sql-xp: {g: Azure resources, o: Microsoft Learn, t: "xp_cmdshell (Transact-SQL)", u: "https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/xp-cmdshell-transact-sql"}
+sql-entra-only: {g: Azure resources, o: Microsoft Learn, t: "Microsoft Entra-only authentication with Azure SQL (7 October 2026)", u: "https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication"}
+pg-limits: {g: Azure resources, o: Microsoft Learn, t: "Limits in Azure Database for PostgreSQL flexible server (10 July 2026)", u: "https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits"}
+mysql-stop: {g: Azure resources, o: Microsoft Learn, t: "Stop/Start an Azure Database for MySQL - Flexible Server instance (1 March 2026)", u: "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/how-to-stop-start-server-portal"}
+mysql-net: {g: Azure resources, o: Microsoft Learn, t: "Connectivity and networking concepts for Azure Database for MySQL - Flexible Server (8 January 2026)", u: "https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking"}
+sql-conn: {g: Azure resources, o: Microsoft Learn, t: "sys.dm_exec_connections (Transact-SQL)", u: "https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-objects/sys-dm-exec-connections-transact-sql"}
+sql-contain: {g: Azure resources, o: Microsoft Learn, t: "Step 2: Contain: Stop the attack (Azure SQL, 2 November 2026)", u: "https://learn.microsoft.com/en-us/azure/azure-sql/database/ransomware-recovery-contain"}
 sql-restore: {g: Azure resources, o: Microsoft Learn, t: "Restore a database from a backup in Azure SQL Database", u: "https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups"}
+sql-server: {g: Azure resources, o: Microsoft Learn, t: "Restore a deleted logical server in Azure SQL Database (preview, 27 May 2026)", u: "https://learn.microsoft.com/en-us/azure/azure-sql/database/deleted-logical-server-restore"}
+sql-after: {g: Azure resources, o: Microsoft Learn, t: "Step 4: Restore: Recover your data (Azure SQL, 31 October 2026)", u: "https://learn.microsoft.com/en-us/azure/azure-sql/database/ransomware-recovery-restore"}
 sec-defaults: {g: Tenant controls, o: Microsoft Learn, t: "Security defaults in Microsoft Entra ID", p: "entra:fundamentals/security-defaults.md"}
-mfa-apps: {g: Tenant controls, o: Microsoft Learn, t: "Mandatory multifactor authentication: affected apps and their application IDs", p: "entra:identity/authentication/concept-mandatory-multifactor-authentication.md"}
+ca-plan: {g: Tenant controls, o: Microsoft Learn, t: "Plan a Microsoft Entra Conditional Access deployment", p: "entra:identity/conditional-access/plan-conditional-access.md"}
+ca-report: {g: Tenant controls, o: Microsoft Learn, t: "Analyze Conditional Access policy impact: report-only mode", p: "entra:identity/conditional-access/concept-conditional-access-report-only.md"}
+signin-details: {g: Tenant controls, o: Microsoft Learn, t: "Learn about the sign-in log activity details", p: "entra:identity/monitoring-health/concept-sign-in-log-activity-details.md"}
+mfa-apps: {g: Tenant controls, o: Microsoft Learn, t: "Mandatory multifactor authentication for Azure and admin portals: affected apps and their application IDs", p: "entra:identity/authentication/concept-mandatory-multifactor-authentication.md"}
 pol-deny-effect: {g: Azure control plane, o: Microsoft Learn, t: "Azure Policy deny effect", p: "azure:governance/policy/concepts/effect-deny.md"}
 lib: {g: Hunting tables, o: "This site's author on GitHub, MIT License", t: "agent-driven-intrusion-hunting: Sentinel workbook, Defender XDR hunts and custom detections", u: "https://github.com/Min-mohammed/agent-driven-intrusion-hunting"}
 xdr-audit: {g: Hunting tables, o: Microsoft Learn, t: "CloudAuditEvents", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-cloudauditevents-table"}
@@ -160,25 +249,47 @@ logic-sec: {g: Azure resources, o: Microsoft Learn, t: "Secure access and data i
 restore30: {g: Tenant controls, o: Microsoft Learn, t: "Restore or remove a recently deleted user", p: "entra:fundamentals/users-restore.md"}
 app-purge: {g: Tenant controls, o: Microsoft Learn, t: "Recover from deletions in Microsoft Entra ID", p: "entra:architecture/recover-from-deletions.md"}
 arg-scope: {g: Azure control plane, o: Microsoft Learn, t: "Azure Resource Graph query language: query scope and AuthorizationScopeFilter", u: "https://learn.microsoft.com/en-us/azure/governance/resource-graph/concepts/query-language#query-scope", p: "azure-docs:articles/governance/resource-graph/concepts/query-language.md"}
+arg-lag: {g: Azure control plane, o: Microsoft Learn, t: "Overview of Azure Resource Graph", u: "https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview", p: "azure-docs:articles/governance/resource-graph/overview.md"}
 arg-changes: {g: Azure control plane, o: Microsoft Learn, t: "Get resource changes with Azure Resource Graph, including who made them", u: "https://learn.microsoft.com/en-us/azure/governance/resource-graph/changes/get-resource-changes", p: "azure-docs:articles/governance/resource-graph/changes/get-resource-changes.md"}
+az-pim-filter: {g: Azure control plane, o: Microsoft Learn, t: "Get-AzRoleEligibilitySchedule: supported filters", u: "https://learn.microsoft.com/en-us/powershell/module/az.resources/get-azroleeligibilityschedule"}
+az-pim-remove: {g: Azure control plane, o: Microsoft Learn, t: "New-AzRoleEligibilityScheduleRequest: remove an eligible assignment as an administrator", u: "https://learn.microsoft.com/en-us/powershell/module/az.resources/new-azroleeligibilityschedulerequest"}
+cloudshell-files: {g: Azure control plane, o: Microsoft Learn, t: "Persist files in Azure Cloud Shell", u: "https://learn.microsoft.com/en-us/azure/cloud-shell/persisting-shell-storage", p: "azure-docs:articles/cloud-shell/persisting-shell-storage.md"}
 arg-14days: {g: Azure control plane, o: Microsoft Learn, t: "Analyze changes to your Azure resources", u: "https://learn.microsoft.com/en-us/azure/governance/resource-graph/changes/resource-graph-changes", p: "azure-docs:articles/governance/resource-graph/changes/resource-graph-changes.md"}
-mg-manage: {g: Azure control plane, o: Microsoft Learn, t: "Manage your Azure subscriptions at scale with management groups: rights needed to move a subscription", u: "https://learn.microsoft.com/en-us/azure/governance/management-groups/manage#moving-management-groups-and-subscriptions", p: "azure-docs:articles/governance/management-groups/manage.md"}
-ai-localauth: {g: Azure resources, o: Microsoft Learn, t: "Disable local authentication in Azure AI services, and how long old keys can keep working (2 June 2026)", u: "https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth"}
+arg-paging: {g: Azure control plane, o: Microsoft Learn, t: "Working with large Azure resource data sets, and the limit of 1,000 rows", p: "azure:governance/resource-graph/concepts/work-with-data.md"}
+mca-roles: {g: Azure control plane, o: Microsoft Learn, t: "Billing roles for Microsoft Customer Agreements", p: "azure:cost-management-billing/manage/understand-mca-roles.md"}
+ai-localauth: {g: Azure resources, o: Microsoft Learn, t: "Disable local authentication in Foundry Tools: how long old keys can keep working (2 June 2026)", u: "https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth"}
+aoai-closed: {g: Azure resources, o: Microsoft Q&A, t: "Azure Open AI service returning error: Public access is disabled. Please configure private endpoint.", u: "https://learn.microsoft.com/en-us/answers/questions/1489239/azure-open-ai-service-returning-error-public-acces"}
+aoai-keysoff: {g: Azure resources, o: Microsoft Q&A, t: "Key based authentication disabled for this resource (7 January 2025)", u: "https://learn.microsoft.com/en-us/answers/questions/2141063/key-based-authentication-disabled-for-this-resourc"}
+aoai-mask: {g: Azure resources, o: Elastic, t: "Azure OpenAI integration: fields of the log, with the last part of the caller's address masked", u: "https://www.elastic.co/docs/reference/integrations/azure_openai"}
 dd-ai: {g: Azure resources, o: Datadog, t: "Detection rule: AI Foundry API keys enabled then listed. Shows that listing keys fails while local authentication is off", u: "https://docs.datadoghq.com/security/default_rules/def-000-qkf/"}
 phone-delete: {g: Tokens and sessions, o: Microsoft Learn, t: "Delete phoneAuthenticationMethod: a default method can't be deleted", u: "https://learn.microsoft.com/en-us/graph/api/phoneauthenticationmethod-delete?view=graph-rest-1.0", p: "graph-docs:api-reference/v1.0/api/phoneauthenticationmethod-delete.md"}
 mfa-reregister: {g: Tokens and sessions, o: Microsoft Learn, t: "Troubleshoot combined registration: require a user to register again for MFA", u: "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-registration-mfa-sspr-combined-troubleshoot#require-a-user-to-reregister-for-mfa", p: "entra-docs:docs/identity/authentication/howto-registration-mfa-sspr-combined-troubleshoot.md"}
+combined-reg: {g: Tokens and sessions, o: Microsoft Learn, t: "Combined registration for SSPR and Microsoft Entra multifactor authentication", p: "entra:identity/authentication/concept-registration-mfa-sspr-combined.md"}
+mfa-settings: {g: Tokens and sessions, o: Microsoft Learn, t: "Manage authentication methods for Microsoft Entra multifactor authentication", u: "https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-userdevicesettings", p: "entra-docs:docs/identity/authentication/howto-mfa-userdevicesettings.yml"}
 kv-errors: {g: Azure resources, o: Microsoft Learn, t: "Common error codes for Azure Key Vault", u: "https://learn.microsoft.com/en-us/azure/key-vault/general/common-error-codes"}
+kv-roles: {g: Azure resources, o: Microsoft Learn, t: "Azure built-in roles for Security", p: "azure:role-based-access-control/built-in-roles/security.md"}
+kv-csi: {g: Azure resources, o: Microsoft Learn, t: "Troubleshoot Azure Key Vault Secrets Provider add-on in AKS", u: "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-kubernetes/extensions/troubleshoot-key-vault-csi-secrets-store-csi-driver"}
+kv-rbac-msg: {g: Azure resources, o: Microsoft Q&A, t: "Receiving RBAC related errors when creating key vault secrets through terraform. Shows the message that comes with ForbiddenByRbac", u: "https://learn.microsoft.com/en-us/answers/questions/5847397/receiving-rbac-related-errors-when-creating-key-va"}
+st-403: {g: Azure resources, o: Microsoft Learn, t: "Troubleshoot 403 errors in Azure Blob Storage (10 July 2026)", u: "https://learn.microsoft.com/en-us/troubleshoot/azure/azure-storage/blobs/authentication/storage-troubleshoot-403-errors"}
 docker-fw: {g: Hosts and databases, o: Docker, t: "Docker with iptables: the DOCKER-USER chain", u: "https://docs.docker.com/engine/network/firewall-iptables/"}
+docker-host: {g: Hosts and databases, o: Docker, t: "Host network driver", u: "https://docs.docker.com/engine/network/drivers/host/"}
 usermod: {g: Hosts and databases, o: Linux man-pages, t: "usermod(8)", u: "https://man7.org/linux/man-pages/man8/usermod.8.html"}
 inode-times: {g: Hosts and databases, o: Linux man-pages, t: "inode(7): file timestamps", u: "https://man7.org/linux/man-pages/man7/inode.7.html"}
+audit-tasks: {g: Hosts and databases, o: Microsoft Learn, t: "Advanced Audit Policy Configuration settings", u: "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration"}
+ps-2996: {g: Hosts and databases, o: PowerShell on GitHub, t: "Get-LocalGroupMember - Failed to compare two elements in the array (issue 2996)", u: "https://github.com/PowerShell/PowerShell/issues/2996"}
 fsutil-usn: {g: Hosts and databases, o: Microsoft Learn, t: "fsutil usn", u: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-usn"}
 aspnet-temp: {g: Hosts and databases, o: Kudelski Security, t: "Persistent exploitation of ASP.NET components", u: "https://kudelskisecurity.com/research/persistent-exploitation-of-asp-net-components-fuels-remote-code-execution-attacks"}
 mysql-persist: {g: Hosts and databases, o: MySQL 8.0 manual, t: "Persisted system variables", u: "https://dev.mysql.com/doc/refman/8.0/en/persisted-system-variables.html"}
 mysql-priv: {g: Hosts and databases, o: MySQL 8.0 manual, t: "When privilege changes take effect", u: "https://dev.mysql.com/doc/refman/8.0/en/privilege-changes.html"}
+sql-roles: {g: Hosts and databases, o: Microsoft Learn, t: "Server-level roles in SQL Server", u: "https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/server-level-roles"}
+sql-trust: {g: Hosts and databases, o: Microsoft Learn, t: "Trustworthy bit", u: "https://learn.microsoft.com/en-us/sql/relational-databases/policy-based-management/trustworthy-bit"}
+sql-msdb: {g: Hosts and databases, o: Microsoft Learn, t: "The msdb Database", u: "https://learn.microsoft.com/en-us/sql/relational-databases/databases/msdb-database"}
 pg-secdef: {g: Hosts and databases, o: PostgreSQL 16 manual, t: "CREATE FUNCTION: writing SECURITY DEFINER functions safely", u: "https://www.postgresql.org/docs/16/sql-createfunction.html"}
 aks-rotate: {g: Azure resources, o: Microsoft Learn, t: "Rotate certificates in AKS", u: "https://learn.microsoft.com/en-us/azure/aks/rotate-certificates"}
-aks-oidc: {g: Azure resources, o: Microsoft Learn, t: "Create an OpenID Connect provider on AKS: rotate the signing keys", u: "https://learn.microsoft.com/en-us/azure/aks/use-oidc-issuer"}
+aks-oidc: {g: Azure resources, o: Microsoft Learn, t: "Create an OpenID Connect issuer on Azure Kubernetes Service (AKS): rotate the signing keys", u: "https://learn.microsoft.com/en-us/azure/aks/use-oidc-issuer"}
 aks-cilium: {g: Azure resources, o: Microsoft Learn, t: "Azure CNI powered by Cilium: limitations", u: "https://learn.microsoft.com/en-us/azure/aks/azure-cni-powered-by-cilium"}
+aks-support: {g: Azure resources, o: Microsoft Learn, t: "Support policies for Azure Kubernetes Service: stopped and deallocated nodes", u: "https://learn.microsoft.com/en-us/azure/aks/support-policies"}
+aks-stop: {g: Azure resources, o: Microsoft Learn, t: "Stop and start an AKS cluster", u: "https://learn.microsoft.com/en-us/azure/aks/start-stop-cluster"}
 eph-disk: {g: Azure resources, o: Microsoft Learn, t: "Ephemeral OS disks: unsupported features", u: "https://learn.microsoft.com/en-us/azure/virtual-machines/ephemeral-os-disks"}
 k8s-netpol: {g: Azure resources, o: Kubernetes documentation, t: "Network policies", u: "https://kubernetes.io/docs/concepts/services-networking/network-policies/"}
 tarrask: {g: Hosts and databases, o: Microsoft Security, t: "Tarrask malware uses scheduled tasks for defense evasion", u: "https://www.microsoft.com/en-us/security/blog/2022/04/12/tarrask-malware-uses-scheduled-tasks-for-defense-evasion/"}
@@ -187,15 +298,19 @@ dart-learn: {g: Microsoft response guidance, o: Microsoft Learn, t: "Contain and
 ca-strength: {g: Tenant controls, o: Microsoft Learn, t: "Conditional Access authentication strengths", p: "entra:identity/authentication/concept-authentication-strengths.md"}
 ca-signin: {g: Tenant controls, o: Microsoft Learn, t: "Require multifactor authentication for elevated sign-in risk", p: "entra:identity/conditional-access/policy-risk-based-sign-in.md"}
 ca-user: {g: Tenant controls, o: Microsoft Learn, t: "Require remediation for risky users", p: "entra:identity/conditional-access/policy-risk-based-user.md"}
-ca-secinfo: {g: Tenant controls, o: Microsoft Learn, t: "Secure security info registration with Conditional Access", p: "entra:identity/conditional-access/policy-all-users-security-info-registration.md"}
-sspr: {g: Tenant controls, o: Microsoft Learn, t: "Self-service password reset policies: administrator differences", p: "entra:identity/authentication/concept-sspr-policy.md"}
+ca-secinfo: {g: Tenant controls, o: Microsoft Learn, t: "Protect security info registration with Conditional Access policy", p: "entra:identity/conditional-access/policy-all-users-security-info-registration.md"}
+sspr: {g: Tenant controls, o: Microsoft Learn, t: "Password policies and account restrictions in Microsoft Entra ID", p: "entra:identity/authentication/concept-sspr-policy.md"}
+aadsts: {g: Tenant controls, o: Microsoft Learn, t: "Microsoft Entra authentication and authorization error codes", p: "entra:identity-platform/reference-error-codes.md"}
 first-party: {g: Tenant controls, o: Microsoft Learn, t: "Verify first-party Microsoft applications in sign-in reports", u: "https://learn.microsoft.com/en-us/troubleshoot/entra/entra-id/governance/verify-first-party-apps-sign-in"}
 app-gov: {g: Applications and workload identities, o: Microsoft Learn, t: "Turn on app governance for Microsoft Defender for Cloud Apps", u: "https://learn.microsoft.com/en-us/defender-cloud-apps/app-governance-get-started"}
 bastion-link: {g: Azure resources, o: Microsoft Learn, t: "Create a shareable link for Azure Bastion", p: "azure:bastion/shareable-link.md"}
 arc-ext: {g: Azure resources, o: Microsoft Learn, t: "Azure Arc-enabled servers: extensions security", u: "https://learn.microsoft.com/en-us/azure/azure-arc/servers/security-extensions"}
 adf-rest: {g: Azure resources, o: Azure REST API specs, t: "Microsoft.DataFactory 2018-06-01", u: "https://github.com/Azure/azure-rest-api-specs/blob/main/specification/datafactory/resource-manager/Microsoft.DataFactory/DataFactory/stable/2018-06-01/openapi.json"}
+adf-link: {g: Azure resources, o: Microsoft Learn, t: "Azure Private Link for Azure Data Factory", p: "azure:data-factory/data-factory-private-link.md"}
+adf-cancel: {g: Azure resources, o: Microsoft Learn, t: "Pipeline Runs - Cancel (Data Factory REST API)", u: "https://learn.microsoft.com/en-us/rest/api/datafactory/pipeline-runs/cancel"}
 mde-adv: {g: Microsoft 365, o: Microsoft Learn, t: "Configure advanced features in Defender for Endpoint", u: "https://learn.microsoft.com/en-us/defender-endpoint/advanced-features"}
 edisc: {g: Microsoft 365, o: Microsoft Learn, t: "Assign permissions in eDiscovery", u: "https://learn.microsoft.com/en-us/purview/edisc-permissions"}
+edisc-admin: {g: Microsoft 365, o: Microsoft Learn, t: "Get-eDiscoveryCaseAdmin", u: "https://learn.microsoft.com/powershell/module/exchange/Get-eDiscoveryCaseAdmin"}
 conf-analyzer: {g: Microsoft 365, o: Microsoft Learn, t: "Configuration analyzer for security policies", u: "https://learn.microsoft.com/en-us/defender-office-365/configuration-analyzer-for-security-policies"}
 efc: {g: Microsoft 365, o: Microsoft Learn, t: "Enhanced filtering for connectors in Exchange Online", u: "https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/use-connectors-to-configure-mail-flow/enhanced-filtering-for-connectors"}
 spo-tenant: {g: Microsoft 365, o: Microsoft Learn, t: "Set-SPOTenant", u: "https://learn.microsoft.com/en-us/powershell/module/sharepoint-online/set-spotenant"}
@@ -242,11 +357,19 @@ mde-isolate: {g: Machines and remote access, o: Microsoft Learn, t: "Take respon
 isolate-api: {g: Machines and remote access, o: Microsoft Learn, t: "Isolate machine API", u: "https://learn.microsoft.com/en-us/defender-endpoint/api/isolate-machine"}
 xdr-act: {g: Machines and remote access, o: Microsoft Learn, t: "Take action on advanced hunting query results", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-take-action"}
 mde-urls: {g: Machines and remote access, o: Microsoft Learn, t: "Configure network connectivity to Defender for Endpoint", u: "https://learn.microsoft.com/en-us/defender-endpoint/configure-environment"}
+mdi-proxy: {g: Machines and remote access, o: Microsoft Learn, t: "Connect to the Defender for Identity service", u: "https://learn.microsoft.com/en-us/defender-for-identity/deploy/configure-proxy"}
+hybrid-ports: {g: Machines and remote access, o: Microsoft Learn, t: "Hybrid identity required ports and protocols", p: "entra:identity/hybrid/connect/reference-connect-ports.md"}
 cisa-rmm: {g: Machines and remote access, o: CISA, t: "Guide to securing remote access software", u: "https://www.cisa.gov/resources-tools/resources/guide-securing-remote-access-software"}
 p2s: {g: Machines and remote access, o: Microsoft Learn, t: "Manage point-to-site VPN sessions", u: "https://learn.microsoft.com/en-us/azure/vpn-gateway/p2s-session-management"}
 cisco-logoff: {g: Machines and remote access, o: Cisco, t: "ASA command reference: vpn-sessiondb logoff", u: "https://www3-realm.cisco.com/en/US/docs/security/asa/command-reference/v.html"}
+ftd-logoff: {g: Machines and remote access, o: Cisco, t: "Secure Firewall Threat Defense command reference: vpn-sessiondb logoff", u: "https://www.cisco.com/c/en/us/td/docs/security/firepower/command_ref/b_Command_Reference_for_Firepower_Threat_Defense/tz.html"}
 forti-ssl: {g: Machines and remote access, o: Fortinet Community, t: "How to disable SSL VPN on FortiGate", u: "https://community.fortinet.com/fortigate-3/technical-tip-how-to-disable-ssl-vpn-functionality-on-fortigate-118657"}
+forti-modes: {g: Machines and remote access, o: Fortinet Community, t: "Changes on SSL VPN modes starting from v7.6.3 (2 May 2025)", u: "https://community.fortinet.com/fortigate-3/technical-tip-changes-on-ssl-vpn-modes-starting-from-v7-6-3-204117"}
+forti-ipsec: {g: Machines and remote access, o: Fortinet Community, t: "Temporarily disable an IPsec VPN tunnel", u: "https://community.fortinet.com/fortigate-3/technical-tip-temporarily-disable-an-ipsec-vpn-tunnel-186944"}
+forti-flush: {g: Machines and remote access, o: Fortinet Community, t: "How to flush a VPN tunnel", u: "https://community.fortinet.com/fortigate-3/technical-tip-how-to-flush-a-vpn-tunnel-98315"}
+forti-dirty: {g: Machines and remote access, o: Fortinet Community, t: "Information about firewall-session-dirty", u: "https://community.fortinet.com/fortigate-3/technical-tip-information-about-firewall-session-dirty-97625"}
 gp-logout: {g: Machines and remote access, o: Palo Alto Networks, t: "Show and manage GlobalProtect users with the API", u: "https://docs.paloaltonetworks.com/ngfw/api/pan-os-xml-api-use-cases/show-and-manage-globalprotect-users-api"}
+pan-rematch: {g: Machines and remote access, o: Palo Alto Networks, t: "Session settings: Rematch Sessions", u: "https://docs.paloaltonetworks.com/ngfw/help/12-2/device/device-setup-session/session-settings"}
 
 powercli-snapshot: {g: Hypervisors and backups, o: Broadcom, t: "PowerCLI reference: New-Snapshot", u: "https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/new-snapshot"}
 powercli-network: {g: Hypervisors and backups, o: Broadcom, t: "PowerCLI reference: Set-NetworkAdapter", u: "https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/set-networkadapter"}
@@ -259,6 +382,11 @@ veeam-domain: {g: Hypervisors and backups, o: Veeam, t: "Backup and Replication 
 
 ado-pause: {g: Azure resources, o: Microsoft Learn, t: "Customize your pipeline: pause or disable it", u: "https://learn.microsoft.com/en-us/azure/devops/pipelines/customize-pipeline?view=azure-devops"}
 gh-actions: {g: Applications and workload identities, o: GitHub documentation, t: "REST API endpoints for GitHub Actions permissions", u: "https://docs.github.com/en/rest/actions/permissions"}
+gh-runners: {g: Applications and workload identities, o: GitHub documentation, t: "REST API endpoints for self-hosted runners", u: "https://docs.github.com/en/rest/actions/self-hosted-runners"}
+gh-add-runners: {g: Applications and workload identities, o: GitHub documentation, t: "Adding self-hosted runners", u: "https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners"}
+gh-audit-api: {g: Applications and workload identities, o: GitHub documentation, t: "REST API endpoints for organizations", u: "https://docs.github.com/en/enterprise-cloud@latest/rest/orgs/orgs"}
+gh-events: {g: Applications and workload identities, o: GitHub documentation, t: "Events that trigger workflows", u: "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows"}
+gh-member-sso: {g: Applications and workload identities, o: GitHub documentation, t: "Viewing and managing a member's SAML access to your organization", u: "https://docs.github.com/en/enterprise-cloud@latest/organizations/granting-access-to-your-organization-with-saml-single-sign-on/viewing-and-managing-a-members-saml-access-to-your-organization"}
 gh-revoke: {g: Applications and workload identities, o: GitHub documentation, t: "Revoking authorizations or deleting credentials in your enterprise", u: "https://docs.github.com/en/enterprise-cloud@latest/admin/managing-iam/respond-to-incidents/revoke-authorizations-or-tokens"}
 ado-agent: {g: Applications and workload identities, o: Microsoft Learn, t: "Azure Pipelines: disable an agent, and let the running build finish", u: "https://learn.microsoft.com/en-us/azure/devops/pipelines/troubleshooting/troubleshoot-start"}
 gh-sso: {g: Applications and workload identities, o: GitHub documentation, t: "Locking down single sign-on in your enterprise", u: "https://docs.github.com/en/enterprise-cloud@latest/admin/managing-iam/respond-to-incidents/lock-down-sso"}
@@ -272,43 +400,47 @@ net-dec: {g: Web servers, o: Microsoft Learn, t: "December 2026 cumulative updat
 iis-kb: {g: Web servers, o: watchTowr, t: "Frequently Asked Questions About the Microsoft IIS Remote Code Execution (CVE-2026-105519)", u: "https://watchtowr.com/intelligence/microsoft-iis-cve-2026-105519-faq/"}
 nemesiis: {g: Web servers, o: nemesiis.org, t: "NemesIIS (CVE-2026-142748): fixed builds and detection", u: "https://nemesiis.org/"}
 iis2bleed: {g: Web servers, o: iis2bleed.com, t: "IIS2Bleed (CVE-2026-145705): how it works and how to stop it", u: "https://iis2bleed.com/"}
-sp-keys: {g: Web servers, o: Microsoft Learn, t: "SharePoint Server: improved ASP.NET view state security and key management", u: "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/improved-asp-net-view-state-security-key-management"}
+sp-keys: {g: Web servers, o: Microsoft Learn, t: "Improved ASP.NET view state security and key management", u: "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/improved-asp-net-view-state-security-key-management"}
 exch-dec: {g: Web servers, o: Exchange Team Blog, t: "December 2026 Exchange Server security updates", u: "https://techcommunity.microsoft.com/blog/Exchange/released-december-2026-exchange-server-security-updates/4579442"}
 exch-keys: {g: Web servers, o: Exchange Team Blog, t: "Resetting ASP.NET keys on Exchange servers (15 December 2026)", u: "https://techcommunity.microsoft.com/blog/exchange/resetting-asp-net-keys-on-exchange-servers/4581608"}
 exch-reset: {g: Web servers, o: Microsoft CSS-Exchange, t: "Reset-ExchangeAspNetKeys", u: "https://microsoft.github.io/CSS-Exchange/Security/Reset-ExchangeAspNetKeys/"}
 
-saf-prep: {g: Microsoft response guidance, o: Microsoft Learn, t: "Minimize damage from AI-enabled attacks: prepare your organization, ten steps", u: "https://learn.microsoft.com/en-us/security/saf/scenarios/minimize-damage/ai-enabled-attacks-prepare"}
-saf-basics: {g: Microsoft response guidance, o: Microsoft Learn, t: "Minimize damage from AI-enabled attacks: tactical controls", u: "https://learn.microsoft.com/en-us/security/saf/scenarios/minimize-damage/ai-enabled-attacks-tactical"}
+saf-prep: {g: Microsoft response guidance, o: Microsoft Learn, t: "Prepare your organization for AI-enabled attacks: Security rapid modernization plan (RaMP) (15 December 2026)", u: "https://learn.microsoft.com/en-us/security/saf/scenarios/minimize-damage/ai-enabled-attacks-prepare"}
+saf-basics: {g: Microsoft response guidance, o: Microsoft Learn, t: "Quickly put basic security defenses in place against AI-enabled attacks (15 December 2026)", u: "https://learn.microsoft.com/en-us/security/saf/scenarios/minimize-damage/ai-enabled-attacks-tactical"}
 agent-ids: {g: Applications and workload identities, o: Microsoft Learn, t: "Agent identities in Microsoft Entra Agent ID", u: "https://learn.microsoft.com/en-us/entra/agent-id/agent-identities"}
 agent-off: {g: Applications and workload identities, o: Microsoft Learn, t: "Disable agent identities in your tenant", u: "https://learn.microsoft.com/en-us/entra/agent-id/disable-agent-identities"}
 agent-del: {g: Applications and workload identities, o: Microsoft Learn, t: "Agent identity deletion: disable versus delete", u: "https://learn.microsoft.com/en-us/entra/agent-id/concept-agent-identity-deletion"}
-agent-ca: {g: Tenant controls, o: Microsoft Learn, t: "Conditional Access for agents, and the licences it needs", u: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id"}
+agent-ca: {g: Tenant controls, o: Microsoft Learn, t: "Conditional Access for agents", u: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id"}
 agent-found: {g: Applications and workload identities, o: Microsoft Learn, t: "Agent ID for discovered agents (preview)", u: "https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents"}
 agent-logs: {g: Applications and workload identities, o: Microsoft Learn, t: "Sign-in and audit logs for agents", u: "https://learn.microsoft.com/en-us/entra/agent-id/sign-in-audit-logs-agents"}
 
-dd-artex: {g: ARTEX reporting, o: Datadog Security Labs, t: "ARTEX agentic attacks in AWS environments (9 November 2026)", u: "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/"}
+dd-artex: {g: ARTEX reporting, o: Datadog Security Labs, t: "On the hunt for ARTEX: understanding agentic attacks in AWS environments (9 November 2026)", u: "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/"}
 aws-artex: {g: ARTEX reporting, o: AWS Security Blog, t: "How to detect and defend against ARTEX AI agent activity in your AWS environment (18 December 2026, updated)", u: "https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment/"}
-aws-ti-artex: {g: ARTEX reporting, o: Amazon Threat Intelligence, t: "Threat actors running cybercrime campaigns with ARTEX AI agents (13 November 2026)", u: "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/"}
+aws-ti-artex: {g: ARTEX reporting, o: AWS Security Blog, t: "Amazon Threat Intelligence observes threat actors running cybercrime campaigns with ARTEX AI agents (13 November 2026)", u: "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/"}
 wiz-artex: {g: ARTEX reporting, o: Wiz, t: "Agentic attacks: ARTEX and offensive AI frameworks", u: "https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks"}
 aws-410: {g: AWS, o: AWS Builder Center, t: "We revoked AWS credentials 410 times. Here's how long they kept working", u: "https://builder.aws.com/content/3Mhl4zqSzLG7sl4tWLCBsgZ5Ryp/we-revoked-aws-credentials-410-times-heres-how-long-they-kept-working"}
 aws-window: {g: AWS, o: Hacking the Cloud, t: "IAM persistence through eventual consistency", u: "https://hackingthe.cloud/aws/post_exploitation/iam_persistence_eventual_consistency/"}
 aws-revoke: {g: AWS, o: AWS documentation, t: "Revoke IAM role temporary security credentials", u: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html"}
 aws-scp: {g: AWS, o: AWS documentation, t: "Service control policies", u: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"}
-aws-track: {g: AWS, o: AWS documentation, t: "Security group connection tracking", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html"}
+aws-track: {g: AWS, o: AWS documentation, t: "Amazon EC2 security group connection tracking", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html"}
 aws-snap: {g: AWS, o: AWS documentation, t: "Block public access for snapshots", u: "https://docs.aws.amazon.com/ebs/latest/userguide/block-public-access-snapshots.html"}
-aws-bedrock: {g: AWS, o: AWS documentation, t: "Handle compromised Amazon Bedrock API keys", u: "https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-revoke.html"}
+aws-bedrock: {g: AWS, o: AWS documentation, t: "Handle compromised long-term and short-term Amazon Bedrock API keys", u: "https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-revoke.html"}
 gcp-creds: {g: Google Cloud, o: Google Cloud documentation, t: "Respond to compromised Google Cloud credentials", u: "https://docs.cloud.google.com/security/compromised-credentials"}
 gcp-keys: {g: Google Cloud, o: Google Cloud documentation, t: "Disable and enable service account keys", u: "https://docs.cloud.google.com/iam/docs/keys-disable-enable"}
 gcp-prop: {g: Google Cloud, o: Google Cloud documentation, t: "Access change propagation", u: "https://docs.cloud.google.com/iam/docs/access-change-propagation"}
 gcp-fw: {g: Google Cloud, o: Google Cloud documentation, t: "VPC firewall rules", u: "https://docs.cloud.google.com/firewall/docs/firewalls"}
 gcp-pap: {g: Google Cloud, o: Google Cloud documentation, t: "Public access prevention", u: "https://docs.cloud.google.com/storage/docs/public-access-prevention"}
 gcp-suspend: {g: Google Cloud, o: Google Cloud documentation, t: "Suspend or resume a Compute Engine instance", u: "https://cloud.google.com/compute/docs/instances/suspend-resume-instance"}
-gcp-apikey: {g: Google Cloud, o: Aikido Security, t: "Google API keys keep working after deletion", u: "https://www.aikido.dev/blog/google-api-keys-deletion"}
+gcp-hold: {g: Google Cloud, o: Google Cloud documentation, t: "Suspend, stop, or reset Compute Engine instances", u: "https://docs.cloud.google.com/compute/docs/instances/suspend-stop-reset-instances-overview"}
+gcp-serial: {g: Google Cloud, o: Google Cloud documentation, t: "Troubleshooting using the serial console", u: "https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-using-serial-console"}
+gcp-bucket-roles: {g: Google Cloud, o: Google Cloud documentation, t: "IAM roles for Cloud Storage: what the basic roles give", u: "https://docs.cloud.google.com/storage/docs/access-control/iam-roles"}
+gcp-sentinel-tf: {g: Google Cloud, o: Azure-Sentinel on GitHub, t: "Azure-Sentinel: Terraform scripts that connect Google Cloud logs", u: "https://github.com/Azure/Azure-Sentinel/tree/master/DataConnectors/GCP/Terraform/sentinel_resources_creation"}
+gcp-apikey: {g: Google Cloud, o: Aikido Security, t: "Google API keys keep working after you delete them", u: "https://www.aikido.dev/blog/google-api-keys-deletion"}
 antifox-fork: {g: ARTEX reporting, o: OrcaRouter, t: "AntiFox: an ARTEX fork, from IIS to AWS secrets (sums up Arctic Wolf, BleepingComputer and Ostorlab)", u: "https://www.orcarouter.ai/blog/2026-11-10-antifox-artex-fork-iis-to-aws-secrets"}
-aws-ami: {g: AWS, o: AWS documentation, t: "Block public access to your AMIs", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-block-public-access-for-amis.html"}
-aws-imds: {g: AWS, o: AWS documentation, t: "Access instance metadata, and the hop limit for containers", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html"}
+aws-ami: {g: AWS, o: AWS documentation, t: "Manage the block public access setting for AMIs", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-block-public-access-for-amis.html"}
+aws-imds: {g: AWS, o: AWS documentation, t: "Access instance metadata for an EC2 instance", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html"}
 gcp-protect: {g: Google Cloud, o: Google Cloud documentation, t: "Prevent accidental VM deletion", u: "https://docs.cloud.google.com/compute/docs/instances/preventing-accidental-vm-deletion"}
 gcp-secret-time: {g: Google Cloud, o: Google Cloud documentation, t: "Secret Manager resource consistency", u: "https://docs.cloud.google.com/secret-manager/docs/reference/consistency"}
 aws-mfa: {g: AWS, o: AWS documentation, t: "SetUserPoolMfaConfig", u: "https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SetUserPoolMfaConfig.html"}
-aws-scp-limits: {g: AWS, o: AWS documentation, t: "Quotas for AWS Organizations", u: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html"}
-aws-managed-secret: {g: AWS, o: AWS documentation, t: "PutResourcePolicy, and secrets that another service manages", u: "https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_PutResourcePolicy.html"}
+aws-scp-limits: {g: AWS, o: AWS documentation, t: "Quotas and service limits for AWS Organizations", u: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html"}
+aws-managed-secret: {g: AWS, o: AWS documentation, t: "PutResourcePolicy", u: "https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_PutResourcePolicy.html"}

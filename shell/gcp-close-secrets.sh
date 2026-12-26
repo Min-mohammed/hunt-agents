@@ -28,12 +28,12 @@ for s in $SECRETS; do
   for v in $versions; do
     n=$((n + 1)); echo "$s version $v"
     [ "$RUN" = yes ] || continue
-    grep -qsx -- "$s $v" "$file" || echo "$s $v" >> "$file"
+    grep -qsxF -- "$s $v" "$file" || echo "$s $v" >> "$file"
     gcloud secrets versions disable "$v" --secret "$s" > /dev/null || true
   done
   [ "$RUN" = no ] || again all_off || { echo "STILL ON: $s" >&2; failed=1; }
 done
 [ "$failed" = 0 ] || { echo "Not finished. Look at the lines above, and run it again." >&2; exit 1; }
 if [ "$RUN" = no ]; then echo "Practice run. RUN=yes would switch off these $n versions, and programs that read them get an error."
-else echo "$n versions are off. Whoever read one before still has the value, so change it where it's used. Google says that a change like this works within minutes, and in rare cases takes a few hours."; fi
+else echo "$n versions are off. Whoever read one before still has the value, so change it where it's used. Google says that a change like this typically works within minutes, but may take a few hours."; fi
 )

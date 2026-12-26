@@ -1,0 +1,63 @@
+{
+ "about": "An eligible role, security defaults and authentication strengths are found, where the table holds them. A mail read is not.",
+ "platform": "xdr",
+ "query": "x-trust-changes",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "CloudAppEvents": [
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActionType": "Add eligible member to role.",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "AccountDisplayName": "x",
+    "ObjectName": "o",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {}
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActionType": "Update security defaults",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "AccountDisplayName": "x",
+    "ObjectName": "o",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {}
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActionType": "Update Authentication Strength",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "AccountDisplayName": "x",
+    "ObjectName": "o",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {}
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "ActionType": "MailItemsAccessed",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "AccountDisplayName": "x",
+    "ObjectName": "o",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {}
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "ActionType": "Add eligible member to role."
+   },
+   {
+    "ActionType": "Update security defaults"
+   },
+   {
+    "ActionType": "Update Authentication Strength"
+   }
+  ]
+ }
+}

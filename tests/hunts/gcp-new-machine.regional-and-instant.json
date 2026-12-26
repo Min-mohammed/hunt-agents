@@ -1,0 +1,440 @@
+{
+ "about": "Copies of disks that are kept in two zones, instant snapshots and bulk calls show, each as the right step. Lists and resizes don't.",
+ "query": "gcp-new-machine",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "expect": {
+  "count": 16,
+  "contains": [
+   {
+    "PrincipalEmail": "u0@example.com",
+    "Steps": [
+     "copy of a disk"
+    ],
+    "Copies": 1
+   },
+   {
+    "PrincipalEmail": "u1@example.com",
+    "Steps": [
+     "copy of a disk"
+    ],
+    "Copies": 1
+   },
+   {
+    "PrincipalEmail": "u2@example.com",
+    "Steps": [
+     "copy of a disk"
+    ],
+    "Copies": 1
+   },
+   {
+    "PrincipalEmail": "u3@example.com",
+    "Steps": [
+     "copy of a disk"
+    ],
+    "Copies": 1
+   },
+   {
+    "PrincipalEmail": "u4@example.com",
+    "Steps": [
+     "copy of a disk"
+    ],
+    "Copies": 1
+   },
+   {
+    "PrincipalEmail": "u5@example.com",
+    "Steps": [
+     "copy of a disk"
+    ],
+    "Copies": 1
+   },
+   {
+    "PrincipalEmail": "u6@example.com",
+    "Steps": [
+     "disk"
+    ],
+    "Copies": 0
+   },
+   {
+    "PrincipalEmail": "u7@example.com",
+    "Steps": [
+     "disk"
+    ],
+    "Copies": 0
+   },
+   {
+    "PrincipalEmail": "u8@example.com",
+    "Steps": [
+     "disk"
+    ],
+    "Copies": 0
+   },
+   {
+    "PrincipalEmail": "u9@example.com",
+    "Steps": [
+     "machine"
+    ],
+    "Copies": 0
+   },
+   {
+    "PrincipalEmail": "u10@example.com",
+    "Steps": [
+     "copy of a disk"
+    ],
+    "Copies": 1
+   },
+   {
+    "PrincipalEmail": "u11@example.com",
+    "Steps": [
+     "disk"
+    ],
+    "Copies": 0
+   },
+   {
+    "PrincipalEmail": "u12@example.com",
+    "Steps": [
+     "image"
+    ],
+    "Copies": 0
+   },
+   {
+    "PrincipalEmail": "u13@example.com",
+    "Steps": [
+     "disk attached"
+    ],
+    "Copies": 0
+   },
+   {
+    "PrincipalEmail": "u14@example.com",
+    "Steps": [
+     "public address"
+    ],
+    "Copies": 0
+   },
+   {
+    "PrincipalEmail": "u15@example.com",
+    "Steps": [
+     "machine"
+    ],
+    "Copies": 0
+   }
+  ],
+  "absent": [
+   {
+    "PrincipalEmail": "no@example.com"
+   }
+  ]
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:20Z",
+    "PrincipalEmail": "u0@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.regionDisks.createSnapshot",
+    "GCPResourceName": "r0",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u0@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:21Z",
+    "PrincipalEmail": "u1@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.regionSnapshots.insert",
+    "GCPResourceName": "r1",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u1@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:22Z",
+    "PrincipalEmail": "u2@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instantSnapshots.insert",
+    "GCPResourceName": "r2",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u2@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:23Z",
+    "PrincipalEmail": "u3@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.regionInstantSnapshots.insert",
+    "GCPResourceName": "r3",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u3@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:24Z",
+    "PrincipalEmail": "u4@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instantSnapshotGroups.insert",
+    "GCPResourceName": "r4",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u4@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:25Z",
+    "PrincipalEmail": "u5@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.regionInstantSnapshotGroups.insert",
+    "GCPResourceName": "r5",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u5@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:26Z",
+    "PrincipalEmail": "u6@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.regionDisks.insert",
+    "GCPResourceName": "r6",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u6@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:27Z",
+    "PrincipalEmail": "u7@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.disks.bulkInsert",
+    "GCPResourceName": "r7",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u7@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:28Z",
+    "PrincipalEmail": "u8@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.regionDisks.bulkInsert",
+    "GCPResourceName": "r8",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u8@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:29Z",
+    "PrincipalEmail": "u9@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.regionInstances.bulkInsert",
+    "GCPResourceName": "r9",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u9@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:30Z",
+    "PrincipalEmail": "u10@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.disks.createSnapshot",
+    "GCPResourceName": "r10",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u10@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:31Z",
+    "PrincipalEmail": "u11@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.disks.insert",
+    "GCPResourceName": "r11",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u11@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:32Z",
+    "PrincipalEmail": "u12@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "beta.compute.machineImages.insert",
+    "GCPResourceName": "r12",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u12@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:33Z",
+    "PrincipalEmail": "u13@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.attachDisk",
+    "GCPResourceName": "r13",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u13@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:34Z",
+    "PrincipalEmail": "u14@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.addresses.insert",
+    "GCPResourceName": "r14",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u14@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:35Z",
+    "PrincipalEmail": "u15@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.insert",
+    "GCPResourceName": "r15",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "u15@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:36Z",
+    "PrincipalEmail": "no@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.regionDisks.resize",
+    "GCPResourceName": "x",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "no@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:37Z",
+    "PrincipalEmail": "no@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instantSnapshots.list",
+    "GCPResourceName": "x",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "no@example.com"
+    }
+   }
+  ]
+ }
+}

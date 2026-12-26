@@ -1,0 +1,33 @@
+{
+ "about": "In a slow spray the right guess can come ten minutes before the first wrong one. A sign-in two hours earlier is left out.",
+ "query": "spray-success",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21",
+  "CUT_TIME": "2026-12-20 08:00:00",
+  "SP_ID": "11110000-aaaa-4aaa-8aaa-000000000001",
+  "MI_ID": "22220000-aaaa-4aaa-8aaa-000000000002",
+  "USER_ID": "33330000-aaaa-4aaa-8aaa-000000000003",
+  "RESPONDER_ID": "44440000-aaaa-4aaa-8aaa-000000000004",
+  "KNOWN_EGRESS_IP": "203.0.113.1"
+ },
+ "rows": {
+  "SigninLogs": [
+   {"TimeGenerated": "2026-12-20T09:00:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "early", "UserId": "early", "ResultType": "0", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T11:00:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "hit", "UserId": "hit", "ResultType": "50076", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T11:10:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u0", "UserId": "u0", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T11:20:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u1", "UserId": "u1", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T11:30:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u2", "UserId": "u2", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T11:40:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u3", "UserId": "u3", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T11:50:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u4", "UserId": "u4", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T12:00:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u5", "UserId": "u5", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T12:10:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u6", "UserId": "u6", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T12:20:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u7", "UserId": "u7", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T12:30:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u8", "UserId": "u8", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T12:40:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u9", "UserId": "u9", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T12:50:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u10", "UserId": "u10", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"},
+   {"TimeGenerated": "2026-12-20T13:00:00Z", "IPAddress": "198.51.100.24", "UserPrincipalName": "u11", "UserId": "u11", "ResultType": "50126", "AppDisplayName": "a", "UserAgent": "x"}
+  ]
+ },
+ "expect": {"count": 1, "contains": [{"UserPrincipalName": "hit", "PasswordWasRight": "Yes"}]}
+}

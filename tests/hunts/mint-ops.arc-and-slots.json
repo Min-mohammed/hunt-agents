@@ -1,0 +1,66 @@
+{
+ "about": "Commands and extensions on Arc machines and the publishing profile of a slot are found.",
+ "query": "mint-ops",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationNameValue": "MICROSOFT.HYBRIDCOMPUTE/MACHINES/RUNCOMMANDS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.hybridcompute/machines/m/runcommands/r",
+    "Caller": "arc-run",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "OperationNameValue": "MICROSOFT.HYBRIDCOMPUTE/MACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.hybridcompute/machines/m/extensions/e",
+    "Caller": "arc-ext",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "OperationNameValue": "MICROSOFT.WEB/SITES/SLOTS/PUBLISHXML/ACTION",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.web/sites/a/slots/s",
+    "Caller": "slot",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "OperationNameValue": "MICROSOFT.NETWORK/VIRTUALNETWORKS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.network/virtualnetworks/n",
+    "Caller": "net",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "Caller": "arc-run"
+   },
+   {
+    "Caller": "arc-ext"
+   },
+   {
+    "Caller": "slot"
+   }
+  ]
+ }
+}

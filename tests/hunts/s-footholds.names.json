@@ -1,0 +1,77 @@
+{
+ "about": "A new account, group member or service is named, also when only the table's own columns hold the name",
+ "query": "s-footholds",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "SecurityEvent": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "EventID": 4720,
+    "Computer": "srv01",
+    "SubjectUserName": "ann",
+    "TargetUserName": "svc_backup2"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "EventID": 4732,
+    "Computer": "srv01",
+    "SubjectUserName": "ann",
+    "TargetUserName": "Administrators",
+    "MemberName": "-",
+    "MemberSid": "S-1-5-21-1-2-3-1105"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "EventID": 4697,
+    "Computer": "srv01",
+    "SubjectUserName": "ann",
+    "ServiceName": "updsvc",
+    "ServiceFileName": "C:\\ProgramData\\u.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "EventID": 4698,
+    "Computer": "srv01",
+    "SubjectUserName": "ann",
+    "EventData": "<EventData><Data Name=\"TaskName\">\\EdgeUpd</Data></EventData>"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:04Z",
+    "EventID": 4720,
+    "Computer": "srv01",
+    "SubjectUserName": "ann",
+    "EventData": "<EventData><Data Name=\"TargetUserName\">bob</Data></EventData>"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:05Z",
+    "EventID": 4624,
+    "Computer": "srv01",
+    "TargetUserName": "ann"
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "Detail": "svc_backup2"
+   },
+   {
+    "Detail": "S-1-5-21-1-2-3-1105 in Administrators"
+   },
+   {
+    "Detail": "updsvc C:\\ProgramData\\u.exe"
+   },
+   {
+    "What": "Scheduled task created",
+    "Detail": "<EventData><Data Name=\"TaskName\">\\EdgeUpd</Data></EventData>"
+   },
+   {
+    "Detail": "<EventData><Data Name=\"TargetUserName\">bob</Data></EventData>"
+   }
+  ]
+ }
+}

@@ -21,7 +21,7 @@ while [ -n "$todo" ]; do
   events=$(gcloud logging read "logName:\"cloudaudit.googleapis.com\" AND timestamp>=\"$since\" AND (protoPayload.authenticationInfo.principalEmail=\"$who\" OR protoPayload.authenticationInfo.serviceAccountDelegationInfo.firstPartyPrincipal.principalEmail=\"$who\")" --project "$PROJECT" --format json) || { echo "NOT READ: $who" >&2; exit 1; }
   rows=$(jq -c '.[] | .protoPayload as $p | {id: .insertId, time: .timestamp, who: $p.authenticationInfo.principalEmail, via: [$p.authenticationInfo.serviceAccountDelegationInfo[]?.firstPartyPrincipal.principalEmail], key: $p.authenticationInfo.serviceAccountKeyName, method: $p.methodName, service: $p.serviceName, what: $p.resourceName,
     ip: $p.requestMetadata.callerIp, agent: $p.requestMetadata.callerSuppliedUserAgent, error: (if ($p.status.code // 0) == 0 then null else ($p.status.message // "refused") end), write: (.logName | test("activity$")),
-    became: (if ($p.methodName | test("GenerateAccessToken|GenerateIdToken|SignJwt|SignBlob|CreateServiceAccountKey")) and ($p.status.code // 0) == 0 then .resource.labels.email_id else null end)}' <<< "$events")
+    became: (if ($p.methodName // "" | test("GenerateAccessToken|GenerateIdToken|SignJwt|SignBlob|CreateServiceAccountKey|UploadServiceAccountKey")) and ($p.status.code // 0) == 0 then .resource.labels.email_id else null end)}' <<< "$events")
   [ -z "$rows" ] || { echo "$rows" >> "$file"; todo="$todo $(jq -r --arg w "$who" '.became // empty, (if .who != $w then .who else empty end)' <<< "$rows" | sort -u | tr '\n' ' ')"; }
   todo=$(xargs <<< "$todo")
 done
@@ -35,11 +35,11 @@ jq -rs '
   (group_by([.ip, .agent]) | sort_by(-length) | .[:15][] | "  \(length)  \(.[0].ip)  \(.[0].agent // "" | cut(90))"),
   "", "Keys that were used",
   ([.[].key | select(.)] | unique | if length == 0 then "  none" else .[] | "  \(split("/") | last)" end),
-  "", "Service accounts it acted as, or made a key for. Cut each one",
+  "", "Service accounts it acted as, or put a key on. Cut each one",
   ([.[].became | select(.)] + [.[] | select(.via | length > 0) | .who] | unique | if length == 0 then "  none that is logged" else .[] | "  \(.)" end),
   "", "What it changed",
   ([.[] | select(.write and .error == null)] | if length == 0 then "  nothing" else .[] | "  \(.time)  \(.who)  \(.method)  \(.what | cut(140))" end),
   "", "What it tried most",
   (group_by([.service, .method, .error]) | sort_by(-length) | .[:25][] | "  \(length)  \(.[0].method)  \(.[0].error // "" | cut(80))")' "$final"
-echo; echo "All of it is in $PWD/$final"
+echo; echo "All of it is in $PWD/$final. This covers project $PROJECT only. Run it again for each project where one of these accounts has a role."
 )

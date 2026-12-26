@@ -1,0 +1,24 @@
+{
+ "about": "A role asked for through Privileged Identity Management is persistence, and connection strings, SAS links and registry passwords are credential access, as in the Sentinel version.",
+ "platform": "xdr",
+ "query": "x-client-timeline",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21",
+  "CUT_TIME": "2026-12-20 08:00:00",
+  "SP_ID": "11110000-aaaa-4aaa-8aaa-000000000001",
+  "MI_ID": "22220000-aaaa-4aaa-8aaa-000000000002",
+  "USER_ID": "33330000-aaaa-4aaa-8aaa-000000000003"
+ },
+ "rows": {
+  "CloudAuditEvents": [
+   {"Timestamp": "2026-12-20T09:00:00Z", "DataSource": "Azure", "ReportId": "r0", "OperationName": "Microsoft.Authorization/roleAssignmentScheduleRequests/write", "ResourceId": "/subscriptions/s/resourceGroups/rg/providers/x", "IPAddress": "198.51.100.24", "RawEventData": {"status": "Succeeded", "caller": "11110000-aaaa-4aaa-8aaa-000000000001"}},
+   {"Timestamp": "2026-12-20T09:01:00Z", "DataSource": "Azure", "ReportId": "r1", "OperationName": "Microsoft.Authorization/roleEligibilityScheduleRequests/write", "ResourceId": "/subscriptions/s/resourceGroups/rg/providers/x", "IPAddress": "198.51.100.24", "RawEventData": {"status": "Succeeded", "caller": "11110000-aaaa-4aaa-8aaa-000000000001"}},
+   {"Timestamp": "2026-12-20T09:02:00Z", "DataSource": "Azure", "ReportId": "r2", "OperationName": "Microsoft.DocumentDB/databaseAccounts/listConnectionStrings/action", "ResourceId": "/subscriptions/s/resourceGroups/rg/providers/x", "IPAddress": "198.51.100.24", "RawEventData": {"status": "Succeeded", "caller": "11110000-aaaa-4aaa-8aaa-000000000001"}},
+   {"Timestamp": "2026-12-20T09:03:00Z", "DataSource": "Azure", "ReportId": "r3", "OperationName": "Microsoft.Storage/storageAccounts/listAccountSas/action", "ResourceId": "/subscriptions/s/resourceGroups/rg/providers/x", "IPAddress": "198.51.100.24", "RawEventData": {"status": "Succeeded", "caller": "11110000-aaaa-4aaa-8aaa-000000000001"}},
+   {"Timestamp": "2026-12-20T09:04:00Z", "DataSource": "Azure", "ReportId": "r4", "OperationName": "Microsoft.Storage/storageAccounts/listServiceSas/action", "ResourceId": "/subscriptions/s/resourceGroups/rg/providers/x", "IPAddress": "198.51.100.24", "RawEventData": {"status": "Succeeded", "caller": "11110000-aaaa-4aaa-8aaa-000000000001"}},
+   {"Timestamp": "2026-12-20T09:05:00Z", "DataSource": "Azure", "ReportId": "r5", "OperationName": "Microsoft.ContainerRegistry/registries/listCredentials/action", "ResourceId": "/subscriptions/s/resourceGroups/rg/providers/x", "IPAddress": "198.51.100.24", "RawEventData": {"status": "Succeeded", "caller": "11110000-aaaa-4aaa-8aaa-000000000001"}}
+  ]
+ },
+ "expect": {"count": 6, "contains": [{"Action": "Microsoft.Authorization/roleAssignmentScheduleRequests/write", "AttackPhase": "3. Persistence"}, {"Action": "Microsoft.Authorization/roleEligibilityScheduleRequests/write", "AttackPhase": "3. Persistence"}, {"Action": "Microsoft.DocumentDB/databaseAccounts/listConnectionStrings/action", "AttackPhase": "4. Credential access"}, {"Action": "Microsoft.Storage/storageAccounts/listAccountSas/action", "AttackPhase": "4. Credential access"}, {"Action": "Microsoft.Storage/storageAccounts/listServiceSas/action", "AttackPhase": "4. Credential access"}, {"Action": "Microsoft.ContainerRegistry/registries/listCredentials/action", "AttackPhase": "4. Credential access"}]}
+}

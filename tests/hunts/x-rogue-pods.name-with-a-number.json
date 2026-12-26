@@ -1,0 +1,72 @@
+{
+ "about": "The names artex and artx are found when a number or another word is joined to them. An ordinary pod is not listed.",
+ "platform": "xdr",
+ "query": "x-rogue-pods",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "CloudAuditEvents": [
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DataSource": "Kubernetes Audit",
+    "ActionType": "Create",
+    "OperationName": "create",
+    "ResourceId": "artex1",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "verb": "create",
+     "requestObject": {
+      "metadata": {
+       "name": "artex1"
+      }
+     }
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DataSource": "Kubernetes Audit",
+    "ActionType": "Create",
+    "OperationName": "create",
+    "ResourceId": "artx11420k-pod",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "verb": "create",
+     "requestObject": {
+      "metadata": {
+       "name": "artx11420k-pod"
+      }
+     }
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DataSource": "Kubernetes Audit",
+    "ActionType": "Create",
+    "OperationName": "create",
+    "ResourceId": "web-1",
+    "IPAddress": "203.0.113.10",
+    "RawEventData": {
+     "verb": "create",
+     "requestObject": {
+      "metadata": {
+       "name": "web-1"
+      }
+     }
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "ResourceId": "artex1"
+   },
+   {
+    "ResourceId": "artx11420k-pod"
+   }
+  ]
+ }
+}

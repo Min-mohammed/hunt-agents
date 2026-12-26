@@ -93,7 +93,7 @@ Then take one hour with the people who decide. Pick [a scenario](#/s15), read ou
 
 ## To read, watch and listen
 
-- [The whole plan](https://learn.microsoft.com/en-us/security/saf/scenarios/minimize-damage/ai-enabled-attacks-overview), from Microsoft's Security Adoption Framework. The ten steps and the 41 controls are two of its pages.
+- [The whole plan](https://learn.microsoft.com/en-us/security/saf/scenarios/minimize-damage/ai-enabled-attacks-overview), from Microsoft's Security Adoption Framework. The ten steps and the list of controls are two of its pages.
 - [Cybersecurity Reference Architectures](https://learn.microsoft.com/en-us/security/zero-trust/microsoft-reference-architecture): Microsoft's diagrams, and common mistakes to compare yourself with.
 - [Ask Microsoft Security](https://techcommunity.microsoft.com/event/microsoft-security-events/ask-microsoft-security-defending-against-artex-and-ai-powered-attacks/4581536): a recorded hour of questions about ARTEX, December 2026.
 - [Azure Security Podcast, episode 136](https://azuresecuritypodcast.azurewebsites.net/episodes/Episode0136.html): what is going on right now, for the drive home.

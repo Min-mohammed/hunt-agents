@@ -1,0 +1,72 @@
+{
+ "about": "The filter that NetExec sends, which leaves computers out, is found. A search for computers with a service name is not.",
+ "query": "x-onprem-roast",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "IdentityQueryEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActionType": "LDAP query",
+    "AccountName": "netexec",
+    "DeviceName": "ws",
+    "IPAddress": "10.0.0.66",
+    "Query": "(&(servicePrincipalName=*)(!(objectCategory=computer)))"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActionType": "LDAP query",
+    "AccountName": "short",
+    "DeviceName": "ws",
+    "IPAddress": "10.0.0.66",
+    "Query": "(&(servicePrincipalName=*)(!objectCategory=computer))"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActionType": "LDAP query",
+    "AccountName": "rubeus",
+    "DeviceName": "ws",
+    "IPAddress": "10.0.0.66",
+    "Query": "(&(samAccountType=805306368)(servicePrincipalName=*)(!samAccountName=krbtgt)(!(UserAccountControl:1.2.840.113556.1.4.803:=2)))"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActionType": "LDAP query",
+    "AccountName": "inventory",
+    "DeviceName": "ws",
+    "IPAddress": "10.0.0.66",
+    "Query": "(&(objectCategory=computer)(servicePrincipalName=*))"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActionType": "LDAP query",
+    "AccountName": "app",
+    "DeviceName": "ws",
+    "IPAddress": "10.0.0.66",
+    "Query": "(sAMAccountName=user1)"
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "AccountName": "netexec"
+   },
+   {
+    "AccountName": "short"
+   },
+   {
+    "AccountName": "rubeus"
+   }
+  ],
+  "absent": [
+   {
+    "AccountName": "inventory"
+   }
+  ]
+ }
+}

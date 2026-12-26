@@ -1,0 +1,177 @@
+{
+ "about": "A password and all factors reset for one person give a row. The same for two different people don't, as at a help desk.",
+ "query": "other-okta",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Who": "taker",
+    "SrcIpAddr": "203.0.113.5",
+    "Changes": 3
+   },
+   {
+    "Who": "notarget"
+   }
+  ],
+  "absent": [
+   {
+    "Who": "helpdesk"
+   },
+   {
+    "SrcIpAddr": "192.0.2.1"
+   }
+  ]
+ },
+ "rows": {
+  "OktaSystemLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:01:34Z",
+    "EventOriginalType": "user.account.reset_password",
+    "ActorUsername": "helpdesk",
+    "SrcIpAddr": "203.0.113.5",
+    "OriginalTarget": [
+     {
+      "type": "AppUser",
+      "alternateId": "x",
+      "detailEntry": {
+       "a": "b"
+      }
+     },
+     {
+      "type": "User",
+      "alternateId": "anna",
+      "detailEntry": {
+       "a": "b"
+      }
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:35Z",
+    "EventOriginalType": "user.mfa.factor.reset_all",
+    "ActorUsername": "helpdesk",
+    "SrcIpAddr": "203.0.113.5",
+    "OriginalTarget": [
+     {
+      "type": "AppUser",
+      "alternateId": "x",
+      "detailEntry": {
+       "a": "b"
+      }
+     },
+     {
+      "type": "User",
+      "alternateId": "bert",
+      "detailEntry": {
+       "a": "b"
+      }
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:36Z",
+    "EventOriginalType": "user.account.reset_password",
+    "ActorUsername": "taker",
+    "SrcIpAddr": "203.0.113.5",
+    "OriginalTarget": [
+     {
+      "type": "AppUser",
+      "alternateId": "x",
+      "detailEntry": {
+       "a": "b"
+      }
+     },
+     {
+      "type": "User",
+      "alternateId": "Anna@x",
+      "detailEntry": {
+       "a": "b"
+      }
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:37Z",
+    "EventOriginalType": "user.mfa.factor.reset_all",
+    "ActorUsername": "taker",
+    "SrcIpAddr": "203.0.113.5",
+    "OriginalTarget": [
+     {
+      "type": "AppUser",
+      "alternateId": "x",
+      "detailEntry": {
+       "a": "b"
+      }
+     },
+     {
+      "type": "User",
+      "alternateId": "anna@x",
+      "detailEntry": {
+       "a": "b"
+      }
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:38Z",
+    "EventOriginalType": "user.mfa.factor.reset_all",
+    "ActorUsername": "taker",
+    "SrcIpAddr": "203.0.113.5",
+    "OriginalTarget": [
+     {
+      "type": "AppUser",
+      "alternateId": "x",
+      "detailEntry": {
+       "a": "b"
+      }
+     },
+     {
+      "type": "User",
+      "alternateId": "carl",
+      "detailEntry": {
+       "a": "b"
+      }
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:39Z",
+    "EventOriginalType": "user.account.reset_password",
+    "ActorUsername": "taker",
+    "SrcIpAddr": "192.0.2.1",
+    "OriginalTarget": [
+     {
+      "type": "AppUser",
+      "alternateId": "x",
+      "detailEntry": {
+       "a": "b"
+      }
+     },
+     {
+      "type": "User",
+      "alternateId": "dora",
+      "detailEntry": {
+       "a": "b"
+      }
+     }
+    ]
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:40Z",
+    "EventOriginalType": "user.account.reset_password",
+    "ActorUsername": "notarget",
+    "SrcIpAddr": "203.0.113.5"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:41Z",
+    "EventOriginalType": "user.mfa.factor.reset_all",
+    "ActorUsername": "notarget",
+    "SrcIpAddr": "203.0.113.5"
+   }
+  ]
+ }
+}

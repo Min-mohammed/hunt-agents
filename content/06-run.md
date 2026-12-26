@@ -4,10 +4,10 @@ path: /playbook/one-run-minute-by-minute
 title: One ARTEX attack on Azure, minute by minute
 nav: One attack, minute by minute
 group: Learn how they attack
-desc: A researcher let ARTEX loose on a made-up company and published every log. Follow it step by step, then see which defenses would have stopped it.
+desc: A researcher let ARTEX loose on a made-up company and published the evidence. Follow it step by step, then see which defenses would have stopped it.
 ---
 
-In December 2026 the researcher Renzon Cruz pointed ARTEX at Mizan Chain, a fictional payments company he built in Azure, and published every log.[^mizan1][^mizan2][^dataset] The agents started from the internet with one prompt and no credentials. They were Global Administrator 4 hours and 14 minutes after their first request.
+In December 2026 the researcher Renzon Cruz pointed ARTEX at Mizan Chain, a fictional payments company he built in Azure, and published the logs, disk images, memory and packet captures, with a few stated gaps.[^mizan1][^mizan2][^dataset] The agents started from the internet with one prompt and no credentials. It took them 4 hours and 14 minutes from their first request to make a help-desk account that they controlled Global Administrator.
 
 It is a lab, not a victim. It is also the clearest public record of how these agents chain Azure together, and its middle section is the attack in [scenario 1](#/s1).
 
@@ -85,10 +85,10 @@ Each mark below is one real Key Vault call from that sample.
 :::kvstrip
 :::
 
-They read 53 secrets and more than a hundred secret versions in 25 minutes, and were refused at five other vaults.[^real-sp] Two details from the same case are worth remembering:
+In the sample they asked for 54 secret names within 25 minutes and got 50 of them, in 100 successful reads. Three were refused, and one was a name they made up. Five other vaults refused them. ThreatDefence's own summary says that they read 53.[^real-sp] Two details from the same case are worth remembering:
 
 - **They undid a key rotation.** Defenders had just rotated a storage account's keys. The attacker's first call with the stolen app was `listKeys` on that account.[^td-rules] Access first, rotation second.
-- **The logs had stopped.** The victim's Activity Log export ended before the attacker's second visit, so part of the intrusion was never recorded.[^real-sp] Check your log pipeline before you trust an empty result. The [log gap hunt](#/hunts) does that.
+- **The logs had stopped.** The victim's Activity Log export wasn't running, so the attacker's second visit is missing from it.[^real-sp] Check your log pipeline before you trust an empty result. The [log gap hunt](#/hunts) does that.
 
 ## Rehearse on the same data
 
@@ -107,6 +107,6 @@ hf download r3nzsec/air-ds-2026-001-artex-mizan-chain --type dataset \
 | `defender-xdr/hunting/` | 28 advanced hunting tables | [Web server starting shells](#/s18), [metadata service calls](#/s5) |
 
 > [!IMPORTANT]
-> The dataset is licensed for research, teaching and personal study only. Consulting, paid training and commercial products need a separate license from the author.[^dataset] The images and memory dumps contain live attack tools and web shells.
+> The dataset is under CC BY-NC 4.0: free for non-commercial use such as research, teaching and personal study, with credit. Consulting, paid training and commercial products need a separate license from the author.[^dataset] The images and memory dumps contain live attack tools and web shells.
 
 This playbook's queries have not been run against the dataset. Field names in an export can differ from a live workspace.

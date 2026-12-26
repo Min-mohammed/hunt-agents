@@ -5,7 +5,7 @@ aws-log-search:
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: Search words such as password, AKIA or mongo, from a key that belongs to a program. Datadog saw a limit of 1,000 on every call.
   noise: Engineers who look for an error, and monitoring tools that read the same log group all day.
-  next: "Read the patterns. They show what the attacker wants. Then [cut the key](#/a1/cut), and change every secret that those logs hold."
+  next: "Read the patterns, if your events show them. Then [cut the key](#/a1/cut), and change every secret that those logs hold."
 aws-machine-creds:
   cat: AWS
   s: aws-machine-creds
@@ -24,7 +24,7 @@ aws-disk-copies:
   cat: AWS
   s: aws-disk-copies
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: A machine started with many copies of disks, or a copy shared with an account number you don't know. Google saw 17 on one machine.
+  look: A machine started with many copies of disks, or a copy shared with an account number or an organization you don't know. Google saw 17 on one machine.
   noise: Backup products make copies every night, always as the same role. Image pipelines share images with your other accounts.
   next: "[Isolate that machine](#/a4/isolate), and close the copies with [A5](#/a5/public). List what was on those disks."
 aws-pass-role:
@@ -39,7 +39,7 @@ aws-secrets:
   s: aws-secrets
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: A list followed by reads, refusals mixed with a few reads that worked, or one secret changed again and again.
-  noise: An application reads its own secret all day, and never lists. Rotation changes a secret once.
+  noise: An application reads its own secret all day, and never lists. One that needs five or more shows up too, always with the same names. Rotation changes a secret once.
   next: "[Close the secrets](#/a5/secrets). Names in this list go to the top of what you change."
 aws-user-data:
   cat: AWS
@@ -52,7 +52,7 @@ aws-objects:
   cat: AWS
   s: aws-objects
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: Web pages written by an identity that never deploys, many deletions, or requests for an object that is named as if it didn't exist.
+  look: Web pages or app files written by an identity that never deploys, many deletions, or requests for an object that is named as if it didn't exist.
   noise: Your deployment writes pages too, always as the same role. No rows at all often means that data events are off.
   next: "[Cut the key](#/a1/cut) first, then [put the objects back](#/a5/restore)."
 aws-sign-up:
@@ -67,20 +67,20 @@ aws-web-tokens:
   s: aws-web-tokens
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: A role of a pod, taken from outside your network. Session names of one letter and three digits fit what Exaforce describes.
-  noise: Hosted build runners get a new address on every run, so those roles always show up. Judge them by the branch in Subjects.
+  noise: Hosted build runners get a new address on every run, and every new branch or pod account shows once, so those roles always show up. Judge them by the branch in `Subject`.
   next: "[End the role's sessions](#/a2/cut), and close the trust that let the token in."
 aws-cluster:
   cat: AWS
   s: aws-cluster
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: A service account of an application that makes a pod with rights on the node, or that reads secrets outside its own namespace.
-  noise: Security agents and storage drivers run with rights on the node. Delivery tools such as Argo CD read many secrets.
+  look: A service account of an application that makes a pod with rights on the node, directly or through a deployment or a job, or that reads secrets outside its own namespace.
+  noise: Security agents and storage drivers run with rights on the node. Amazon's own add-on manager, `eks:addon-manager`, changes the network plugin `aws-node` and has a label of its own. Delivery tools such as Argo CD read many secrets, and make role bindings when they install something.
   next: "Take the node off the network with [A4](#/a4/isolate), and end the sessions of the node's role with [A2](#/a2/cut)."
 aws-new-identities:
   cat: AWS
   s: aws-new-identities
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: A user or role made by an identity that isn't an administrator, administrator rights right after it, or trust in an account number you don't know.
+  look: A user or role made by an identity that isn't an administrator, administrator rights right after it, or trust in an account number you don't know or in everyone.
   noise: Your own administrators and Terraform. Compare the names with a ticket.
   next: "Cut each new name with [A1](#/a1/cut) or [A2](#/a2/cut), and then the identity that made it."
 aws-run-code:
@@ -88,12 +88,12 @@ aws-run-code:
   s: aws-run-code
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: Commands or new function code from a role that belongs to a machine or a pod, or from an address you don't know.
-  noise: Patching and deployment tools do this every day, with the same documents and the same role.
+  noise: Patching and deployment tools do this every day, with the same documents and the same role. An association runs again and again, so ask who made each one.
   next: "CloudTrail hides the command itself. Read it in the Systems Manager console, and [isolate the machines](#/a4/isolate) it reached."
 aws-models:
   cat: AWS
   s: aws-models
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: An identity that lists the models and then uses one, in a region where you have no AI. Logging that is switched off is worse.
-  noise: A team that starts a new project. Ask them.
+  look: "An identity that lists the models and then uses one, in a region where you have no AI. Logging that is deleted or changed is worse, and shows for identities you know as well (`LoggingOff`, `LoggingChanged`)."
+  noise: "A team that starts a new project. Ask them. A role whose session name changes with every run looks new each time. `KeysMade` counts new keys for Bedrock, and `KeyFor` names the user they belong to. Questions through `bedrock-mantle` show only if data events are on."
   next: "[Switch off the key](#/a7/keys), or [refuse the models](#/a7/freeze) for the whole account."

@@ -206,7 +206,7 @@ export function FromList() {
             );
           })}
         </div>
-        {kept < 2 && <Notice><strong className="font-semibold">{kept ? 'Only one emergency account is' : 'Your emergency accounts aren’t'} set.</strong> Add the object IDs, and every script leaves them alone even if the list names them. Your own account is always left alone. <button type="button" onClick={() => openPanel('params', kept && isGuid(safety.keep[0]) ? 'BREAKGLASS_2' : 'BREAKGLASS_1')} className="cursor-pointer font-medium text-signal-ink underline underline-offset-4">Add them</button></Notice>}
+        {kept < 2 && <Notice><strong className="font-semibold">{kept ? 'Only one emergency account is' : 'Your emergency accounts aren’t'} set.</strong> Add the object IDs, and every script leaves them alone even if the list names them. The account you run it with is left alone too. If the script can’t look it up, a real run stops before it changes anything and asks for its ID. <button type="button" onClick={() => openPanel('params', kept && isGuid(safety.keep[0]) ? 'BREAKGLASS_2' : 'BREAKGLASS_1')} className="cursor-pointer font-medium text-signal-ink underline underline-offset-4">Add them</button></Notice>}
         {!isGuid(safety.tenant) && <Notice><strong className="font-semibold">No tenant ID is set.</strong> With one, the script refuses to run if you’re signed in to the wrong tenant. <button type="button" onClick={() => openPanel('params', 'TENANT_ID')} className="cursor-pointer font-medium text-signal-ink underline underline-offset-4">Add it</button></Notice>}
       </Part>
 
@@ -242,7 +242,7 @@ export function FromList() {
           )}
           {m.way === 'undo' && (
             <>
-              <p className="mb-3 text-[0.9375rem] leading-relaxed">Before each change, the script writes down how to put it back, in a file that ends in <code className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.8125rem]">-undo.jsonl</code>. This reads that file and puts everything back, the last change first. Run it in the same folder. It can’t bring back sessions, passwords, keys, secrets or certificates. The .zip in “Use a .csv file” has it as a script too.</p>
+              <p className="mb-3 text-[0.9375rem] leading-relaxed">Before each change that can be undone, the script writes down how to put it back, in a file that ends in <code className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.8125rem]">-undo.jsonl</code>. This reads the newest of those files and puts back that run, the last change first. Every run has its own file. To put back an earlier run, change the line that starts with <code className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.8125rem]">$File =</code> to the name of that file, in quotes. Changes that failed are skipped. Run it in the same folder. It restores what was there: an owner, a role or an address that the attacker added comes back too, so read the practice run first. It can’t bring back sessions, passwords, keys, secrets, certificates or federated credentials, and it only prints the command for an account that was disabled in Active Directory. The .zip in “Use a .csv file” has it as a script too.</p>
               <div className="mb-3 flex flex-wrap items-center gap-2">{mode}<Copy text={undo} className={strong}>Copy the undo</Copy></div>
               <Script text={undo} name="undo" title={m.run ? 'Undo the newest run here: makes the changes' : 'Undo the newest run here: practice run'} />
             </>

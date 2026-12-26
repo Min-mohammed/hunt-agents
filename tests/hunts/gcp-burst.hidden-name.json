@@ -1,0 +1,822 @@
+{
+ "about": "Refused reads with the name hidden, and those of an outside identity, still make a row. A few refusals do not.",
+ "query": "gcp-burst",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:07Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:08Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:09Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:10Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:11Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:00Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:01Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:02Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:03Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:04Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:05Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:06Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:07Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:08Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:09Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:10Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:10:11Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.25",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:00Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:01Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:02Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:03Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:04Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:05Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:06Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:07Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:08Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:09Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:10Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:11Z",
+    "PrincipalEmail": "sa@shop-prod.iam.gserviceaccount.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.26",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "sa@shop-prod.iam.gserviceaccount.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:30:00Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:30:01Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:30:02Z",
+    "PrincipalEmail": "",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.instances.list",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {
+     "code": 7
+    },
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {}
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "CallerIp": "198.51.100.24",
+    "Refused": 12
+   },
+   {
+    "Who": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/repo",
+    "Refused": 12
+   },
+   {
+    "Who": "sa@shop-prod.iam.gserviceaccount.com"
+   }
+  ],
+  "absent": [
+   {
+    "CallerIp": "203.0.113.10"
+   }
+  ]
+ }
+}

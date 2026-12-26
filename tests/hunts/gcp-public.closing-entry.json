@@ -1,0 +1,370 @@
+{
+ "about": "The second entry of a long call holds no rule and gives no row. A patch that adds ports to an open rule, or switches one on, does.",
+ "query": "gcp-public",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "GCPResourceName": "nosource"
+   },
+   {
+    "GCPResourceName": "ports"
+   },
+   {
+    "GCPResourceName": "on"
+   }
+  ],
+  "absent": [
+   {
+    "GCPResourceName": "inside"
+   },
+   {
+    "GCPResourceName": "off"
+   },
+   {
+    "GCPResourceName": "office"
+   },
+   {
+    "GCPResourceName": "closed"
+   }
+  ]
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "inside",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "@type": "type.googleapis.com/compute.firewalls.insert",
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "10.0.0.0/8"
+     ]
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "inside",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "@type": "type.googleapis.com/compute.firewalls.insert"
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "inside",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "nosource",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "@type": "type.googleapis.com/compute.firewalls.insert",
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "direction": "INGRESS"
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.insert",
+    "GCPResourceName": "nosource",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "@type": "type.googleapis.com/compute.firewalls.insert"
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.patch",
+    "GCPResourceName": "ports",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "alloweds": [
+      {
+       "IPProtocol": "all"
+      }
+     ]
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    },
+    "ResourceOriginalState": {
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ],
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:07Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.patch",
+    "GCPResourceName": "ports",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    },
+    "ResourceOriginalState": {
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ],
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:08Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.patch",
+    "GCPResourceName": "on",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "disabled": false
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    },
+    "ResourceOriginalState": {
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ],
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "disabled": true
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:09Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.patch",
+    "GCPResourceName": "off",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "disabled": true
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    },
+    "ResourceOriginalState": {
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ],
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "disabled": false
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:10Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.patch",
+    "GCPResourceName": "office",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "alloweds": [
+      {
+       "IPProtocol": "all"
+      }
+     ]
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    },
+    "ResourceOriginalState": {
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "10.0.0.0/8"
+     ],
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:11Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "compute.googleapis.com",
+    "MethodName": "v1.compute.firewalls.patch",
+    "GCPResourceName": "closed",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10",
+     "callerSuppliedUserAgent": "google-cloud-sdk gcloud/548.0.0"
+    },
+    "Status": {},
+    "Request": {
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ],
+     "sourceRanges": [
+      "10.0.0.0/8"
+     ]
+    },
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    },
+    "ResourceOriginalState": {
+     "direction": "INGRESS",
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ],
+     "alloweds": [
+      {
+       "IPProtocol": "tcp",
+       "ports": [
+        "22"
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -30,6 +30,7 @@ $Run = __RUN__   # $false only looks, and prints what it would do. $true makes t
 # ---------- settings ----------
 $Tenant = '__TENANT__'   # the script stops if you're signed in to another tenant
 $Keep   = @(__KEEP__)   # object IDs that are never touched, such as your emergency accounts
+$Own    = @()   # the object ID of the account you run this with. Fill it in only if the script says that it can't look it up
 $Do     = @{
 __DO__
 }
@@ -46,7 +47,9 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $here  = (Get-Location).ProviderPath
 $log   = Join-Path $here "contain-$stamp.csv"
 $undoFile = Join-Path $here "contain-$stamp-undo.jsonl"
-$tally = @{ change = 0; failed = 0; left = 0 }
+$csv   = @{ LiteralPath = $log; Append = $true; Encoding = 'UTF8' }   # a literal path, because a folder can have [brackets] in its name
+if ($PSVersionTable.PSVersion.Major -lt 6) { $csv.NoTypeInformation = $true }   # newer versions warn about it
+$tally = @{ change = 0; failed = 0; left = 0; unlogged = 0 }
 $GUID  = '^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'
 
 function Write-Step([string] $Kind, [string] $Target, [string] $Action, [string] $Result) {
@@ -54,8 +57,9 @@ function Write-Step([string] $Kind, [string] $Target, [string] $Action, [string]
     if ($Result -match '^FAILED') { $tally.failed++ } elseif ($Result -match '^LEFT') { $tally.left++ } elseif ($Result -match '^(would|done)') { $tally.change++ }
     Write-Host ('{0,-9}{1}: {2}: {3}' -f $Kind, $Target, $Action, $Result) -ForegroundColor $color
     $safe = $Target -replace '^(?=[=+@\-])', "'"   # so that a spreadsheet doesn't take a name for a formula
-    [pscustomobject]@{ Time = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'); Kind = $Kind; Target = $safe; Action = $Action; Result = $Result } |
-        Export-Csv -Path $log -Append -NoTypeInformation -Encoding UTF8
+    $row = [pscustomobject]@{ Time = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'); Kind = $Kind; Target = $safe; Action = $Action; Result = $Result }
+    try { $row | Export-Csv @csv }   # a log that is open in Excel must not stop the containment
+    catch { $tally.unlogged++; Write-Host "The log can't be written, so the line above is only in this window: $(Get-Reason $_)" -ForegroundColor Magenta }
 }
 function Get-Reason($Problem) {
     $text = "$($Problem.ErrorDetails.Message) $($Problem.Exception.Message)"
@@ -85,12 +89,24 @@ function Get-All([string] $Plane, [string] $Uri) {
         $Uri = "$next" -replace '^https://[^/]+'
     }
 }
-# Every change goes through here: it's only named in a practice run, and its undo is written down before it's made
+# The way back is written down before the change. If the change then fails, a second line tells the undo to leave it alone
+function Save-Undo([hashtable] $Entry) {
+    $Entry.id = [guid]::NewGuid().Guid
+    ConvertTo-Json -InputObject $Entry -Depth 30 -Compress | Add-Content -LiteralPath $undoFile -Encoding UTF8
+    $Entry.id
+}
+function Skip-Undo([string] $Id) {
+    if (-not $Id) { return }
+    try { ConvertTo-Json -InputObject @{ failed = $Id } -Compress | Add-Content -LiteralPath $undoFile -Encoding UTF8 }
+    catch { Write-Host "The next change failed, and that couldn't be noted in the undo file, so the undo will try to put it back too: $(Get-Reason $_)" -ForegroundColor Magenta }
+}
+# Every change goes through here: it's only named in a practice run
 function Invoke-Cut([string] $Kind, [string] $Target, [string] $Action, [string] $Plane, [string] $Method, [string] $Uri, $Body, $Undo) {
     if (-not $Run) { Write-Step $Kind $Target $Action 'would do this'; return }
-    if ($Undo) { @{ target = "$Kind $Target"; action = $Action; plane = $Plane; method = $Undo.method; uri = $Undo.uri; body = $Undo.body } | ConvertTo-Json -Depth 30 -Compress | Add-Content -Path $undoFile -Encoding UTF8 }
-    try { Invoke-Api $Plane $Method $Uri $Body | Out-Null; Write-Step $Kind $Target $Action 'done' }
-    catch { Write-Step $Kind $Target $Action "FAILED: $(Get-Reason $_)" }
+    $mark = if ($Undo) { Save-Undo @{ target = "$Kind $Target"; action = $Action; plane = $Plane; method = $Undo.method; uri = $Undo.uri; body = $Undo.body } }
+    try { Invoke-Api $Plane $Method $Uri $Body | Out-Null }
+    catch { Skip-Undo $mark; Write-Step $Kind $Target $Action "FAILED: $(Get-Reason $_)"; return }
+    Write-Step $Kind $Target $Action 'done'
 }
 # Not named Connect-Graph: Microsoft's module has a command with that name, and it would run instead of this
 function Open-Graph([string[]] $Scopes) {
@@ -123,7 +139,11 @@ function Search-Azure([string] $Query) {
     do {
         $options = @{ resultFormat = 'objectArray'; authorizationScopeFilter = 'AtScopeAboveAndBelow'; '$top' = 1000 }
         if ($skip) { $options['$skipToken'] = $skip }
-        $page = Invoke-Api arm POST '/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01' @{ subscriptions = $azure.subs; query = $Query; options = $options }
+        for ($try = 0; ; $try++) {   # Azure allows about 15 searches in 5 seconds, and answers 429 to the rest
+            try { $page = Invoke-Api arm POST '/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01' @{ subscriptions = $azure.subs; query = $Query; options = $options }; break }
+            catch { if ($try -ge 3 -or "$($_.Exception.Message)" -notmatch '\b429\b') { throw } }
+            Start-Sleep -Seconds 5
+        }
         $page.data
         $skip = $page.'$skipToken'
     } while ($skip)
@@ -136,14 +156,17 @@ function Get-RoleName([string] $Id) {
 # Turns names and resource IDs into resource IDs. A name that fits two resources is left alone
 function Find-Resource([string] $Kind, [string[]] $Refs, [string] $ResourceType) {
     $names = @($Refs | Where-Object { $_ -notlike '/*' -and $_ -match '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$' })
-    $found = @{}
+    $found = @{}; $missed = @()
     for ($i = 0; $i -lt $names.Count; $i += 100) {
         $set  = ($names[$i..([Math]::Min($i + 99, $names.Count - 1))] | ForEach-Object { "'$_'" }) -join ', '
         $only = if ($ResourceType) { "type =~ '$ResourceType'" } else { "isnotempty(tostring(properties.publicNetworkAccess))" }
-        foreach ($row in Search-Azure "resources | where $only | where name in~ ($set) | project id, name") { $found[$row.name.ToLower()] = @($found[$row.name.ToLower()]) + $row.id | Where-Object { $_ } }
+        try { $rows = @(Search-Azure "resources | where $only | where name in~ ($set) | project id, name") }
+        catch { $missed += $names[$i..([Math]::Min($i + 99, $names.Count - 1))]; $why = Get-Reason $_; continue }   # one failed search must not stop the rest of the list
+        foreach ($row in $rows) { $found[$row.name.ToLower()] = @($found[$row.name.ToLower()]) + $row.id | Where-Object { $_ } }
     }
     foreach ($ref in $Refs) {
         if ($ref -like '/*') { $ref; continue }
+        if ($ref -in $missed) { Write-Step $Kind $ref 'look it up' "FAILED: the search didn't work, so nothing was done to it: $why"; continue }
         $hits = @($found[$ref.ToLower()] | Where-Object { $_ })
         if ($hits.Count -eq 1) { $hits[0] }
         elseif ($hits.Count) { Write-Step $Kind $ref 'look it up' "FAILED: $($hits.Count) resources have this name. Use the resource ID" }
@@ -170,46 +193,67 @@ function Get-Kind([string] $Text) {
 $UPN = '^[^\s@,;"<>/\\]+@[^\s@,;"<>/\\]+\.[^\s@,;"<>/\\]+$'
 $ARM = '^/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[\w.()-]+/providers/[A-Za-z]+(\.[A-Za-z]+)+(/[\w.()-]+/[\w.()-]+)+$'
 $columns = @{
-    user     = 'userprincipalname', 'upn', 'objectid', 'id', 'principalid', 'userid', 'signinname', 'username', 'user', 'email', 'mail'
+    user     = 'userprincipalname', 'upn', 'objectid', 'id', 'principalid', 'userid', 'signinname', 'username', 'user', 'email', 'mail', 'emailaddress', 'name'
     app      = 'appid', 'applicationid', 'applicationclientid', 'clientid', 'objectid', 'id', 'principalid', 'serviceprincipalid', 'app'
     identity = 'principalid', 'objectid', 'id', 'resourceid', 'clientid', 'appid'
     azure    = 'resourceid', 'id', 'resource', 'name', 'resourcename'
 }
+$whole = @{   # the ID of the thing itself, and not of something inside it
+    vault = '/providers/Microsoft\.KeyVault/vaults/[^/]+$'; storage = '/providers/Microsoft\.Storage/storageAccounts/[^/]+$'
+    vm = '/providers/Microsoft\.Compute/virtualMachines/[^/]+$'; webapp = '/providers/Microsoft\.Web/sites/[^/]+$'
+}
 $file  = (Resolve-Path -LiteralPath $Path).ProviderPath
-$first = "$(Get-Content -LiteralPath $file -TotalCount 1)"
+$text  = @(Get-Content -LiteralPath $file)
+$first = "$(@($text | Where-Object { $_.Trim() -and $_ -notlike '#TYPE *' })[0])"
 $split = if ($first -match "`t") { "`t" } elseif ($first -match ';' -and $first -notmatch ',') { ';' } else { ',' }
-$cells = @($first.Split($split) | ForEach-Object { $_.Trim(' "') })
+$wide  = 1; $n = 1; $open = $false   # the widest row counts, also when a quoted cell runs over several lines
+foreach ($t in $text) {
+    $n += $t.Split($split).Count - 1
+    if ($t.Split('"').Count % 2 -eq 0) { $open = -not $open }
+    if (-not $open) { $wide = [Math]::Max($wide, $n); $n = 1 }
+}
+$wide  = [Math]::Max($wide, $n)
+$rows  = @(Import-Csv -LiteralPath $file -Delimiter $split -Header @(1..$wide | ForEach-Object { "c$_" }) | Where-Object { @($_.PSObject.Properties | Where-Object { "$($_.Value)".Trim() }).Count -and "$($_.c1)" -notlike '#TYPE *' })
+$cells = @($rows | Select-Object -First 1 | ForEach-Object { $_.PSObject.Properties } | ForEach-Object { "$($_.Value)".Trim() })
 $known = @('type', 'kind', 'resourcetype', 'objecttype', 'usertype') + @($columns.Values | ForEach-Object { $_ })
 $bare  = @($cells | Where-Object { $_ -match $GUID -or $_ -match $UPN -or $_ -match $ARM }).Count -gt 0 -or   # no line with column names
          @($cells | Where-Object { ($_ -replace '[^A-Za-z0-9]') -in $known }).Count -eq 0
-$rows  = if ($bare) { Import-Csv -LiteralPath $file -Delimiter $split -Header @(1..$cells.Count | ForEach-Object { "c$_" }) } else { Import-Csv -LiteralPath $file -Delimiter $split }
+$keys  = @($cells | ForEach-Object { ($_ -replace '[^A-Za-z0-9]').ToLower() })
 $List  = @{}
 $line  = if ($bare) { 0 } else { 1 }
-foreach ($row in @($rows)) {
+foreach ($row in @($rows | Select-Object -Skip $line)) {
     $line++
-    $cell = [ordered]@{}
-    foreach ($p in $row.PSObject.Properties) { $key = ($p.Name -replace '[^A-Za-z0-9]').ToLower(); if ("$($p.Value)".Trim() -and -not $cell.Contains($key)) { $cell[$key] = "$($p.Value)".Trim() } }
+    $cell = [ordered]@{}; $at = 0
+    foreach ($p in $row.PSObject.Properties) { $key = if (-not $bare -and $keys[$at]) { $keys[$at] } else { $p.Name }; $at++; if ("$($p.Value)".Trim() -and -not $cell.Contains($key)) { $cell[$key] = "$($p.Value)".Trim() } }
     if (-not $cell.Count) { continue }
     $kind = ''
     foreach ($name in 'type', 'kind', 'resourcetype', 'objecttype', 'usertype') { if (-not $kind -and $cell.Contains($name)) { $kind = Get-Kind $cell[$name] } }
     if ($bare -and -not $kind) { foreach ($v in $cell.Values) { if (-not $kind) { $kind = Get-Kind $v } } }
     $id = @($cell.Values | Where-Object { $_ -match $ARM })[0]
     if ($id -and $kind -in '', 'other') { $parts = $id.Split('/'); $kind = Get-Kind "$($parts[6])/$($parts[7])" }
-    if (-not $kind -and @($cell.Values | Where-Object { $_ -match $UPN }).Count) { $kind = 'user' }
+    $said = if (-not $bare -and -not $kind) { @('type', 'kind', 'resourcetype', 'objecttype', 'usertype' | Where-Object { $cell.Contains($_) } | ForEach-Object { $cell[$_] })[0] }
+    if ($said -and -not $Type) { Write-Step 'list' "line $line" 'read it' "FAILED: '$said' is not a type this script knows. Use user, app, identity, vault, storage, vm, webapp or other"; continue }
+    if ($said) { $kind = $Type }
+    # with column names, only a column that is about the user counts. Somebody named as an owner or a creator is not on the list
+    if (-not $kind -and @($(if ($bare) { $cell.Values } else { $columns.user | Where-Object { $cell.Contains($_) } | ForEach-Object { $cell[$_] } }) | Where-Object { $_ -match $UPN }).Count) { $kind = 'user' }
     if (-not $kind -and ($cell.Contains('appid') -or $cell.Contains('applicationclientid'))) { $kind = 'app' }
     if (-not $kind) { $kind = $Type }
     if (-not $kind) { Write-Step 'list' "line $line" 'read it' "FAILED: can't tell what this is. Add a Type column, or run it with -Type"; continue }
+    $inner = @(if ($whole[$kind]) { $cell.Values | Where-Object { $_ -match $ARM -and $_ -notmatch $whole[$kind] } })   # such as a secret in a vault
+    $right = @($cell.Values | Where-Object { $_ -match $ARM -and $_ -notin $inner })
+    if ($inner -and ($bare -or -not $right.Count)) { foreach ($v in $inner) { Write-Step 'list' "line $line" 'read it' "FAILED: this is not the ID of a $kind itself, but of something else or of a part of it: $v" } }
+    if ($inner -and -not $right.Count) { continue }
     $order = if ($columns[$kind]) { $columns[$kind] } else { $columns.azure }
     if ($bare) {   # without column names, one line can hold several people, IDs or resources
         foreach ($shape in $UPN, $ARM, $GUID) {
-            $many = @($cell.Values | Where-Object { $_ -match $shape })
+            $many = @($cell.Values | Where-Object { $_ -match $shape -and $_ -notin $inner })
             if ($shape -eq $GUID -and @($cell.Values | Where-Object { $_ -match $UPN }).Count) { break }
             if ($many.Count -gt 1) { foreach ($ref in $many) { if (@($List[$kind]) -notcontains $ref) { $List[$kind] = @($List[$kind] | Where-Object { $_ }) + $ref } }; break }
         }
         if ($many.Count -gt 1) { continue }
     }
     $good  = { param($v) if ($kind -eq 'user') { $v -match $GUID -or $v -match $UPN } elseif ($kind -eq 'app') { $v -match $GUID } elseif ($kind -eq 'identity') { $v -match $GUID -or $v -match $ARM } else { $v -match $ARM } }
-    $ref   = @(@($order | Where-Object { $cell.Contains($_) } | ForEach-Object { $cell[$_] }) + @($cell.Values) | Where-Object { & $good $_ })[0]
+    $ref   = @(@($order | Where-Object { $cell.Contains($_) } | ForEach-Object { $cell[$_] }) + $(if ($bare -or $kind -ne 'user') { @($cell.Values) }) | Where-Object { $_ -notin $inner -and (& $good $_) })[0]
     if (-not $ref -and $kind -notin 'user', 'app', 'identity') {
         $ref = @(@('name', 'resourcename', 'resource', 'id' | Where-Object { $cell.Contains($_) } | ForEach-Object { $cell[$_] }) + $(if ($bare -or $cell.Count -eq 1) { @($cell.Values) }) | Where-Object { $_ -match '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$' -and -not ($bare -and (Get-Kind $_)) })[0]
     }
@@ -222,7 +266,10 @@ foreach ($row in @($rows)) {
 $count = 0
 foreach ($kind in @($List.Keys)) { $count += @($List[$kind]).Count }
 if (-not $count) { throw 'There is nothing in the list.' }
+foreach ($x in @($Keep) + @($Own) | Where-Object { $_ -and $_ -notmatch $GUID }) { throw "'$x' in `$Keep or `$Own is not an object ID, so it would protect nobody. Nothing was changed." }
 Write-Host ("{0} in the list. {1}" -f $count, $(if ($Run) { 'MAKING CHANGES' } else { 'Practice run: nothing will change' })) -ForegroundColor $(if ($Run) { 'Red' } else { 'Yellow' })
+if (-not @($Keep | Where-Object { $_ }).Count) { Write-Host 'No emergency accounts are set, so this script would cut them off too if the list names them. Put their object IDs in $Keep.' -ForegroundColor Red }
+if (-not $Tenant) { Write-Host 'No tenant is set, so this script works in whichever tenant you are signed in to. Put its ID in $Tenant.' -ForegroundColor Red }
 $scopes = @()
 if ($List.user) { $scopes += 'User.Read.All', 'User.EnableDisableAccount.All', 'User.RevokeSessions.All' }
 if ($List.user -and $Do.user -contains 'devices') { $scopes += 'Directory.AccessAsUser.All' }
@@ -239,9 +286,27 @@ if ($scopes) { Open-Graph (@('User.Read') + $scopes | Select-Object -Unique); Wr
 #@if azure
 if ($inAzure -or $inRoles -or @($List.identity | Where-Object { $_ -like '/*' }).Count) { Open-Azure; Write-Host "Azure: tenant $((Get-AzContext).Tenant.Id)" }
 #@end
-if ($scopes -and (Get-MgContext).AuthType -ne 'AppOnly') { try { $Keep += (Invoke-Api graph GET '/v1.0/me?$select=id').id } catch { Write-Host "Couldn't look up your own account, so make sure it isn't in the list." -ForegroundColor Magenta } }
+$Keep += $Own
+if ($scopes) { $Keep += (Get-MgContext).ClientId }   # the app that the sign-in goes through, which can be one of your own
+if ($scopes -and -not $Own) {   # never cut off the account that is doing the work
+    try {
+        $me = Get-MgContext
+        if ($me.AuthType -eq 'AppOnly') { $Keep += (Invoke-Api graph GET "/v1.0/servicePrincipals(appId='$($me.ClientId)')?`$select=id").id }
+        else { $Keep += (Invoke-Api graph GET '/v1.0/me?$select=id').id }
+#@if azure
+        $who = if ($inRoles) { (Get-AzContext).Account }   # Azure can be signed in as somebody else
+        if ($who -and $who.Id -notin $me.Account, $me.ClientId) {
+            $Keep += (Invoke-Api graph GET $(if ($who.Type -eq 'User') { "/v1.0/users/$([uri]::EscapeDataString($who.Id))?`$select=id" } else { "/v1.0/servicePrincipals(appId='$($who.Id)')?`$select=id" })).id
+        }
+#@end
+    } catch {
+        $why = "Couldn't look up the account you run this with, so the script could cut it off halfway. Put its object ID in `$Own at the top. If Microsoft Graph and Azure are signed in as two accounts, put in both. $(Get-Reason $_)"
+        if ($Run) { throw "$why Nothing was changed." } else { Write-Host $why -ForegroundColor Magenta }
+    }
+}
 $Keep = @($Keep | Where-Object { $_ })
 $strip = [ordered]@{}   # object ID and name of everything that loses its Azure roles
+$hosted = @{}           # the identities of machines and web apps among them
 $met   = @{}            # what was already handled, for a list that names the same thing in two ways
 
 #@if user
@@ -265,13 +330,25 @@ foreach ($ref in $List.user) {
         else { Write-Step 'user' $name 'disable the account' 'already off' }
     }
     if ($Do.user -contains 'onprem' -and $user.onPremisesSyncEnabled) {   # needs the ActiveDirectory module, on a computer in the domain
-        if (-not $Run) { Write-Step 'user' $name "disable it in $($user.onPremisesDomainName) too" 'would do this' }
+        $ad = @{ Identity = $user.onPremisesSecurityIdentifier; Server = $user.onPremisesDomainName }
+        $job = "disable it in $($ad.Server) too"; $mark = $null
+        try {
+            if (-not (Get-Command Disable-ADAccount -ErrorAction SilentlyContinue)) { throw 'The ActiveDirectory module is missing. Run this on a computer in the domain that has it.' }
+            if (-not (Get-ADUser @ad).Enabled) { Write-Step 'user' $name $job 'already off' }
+            elseif (-not $Run) { Write-Step 'user' $name $job 'would do this' }
+            else {
+                $mark = Save-Undo @{ target = "user $name"; action = $job; plane = 'hand'; note = "Enable-ADAccount -Identity $($ad.Identity) -Server $($ad.Server)" }
+                Disable-ADAccount @ad
+                Write-Step 'user' $name $job 'done'
+            }
+        } catch { Skip-Undo $mark; Write-Step 'user' $name $job "FAILED: $(Get-Reason $_)" }
+        $job = "reset its password in $($ad.Server) twice"
+        if (-not $Run) { Write-Step 'user' $name $job 'would do this' }
         else {
             try {
-                Disable-ADAccount -Identity $user.onPremisesSecurityIdentifier -Server $user.onPremisesDomainName
-                1..2 | ForEach-Object { Set-ADAccountPassword -Identity $user.onPremisesSecurityIdentifier -Server $user.onPremisesDomainName -Reset -NewPassword (ConvertTo-SecureString ([guid]::NewGuid().Guid + 'aA1!') -AsPlainText -Force) }
-                Write-Step 'user' $name "disable it in $($user.onPremisesDomainName), and reset the password twice" 'done'
-            } catch { Write-Step 'user' $name "disable it in $($user.onPremisesDomainName)" "FAILED: $(Get-Reason $_)" }
+                1..2 | ForEach-Object { Set-ADAccountPassword @ad -Reset -NewPassword (ConvertTo-SecureString ([guid]::NewGuid().Guid + 'aA1!') -AsPlainText -Force) }
+                Write-Step 'user' $name $job 'done'
+            } catch { Write-Step 'user' $name $job "FAILED: $(Get-Reason $_)" }
         }
     }
     elseif ($user.onPremisesSyncEnabled) { Write-Step 'user' $name 'Active Directory' 'LEFT: this account is synced. Disable it in Active Directory too, or the next sync can turn it back on' }
@@ -311,7 +388,7 @@ foreach ($ref in $List.app) {
     if (-not $sp) { Write-Step 'app' $ref 'look it up' 'FAILED: no app with this ID in the tenant'; continue }
     $name = "$($sp.displayName) ($($sp.appId))"
     if ($met[$sp.id]) { continue } else { $met[$sp.id] = $true }
-    if ($sp.id -in $Keep -or $sp.appId -in $Keep) { Write-Step 'app' $name 'everything' 'skipped: you must keep this one'; continue }
+    if ($sp.id -in $Keep -or $sp.appId -in $Keep) { Write-Step 'app' $name 'everything' 'skipped: this is the app you run this with, or one you must keep'; continue }
     if ($sp.appOwnerOrganizationId -in $microsoft) { Write-Step 'app' $name 'everything' 'skipped: Microsoft owns this app, and turning it off can break the tenant'; continue }
     if ($sp.servicePrincipalType -eq 'ManagedIdentity') { Write-Step 'app' $name 'everything' 'skipped: this is a managed identity, which nobody can disable. List it as an identity'; continue }
     $at = "/v1.0/servicePrincipals/$($sp.id)"
@@ -375,7 +452,7 @@ foreach ($ref in $List.identity) {
 # ---------- machines and web apps ----------
 function Add-Identity($Resource, [string] $Name) {   # their managed identities lose their roles further down
     $ids = @($Resource.identity.principalId) + @(if ($Resource.identity.userAssignedIdentities) { $Resource.identity.userAssignedIdentities.PSObject.Properties | ForEach-Object { $_.Value.principalId } })
-    foreach ($id in $ids | Where-Object { $_ }) { $strip[$id] = "the identity of $Name" }
+    foreach ($id in $ids | Where-Object { $_ }) { $strip[$id] = "the identity of $Name"; $hosted[$id] = $true }
 }
 #@end
 #@if vm
@@ -388,7 +465,8 @@ foreach ($id in @(if ($List.vm) { Find-Resource 'vm' $List.vm 'microsoft.compute
         $cards = @($vm.properties.networkProfile.networkInterfaces | Where-Object { $_ })
         try {
             $open = @(foreach ($card in $cards) { $nic = Invoke-Api arm GET "$($card.id)?api-version=2024-05-01"; if ("$($nic.properties.networkSecurityGroup.id)" -notlike '*/ir-isolate-*') { $nic } })
-            if (-not $open.Count) { Write-Step 'vm' $name 'cut it off the network' 'already cut off' }
+            if (-not $cards.Count) { Write-Step 'vm' $name 'cut it off the network' 'FAILED: no network card found, so it was not cut off' }
+            elseif (-not $open.Count) { Write-Step 'vm' $name 'cut it off the network' 'already cut off' }
             else {
                 Invoke-Cut 'vm' $name 'make a rule set that denies all traffic' arm PUT "${wall}?api-version=2024-05-01" @{ location = $vm.location; properties = @{ securityRules = $rules } }
                 if ($Run) { for ($try = 0; $try -lt 30; $try++) { if ((Invoke-Api arm GET "${wall}?api-version=2024-05-01").properties.provisioningState -eq 'Succeeded') { break }; Start-Sleep -Seconds 2 } }
@@ -407,6 +485,7 @@ foreach ($id in @(if ($List.vm) { Find-Resource 'vm' $List.vm 'microsoft.compute
         try {
             $state = "$((Invoke-Api arm GET "$id/instanceView?api-version=2024-07-01").statuses.code)"
             if ($state -match 'deallocated') { Write-Step 'vm' $name 'stop it' 'already off' }
+            elseif ($state -notmatch 'PowerState/(running|starting)') { Invoke-Cut 'vm' $name 'release it (it was not running, so the undo will not start it)' arm POST "$id/deallocate?api-version=2024-07-01" }
             else { Invoke-Cut 'vm' $name 'stop it' arm POST "$id/deallocate?api-version=2024-07-01" $null @{ method = 'POST'; uri = "$id/start?api-version=2024-07-01" } }
         } catch { Write-Step 'vm' $name 'stop it' "FAILED: $(Get-Reason $_)" }
     }
@@ -427,8 +506,9 @@ foreach ($id in @(if ($List.webapp) { Find-Resource 'webapp' $List.webapp 'micro
         if ($Do.webapp -contains 'passwords') {
             foreach ($door in 'scm', 'ftp') {
                 $switch = "$at/basicPublishingCredentialsPolicies/${door}?api-version=2023-12-01"
-                try { $on = (Invoke-Api arm GET $switch).properties.allow } catch { $on = $true }
-                if ($on) { Invoke-Cut 'webapp' $site.name "refuse publishing passwords for $door" arm PUT $switch @{ properties = @{ allow = $false } } @{ method = 'PUT'; uri = $switch; body = @{ properties = @{ allow = $true } } } }
+                try { $on = (Invoke-Api arm GET $switch).properties.allow } catch { $on = $null }
+                if ($null -eq $on) { Invoke-Cut 'webapp' $site.name "refuse publishing passwords for $door (couldn't read what it was, so there is no undo)" arm PUT $switch @{ properties = @{ allow = $false } } }
+                elseif ($on) { Invoke-Cut 'webapp' $site.name "refuse publishing passwords for $door" arm PUT $switch @{ properties = @{ allow = $false } } @{ method = 'PUT'; uri = $switch; body = @{ properties = @{ allow = $true } } } }
                 else { Write-Step 'webapp' $site.name "refuse publishing passwords for $door" 'already refused' }
             }
             Invoke-Cut 'webapp' $site.name 'replace the publishing password' arm POST "$at/newpassword?api-version=2023-12-01"
@@ -442,36 +522,62 @@ foreach ($id in @(if ($List.webapp) { Find-Resource 'webapp' $List.webapp 'micro
 # ---------- Azure roles, and the access lists of vaults ----------
 foreach ($id in @($strip.Keys)) { if ($id -in $Keep) { Write-Step 'roles' $strip[$id] 'everything' 'skipped: you must keep this one'; $strip.Remove($id) } }
 $ids = @($strip.Keys | Where-Object { $_ -match $GUID })
-try {
-    for ($i = 0; $i -lt $ids.Count; $i += 100) {
-        $set = ($ids[$i..([Math]::Min($i + 99, $ids.Count - 1))] | ForEach-Object { "'$_'" }) -join ', '
-        $seen = @{}
-        foreach ($row in Search-Azure "authorizationresources | where type =~ 'microsoft.authorization/roleassignments' | where tostring(properties.principalId) in~ ($set) | project id, properties") {
-            if ($seen[$row.id]) { continue }
-            $seen[$row.id] = $true
-            $p  = $row.properties
-            $at = "$($row.id)?api-version=2022-04-01"
-            $what = "remove the role $(Get-RoleName $p.roleDefinitionId) on $($p.scope)"
-            try { Invoke-Api arm GET $at | Out-Null } catch { if (Test-Gone $_) { continue } }   # the search can be minutes behind
-            $back = @{ roleDefinitionId = $p.roleDefinitionId; principalId = $p.principalId; principalType = $p.principalType }
-            if ($p.condition) { $back.condition = $p.condition; $back.conditionVersion = $p.conditionVersion }
-            Invoke-Cut 'roles' $strip["$($p.principalId)"] $what arm DELETE $at $null @{ method = 'PUT'; uri = $at; body = @{ properties = $back } }
-        }
-        foreach ($row in Search-Azure "resources | where type =~ 'microsoft.keyvault/vaults' | mv-expand policy = properties.accessPolicies | where tostring(policy.objectId) in~ ($set) | project id, name, policy") {
-            $body = @{ properties = @{ accessPolicies = @($row.policy) } }
-            Invoke-Cut 'roles' $strip["$($row.policy.objectId)"] "take it off the access list of the vault $($row.name)" arm PUT "$($row.id)/accessPolicies/remove?api-version=2023-07-01" $body @{ method = 'PUT'; uri = "$($row.id)/accessPolicies/add?api-version=2023-07-01"; body = $body }
-        }
+# One search. If it fails, the log names everyone it was for, and the rest goes on
+function Search-For([string[]] $Who, [string] $What, [string] $Query) {
+    try { return Search-Azure $Query } catch { Write-Step 'roles' (($Who | Select-Object -Unique | ForEach-Object { $strip[$_] }) -join ', ') $What "FAILED: $(Get-Reason $_)" }
+}
+$ofRoles  = "authorizationresources | where type =~ 'microsoft.authorization/roleassignments' | where tostring(properties.principalId) in~ ({0}) | project id, properties"
+$ofVaults = "resources | where type =~ 'microsoft.keyvault/vaults' | mv-expand policy = properties.accessPolicies limit 2000 | where tostring(policy.objectId) in~ ({0}) | project id, name, policy"
+for ($i = 0; $i -lt $ids.Count; $i += 100) {
+    $part = $ids[$i..([Math]::Min($i + 99, $ids.Count - 1))]
+    $set = ($part | ForEach-Object { "'$_'" }) -join ', '
+    $seen = @{}
+    foreach ($row in @(Search-For $part 'find their Azure roles' ($ofRoles -f $set))) {
+        if ($seen[$row.id]) { continue }
+        $seen[$row.id] = $true
+        $p  = $row.properties
+        $at = "$($row.id)?api-version=2022-04-01"
+        $what = "remove the role $(Get-RoleName $p.roleDefinitionId) on $($p.scope)"
+        try { Invoke-Api arm GET $at | Out-Null } catch { if (Test-Gone $_) { continue } }   # the search can be minutes behind
+        $back = @{ roleDefinitionId = $p.roleDefinitionId; principalId = $p.principalId; principalType = $p.principalType }
+        if ($p.description) { $back.description = $p.description }
+        if ($p.delegatedManagedIdentityResourceId) { $back.delegatedManagedIdentityResourceId = $p.delegatedManagedIdentityResourceId }
+        if ($p.condition) { $back.condition = $p.condition; $back.conditionVersion = $p.conditionVersion }
+        Invoke-Cut 'roles' $strip["$($p.principalId)"] $what arm DELETE $at $null @{ method = 'PUT'; uri = $at; body = @{ properties = $back } }
     }
-    foreach ($id in $ids) {   # roles that come from a group can't be taken from one member
-        try { $groups = @((Invoke-Api graph POST "/v1.0/directoryObjects/$id/getMemberGroups" @{ securityEnabledOnly = $false }).value | Where-Object { $_ }) } catch { Write-Step 'roles' $strip[$id] 'read its groups' "FAILED: $(Get-Reason $_)"; continue }
-        for ($i = 0; $i -lt $groups.Count; $i += 100) {
-            $set = ($groups[$i..([Math]::Min($i + 99, $groups.Count - 1))] | ForEach-Object { "'$_'" }) -join ', '
-            foreach ($row in @(Search-Azure "authorizationresources | where type =~ 'microsoft.authorization/roleassignments' | where tostring(properties.principalId) in~ ($set) | project id, properties") | Sort-Object id -Unique) {
-                Write-Step 'roles' $strip[$id] "role $(Get-RoleName $row.properties.roleDefinitionId) on $($row.properties.scope)" "LEFT: it comes from the group $($row.properties.principalId). Remove the group's role"
-            }
-        }
+    foreach ($row in @(Search-For $part 'find them on the access lists of vaults' ($ofVaults -f $set))) {
+        $body = @{ properties = @{ accessPolicies = @($row.policy) } }
+        Invoke-Cut 'roles' $strip["$($row.policy.objectId)"] "take it off the access list of the vault $($row.name)" arm PUT "$($row.id)/accessPolicies/remove?api-version=2023-07-01" $body @{ method = 'PUT'; uri = "$($row.id)/accessPolicies/add?api-version=2023-07-01"; body = $body }
     }
-} catch { Write-Step 'roles' "$($ids.Count) identities" 'find their Azure roles' "FAILED: $(Get-Reason $_)" }
+}
+$member = @{}   # each group, and who in the list is in it. What a group gives can't be taken from one member
+foreach ($id in $ids) {
+    try { foreach ($g in @((Invoke-Api graph POST "/v1.0/directoryObjects/$id/getMemberGroups" @{ securityEnabledOnly = $false }).value | Where-Object { $_ })) { $member[$g] = @($member[$g] | Where-Object { $_ }) + $id } }
+    catch { Write-Step 'roles' $strip[$id] 'read its groups' "FAILED: $(Get-Reason $_)" }
+}
+$groups = @($member.Keys)
+for ($i = 0; $i -lt $groups.Count; $i += 100) {
+    $part = $groups[$i..([Math]::Min($i + 99, $groups.Count - 1))]
+    $set = ($part | ForEach-Object { "'$_'" }) -join ', '
+    $who = @($part | ForEach-Object { $member[$_] })
+    foreach ($row in @(Search-For $who 'look for roles of their groups' ($ofRoles -f $set)) | Sort-Object id -Unique) {
+        $from = "$($row.properties.principalId)"
+        foreach ($id in $member[$from]) { Write-Step 'roles' $strip[$id] "role $(Get-RoleName $row.properties.roleDefinitionId) on $($row.properties.scope)" "LEFT: it comes from the group $from. Remove the group's role" }
+    }
+    foreach ($row in @(Search-For $who 'look for their groups on the access lists of vaults' ($ofVaults -f $set))) {
+        $from = "$($row.policy.objectId)"
+        foreach ($id in $member[$from]) { Write-Step 'roles' $strip[$id] "access list of the vault $($row.name)" "LEFT: it comes from the group $from. Take the group off the list" }
+    }
+}
+foreach ($id in $ids) {   # what stays: this script doesn't touch roles in Entra ID
+    try {
+        foreach ($role in @(Get-All graph "/v1.0/roleManagement/directory/roleAssignments?`$filter=$([uri]::EscapeDataString("principalId eq '$id'"))&`$expand=roleDefinition")) { Write-Step 'roles' $strip[$id] "Entra role $($role.roleDefinition.displayName)" 'LEFT: this script only takes Azure roles. Remove this one in Entra ID' }
+    } catch { Write-Step 'roles' $strip[$id] 'read its Entra roles' "FAILED: $(Get-Reason $_)" }
+    if (-not $hosted[$id] -or ($met["identity $id"] -and $Do.identity -contains 'permissions')) { continue }   # already handled above
+    try {
+        foreach ($grant in @(Get-All graph "/v1.0/servicePrincipals/$id/appRoleAssignments")) { Write-Step 'roles' $strip[$id] "a permission on $($grant.resourceDisplayName)" 'LEFT: list this identity itself to remove it' }
+    } catch { Write-Step 'roles' $strip[$id] 'read its permissions' "FAILED: $(Get-Reason $_)" }
+}
 
 #@end
 #@if vault
@@ -495,12 +601,13 @@ foreach ($id in @(if ($List.storage) { Find-Resource 'storage' $List.storage 'mi
     $name = $id.Split('/')[-1]; $at = "${id}?api-version=2023-05-01"
     try { $p = (Invoke-Api arm GET $at).properties } catch { Write-Step 'storage' $name 'look it up' "FAILED: $(Get-Reason $_)"; continue }
     if ($Do.storage -contains 'close') {
-        if ($p.publicNetworkAccess -eq 'Disabled') { Write-Step 'storage' $name 'close it to the internet' 'already closed' }
+        $let = @($p.networkAcls.resourceAccessRules | Where-Object { $_ })   # single resources that get in even when public access is off
+        if ($p.publicNetworkAccess -eq 'Disabled' -and $p.networkAcls.bypass -eq 'None' -and -not $let.Count) { Write-Step 'storage' $name 'close it to the internet' 'already closed' }
         else {
             $ip  = @($p.networkAcls.ipRules | Where-Object { $_ }); $net = @($p.networkAcls.virtualNetworkRules | Where-Object { $_ })
             $was = @{ publicNetworkAccess = $(if ($p.publicNetworkAccess) { $p.publicNetworkAccess } else { 'Enabled' }); allowBlobPublicAccess = [bool]$p.allowBlobPublicAccess
-                      networkAcls = @{ bypass = $(if ($p.networkAcls.bypass) { $p.networkAcls.bypass } else { 'AzureServices' }); defaultAction = $(if ($p.networkAcls.defaultAction) { $p.networkAcls.defaultAction } else { 'Allow' }); ipRules = $ip; virtualNetworkRules = $net } }
-            Invoke-Cut 'storage' $name 'close it to the internet' arm PATCH $at @{ properties = @{ publicNetworkAccess = 'Disabled'; allowBlobPublicAccess = $false; networkAcls = @{ bypass = 'None'; defaultAction = 'Deny'; ipRules = $ip; virtualNetworkRules = $net } } } @{ method = 'PATCH'; uri = $at; body = @{ properties = $was } }
+                      networkAcls = @{ bypass = $(if ($p.networkAcls.bypass) { $p.networkAcls.bypass } else { 'AzureServices' }); defaultAction = $(if ($p.networkAcls.defaultAction) { $p.networkAcls.defaultAction } else { 'Allow' }); ipRules = $ip; virtualNetworkRules = $net; resourceAccessRules = $let } }
+            Invoke-Cut 'storage' $name 'close it to the internet' arm PATCH $at @{ properties = @{ publicNetworkAccess = 'Disabled'; allowBlobPublicAccess = $false; networkAcls = @{ bypass = 'None'; defaultAction = 'Deny'; ipRules = $ip; virtualNetworkRules = $net; resourceAccessRules = @() } } } @{ method = 'PATCH'; uri = $at; body = @{ properties = $was } }
         }
     }
     if ($Do.storage -contains 'refuse') {
@@ -543,8 +650,9 @@ Write-Host ''
 if ($Run) { Write-Host "$($tally.change) changes made, $($tally.failed) failed, $($tally.left) left for you to do by hand." -ForegroundColor $(if ($tally.failed) { 'Red' } else { 'Green' }) }
 else { Write-Host "Practice run. It would make $($tally.change) changes. $($tally.failed) problems, and $($tally.left) things to do by hand. Nothing was changed." -ForegroundColor Yellow }
 Write-Host "Log:  $log"
+if ($tally.unlogged) { Write-Host "The log is not complete: $($tally.unlogged) lines are missing from it. Copy this window." -ForegroundColor Magenta }
 if (Test-Path -LiteralPath $undoFile) { Write-Host "Undo: $undoFile" }
-if ($Run) { Write-Host 'Now do a practice run again. Everything should say "already", apart from sessions, passwords and keys.' }
+if ($Run) { Write-Host 'Now do a practice run again. Everything should say "already", apart from sessions, passwords and keys. Do another one a while later: the search for Azure roles runs behind, and can miss one that was granted just now.' }
 #@if paste
 }
 #@end

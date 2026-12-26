@@ -1,0 +1,96 @@
+{
+ "about": "A command of the web server that opens the settings file shows, and an administrator's or a build tool's doesn't",
+ "query": "machinekey-read",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "DeviceName": "web01",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c type C:\\inetpub\\wwwroot\\app\\web.config",
+    "AccountName": "defaultapppool",
+    "ActionType": "ProcessCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "DeviceName": "web01",
+    "InitiatingProcessFileName": "cmd.exe",
+    "FileName": "powershell.exe",
+    "ProcessCommandLine": "powershell gc C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\Config\\machine.config",
+    "AccountName": "defaultapppool",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessParentFileName": "w3wp.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "DeviceName": "web01",
+    "InitiatingProcessFileName": "explorer.exe",
+    "FileName": "notepad.exe",
+    "ProcessCommandLine": "notepad.exe C:\\inetpub\\wwwroot\\app\\web.config",
+    "AccountName": "ann",
+    "ActionType": "ProcessCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "DeviceName": "web01",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "csc.exe",
+    "ProcessCommandLine": "csc.exe /noconfig @a.cmdline",
+    "AccountName": "defaultapppool",
+    "ActionType": "ProcessCreated"
+   }
+  ],
+  "SecurityEvent": [
+   {
+    "TimeGenerated": "2026-12-20T10:01:00Z",
+    "Computer": "web02",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+    "NewProcessName": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "cmd.exe /c copy D:\\site\\web.config D:\\site\\a.txt",
+    "SubjectUserName": "web01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:01Z",
+    "Computer": "web02",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\explorer.exe",
+    "NewProcessName": "C:\\Windows\\System32\\notepad.exe",
+    "CommandLine": "notepad.exe D:\\site\\web.config",
+    "SubjectUserName": "ann"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:00Z",
+    "Computer": "web03",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\inetsrv\\w3wp.exe",
+    "NewProcessName": "C:\\Windows\\System32\\findstr.exe",
+    "CommandLine": "findstr /s machineKey D:\\site\\*",
+    "SubjectUserName": "web01$"
+   }
+  ]
+ },
+ "expect": {
+  "count": 4,
+  "contains": [
+   {
+    "Host": "web02",
+    "What": "the web server's command opens the settings file"
+   },
+   {
+    "Host": "web03",
+    "What": "a command names the keys"
+   }
+  ],
+  "absent": [
+   {
+    "Account": "ann"
+   }
+  ]
+ }
+}

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { HUNTS } from './hunts';
 import type { Case, Cut, Entity, EventKind, Finding, LogEvent, Me, Verdict } from './types';
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -26,6 +27,14 @@ async function idb<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBReq
   }
 }
 
+/** Cases saved by older versions name hosts and network cards by a short name, which two of them can share. Their request has the full ID, so “Try again” finds its own changes and keeps their undo. */
+const SHORT: Record<string, string> = { 'mi-detach': 'revoke', 'vm-fence': 'nsg' };
+/** A hunt that this version doesn't know has no name or explanation to show, so its result is left out. */
+export const fullIds = (c: Case): Case => ({ ...c, findings: c.findings.filter((f) => Object.hasOwn(HUNTS, f.hunt)), cuts: c.cuts.map((x) => ({ ...x, results: x.results ?? {}, checks: x.checks ?? [] })).map((k) => {
+  const own = SHORT[k.action], id = (x: Cut['changes'][number]) => (!own || x.id === own || x.id.startsWith('/') ? x.id : x.call.u.split('?')[0].toLowerCase());
+  return k.changes.every((x) => id(x) === x.id) ? k : { ...k, changes: k.changes.map((x) => ({ ...x, id: id(x) })), results: Object.fromEntries(k.changes.flatMap((x) => (k.results[x.id] ? [[id(x), k.results[x.id]]] : []))) };
+}) });
+
 let current: Case | null = null, timer: ReturnType<typeof setTimeout> | undefined;
 const subs = new Set<() => void>();
 export const getCase = () => current;
@@ -51,7 +60,7 @@ export async function loadCase(): Promise<Case | null> {
   const raw = await idb<string>('readonly', (s) => s.get('open') as IDBRequest<string>);
   try {
     const c = raw ? (JSON.parse(raw) as Case) : null;
-    if (c?.v === 1 && !current) { current = c; tell(); }
+    if (c?.v === 1 && !current) { current = fullIds(c); tell(); }
     return current;
   } catch {
     return null;

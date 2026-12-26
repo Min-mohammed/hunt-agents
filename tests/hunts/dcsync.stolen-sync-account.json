@@ -1,0 +1,3135 @@
+{
+ "about": "The stolen sync account shows with the address it was used from, a day of normal password sync does not push anything else out, and controllers stay out",
+ "query": "dcsync",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "SecurityEvent": [
+   {
+    "TimeGenerated": "2026-12-19T12:00:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1000",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:00:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1000",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:01:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1001",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:01:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1001",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:02:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1002",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:02:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1002",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:03:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1003",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:03:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1003",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:04:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1004",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:04:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1004",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:05:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1005",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:05:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1005",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:06:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1006",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:06:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1006",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:07:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1007",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:07:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1007",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:08:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1008",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:08:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1008",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:09:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1009",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:09:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1009",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:10:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x100a",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:10:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x100a",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:11:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x100b",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:11:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x100b",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:12:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x100c",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:12:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x100c",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:13:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x100d",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:13:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x100d",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:14:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x100e",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:14:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x100e",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:15:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x100f",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:15:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x100f",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:16:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1010",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:16:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1010",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:17:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1011",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:17:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1011",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:18:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1012",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:18:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1012",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:19:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1013",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:19:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1013",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:20:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1014",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:20:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1014",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:21:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1015",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:21:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1015",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:22:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1016",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:22:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1016",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:23:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1017",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:23:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1017",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:24:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1018",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:24:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1018",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:25:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1019",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:25:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1019",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:26:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x101a",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:26:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x101a",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:27:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x101b",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:27:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x101b",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:28:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x101c",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:28:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x101c",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:29:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x101d",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:29:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x101d",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:30:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x101e",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:30:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x101e",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:31:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x101f",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:31:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x101f",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:32:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1020",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:32:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1020",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:33:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1021",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:33:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1021",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:34:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1022",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:34:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1022",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:35:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1023",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:35:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1023",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:36:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1024",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:36:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1024",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:37:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1025",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:37:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1025",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:38:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1026",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:38:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1026",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:39:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1027",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:39:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1027",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:40:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1028",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:40:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1028",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:41:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1029",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:41:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1029",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:42:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x102a",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:42:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x102a",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:43:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x102b",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:43:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x102b",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:44:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x102c",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:44:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x102c",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:45:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x102d",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:45:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x102d",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:46:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x102e",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:46:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x102e",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:47:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x102f",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:47:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x102f",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:48:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1030",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:48:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1030",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:49:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1031",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:49:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1031",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:50:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1032",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:50:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1032",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:51:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1033",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:51:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1033",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:52:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1034",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:52:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1034",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:53:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1035",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:53:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1035",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:54:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1036",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:54:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1036",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:55:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1037",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:55:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1037",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:56:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1038",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:56:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1038",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:57:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1039",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:57:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1039",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:58:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x103a",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:58:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x103a",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:59:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x103b",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T11:59:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x103b",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:00:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x103c",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:00:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x103c",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:01:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x103d",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:01:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x103d",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:02:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x103e",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:02:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x103e",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:03:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x103f",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:03:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x103f",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:04:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1040",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:04:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1040",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:05:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1041",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:05:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1041",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:06:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1042",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:06:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1042",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:07:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1043",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:07:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1043",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:08:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1044",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:08:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1044",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:09:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1045",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:09:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1045",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:10:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1046",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:10:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1046",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:11:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1047",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:11:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1047",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:12:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1048",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:12:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1048",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:13:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1049",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:13:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1049",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:14:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x104a",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:14:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x104a",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:15:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x104b",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:15:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x104b",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:16:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x104c",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:16:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x104c",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:17:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x104d",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:17:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x104d",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:18:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x104e",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:18:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x104e",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:19:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x104f",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:19:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x104f",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:20:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1050",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:20:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1050",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:21:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1051",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:21:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1051",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:22:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1052",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:22:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1052",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:23:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1053",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:23:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1053",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:24:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1054",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:24:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1054",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:25:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1055",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:25:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1055",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:26:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1056",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:26:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1056",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:27:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1057",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:27:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1057",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:28:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1058",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:28:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1058",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:29:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1059",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:29:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1059",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:30:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x105a",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:30:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x105a",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:31:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x105b",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:31:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x105b",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:32:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x105c",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:32:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x105c",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:33:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x105d",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:33:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x105d",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:34:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x105e",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:34:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x105e",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:35:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x105f",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:35:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x105f",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:36:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1060",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:36:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1060",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:37:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1061",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:37:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1061",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:38:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1062",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:38:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1062",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:39:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1063",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:39:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1063",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:40:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1064",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:40:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1064",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:41:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1065",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:41:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1065",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:42:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1066",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:42:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1066",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:43:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1067",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:43:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1067",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:44:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1068",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:44:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1068",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:45:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1069",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:45:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1069",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:46:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x106a",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:46:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x106a",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:47:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x106b",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:47:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x106b",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:48:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x106c",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:48:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x106c",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:49:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x106d",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:49:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x106d",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:50:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x106e",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:50:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x106e",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:51:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x106f",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:51:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x106f",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:52:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1070",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:52:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1070",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:53:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1071",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:53:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1071",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:54:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1072",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:54:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1072",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:55:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1073",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:55:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1073",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:56:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1074",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:56:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1074",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:57:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1075",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:57:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1075",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:58:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1076",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:58:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1076",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:59:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1077",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T12:59:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1077",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:00:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1078",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:00:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1078",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:01:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1079",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:01:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1079",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:02:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x107a",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:02:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x107a",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:03:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x107b",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:03:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x107b",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:04:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x107c",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:04:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x107c",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:05:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x107d",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:05:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x107d",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:06:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x107e",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:06:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x107e",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:07:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x107f",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:07:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x107f",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:08:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1080",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:08:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1080",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:09:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1081",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:09:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1081",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:10:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1082",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:10:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1082",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:11:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1083",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:11:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1083",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:12:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1084",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:12:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1084",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:13:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1085",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:13:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1085",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:14:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1086",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:14:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1086",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:15:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1087",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:15:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1087",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:16:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1088",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:16:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1088",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:17:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1089",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:17:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1089",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:18:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x108a",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:18:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x108a",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:19:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x108b",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:19:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x108b",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:20:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x108c",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:20:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x108c",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:21:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x108d",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:21:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x108d",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:22:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x108e",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:22:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x108e",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:23:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x108f",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:23:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x108f",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:24:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1090",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:24:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1090",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:25:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1091",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:25:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1091",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:26:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1092",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:26:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1092",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:27:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1093",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:27:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1093",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:28:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1094",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:28:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1094",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T14:29:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x1095",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T13:29:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x1095",
+    "IpAddress": "10.0.0.20",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x9001",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T09:59:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "MSOL_0a1b2c3d4e5f",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x9001",
+    "IpAddress": "10.0.5.77",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "svc_web",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x9002",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T09:59:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "svc_web",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x9002",
+    "IpAddress": "10.0.5.78",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "svc_nologon",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x9003",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "DC02$",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x9004",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T09:59:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "DC02$",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x9004",
+    "IpAddress": "10.0.0.11",
+    "LogonType": 3
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "EventID": 4662,
+    "Computer": "DC01.contoso.local",
+    "SubjectUserName": "reader",
+    "SubjectDomainName": "CONTOSO",
+    "SubjectLogonId": "0x9005",
+    "ObjectName": "%{b7e3f1a2-1111-4222-8333-444455556666}",
+    "Properties": "%%7688\r\n\t\t{bf967aba-0de6-11d0-a285-00aa003049e2}\r\n\t{19195a5b-6da0-11d0-afd3-00c04fd930c9}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T09:59:00Z",
+    "EventID": 4624,
+    "Computer": "DC01.contoso.local",
+    "TargetUserName": "reader",
+    "TargetDomainName": "CONTOSO",
+    "TargetLogonId": "0x9005",
+    "IpAddress": "10.0.5.79",
+    "LogonType": 3
+   }
+  ]
+ },
+ "expect": {
+  "count": 4,
+  "contains": [
+   {
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SourceIp": "10.0.5.77",
+    "Requests": 1,
+    "NamedLikeSyncAccount": true
+   },
+   {
+    "SubjectUserName": "MSOL_0a1b2c3d4e5f",
+    "SourceIp": "10.0.0.20",
+    "Requests": 150
+   },
+   {
+    "SubjectUserName": "svc_web",
+    "SourceIp": "10.0.5.78",
+    "NamedLikeSyncAccount": false
+   },
+   {
+    "SubjectUserName": "svc_nologon",
+    "SourceIp": ""
+   }
+  ],
+  "absent": [
+   {
+    "SubjectUserName": "DC02$"
+   },
+   {
+    "SubjectUserName": "reader"
+   }
+  ]
+ }
+}

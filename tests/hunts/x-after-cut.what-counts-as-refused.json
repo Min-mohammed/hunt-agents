@@ -1,0 +1,500 @@
+{
+ "about": "Only a 401, a 403 or a Forbidden status is a refusal. A 404, a 409, a 500 and a failure without a reason stay open, and so does an operation that only started.",
+ "platform": "xdr",
+ "query": "x-after-cut",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21",
+  "CUT_TIME": "2026-12-20T09:00:00Z",
+  "SP_ID": "aaaaaaaa-0000-0000-0000-000000000001",
+  "MI_ID": "aaaaaaaa-0000-0000-0000-000000000002",
+  "USER_ID": "aaaaaaaa-0000-0000-0000-000000000003"
+ },
+ "rows": {
+  "GraphAPIAuditEvents": [
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "RequestMethod": "GET",
+    "RequestUri": "https://graph.microsoft.com/v1.0/users",
+    "ServicePrincipalId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "IpAddress": "198.51.100.100",
+    "ResponseStatusCode": "200"
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "RequestMethod": "GET",
+    "RequestUri": "https://graph.microsoft.com/v1.0/users",
+    "ServicePrincipalId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "IpAddress": "198.51.100.101",
+    "ResponseStatusCode": "401"
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "RequestMethod": "GET",
+    "RequestUri": "https://graph.microsoft.com/v1.0/users",
+    "ServicePrincipalId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "IpAddress": "198.51.100.102",
+    "ResponseStatusCode": "403"
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "RequestMethod": "GET",
+    "RequestUri": "https://graph.microsoft.com/v1.0/users",
+    "ServicePrincipalId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "IpAddress": "198.51.100.103",
+    "ResponseStatusCode": "404"
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "RequestMethod": "GET",
+    "RequestUri": "https://graph.microsoft.com/v1.0/users",
+    "ServicePrincipalId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "IpAddress": "198.51.100.104",
+    "ResponseStatusCode": "409"
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "RequestMethod": "GET",
+    "RequestUri": "https://graph.microsoft.com/v1.0/users",
+    "ServicePrincipalId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "IpAddress": "198.51.100.105",
+    "ResponseStatusCode": "500"
+   }
+  ],
+  "CloudKeyVaultEvents": [
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "RequestUri": "https://v/secrets/a",
+    "IPAddress": "198.51.100.110",
+    "HttpStatusCode": 200
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "RequestUri": "https://v/secrets/a",
+    "IPAddress": "198.51.100.111",
+    "HttpStatusCode": 401
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "RequestUri": "https://v/secrets/a",
+    "IPAddress": "198.51.100.112",
+    "HttpStatusCode": 403
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "RequestUri": "https://v/secrets/a",
+    "IPAddress": "198.51.100.113",
+    "HttpStatusCode": 404
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "RequestUri": "https://v/secrets/a",
+    "IPAddress": "198.51.100.114",
+    "HttpStatusCode": 409
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "ActivityName": "SecretGet",
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "RequestUri": "https://v/secrets/a",
+    "IPAddress": "198.51.100.115",
+    "HttpStatusCode": 500
+   }
+  ],
+  "CloudAuditEvents": [
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r1",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x0",
+    "IPAddress": "198.51.100.120",
+    "RawEventData": {
+     "status": "Failed",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": "Forbidden",
+     "operationId": "op0",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r2",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x1",
+    "IPAddress": "198.51.100.121",
+    "RawEventData": {
+     "status": {
+      "value": "Failed",
+      "localizedValue": "Failed"
+     },
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": {
+      "value": "Forbidden",
+      "localizedValue": "Forbidden (HTTP Status Code: 403)"
+     },
+     "operationId": "op1",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r3",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x2",
+    "IPAddress": "198.51.100.122",
+    "RawEventData": {
+     "status": {
+      "value": "Failed",
+      "localizedValue": "Failed"
+     },
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": {
+      "value": "Unauthorized",
+      "localizedValue": "Unauthorized (HTTP Status Code: 401)"
+     },
+     "operationId": "op2",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r4",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x3",
+    "IPAddress": "198.51.100.123",
+    "RawEventData": {
+     "status": {
+      "value": "Failed",
+      "localizedValue": "Failed"
+     },
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": {
+      "value": "Conflict",
+      "localizedValue": "Conflict (HTTP Status Code: 409)"
+     },
+     "operationId": "op3",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r5",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x4",
+    "IPAddress": "198.51.100.124",
+    "RawEventData": {
+     "status": {
+      "value": "Failed",
+      "localizedValue": "Failed"
+     },
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": {
+      "value": "",
+      "localizedValue": ""
+     },
+     "operationId": "op4",
+     "correlationId": "c",
+     "properties": {
+      "statusCode": "Forbidden"
+     }
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r6",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x5",
+    "IPAddress": "198.51.100.125",
+    "RawEventData": {
+     "status": "Failed",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "op5",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r7",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x6",
+    "IPAddress": "198.51.100.126",
+    "RawEventData": {
+     "status": {
+      "value": "Started",
+      "localizedValue": "Started"
+     },
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": {
+      "value": "",
+      "localizedValue": ""
+     },
+     "operationId": "op6",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r8",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x7",
+    "IPAddress": "198.51.100.127",
+    "RawEventData": {
+     "status": {
+      "value": "Accepted",
+      "localizedValue": "Accepted"
+     },
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": {
+      "value": "Created",
+      "localizedValue": "Created (HTTP Status Code: 201)"
+     },
+     "operationId": "op7",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r9",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x8",
+    "IPAddress": "198.51.100.128",
+    "RawEventData": {
+     "status": "Started",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": "",
+     "operationId": "op8",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:01Z",
+    "DataSource": "Azure",
+    "ReportId": "r10",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x8",
+    "IPAddress": "198.51.100.128",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": "",
+     "operationId": "op8",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r11",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x9",
+    "IPAddress": "198.51.100.129",
+    "RawEventData": {
+     "status": "Started",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": "",
+     "operationId": "op9",
+     "correlationId": "c"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:01Z",
+    "DataSource": "Azure",
+    "ReportId": "r12",
+    "OperationName": "Microsoft.Authorization/roleAssignments/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x9",
+    "IPAddress": "198.51.100.129",
+    "RawEventData": {
+     "status": "Failed",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "subStatus": "Forbidden",
+     "operationId": "op9",
+     "correlationId": "c"
+    }
+   }
+  ],
+  "CloudStorageAggregatedEvents": [
+   {
+    "Timestamp": "2026-12-20T09:09:00Z",
+    "DataAggregationStartTime": "2026-12-20T09:05:00Z",
+    "DataAggregationEndTime": "2026-12-20T09:06:00Z",
+    "StorageAccount": "sa",
+    "IpAddress": "198.51.100.140",
+    "OperationNamesList": [
+     "GetBlob"
+    ],
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "OperationsCount": 2,
+    "SuccessfulOperationsCount": 1,
+    "FailedOperationsCount": 1
+   },
+   {
+    "Timestamp": "2026-12-20T09:09:00Z",
+    "DataAggregationStartTime": "2026-12-20T09:05:00Z",
+    "DataAggregationEndTime": "2026-12-20T09:06:00Z",
+    "StorageAccount": "sa",
+    "IpAddress": "198.51.100.141",
+    "OperationNamesList": [
+     "GetBlob"
+    ],
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "OperationsCount": 2,
+    "SuccessfulOperationsCount": 0,
+    "FailedOperationsCount": 2
+   }
+  ]
+ },
+ "expect": {
+  "count": 24,
+  "contains": [
+   {
+    "Plane": "Microsoft Graph",
+    "SourceIp": "198.51.100.100",
+    "Outcome": "Allowed"
+   },
+   {
+    "Plane": "Key Vault",
+    "SourceIp": "198.51.100.110",
+    "Outcome": "Allowed"
+   },
+   {
+    "Plane": "Microsoft Graph",
+    "SourceIp": "198.51.100.101",
+    "Outcome": "Refused"
+   },
+   {
+    "Plane": "Key Vault",
+    "SourceIp": "198.51.100.111",
+    "Outcome": "Refused"
+   },
+   {
+    "Plane": "Microsoft Graph",
+    "SourceIp": "198.51.100.102",
+    "Outcome": "Refused"
+   },
+   {
+    "Plane": "Key Vault",
+    "SourceIp": "198.51.100.112",
+    "Outcome": "Refused"
+   },
+   {
+    "Plane": "Microsoft Graph",
+    "SourceIp": "198.51.100.103",
+    "Outcome": "Failed, not refused"
+   },
+   {
+    "Plane": "Key Vault",
+    "SourceIp": "198.51.100.113",
+    "Outcome": "Failed, not refused"
+   },
+   {
+    "Plane": "Microsoft Graph",
+    "SourceIp": "198.51.100.104",
+    "Outcome": "Failed, not refused"
+   },
+   {
+    "Plane": "Key Vault",
+    "SourceIp": "198.51.100.114",
+    "Outcome": "Failed, not refused"
+   },
+   {
+    "Plane": "Microsoft Graph",
+    "SourceIp": "198.51.100.105",
+    "Outcome": "Failed, not refused"
+   },
+   {
+    "Plane": "Key Vault",
+    "SourceIp": "198.51.100.115",
+    "Outcome": "Failed, not refused"
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.120",
+    "Outcome": "Refused",
+    "Events": 1
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.121",
+    "Outcome": "Refused",
+    "Events": 1
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.122",
+    "Outcome": "Refused",
+    "Events": 1
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.123",
+    "Outcome": "Failed, not refused",
+    "Events": 1
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.124",
+    "Outcome": "Refused",
+    "Events": 1
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.125",
+    "Outcome": "Failed, not refused",
+    "Events": 1
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.126",
+    "Outcome": "Started, no result yet",
+    "Events": 1
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.127",
+    "Outcome": "Started, no result yet",
+    "Events": 1
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.128",
+    "Outcome": "Allowed",
+    "Events": 1
+   },
+   {
+    "Plane": "Resource Manager",
+    "SourceIp": "198.51.100.129",
+    "Outcome": "Refused",
+    "Events": 1
+   },
+   {
+    "Plane": "Storage",
+    "SourceIp": "198.51.100.140",
+    "Outcome": "Allowed"
+   },
+   {
+    "Plane": "Storage",
+    "SourceIp": "198.51.100.141",
+    "Outcome": "Failed, not refused"
+   }
+  ]
+ }
+}

@@ -1,0 +1,174 @@
+{
+ "about": "A dry run that would have been allowed counts as worked, a name that doesn't exist is no refusal, and only real refusals count as refused",
+ "query": "aws-after",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22",
+  "CUT_TIME": "2026-12-20 12:00:00",
+  "AWS_KEY": "AKIAIOSFODNN7EXAMPLE",
+  "AWS_ROLE": ""
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "ListBuckets",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:40:00Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "RunInstances",
+    "ErrorCode": "Client.DryRunOperation",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:41:00Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "GetObject",
+    "ErrorCode": "NoSuchKey",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:42:00Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "GetRole",
+    "ErrorCode": "NoSuchEntityException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:43:00Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "GetSecretValue",
+    "ErrorCode": "ResourceNotFoundException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:00Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:01Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "AccessDeniedException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:02Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "Client.UnauthorizedOperation",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:03Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "NotAuthorizedException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:04Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "Client.AuthFailure",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:05Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "AuthorizationError",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:06Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "InvalidClientTokenId",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:07Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "InvalidAccessKeyId",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:08Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "ExpiredToken",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:09Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "ExpiredTokenException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:50:10Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/ci",
+    "EventName": "Try",
+    "ErrorCode": "UnrecognizedClientException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Why": "the key",
+    "Worked": 1,
+    "Refused": 11,
+    "FailedNotRefused": 3,
+    "LastWorked": "2026-12-20T12:40:00Z",
+    "Events": [
+     "RunInstances"
+    ]
+   }
+  ]
+ }
+}

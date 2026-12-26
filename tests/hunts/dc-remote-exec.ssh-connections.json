@@ -1,0 +1,1806 @@
+{
+ "about": "A scan of the SSH port, where the server only starts its own parts, doesn't push out a new service",
+ "query": "dc-remote-exec",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "SecurityEvent": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "Computer": "dc01",
+    "EventID": 4768,
+    "TargetUserName": "ann"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "Computer": "dc01",
+    "EventID": 4697,
+    "SubjectUserName": "mallory",
+    "ServiceName": "BTOBTO",
+    "ServiceFileName": "cmd.exe /c x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:00Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+    "NewProcessName": "C:\\Users\\Public\\sshd.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:00Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:00Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:01Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:01Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:02Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:02Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:03Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:03Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:04Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:04Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:05Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:05Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:06Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:06Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:07Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:07Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:08Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:08Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:09Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:09Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:10Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:10Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:11Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:11Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:12Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:12Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:13Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:13Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:14Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:14Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:15Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:15Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:16Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:16Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:17Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:17Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:18Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:18Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:19Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:19Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:20Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:20Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:21Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:21Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:22Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:22Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:23Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:23Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:24Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:24Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:25Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:25Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:26Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:26Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:27Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:27Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:28Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:28Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:29Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:29Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:30Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:30Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:31Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:31Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:32Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:32Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:33Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:33Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:34Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:34Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:35Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:35Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:36Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:36Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:37Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:37Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:38Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:38Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:39Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:39Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:40Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:40Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:41Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:41Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:42Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:42Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:43Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:43Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:44Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:44Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:45Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:45Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:46Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:46Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:47Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:47Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:48Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:48Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:49Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:49Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:50Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:50Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:51Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:51Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:52Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:52Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:53Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:53Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:54Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:54Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:55Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:55Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:56Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:56Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:57Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:57Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:58Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:58Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:59Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:00:59Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:00Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:00Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:01Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:01Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:02Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:02Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:03Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:03Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:04Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:04Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:05Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:05Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:06Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:06Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:07Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:07Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:08Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:08Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:09Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:09Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:10Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:10Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:11Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:11Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:12Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:12Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:13Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:13Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:14Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:14Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:15Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:15Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:16Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:16Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:17Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:17Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:18Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:18Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:19Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:19Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:20Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:20Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:21Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:21Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:22Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:22Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:23Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:23Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:24Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:24Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:25Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:25Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:26Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:26Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:27Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:27Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:28Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:28Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:29Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:29Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:30Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:30Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:31Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:31Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:32Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:32Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:33Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:33Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:34Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:34Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:35Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:35Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:36Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:36Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:37Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:37Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:38Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:38Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:39Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:39Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:40Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:40Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:41Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:41Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:42Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:42Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:43Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:43Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:44Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:44Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:45Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:45Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:46Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:46Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:47Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:47Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:48Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:48Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:49Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "SubjectUserName": "dc01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T14:01:49Z",
+    "Computer": "dc01",
+    "EventID": 4688,
+    "ParentProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-session.exe",
+    "NewProcessName": "C:\\Windows\\System32\\OpenSSH\\sshd-auth.exe",
+    "SubjectUserName": "dc01$"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Name": "BTOBTO"
+   },
+   {
+    "Name": "sshd.exe",
+    "What": "program started by remote control"
+   }
+  ]
+ }
+}

@@ -17,22 +17,22 @@ groups:
     items:
       - prod: App Service (Web Apps)
         icon: web
-        want: "Code running as your app, every app setting and connection string, and the app's managed-identity token — often with no Entra sign-in at all."
+        want: "Code running as your app, every app setting and connection string, and the app's managed-identity token, often with no Entra sign-in at all."
         paths:
           - t: Publishing credentials open the Kudu admin site
-            how: "Every app has a second site at `<app>.scm.azurewebsites.net`, called Kudu, that runs commands and prints every setting. Any role that can call `publishxml` returns the deployment password in clear text, and it signs in there with basic authentication — no MFA, no Conditional Access, no user you can disable.[^app-basic][^app-kudu]"
-            see: "A `Microsoft.Web/sites/publishxml/action` in the activity log, then a sign-in in `AppServiceAuditLogs` to the SCM host and `POST /api/command` in `AppServiceHTTPLogs`."
+            how: "Every app has a second site, often at `<app>.scm.azurewebsites.net`, called Kudu, that runs commands and prints every setting. Any role that can call `publishxml` returns the deployment password in clear text. Where basic authentication is on (new apps have it off), that password signs in there with no MFA, no Conditional Access and no user you can disable.[^app-basic][^app-creds][^app-kudu]"
+            see: "A `Microsoft.Web/sites/publishxml/action` in the activity log, then a sign-in in `AppServiceAuditLogs` to the SCM host. Look for `POST /api/command` in `AppServiceHTTPLogs` too, but don't read an empty result as proof: Microsoft's reference for that table doesn't say whether it covers the SCM host.[^app-logs]"
             mitre: [T1078.004, T1552, T1059]
             scenario: s4
             hunts: [publish-creds, kudu-logins, app-egress]
           - t: A web shell dropped in the site's own folder
-            how: "An upload form or a deployment path leaves a script under `wwwroot`. It runs as the web-server account, on your own domain and certificate, and can read the app's configuration and ask for its identity token.[^gtig]"
-            see: "A new executable file under the site root in `AppServiceFileAuditLogs`, then requests to it in `AppServiceHTTPLogs` that match none of your routes."
+            how: "An upload form or a deployment path leaves a script under `wwwroot`, the app's root folder. It runs as part of your app, on your own domain, and can read the app's settings and ask for its identity token.[^app-config][^app-mi] Google reports that ARTEX can write and deploy custom web shells.[^gtig]"
+            see: "A new executable file under the site root in `AppServiceFileAuditLogs` (Premium tier and above only, and Microsoft doesn't list it for Linux yet),[^app-logs] then requests to it in `AppServiceHTTPLogs` that match none of your routes."
             mitre: [T1190, T1505.003, T1059.003]
             scenario: s18
             hunts: [webshell-appsvc, webshell-write, app-egress]
           - t: A web flaw reaches the app's identity token
-            how: "SSRF or code execution in the app asks the local identity endpoint — `IDENTITY_ENDPOINT`, not the VM metadata address — for a token, then uses it against Key Vault, Storage or Resource Manager.[^app-mi]"
+            how: "Code execution in the app asks the local identity endpoint for a token. That is `IDENTITY_ENDPOINT`, not the VM metadata address. A flaw that only makes the app fetch a URL (SSRF) isn't enough: the request must also carry the secret `IDENTITY_HEADER` value as a header. The attacker then uses the token against Key Vault, Storage or Resource Manager.[^app-mi]"
             see: "An `AADManagedIdentitySignInLogs` entry for the app, closely followed by the same identity calling a vault or storage account from a new address."
             mitre: [T1190, T1552.005, T1550.001]
             scenario: s5
@@ -40,17 +40,17 @@ groups:
         contain: s4
       - prod: Function Apps
         icon: app
-        want: "The same App Service machinery — Kudu, settings, a managed identity — plus function access keys that invoke your code over HTTP with nobody behind them."
+        want: "The same App Service machinery (Kudu, settings, a managed identity), plus function access keys that invoke your code over HTTP with nobody behind them."
         paths:
           - t: Function keys invoke the code directly
-            how: "Host keys call any function; the master key (`_master`) also reaches the admin API. A role that can call `listkeys` on `Microsoft.Web/sites` returns them, and they ride in the `x-functions-key` header or a `?code=` value.[^func-keys][^func-keyhow]"
-            see: "A `.../host/default/listkeys` action in the activity log, then requests in `FunctionAppLogs` that carry a key to functions which normally sit idle."
+            how: "Host keys call any function; the master key (`_master`) also reaches the admin API. A role that can call `listkeys` on `Microsoft.Web/sites` returns them, and they ride in the `x-functions-key` header or a `?code=` value.[^func-keys][^fn-keys]"
+            see: "A `.../host/default/listkeys` action in the activity log, then runs in `FunctionAppLogs` of functions that normally sit idle. That table has no column for the key or the caller's address.[^func-logs]"
             mitre: [T1552, T1078.004]
             scenario: s4
             hunts: [list-keys, publish-creds]
           - t: Publishing credentials and Kudu
-            how: "A function app carries the same `<app>.scm.azurewebsites.net` site. The deployment password opens it, where the attacker reads settings and pushes a new package with run-from-package.[^app-kudu][^app-package]"
-            see: "The App Service signals: an `AppServiceAuditLogs` sign-in to the SCM host and a zip deploy in `AppServiceHTTPLogs`."
+            how: "A function app has the same kind of second site, often at `<app>.scm.azurewebsites.net`. The deployment password opens it, where the attacker reads settings and pushes a new package with run-from-package.[^app-kudu][^app-package]"
+            see: "The App Service signals: an `AppServiceAuditLogs` sign-in to the SCM host and perhaps a zip deploy in `AppServiceHTTPLogs`. Microsoft's reference for that table doesn't say whether it covers the SCM host, so an empty result proves nothing.[^app-logs]"
             mitre: [T1078.004, T1059]
             scenario: s4
             hunts: [kudu-logins, publish-creds]
@@ -66,8 +66,8 @@ groups:
         want: "SYSTEM or root on the host, then its managed-identity token, local secrets, and on a domain controller every password hash."
         paths:
           - t: Run Command runs code with no open port
-            how: "A role with `virtualMachines/runCommand/action` — Virtual Machine Contributor and others — runs commands as SYSTEM or root through Resource Manager. No RDP, SSH or inbound port is needed.[^runcmd]"
-            see: "A `Microsoft.Compute/virtualMachines/runCommand/action` in `AzureActivity`, often fanned across many machines in minutes — 344 Run Commands on eleven machines in the public lab run.[^mizan2]"
+            how: "A role with `virtualMachines/runCommand/action`, such as Virtual Machine Contributor, runs commands as SYSTEM or root through Resource Manager. No RDP, SSH or inbound port is needed.[^runcmd][^runcmd-win]"
+            see: "A `Microsoft.Compute/virtualMachines/runCommand/action` in `AzureActivity`, often fanned across many machines in minutes: 344 Run Commands on eleven machines in the public lab run.[^mizan2]"
             mitre: [T1651, T1059]
             scenario: s1
             hunts: [run-fanout, vm-access, run-endpoint]
@@ -83,13 +83,13 @@ groups:
         want: "Cluster-admin through Resource Manager, the node and pod identities, and a foothold that outlives any single pod."
         paths:
           - t: Commands into a private cluster through Azure
-            how: "`az aks command invoke` runs commands inside the cluster over the Azure API, even when the API server is private, for anyone who can call `command/action` or read the admin credential.[^aks-local]"
-            see: "A `Microsoft.ContainerService/managedClusters/command/action` or `listClusterAdminCredential` in the activity log."
+            how: "`az aks command invoke` runs commands inside the cluster over the Azure API, even when the API server is private, for anyone who holds `managedClusters/runCommand/action` and `managedClusters/commandResults/read`.[^aks-invoke]"
+            see: "A `Microsoft.ContainerService/managedClusters/runCommand/action` or `listClusterAdminCredential/action` in the activity log."
             mitre: [T1609, T1552]
             scenario: s6
             hunts: [aks-control, aks-audit]
           - t: A pod reaches the node or pod identity
-            how: "A hacked pod asks the metadata service for the node's token, or reads its service-account token file and swaps it at Entra ID for the workload's token.[^aks-imds]"
+            how: "A hacked pod asks the metadata service for the node's token, or reads its service-account token file and swaps it at Entra ID for the workload's token.[^aks-imds][^aks-wi]"
             see: "Pod exec in the Kubernetes audit log, a managed-identity sign-in, then that identity used off-cluster."
             mitre: [T1610, T1528]
             scenario: s20
@@ -102,24 +102,24 @@ groups:
         want: "Every secret, key and certificate the stolen identity can read, across all your vaults, in seconds."
         paths:
           - t: A stolen identity reads the vault
-            how: "A managed-identity or service-principal token that holds a vault role lists and reads secrets from the attacker's own machine. The vault cannot tell a stolen token from the real app.[^saf-app]"
-            see: "A burst of `SecretGet` and `SecretList` in the vault audit log from one identity, usually from a new IP — 53 secrets in 25 minutes in one real intrusion.[^mizan2]"
+            how: "A managed-identity or service-principal token that holds a vault role lists and reads secrets from the attacker's own machine. By identity alone, the vault can't tell a stolen token from the real app's. A token already taken works until it expires.[^saf-app]"
+            see: "A burst of `SecretGet` and `SecretList` in the vault audit log from one identity, usually from a new IP. In one real intrusion the attacker read about 50 secrets in 25 minutes.[^real-sp]"
             mitre: [T1552, T1555.006]
             scenario: s1
             hunts: [kv-reads, kv-bulk, kv-scripted]
         contain: s1
       - prod: Storage accounts
         icon: db
-        want: "Account keys, SAS tokens and blobs — including Terraform state files that hold other secrets in clear text."
+        want: "Account keys, SAS tokens and blobs, including Terraform state files that hold other secrets in clear text."
         paths:
           - t: Account keys and SAS hand over everything
-            how: "A role that can call `listKeys` returns the account key, which signs any request and any SAS. Shared-key access needs no identity at all.[^st-keys]"
-            see: "A `listKeys` action in the activity log, then blob reads; a throwaway blob written and deleted is ARTEX testing write access.[^gtig]"
+            how: "A role that can call `listKeys` returns the account key, which signs requests, and account and service SAS tokens. Shared-key access needs no identity at all.[^st-keys]"
+            see: "A `listKeys` action in the activity log, then blob reads. A throwaway blob written and deleted within a second can be a test of write access: Google saw ARTEX do this in about 330 to 400 ms.[^gtig]"
             mitre: [T1552, T1530]
             scenario: s7
             hunts: [list-keys, blob-write-test, blob-bulk-read]
           - t: Deployment state files leak the next secret
-            how: "Terraform state in blob storage holds deployment credentials in clear text, which were the way into one real Azure intrusion.[^real-sp]"
+            how: "Terraform state in blob storage holds deployment credentials in clear text. In one real Azure intrusion the attacker downloaded such files and used a deployment credential from them.[^real-sp]"
             see: "`GetBlob` on `*.tfstate` or a state container, often straight from the attacker's address."
             mitre: [T1552.001, T1619]
             scenario: s7
@@ -127,16 +127,16 @@ groups:
         contain: s7
       - prod: Azure SQL and databases
         icon: db
-        want: "A firewall rule opened to the attacker, reused connection strings, and a database role that can run operating-system commands."
+        want: "A firewall rule opened to the attacker, reused connection strings, and, on a server you run yourself, a database role that can run operating-system commands."
         paths:
           - t: A firewall rule is opened for the attacker
-            how: "A stolen control-plane identity adds a firewall rule for the attacker's address, then signs in with a connection string found in app settings or a vault.[^td-rules]"
+            how: "A stolen control-plane identity adds a firewall rule for the attacker's address, as seen in a real intrusion.[^td-rules] With a connection string found in app settings or a vault, the attacker can then sign in to the database."
             see: "A `Microsoft.Sql/servers/firewallRules/write` in the activity log for a public address, then a sign-in from it."
-            mitre: [T1562.007, T1213.006]
+            mitre: [T1686.001, T1213.006]
             scenario: s14
             hunts: [sql-firewall]
           - t: The database runs a shell
-            how: "A database role that can run commands (xp_cmdshell and the like) turns a SQL foothold into code execution on the host.[^gtig]"
+            how: "On a database server you run yourself, such as SQL Server on a virtual machine, a role that can run commands (`xp_cmdshell` and the like) turns a SQL foothold into code execution on the host.[^sql-xp]"
             see: "New or odd processes spawned by the database service account on the SQL host."
             mitre: [T1190, T1505.003]
             scenario: s19
@@ -144,10 +144,10 @@ groups:
         contain: s14
       - prod: AI and machine-learning services
         icon: brain
-        want: "Service keys, model deployments and the datastore credentials behind them — and free use of your paid capacity."
+        want: "Service keys, model deployments and the datastore credentials behind them, and free use of your paid capacity."
         paths:
           - t: Service and datastore keys are listed
-            how: "A stolen identity lists the keys for an Azure OpenAI or Machine Learning resource and the credentials of its attached datastores, then calls the models or reads the data.[^ms-secrets]"
+            how: "A stolen identity goes after AI and machine-learning connections and datastores.[^ms-secrets] With their keys it could call the models or read the data."
             see: "`listKeys` on a `Microsoft.CognitiveServices` or `Microsoft.MachineLearningServices` resource, then a jump in model usage."
             mitre: [T1552, T1496.004]
             scenario: s13
@@ -157,16 +157,16 @@ groups:
     items:
       - prod: Managed identities
         icon: tag
-        want: "A password-free token for every Azure service the identity can reach — and it cannot be recalled once issued."
+        want: "A password-free token for every Azure service the identity can reach. It cannot be recalled once issued."
         paths:
           - t: A token is taken from the host and replayed
-            how: "Any code on a VM, app or pod that holds a managed identity can ask the local endpoint for a token. It is only text, so it works from the attacker's machine until it expires.[^mi-token]"
+            how: "Code on a VM or in an app that has a managed identity can ask the local endpoint for a token.[^mi-token][^app-mi] A pod that uses workload identity swaps its service account token for one at Entra ID instead.[^aks-wi] Either token is only text, so it works from the attacker's machine until it expires."
             see: "A managed-identity sign-in, then the same identity calling resources from an unfamiliar IP; the token outlives the host it came from."
             mitre: [T1552.005, T1550.001]
             scenario: s1
             hunts: [imds-host, token-many-ips, hold-end]
           - t: A federated credential mints tokens from outside
-            how: "A federated credential on the identity trusts an external token, such as a Kubernetes service account, so the attacker swaps one at Entra ID for the real token.[^aks-imds]"
+            how: "A federated credential on the identity trusts an external token, such as a Kubernetes service account, so the attacker swaps one at Entra ID for the real token.[^wif-over]"
             see: "A managed-identity sign-in that used a federated credential, with no source IP in the record."
             mitre: [T1528, T1550.001]
             scenario: s6
@@ -177,13 +177,13 @@ groups:
         want: "A long-lived identity with roles across the tenant, and the right to add new secrets to it or to other apps."
         paths:
           - t: A leaked client secret is used directly
-            how: "A client secret found in code, an app setting, a state file or a vault signs in as the app — a workload identity with no MFA and often broad roles.[^real-sp]"
+            how: "A client secret found in code, an app setting, a state file or a vault signs in as the app, a workload identity with no MFA and often broad roles.[^real-sp]"
             see: "A service-principal sign-in from a new IP or the Azure CLI client, then a sweep of what it can reach."
             mitre: [T1552.001, T1078.004]
             scenario: s2
             hunts: [sp-new-source, sp-fail-success, sp-many-resources]
           - t: The attacker adds its own credential
-            how: "With rights over an app, the attacker adds a new client secret or certificate to it — or to a second app — for access that survives a password reset.[^perms-manage]"
+            how: "With rights over an app, the attacker adds a new client secret or certificate to it, or to a second app, to keep its access.[^sp-cred]"
             see: "An `Add service principal credentials` entry in the Entra audit log, close to a new role assignment."
             mitre: [T1098.001, T1098.003]
             scenario: s9
@@ -194,8 +194,8 @@ groups:
         want: "A foothold identity by password spray, or a replayed token or cookie that skips the password and the MFA prompt entirely."
         paths:
           - t: Password spray finds a weak account
-            how: "A few common passwords are tried across many accounts from scripted clients, slow enough to stay under lockout.[^pb-spray]"
-            see: "Many single failures across accounts from one client or address, then one success — often from the Azure CLI or a Python client."
+            how: "A few weak passwords are tried against many accounts, so that no single account gets enough tries to lock.[^pw-ban]"
+            see: "Many single failures across accounts from one client or address, then one success, often from the Azure CLI or a Python client."
             mitre: [T1110.003, T1078.004]
             scenario: s10
             hunts: [spray, spray-success, scripted-signin]
@@ -217,7 +217,7 @@ groups:
             scenario: s12
             hunts: [elevate-access, one-factor-admin]
           - t: Conditional Access and trust are weakened
-            how: "With directory control, the attacker edits Conditional Access, cross-tenant trust or authentication methods to keep its own access and lock others out.[^audit-ref]"
+            how: "With directory control, an attacker can edit Conditional Access, cross-tenant trust or authentication methods. Each of these changes has its own entry in the audit log.[^audit-ref]"
             see: "`Update conditional access policy` or trust-setting changes in the audit log that no one on the team made."
             mitre: [T1484, T1556]
             scenario: s12
@@ -230,19 +230,19 @@ groups:
         want: "A map of what every identity can do, then new role assignments, open network rules and logging turned off to work unseen."
         paths:
           - t: The attacker maps and then grants access
-            how: "A stolen identity reads role assignments and resources to learn what it can do, then assigns itself more or opens network rules — an 8-second sweep of eleven resources in one report.[^gtig]"
-            see: "A burst of read calls, then `roleAssignments/write`, NSG or firewall changes, and sometimes diagnostic settings deleted.[^rbac-ts]"
-            mitre: [T1580, T1098.003, T1562.007]
+            how: "A stolen identity tests what it is allowed to create. Google saw an 8-second sweep of dry-run deployments across 11 Azure resource types.[^gtig] If its rights allow, it can then assign itself more roles or open network rules. In a real case the attacker added firewall and SSH rules for its own addresses.[^td-rules]"
+            see: "A burst of `deployments/validate` calls, then `roleAssignments/write`, or NSG or firewall changes. Check for deleted diagnostic settings too."
+            mitre: [T1580, T1098.003, T1686.001]
             scenario: s8
             hunts: [validate-sweep, rbac-changes, net-opened, log-gap]
         contain: s8
       - prod: Backups, locks and recovery
         icon: shield
-        want: "Your way back: backups, resource locks and the storage that holds them — removed so the damage cannot be undone."
+        want: "Your way back: backups, resource locks and the storage that holds them, removed so the damage cannot be undone."
         paths:
-          - t: Mass deletion after the locks come off
-            how: "Once it holds enough rights, the attacker removes resource locks and deletes storage, backups and recovery points — over 100 delete attempts in about seven minutes in the Storm-3168 case.[^ms-secrets]"
-            see: "A run of `delete` actions in the activity log, preceded by lock or backup-policy removals."
+          - t: Mass deletion, and tries at the locks
+            how: "Once it holds enough rights, the attacker deletes storage in bulk and tries to remove the locks on backups. Storm-3168 made more than 100 attempts to delete storage accounts in about seven minutes. Most of the accounts it targeted were deleted, but its tries at the Site Recovery and Backup locks failed. Microsoft doesn't name ARTEX in that report.[^storm3168]"
+            see: "A run of `delete` actions in the activity log, with tries to delete locks or backup protection around them."
             mitre: [T1485, T1490]
             scenario: s17
             hunts: [mass-delete]
@@ -252,7 +252,7 @@ groups:
         want: "Secrets in repositories and a federated deployment identity that pushes straight into production."
         paths:
           - t: A deployment identity is turned on the tenant
-            how: "A federated pipeline identity, or secrets found in a repository, let the attacker deploy as your release process — trusted, and often broadly scoped.[^wif]"
+            how: "A federated pipeline identity, or secrets found in a repository, let the attacker deploy as your release process, which is trusted and often broadly scoped. Microsoft saw agents search Azure DevOps for secrets.[^ms-secrets]"
             see: "Pipeline runs or service-connection changes out of hours in the DevOps audit log, then a workload-identity sign-in that used federation."
             mitre: [T1195.002, T1078.004]
             scenario: s16

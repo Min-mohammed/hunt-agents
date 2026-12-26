@@ -1,0 +1,1537 @@
+{
+ "about": "The path list holds what was answered, not what was refused, and says how many different paths there were",
+ "query": "s-graph-suspects",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22",
+  "SP_ID": "22222222-2222-2222-2222-222222222222",
+  "MI_ID": "0",
+  "APP_ID": "11111111-1111-1111-1111-111111111111",
+  "ATTACKER_IP": "198.51.100.24"
+ },
+ "rows": {
+  "MicrosoftGraphActivityLogs": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m000?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m001?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m002?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m003?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:04Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m004?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:05Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m005?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:06Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m006?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:07Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m007?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:08Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m008?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:09Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m009?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:10Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m010?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:11Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m011?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:12Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m012?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:13Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m013?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:14Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m014?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:15Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m015?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:16Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m016?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:17Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m017?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:18Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m018?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:19Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m019?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:20Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m020?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:21Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m021?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:22Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m022?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:23Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m023?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:24Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m024?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:25Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m025?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:26Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m026?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:27Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m027?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:28Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m028?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:29Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m029?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:30Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m030?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:31Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m031?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:32Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m032?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:33Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m033?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:34Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m034?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:35Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m035?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:36Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m036?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:37Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m037?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:38Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m038?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:39Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m039?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:40Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m040?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:41Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m041?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:42Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m042?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:43Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m043?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:44Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m044?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:45Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m045?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:46Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m046?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:47Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m047?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:48Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m048?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:49Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m049?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:50Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m050?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:51Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m051?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:52Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m052?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:53Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m053?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:54Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m054?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:55Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m055?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:56Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m056?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:57Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m057?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:58Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m058?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:59Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m059?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:00Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m060?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:01Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m061?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:02Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m062?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:03Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m063?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:04Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m064?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:05Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m065?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:06Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m066?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:07Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m067?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:08Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m068?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:09Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m069?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:10Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m070?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:11Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m071?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:12Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m072?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:13Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m073?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:14Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m074?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:15Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m075?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:16Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m076?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:17Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m077?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:18Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m078?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:19Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m079?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:20Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m080?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:21Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m081?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:22Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m082?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:23Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m083?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:24Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m084?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:25Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m085?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:26Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m086?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:27Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m087?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:28Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m088?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:29Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m089?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:30Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m090?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:31Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m091?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:32Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m092?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:33Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m093?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:34Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m094?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:35Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m095?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:36Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m096?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:37Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m097?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:38Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m098?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:39Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m099?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:40Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m100?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:41Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m101?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:42Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m102?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:43Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m103?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:44Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m104?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:45Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m105?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:46Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m106?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:47Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m107?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:48Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m108?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:49Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m109?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:50Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m110?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:51Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m111?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:52Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m112?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:53Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m113?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:54Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m114?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:55Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m115?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:56Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m116?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:57Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m117?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:58Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m118?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:59Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m119?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:00Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m120?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:01Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m121?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:02Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m122?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:03Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m123?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:04Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m124?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:05Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m125?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:06Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m126?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:07Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m127?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:08Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m128?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:09Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m129?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:10Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m130?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:11Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m131?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:12Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m132?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:13Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m133?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:14Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m134?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:15Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m135?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:16Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m136?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:17Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m137?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:18Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m138?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:19Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m139?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:20Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m140?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:21Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m141?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:22Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m142?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:23Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m143?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:24Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m144?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:25Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m145?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:26Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m146?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:27Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m147?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:28Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m148?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:29Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 200,
+    "RequestUri": "https://graph.microsoft.com/v1.0/users/u1/messages/m149?$select=body"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:03:20Z",
+    "AppId": "11111111-1111-1111-1111-111111111111",
+    "ServicePrincipalId": "22222222-2222-2222-2222-222222222222",
+    "IPAddress": "198.51.100.24",
+    "RequestMethod": "GET",
+    "ResponseStatusCode": 403,
+    "RequestUri": "https://graph.microsoft.com/v1.0/directoryRoles"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Requests": 151,
+    "Denied": 1,
+    "PathsRead": 150,
+    "Paths": [
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m000",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m001",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m002",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m003",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m004",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m005",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m006",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m007",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m008",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m009",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m010",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m011",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m012",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m013",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m014",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m015",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m016",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m017",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m018",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m019",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m020",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m021",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m022",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m023",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m024",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m025",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m026",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m027",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m028",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m029",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m030",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m031",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m032",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m033",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m034",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m035",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m036",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m037",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m038",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m039",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m040",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m041",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m042",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m043",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m044",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m045",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m046",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m047",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m048",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m049",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m050",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m051",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m052",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m053",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m054",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m055",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m056",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m057",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m058",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m059",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m060",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m061",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m062",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m063",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m064",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m065",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m066",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m067",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m068",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m069",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m070",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m071",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m072",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m073",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m074",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m075",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m076",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m077",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m078",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m079",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m080",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m081",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m082",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m083",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m084",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m085",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m086",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m087",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m088",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m089",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m090",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m091",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m092",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m093",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m094",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m095",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m096",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m097",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m098",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m099",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m100",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m101",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m102",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m103",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m104",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m105",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m106",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m107",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m108",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m109",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m110",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m111",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m112",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m113",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m114",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m115",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m116",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m117",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m118",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m119",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m120",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m121",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m122",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m123",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m124",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m125",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m126",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m127",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m128",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m129",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m130",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m131",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m132",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m133",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m134",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m135",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m136",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m137",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m138",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m139",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m140",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m141",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m142",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m143",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m144",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m145",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m146",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m147",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m148",
+     "https://graph.microsoft.com/v1.0/users/u1/messages/m149"
+    ]
+   }
+  ]
+ }
+}

@@ -31,7 +31,7 @@ A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule 
 
 **All at once, in Sentinel**
 
-1. Connect CloudTrail with the **Amazon Web Services S3** connector, and wait until `AWSCloudTrail` has rows.[^det-connect-aws]
+1. Connect CloudTrail with the **Amazon Web Services S3** connector, and wait until `AWSCloudTrail` has rows.[^det-connect-aws] The trail has to cover all regions: one that covers a single region gets no IAM events, unless that region is `us-east-1`.[^aws-ct-global]
 2. Download [sentinel-aws.json](@raw@/detections/sentinel-aws.json). In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
 3. Every rule arrives **switched off**. Open one, run its query over 30 days, set the number, and exclude what you know.
 4. Switch it on. It runs every hour over the last two hours, because the logs can be late.
@@ -41,13 +41,13 @@ You can also [open the file in the Azure portal](@deploy@/detections/sentinel-aw
 **One by one, in the Defender portal**
 
 1. Open **Investigation & response**, **Hunting**, **Advanced hunting**. Paste the query, and set the time picker.
-2. Run it, then select **Create detection rule**. Hourly is a good start.
+2. Run it, then select **Create detection rule**. Hourly is a good start. Set **Lookback** to two hours, as in the import file.[^det-custom]
 3. Map the account to `UserIdentityArn` and the address to `SourceIpAddress`. For Sentinel tables you do this by hand.[^det-custom]
 
 #### [Athena](#tab/athena)
 
-1. In Athena, create the table `cloudtrail_logs_pp` with the statement from Amazon's page.[^det-athena] Put in your bucket.
-2. **That table covers one account and one region.** Make one for each region that you use, and for each account, or the rule is blind there.
+1. In Athena, create the table `cloudtrail_logs_pp` with the statement from Amazon's page.[^det-athena] Put in your bucket, your account ID and the region, each in both places, and your own start date.
+2. **That table covers one account and one region.** Always make one for `us-east-1`, because AWS records IAM events there.[^aws-ct-global] Then make one for every other region that is switched on, also those that you don't use, and do the same for each account. Give each table its own name, and put that name in the query. Without a table, the rule is blind there.
 3. Paste a query and run it. It looks at the last two hours. For a first look, change both `'2' HOUR` to `'30' DAY`.
 4. Amazon describes how to run a query on a schedule with a Lambda function and EventBridge.[^det-athena-plan] **Athena doesn't alert by itself.** The function has to read the result and send a message if there is a row.
 
@@ -68,9 +68,24 @@ Athena bills by the data it reads. The first condition in each query limits it t
 ## What these rules miss
 
 - **Data events.** Reads from S3 aren't in CloudTrail unless you switch data events on, so no rule here counts them. [Set up your access and tools](#/aws-prepare) has the settings.
-- **Single sign-on.** Four rules look only at users' keys and machines' roles, because people make the same changes every day through single sign-on. A stolen browser session passes them.
+- **Other roles.** Four rules look only at users' keys and the roles of EC2 machines: a new way in, another sign-in, commands to machines, and AI models. Any other role passes them. That is a role that the attacker took with `AssumeRole`, the role of a function, a container or a pipeline, and a stolen browser session of single sign-on. People and pipelines make the same changes every day, so these roles are left out. The filter below lets most of them in.
+- **A machine with one public address.** If a machine reaches AWS only from private addresses, or was silent for two hours, its stolen role shows one public address and raises no alert. A list of your own public addresses is the better test.
+- **Secrets behind one name.** A read of a whole path in Parameter Store counts as one name, unless the path is `/`. For secrets read in one batch by a filter, we could not confirm how CloudTrail marks each read, so test that in your account.
+- **Deleted log groups.** They are left out, because teams delete log groups when they take down an application.
 - **Slow attackers.** Each rule counts within two hours.
 - **What happens on the machine.** CloudTrail sees that a command was sent, not what it did.
+
+To watch the other roles too, put this line in those four rules, in place of the line that has `/i-[0-9a-f]`. It leaves out only the roles whose name starts with `AWSReservedSSO_`, as IAM Identity Center names the ones it makes for people.[^aws-sso-roles] Then exclude your pipelines, and any role that your people sign in with another way.
+
+```kql title="Every role except single sign-on" risk=readonly
+| where UserIdentityType in ("IAMUser", "FederatedUser") or (UserIdentityType == "AssumedRole" and UserIdentityArn !contains_cs ":assumed-role/AWSReservedSSO_")
+```
+
+For Athena:
+
+```sql title="Every role except single sign-on" risk=readonly
+AND (useridentity.type IN ('IAMUser', 'FederatedUser') OR (useridentity.type = 'AssumedRole' AND NOT regexp_like(useridentity.arn, ':assumed-role/AWSReservedSSO_')))
+```
 
 ## How they were tested
 

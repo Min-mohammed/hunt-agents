@@ -4,7 +4,7 @@ import { Hint } from '#ai';
 import { toHref } from '../../router';
 import { log, removeEntity, useCase } from '../case';
 import { inScope } from '../engine';
-import { kindName } from '../report';
+import { kindName, sure, unsure } from '../report';
 import { decide, useSession } from '../session';
 import type { Entity } from '../types';
 import { Card, CopyButton, KIND_ICON, Title, Verdicts, ago, plural } from './bits';
@@ -12,14 +12,14 @@ import { Connected } from './gate';
 import { Paste } from './start';
 
 function Name({ e }: { e: Entity }) {
-  const c = useCase()!, I = KIND_ICON[e.kind], cuts = c.cuts.filter((k) => k.target === e.id && k.ran && k.state !== 'undone'), held = cuts.filter((k) => k.checks.length && k.checks.every((x) => x.ok !== false)).length;
+  const c = useCase()!, I = KIND_ICON[e.kind], cuts = c.cuts.filter((k) => k.target === e.id && k.ran && k.state !== 'undone'), held = cuts.filter(sure).length, open = cuts.filter(unsure).length;
   return (
     <li className="px-4 py-4 sm:px-5">
       <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
         <I aria-hidden className="mt-0.5 size-5 shrink-0 text-fd-muted-foreground" />
         <div className="min-w-0 flex-1 basis-52">
           <p className="leading-snug font-semibold [overflow-wrap:anywhere]">{e.name}</p>
-          <p className="mt-0.5 text-sm text-fd-muted-foreground">{kindName(e.kind)}, {e.verdict === 'suspected' ? e.why.at(-1)!.replace(/^[A-Z](?=[a-z ])/, (x) => x.toLowerCase()) : `added ${ago(e.added)}`}{e.caution ? ', will be cut to be safe' : ''}{cuts.length > 0 && <span className={held === cuts.length ? 'text-ok' : 'text-amber'}>, {held} of {plural(cuts.length, 'cut')} held</span>}</p>
+          <p className="mt-0.5 text-sm text-fd-muted-foreground">{kindName(e.kind)}, {e.verdict === 'suspected' ? e.why.at(-1)!.replace(/^[A-Z](?=[a-z ])/, (x) => x.toLowerCase()) : `added ${ago(e.added)}`}{e.caution ? ', will be cut to be safe' : ''}{cuts.length > 0 && <span className={held === cuts.length ? 'text-ok' : 'text-amber'}>, {held} of {plural(cuts.length, 'cut')} held{open > 0 && `, ${open} with something open or unclear`}</span>}</p>
         </div>
         <Verdicts e={e} onChange={(v) => void decide(e.id, v)} />
       </div>

@@ -1,0 +1,556 @@
+{
+ "about": "A person's pod in kube-system, a workload patched to reach the machine, and a stateful set are found; what the cluster's own controllers do there is not",
+ "query": "rogue-pods",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AKSAudit": [
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "default",
+     "name": "p-default",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "dev@contoso.com",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "name": "c",
+        "image": "alpine",
+        "securityContext": {
+         "privileged": true
+        }
+       }
+      ]
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "kube-system",
+     "name": "p-hidden",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "dev@contoso.com",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "name": "c",
+        "image": "alpine",
+        "securityContext": {
+         "privileged": true
+        }
+       }
+      ]
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "kube-system",
+     "name": "p-stolen",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "system:serviceaccount:web:app",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "name": "c",
+        "image": "alpine",
+        "securityContext": {
+         "privileged": true
+        }
+       }
+      ]
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "patch",
+    "ObjectRef": {
+     "resource": "daemonsets",
+     "namespace": "kube-system",
+     "name": "ds-patched",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "dev@contoso.com",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "template": {
+       "spec": {
+        "hostPID": true,
+        "volumes": [
+         {
+          "name": "h",
+          "hostPath": {
+           "path": "/"
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "update",
+    "ObjectRef": {
+     "resource": "deployments",
+     "namespace": "web",
+     "name": "dep-updated",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "dev@contoso.com",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "template": {
+       "spec": {
+        "hostPID": true,
+        "volumes": [
+         {
+          "name": "h",
+          "hostPath": {
+           "path": "/"
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "statefulsets",
+     "namespace": "web",
+     "name": "sts-new",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "dev@contoso.com",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "template": {
+       "spec": {
+        "hostPID": true,
+        "volumes": [
+         {
+          "name": "h",
+          "hostPath": {
+           "path": "/"
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "replicasets",
+     "namespace": "web",
+     "name": "rs-new",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "dev@contoso.com",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "template": {
+       "spec": {
+        "hostPID": true,
+        "volumes": [
+         {
+          "name": "h",
+          "hostPath": {
+           "path": "/"
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "artx-probe",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "dev@contoso.com",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "name": "c",
+        "image": "nginx"
+       }
+      ]
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "kube-system",
+     "name": "csi-node-1",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "system:serviceaccount:kube-system:daemon-set-controller",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "name": "c",
+        "image": "alpine",
+        "securityContext": {
+         "privileged": true
+        }
+       }
+      ]
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "kube-system",
+     "name": "mirror",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "system:node:aks-1",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "name": "c",
+        "image": "alpine",
+        "securityContext": {
+         "privileged": true
+        }
+       }
+      ]
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "update",
+    "ObjectRef": {
+     "resource": "daemonsets",
+     "namespace": "monitoring",
+     "name": "agent-status",
+     "apiVersion": "v1",
+     "subresource": "status"
+    },
+    "User": {
+     "username": "system:serviceaccount:kube-system:daemon-set-controller",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "template": {
+       "spec": {
+        "hostPID": true,
+        "volumes": [
+         {
+          "name": "h",
+          "hostPath": {
+           "path": "/"
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "update",
+    "ObjectRef": {
+     "resource": "replicasets",
+     "namespace": "web",
+     "name": "rs-scaled",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "system:serviceaccount:kube-system:deployment-controller",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "template": {
+       "spec": {
+        "hostPID": true,
+        "volumes": [
+         {
+          "name": "h",
+          "hostPath": {
+           "path": "/"
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "create",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "ordinary",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "dev@contoso.com",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "name": "c",
+        "image": "nginx"
+       }
+      ]
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "Verb": "get",
+    "ObjectRef": {
+     "resource": "pods",
+     "namespace": "web",
+     "name": "read-only",
+     "apiVersion": "v1"
+    },
+    "User": {
+     "username": "dev@contoso.com",
+     "groups": [
+      "system:authenticated"
+     ]
+    },
+    "SourceIps": [
+     "203.0.113.9"
+    ],
+    "RequestObject": {
+     "spec": {
+      "containers": [
+       {
+        "name": "c",
+        "image": "alpine",
+        "securityContext": {
+         "privileged": true
+        }
+       }
+      ]
+     }
+    },
+    "UserAgent": "kubectl/v1.30.0",
+    "Stage": "ResponseComplete"
+   }
+  ]
+ },
+ "expect": {
+  "count": 8,
+  "contains": [
+   {
+    "Name": "p-default"
+   },
+   {
+    "Name": "p-hidden"
+   },
+   {
+    "Name": "p-stolen"
+   },
+   {
+    "Name": "ds-patched"
+   },
+   {
+    "Name": "dep-updated"
+   },
+   {
+    "Name": "sts-new"
+   },
+   {
+    "Name": "rs-new"
+   },
+   {
+    "Name": "artx-probe"
+   }
+  ],
+  "absent": [
+   {
+    "Name": "csi-node-1"
+   },
+   {
+    "Name": "mirror"
+   },
+   {
+    "Name": "agent-status"
+   },
+   {
+    "Name": "rs-scaled"
+   },
+   {
+    "Name": "ordinary"
+   },
+   {
+    "Name": "read-only"
+   }
+  ]
+ }
+}

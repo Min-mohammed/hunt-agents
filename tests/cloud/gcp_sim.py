@@ -91,11 +91,16 @@ class World:
     def __init__(self):
         self.calls, self.unknown, self.fail, self.wrong = [], [], {}, []
         self.ops = {}
+        self.address = 100
         self.tokens = {}                      # token -> (member, key id or None)
         self.policies = {PROJECT: {"version": 1, "etag": "BwXhqDVu", "bindings": []}, ORG: {"version": 1, "etag": "BwXhqDVv", "bindings": []}}
         self.accounts, self.keys, self.sa_policies = {}, {}, {}
         self.vms, self.firewalls, self.disks, self.snapshots = {}, {}, {}, {}
         self.buckets, self.secrets, self.apikeys, self.logs, self.hmac = {}, {}, {}, [], {}
+        self.masks = []
+        self.used = set()                     # API keys that had traffic in the last 7 days
+        self.project_metadata = {"ssh-keys": "eve:ssh-ed25519 AAAA eve"}
+        self.unreachable = []                 # zones that Google can't reach. It still answers 200, with a warning in the list
 
     # ---- setting things up
     migs = property(lambda self: self.__dict__.setdefault("_migs", {}))      # which machines belong to which managed group
@@ -123,15 +128,16 @@ class World:
         self.keys[email][k] = {"name": f"projects/{PROJECT}/serviceAccounts/{email}/keys/{k}", "keyType": managed, "validAfterTime": STAMP, "validBeforeTime": "9999-12-31T23:59:59Z", "keyAlgorithm": "KEY_ALG_RSA_2048", "keyOrigin": "GOOGLE_PROVIDED", **({"disabled": True} if disabled else {})}
         return k
 
-    def vm(self, name, zone="us-central1-a", networks=("default",), account=None, tags=(), v6=False, disks=1, created_by=None):
+    def vm(self, name, zone="us-central1-a", networks=("default",), account=None, tags=(), v6=False, disks=1, created_by=None, local_ssd=False, metadata=None):
         z = f"https://www.googleapis.com/compute/v1/projects/{PROJECT}/zones/{zone}"
         d = []
         for i in range(disks):
             dn = name if i == 0 else f"{name}-data{i}"
             self.disks[(zone, dn)] = {"kind": "compute#disk", "name": dn, "zone": z, "selfLink": f"{z}/disks/{dn}", "sizeGb": "10", "status": "READY"}
             d.append({"kind": "compute#attachedDisk", "type": "PERSISTENT", "mode": "READ_WRITE", "source": f"{z}/disks/{dn}", "deviceName": dn, "index": i, "boot": i == 0, "autoDelete": True})
+        if local_ssd: d.append({"kind": "compute#attachedDisk", "type": "SCRATCH", "mode": "READ_WRITE", "interface": "NVME", "deviceName": "local-ssd-0", "index": disks, "boot": False, "autoDelete": True})
         self.vms[(zone, name)] = {"kind": "compute#instance", "id": "77", "name": name, "zone": z, "selfLink": f"{z}/instances/{name}", "status": "RUNNING", "creationTimestamp": STAMP, "machineType": f"{z}/machineTypes/e2-small",
-            "tags": {"fingerprint": "42WmSpB8rSM=", **({"items": list(tags)} if tags else {})}, "metadata": {"kind": "compute#metadata", "fingerprint": "42WmSpB8rSM=", "items": [{"key": "created-by", "value": created_by}] if created_by else []}, "deletionProtection": False, "disks": d,
+            "tags": {"fingerprint": "42WmSpB8rSM=", **({"items": list(tags)} if tags else {})}, "metadata": {"kind": "compute#metadata", "fingerprint": "42WmSpB8rSM=", "items": ([{"key": "created-by", "value": created_by}] if created_by else []) + [{"key": k, "value": v} for k, v in (metadata or {}).items()]}, "deletionProtection": False, "disks": d,
             "networkInterfaces": [{"kind": "compute#networkInterface", "name": f"nic{i}", "network": n if "/" in n else f"https://www.googleapis.com/compute/v1/projects/{PROJECT}/global/networks/{n}", "networkIP": f"10.0.{i}.5", "stackType": "IPV4_IPV6" if v6 else "IPV4_ONLY", "accessConfigs": [{"kind": "compute#accessConfig", "type": "ONE_TO_ONE_NAT", "name": "External NAT", "natIP": "203.0.113.9"}] if i == 0 else []} for i, n in enumerate(networks)],
             "serviceAccounts": [{"email": account, "scopes": ["https://www.googleapis.com/auth/cloud-platform"]}] if account else []}
 
@@ -257,6 +263,7 @@ def _(p, q, b): return vm(p)
 def _(p, q, b):
     zones = {}
     for (z, _), v in W.vms.items(): zones.setdefault(f"zones/{z}", {"instances": []})["instances"].append(v)
+    for z in W.unreachable: zones[f"zones/{z}"] = {"warning": {"code": "UNREACHABLE", "message": f"The zone 'projects/{PROJECT}/zones/{z}' is not reachable."}}
     return {"kind": "compute#instanceAggregatedList", "id": "1", "items": zones}
 @on("compute", "compute.instances.setTags", "compute.instances.setTags", True)
 def _(p, q, b):
@@ -275,7 +282,14 @@ def turn(to, needs):
     def f(p, q, b):
         v = vm(p)
         if v["status"] not in needs: raise Err(400, "resourceNotReady", f"Instance is {v['status']}")
-        v["status"] = to; return op(where=p["zone"], target=v["selfLink"])
+        # Google's description: "This property is required if the instance has any attached Local SSD disks"
+        if to in ("TERMINATED", "SUSPENDED") and any(x["type"] == "SCRATCH" for x in v["disks"]) and "discardLocalSsd" not in q: raise Err(400, "invalid", "discardLocalSsd is required")
+        v["status"] = to
+        # A temporary public address is released, and the machine gets another one when it runs again. All addresses here are temporary
+        for a in (a for n in v["networkInterfaces"] for a in n["accessConfigs"]):
+            if to != "RUNNING": a.pop("natIP", None)
+            else: W.address += 1; a["natIP"] = f"203.0.113.{W.address}"
+        return op(where=p["zone"], target=v["selfLink"])
     return f
 on("compute", "compute.instances.stop", "compute.instances.stop", True)(turn("TERMINATED", ["RUNNING", "SUSPENDED"]))
 on("compute", "compute.instances.suspend", "compute.instances.suspend", True)(turn("SUSPENDED", ["RUNNING"]))
@@ -299,9 +313,13 @@ def _(p, q, b):
     if not f: raise missing(f"The resource 'projects/{p['project']}/global/firewalls/{p['firewall']}'")
     return f
 @on("compute", "compute.projects.get", "compute.projects.get")
-def _(p, q, b): return {"kind": "compute#project", "name": PROJECT, "id": NUMBER, "commonInstanceMetadata": {"kind": "compute#metadata", "fingerprint": "42WmSpB8rSM=", "items": [{"key": "ssh-keys", "value": "eve:ssh-ed25519 AAAA eve"}]}}
+def _(p, q, b): return {"kind": "compute#project", "name": PROJECT, "id": NUMBER, "commonInstanceMetadata": {"kind": "compute#metadata", "fingerprint": "42WmSpB8rSM=", "items": [{"key": k, "value": v} for k, v in W.project_metadata.items()]}}
 @on("iam", "iam.projects.roles.list", "iam.roles.list")
 def _(p, q, b): return {"roles": [{"name": f"projects/{PROJECT}/roles/helper", "title": "Helper", "stage": "GA", "etag": "BwX="}]}
+@on("iam", "iam.projects.roles.get", "iam.roles.get")
+def _(p, q, b):
+    if p["rolesId"] != "helper": raise missing("role")
+    return {"name": f"projects/{PROJECT}/roles/helper", "title": "Helper", "stage": "GA", "etag": "BwX=", "includedPermissions": ["storage.objects.get"]}      # the list leaves the permissions out
 @on("compute", "compute.firewalls.list", "compute.firewalls.list")
 def _(p, q, b): return {"kind": "compute#firewallList", "id": "x", "selfLink": f"https://www.googleapis.com/compute/v1/projects/{p['project']}/global/firewalls", "items": [f for (on, _), f in W.firewalls.items() if on == p["project"]]}
 @on("compute", "compute.firewalls.insert", "compute.firewalls.create", True)
@@ -401,17 +419,28 @@ def _(p, q, b):
 
 
 # ---- API keys
-def api_key(name, target=None):
+def api_key(name, target=None, account=None, used=False):
     u = str(uuid.uuid4())
-    W.apikeys[u] = {"name": f"projects/{NUMBER}/locations/global/keys/{u}", "uid": str(uuid.uuid4()), "displayName": name, "createTime": STAMP, "updateTime": STAMP, "etag": 'W/"x"', **({"restrictions": {"apiTargets": [{"service": target}]}} if target else {})}
+    if used: W.used.add(u)
+    W.apikeys[u] = {"name": f"projects/{NUMBER}/locations/global/keys/{u}", "uid": str(uuid.uuid4()), "displayName": name, "createTime": STAMP, "updateTime": STAMP, "etag": 'W/"x"', **({"restrictions": {"apiTargets": [{"service": target}]}} if target else {}), **({"serviceAccountEmail": account} if account else {})}
     return u
 def akey(p):
     if p["keysId"] not in W.apikeys: raise missing("key")
     return W.apikeys[p["keysId"]]
+def unused(p, q):
+    # Google's description of CHECK: "If the key has usage in the last 7 days, the request returns a FAILED_PRECONDITION error". Unset means SKIP
+    if q.get("checkExistingUsage") == ["CHECK"] and p["keysId"] in W.used: raise Err(400, "FAILED_PRECONDITION", "The key was used in the last 7 days")
+@on("apikeys", "apikeys.projects.locations.keys.get", "apikeys.keys.get")
+def _(p, q, b): return akey(p)
+@on("apikeys", "apikeys.projects.locations.keys.patch", "apikeys.keys.update", True)
+def _(p, q, b):
+    k = akey(p); unused(p, q); W.masks.append(q["updateMask"][0]); k["restrictions"] = b["restrictions"]
+    return {"name": "operations/akmf.3", "done": True, "response": {"@type": "type.googleapis.com/google.api.apikeys.v2.Key", **k}}
 @on("apikeys", "apikeys.projects.locations.keys.list", "apikeys.keys.list")
 def _(p, q, b): return {"keys": [k for k in W.apikeys.values() if "deleteTime" not in k or q.get("showDeleted", ["false"])[0].lower() == "true"]}
 @on("apikeys", "apikeys.projects.locations.keys.delete", "apikeys.keys.delete", True)
-def _(p, q, b): k = akey(p); k["deleteTime"] = now(); return {"name": "operations/akmf.1", "done": True, "response": {"@type": "type.googleapis.com/google.api.apikeys.v2.Key", **k}}
+def _(p, q, b):
+    k = akey(p); unused(p, q); k["deleteTime"] = now(); return {"name": "operations/akmf.1", "done": True, "response": {"@type": "type.googleapis.com/google.api.apikeys.v2.Key", **k}}
 @on("apikeys", "apikeys.projects.locations.keys.undelete", "apikeys.keys.undelete", True)
 def _(p, q, b): k = akey(p); k.pop("deleteTime", None); return {"name": "operations/akmf.2", "done": True, "response": {"@type": "type.googleapis.com/google.api.apikeys.v2.Key", **k}}
 @on("apikeys", "apikeys.operations.get", "apikeys.keys.get")

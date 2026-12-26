@@ -1,0 +1,53 @@
+{
+ "about": "An app that opens the firewall of a PostgreSQL server, or deletes a network security group, is found, as in the Defender version. The same change by a person is not.",
+ "query": "net-opened",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORPOSTGRESQL/FLEXIBLESERVERS/FIREWALLRULES/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbforpostgresql/flexibleservers/p/firewallrules/r",
+    "Caller": "app",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{\"idtyp\":\"app\"}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "OperationNameValue": "MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.network/networksecuritygroups/n",
+    "Caller": "app2",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{\"idtyp\":\"app\"}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "OperationNameValue": "MICROSOFT.DBFORPOSTGRESQL/FLEXIBLESERVERS/FIREWALLRULES/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbforpostgresql/flexibleservers/p/firewallrules/r",
+    "Caller": "person",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{\"idtyp\":\"user\"}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Caller": "app"
+   },
+   {
+    "Caller": "app2"
+   }
+  ]
+ }
+}

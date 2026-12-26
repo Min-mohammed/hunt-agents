@@ -1,0 +1,79 @@
+{
+ "about": "PostgreSQL's COPY to a file and lo_export show, and so does MySQL's INTO OUTFILE with other spacing",
+ "query": "s-db-shell",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "Syslog": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "Computer": "db01",
+    "ProcessName": "postgres",
+    "SyslogMessage": "LOG:  statement: COPY (SELECT '<?php x') TO '/var/www/html/a.php'"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "Computer": "db01",
+    "ProcessName": "postgres",
+    "SyslogMessage": "LOG:  statement: SELECT lo_export(1234,'/var/www/html/b.php')"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "Computer": "db01",
+    "ProcessName": "mysqld",
+    "SyslogMessage": "SELECT 1 INTO  OUTFILE '/var/www/html/c.php'"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "Computer": "db01",
+    "ProcessName": "mysqld",
+    "SyslogMessage": "SELECT 1 INTO/**/OUTFILE '/var/www/html/d.php'"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:04Z",
+    "Computer": "db01",
+    "ProcessName": "postgres",
+    "SyslogMessage": "LOG:  statement: COPY t TO E'/tmp/e'"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:05Z",
+    "Computer": "db01",
+    "ProcessName": "postgres",
+    "SyslogMessage": "LOG:  statement: COPY t TO STDOUT"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:06Z",
+    "Computer": "db01",
+    "ProcessName": "postgres",
+    "SyslogMessage": "LOG:  statement: COPY t FROM '/data/t.csv'"
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "Sign": "names a web folder"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "Sign": "names a web folder"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "Sign": "names a web folder"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "Sign": "names a web folder"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:04Z",
+    "Sign": "writes a file or moves a log"
+   }
+  ]
+ }
+}

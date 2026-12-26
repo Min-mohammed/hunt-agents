@@ -1,0 +1,86 @@
+{
+ "about": "An account that signed in from another address is told apart from one that never signed in",
+ "query": "forged-ticket",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "SecurityEvent": [
+   {
+    "TimeGenerated": "2026-12-20T08:00:00Z",
+    "EventID": 4768,
+    "Computer": "dc01",
+    "TargetUserName": "ann",
+    "IpAddress": "::ffff:10.0.0.5",
+    "Status": "0x0"
+   },
+   {
+    "TimeGenerated": "2026-12-20T08:00:01Z",
+    "EventID": 4769,
+    "Computer": "dc01",
+    "TargetUserName": "ann@CORP.EXAMPLE",
+    "IpAddress": "::ffff:10.0.0.5",
+    "Status": "0x0",
+    "ServiceName": "FS01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:30:00Z",
+    "EventID": 4769,
+    "Computer": "dc01",
+    "TargetUserName": "ann@CORP.EXAMPLE",
+    "IpAddress": "::ffff:10.8.0.77",
+    "Status": "0x0",
+    "ServiceName": "FS01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:40:00Z",
+    "EventID": 4769,
+    "Computer": "dc01",
+    "TargetUserName": "ghost@CORP.EXAMPLE",
+    "IpAddress": "::ffff:10.0.0.66",
+    "Status": "0x0",
+    "ServiceName": "DC01$"
+   },
+   {
+    "TimeGenerated": "2026-12-20T08:10:00Z",
+    "EventID": 4768,
+    "Computer": "dc01",
+    "TargetUserName": "bob",
+    "IpAddress": "::ffff:10.0.0.6",
+    "Status": "0x0"
+   },
+   {
+    "TimeGenerated": "2026-12-20T08:10:01Z",
+    "EventID": 4769,
+    "Computer": "dc01",
+    "TargetUserName": "bob@CORP.EXAMPLE",
+    "IpAddress": "::ffff:10.0.0.6",
+    "Status": "0x0",
+    "ServiceName": "FS01$"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Who": "ann",
+    "Address": "10.8.0.77",
+    "TicketElsewhere": true
+   },
+   {
+    "Who": "ghost",
+    "TicketElsewhere": false
+   }
+  ],
+  "absent": [
+   {
+    "Who": "bob"
+   },
+   {
+    "Address": "10.0.0.5"
+   }
+  ]
+ }
+}

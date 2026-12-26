@@ -1,0 +1,51 @@
+{
+ "about": "A managed Run Command on Linux shows even if only the handler's own folder name is in the row",
+ "query": "s-run-endpoint",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "DeviceName": "lin01",
+    "InitiatingProcessFileName": "run-command-handler",
+    "FileName": "dash",
+    "ProcessCommandLine": "/bin/sh -c /var/lib/waagent/run-command-handler/download/ir/0/script.sh",
+    "AccountName": "root",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessFolderPath": "/var/lib/waagent/microsoft.cplat.core.runcommandhandlerlinux-1.3.7/bin/run-command-handler"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:00Z",
+    "DeviceName": "lin01",
+    "InitiatingProcessFileName": "dash",
+    "FileName": "curl",
+    "ProcessCommandLine": "curl -s http://198.51.100.24/a",
+    "AccountName": "root",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessFolderPath": "/usr/bin/dash",
+    "InitiatingProcessCommandLine": "sh /var/lib/waagent/Microsoft.CPlat.Core.RunCommandHandlerLinux-1.3.7/x.sh"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:00Z",
+    "DeviceName": "lin01",
+    "InitiatingProcessFileName": "cron",
+    "FileName": "dash",
+    "ProcessCommandLine": "/bin/sh -c /usr/lib/apt/apt.systemd.daily",
+    "AccountName": "root",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessFolderPath": "/usr/sbin/cron"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "absent": [
+   {
+    "Command": "/bin/sh -c /usr/lib/apt/apt.systemd.daily"
+   }
+  ]
+ }
+}

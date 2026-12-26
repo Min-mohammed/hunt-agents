@@ -21,8 +21,11 @@ if [ "$RUN" = undo ]; then
   rm -f "$file.left"
   while read -r region what was; do
     [ -z "$ONLY" ] || [[ " $ONLY " == *" $region "* ]] || { echo "$region $what $was" >> "$file.left"; continue; }
-    if [ "$what" = new-machines ]; then try aws ec2 modify-instance-metadata-defaults --http-tokens "$was" --region "$region"
-    else try aws ec2 modify-instance-metadata-options --http-endpoint enabled --http-tokens "$was" --instance-id "$what" --region "$region"; fi
+    if [ "$what" = new-machines ]; then try aws ec2 modify-instance-metadata-defaults --http-tokens "$was" --region "$region"; continue; fi
+    case $(aws ec2 describe-instances --region "$region" --instance-ids "$what" --query 'Reservations[].Instances[].State.Name' --output text 2>&1 || true) in
+      *InvalidInstanceID.NotFound* | terminated | shutting-down) echo "$region $what has been deleted, so there is nothing to put back" ;;
+      *) try aws ec2 modify-instance-metadata-options --http-endpoint enabled --http-tokens "$was" --instance-id "$what" --region "$region" ;;
+    esac
   done < "$file"
   [ "$failed" = 0 ] || exit 1
   mv "$file" "$file.undone-$(date -u +%Y%m%d-%H%M%S)"      # the next incident starts a new record

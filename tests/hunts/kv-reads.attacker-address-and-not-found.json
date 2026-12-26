@@ -1,0 +1,97 @@
+{
+ "about": "A read from the attacker's address by an identity nobody suspects yet is found, as in the Defender version. A name that doesn't exist is no refusal.",
+ "query": "kv-reads",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21",
+  "MI_ID": "11111111-0000-4000-8000-000000000001",
+  "SP_ID": "x",
+  "USER_ID": "y",
+  "ATTACKER_IP": "198.51.100.9",
+  "KNOWN_EGRESS_IP": "203.0.113.5"
+ },
+ "rows": {
+  "AZKVAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "Identity": {
+     "claim": {
+      "http://schemas.microsoft.com/identity/claims/objectidentifier": "other"
+     }
+    },
+    "CallerIpAddress": "198.51.100.9",
+    "HttpStatusCode": 200,
+    "OperationName": "SecretGet",
+    "Id": "s1",
+    "_ResourceId": "/v",
+    "ClientInfo": "curl/8"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "Identity": {
+     "claim": {
+      "http://schemas.microsoft.com/identity/claims/objectidentifier": "11111111-0000-4000-8000-000000000001"
+     }
+    },
+    "CallerIpAddress": "203.0.113.5",
+    "HttpStatusCode": 404,
+    "OperationName": "SecretGet",
+    "Id": "s2",
+    "_ResourceId": "/v",
+    "ClientInfo": "curl/8"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "Identity": {
+     "claim": {
+      "http://schemas.microsoft.com/identity/claims/objectidentifier": "11111111-0000-4000-8000-000000000001"
+     }
+    },
+    "CallerIpAddress": "203.0.113.5",
+    "HttpStatusCode": 403,
+    "OperationName": "SecretGet",
+    "Id": "s3",
+    "_ResourceId": "/v",
+    "ClientInfo": "curl/8"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "Identity": {
+     "claim": {
+      "http://schemas.microsoft.com/identity/claims/objectidentifier": "quiet"
+     }
+    },
+    "CallerIpAddress": "203.0.113.5",
+    "HttpStatusCode": 200,
+    "OperationName": "SecretGet",
+    "Id": "s4",
+    "_ResourceId": "/v",
+    "ClientInfo": "curl/8"
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "ObjectId": "other",
+    "Reads": 1
+   },
+   {
+    "Item": "s2",
+    "Refused": 0,
+    "OtherErrors": 1
+   },
+   {
+    "Item": "s3",
+    "Refused": 1,
+    "OtherErrors": 0
+   }
+  ],
+  "absent": [
+   {
+    "ObjectId": "quiet"
+   }
+  ]
+ }
+}

@@ -1,0 +1,181 @@
+{
+ "about": "The Defender version knows the same tunnel and callback services as the Sentinel version. An ordinary site stays out.",
+ "query": "tunnel-tools",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceNetworkEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "abc.webhook.site"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:01Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "x.oast.fun"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:02Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "x.oastify.com"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:03Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "x.burpcollaborator.net"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:04Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "x.interact.sh"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:05Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "x.m.pipedream.net"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:06Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "x.ngrok.io"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:07Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "a.trycloudflare.com"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:08Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "region1.v2.argotunnel.com"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:09Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "h2.cftunnel.com"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:10Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "a.euw.devtunnels.ms"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:11Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "a.serveo.net"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:12Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "a.free.beeceptor.com"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:13Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "a.requestrepo.com"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:14Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "transfer.sh"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:15Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "vpn1.softether.net"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:16Z",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "curl",
+    "RemoteUrl": "www.contoso.com"
+   }
+  ],
+  "DeviceProcessEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "srv",
+    "FileName": "nginx",
+    "ProcessCommandLine": "nginx"
+   }
+  ]
+ },
+ "expect": {
+  "count": 16,
+  "contains": [
+   {
+    "Detail": "abc.webhook.site"
+   },
+   {
+    "Detail": "x.oast.fun"
+   },
+   {
+    "Detail": "x.oastify.com"
+   },
+   {
+    "Detail": "x.burpcollaborator.net"
+   },
+   {
+    "Detail": "x.interact.sh"
+   },
+   {
+    "Detail": "x.m.pipedream.net"
+   },
+   {
+    "Detail": "x.ngrok.io"
+   },
+   {
+    "Detail": "a.trycloudflare.com"
+   },
+   {
+    "Detail": "region1.v2.argotunnel.com"
+   },
+   {
+    "Detail": "h2.cftunnel.com"
+   },
+   {
+    "Detail": "a.euw.devtunnels.ms"
+   },
+   {
+    "Detail": "a.serveo.net"
+   },
+   {
+    "Detail": "a.free.beeceptor.com"
+   },
+   {
+    "Detail": "a.requestrepo.com"
+   },
+   {
+    "Detail": "transfer.sh"
+   },
+   {
+    "Detail": "vpn1.softether.net"
+   }
+  ],
+  "absent": [
+   {
+    "Detail": "www.contoso.com"
+   }
+  ]
+ }
+}

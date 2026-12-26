@@ -5,7 +5,9 @@ import { router, toHref } from '../../router';
 import { addEntity, entityId, log, patchEntity, setVerdict, useCase } from '../case';
 import { HUNTS } from '../hunts';
 import { LEVEL, MI_HUNTS, asEntity, signs, urgency, type Identity, type Sign } from '../identities';
+import { sure } from '../report';
 import { readMi, sweep, useSession } from '../session';
+import type { Case } from '../types';
 import { Bar, Button, Card, Choice, Title, ago, plural } from './bits';
 import { Switches } from './contain';
 import { Connected } from './gate';
@@ -15,6 +17,8 @@ const strong = (i: Identity) => ['tenant', 'azure', 'secrets'].includes(i.level)
 const listed = (l: string[], n = 3) => (l.length <= n ? (l.length < 2 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`) : `${l.slice(0, n - 1).join(', ')} and ${l.length - n + 1} more`);
 const whose = (i: Identity) => (i.shared ? (i.hosts.length ? `Used by ${listed(i.hosts.map((h) => h.name))}` : 'Shared, attached to nothing you can see') : i.hosts[0] ? `Belongs to ${i.hosts[0].name}` : 'Belongs to one resource');
 
+/** Has any hunt had an answer? One that failed says nothing about these identities. */
+const looked = (c: Case) => c.findings.some((f) => f.state === 'hit' || f.state === 'none');
 function Why({ s }: { s: Sign }) {
   const hunt = s.hunt && <a href={toHref(`/console/hunt#${s.hunt}`)} className="font-medium underline underline-offset-4">{HUNTS[s.hunt].t}</a>;
   return (
@@ -23,7 +27,7 @@ function Why({ s }: { s: Sign }) {
   );
 }
 function Row({ i, why, on, flip }: { i: Identity; why?: Sign[]; on: boolean; flip: () => void }) {
-  const c = useCase()!, e = c.entities.find((x) => x.id === entityId('mi', i.id)), cuts = c.cuts.filter((k) => k.target === e?.id && k.ran && k.state !== 'undone'), held = cuts.length > 0 && cuts.every((k) => k.checks.length && k.checks.every((x) => x.ok !== false)), all = c.cuts.some((k) => k.id === 'switch:k5' && k.ran && k.state === 'done'), kept = e?.verdict === 'cleared', key = `mi-${i.id}`;
+  const gaps = !!useSession().mi?.notes.length, c = useCase()!, e = c.entities.find((x) => x.id === entityId('mi', i.id)), cuts = c.cuts.filter((k) => k.target === e?.id && k.ran && k.state !== 'undone'), held = cuts.length > 0 && cuts.every(sure), all = c.cuts.some((k) => k.id === 'switch:k5' && k.ran && k.state === 'done'), kept = e?.verdict === 'cleared', key = `mi-${i.id}`;
   const direct = why?.filter((x) => !x.host) ?? [], near = why?.filter((x) => x.host) ?? [], short = [...direct.slice(0, 2), ...near.slice(0, direct.length ? 1 : 2)];
   return (
     <li className="px-4 py-4 sm:px-5">
@@ -38,7 +42,7 @@ function Row({ i, why, on, flip }: { i: Identity; why?: Sign[]; on: boolean; fli
           {short.length > 0 && <ul className="mt-2 space-y-1">{short.map((s, n) => <Why key={n} s={s} />)}</ul>}
           <details className="group mt-1">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground sm:pointer-fine:min-h-9 [&::-webkit-details-marker]:hidden"><ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />{i.can.length ? `What it opens, ${i.can.length === 1 ? 'one thing' : `${i.can.length} things`}` : 'More about it'}</summary>
-            {i.can.length > 0 ? <ul className="mt-1 divide-y rounded-xl border bg-fd-background text-sm">{i.can.map((r, n) => <li key={n} className="px-3 py-2 leading-relaxed"><span className={`font-medium [overflow-wrap:anywhere] ${r.rank >= 60 ? 'text-attack' : ''}`}>{r.t}</span> <span className="text-fd-muted-foreground [overflow-wrap:anywhere]">on {r.where}{r.group ? `, through the group ${r.group}` : ''}</span></li>)}</ul> : <p className="text-sm leading-relaxed text-fd-muted-foreground">It holds no Azure role, no vault access, no administrator role and no Microsoft Graph permission.</p>}
+            {i.can.length > 0 ? <ul className="mt-1 divide-y rounded-xl border bg-fd-background text-sm">{i.can.map((r, n) => <li key={n} className="px-3 py-2 leading-relaxed"><span className={`font-medium [overflow-wrap:anywhere] ${r.rank >= 60 ? 'text-attack' : ''}`}>{r.t}</span> <span className="text-fd-muted-foreground [overflow-wrap:anywhere]">on {r.where}{r.group ? `, through the group ${r.group}` : ''}</span></li>)}</ul> : <p className="text-sm leading-relaxed text-fd-muted-foreground">Nothing was found that it opens: no Azure role, vault access, administrator role or Microsoft Graph permission.{gaps ? ' The notes at the end of this page say what couldn’t be read.' : ''}</p>}
             {(why?.length ?? 0) > short.length && <ul className="mt-3 space-y-1">{why!.filter((x) => !short.includes(x)).map((s, n) => <Why key={n} s={s} />)}</ul>}
             <dl className="mt-3 grid gap-x-5 gap-y-1 text-sm sm:grid-cols-[7rem_1fr]">{([['Object ID', i.id], ['Client ID', i.appId], ['Resource', i.rid ?? '']] as const).filter(([, v]) => v).map(([k, v]) => <div key={k} className="contents"><dt className="text-fd-muted-foreground">{k}</dt><dd className="font-mono text-[0.8125rem] [overflow-wrap:anywhere] max-sm:mb-1.5">{v}</dd></div>)}</dl>
             <Button className="mt-3" look="plain" onClick={() => { if (!e) addEntity(asEntity(i), 'From the Managed identities page'); setVerdict(entityId('mi', i.id), kept ? 'suspected' : 'cleared'); if (on) flip(); }}>{kept ? 'Allow cutting it again' : 'It’s fine, never cut it'}</Button>
@@ -76,7 +80,7 @@ export function Identities() {
             <Choice label="Which identities" value={now} onChange={setView} items={[{ v: 'risk', t: `Look first, ${risk.length}` }, { v: 'strong', t: `Dangerous, ${power.length}` }, { v: 'all', t: `All, ${l.length}` }]} />
             {l.length > 12 && <label className="relative min-w-0 flex-1 basis-56"><span className="sr-only">Find an identity</span><Search aria-hidden className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fd-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, ID or machine" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="h-11 w-full rounded-xl border bg-fd-background ps-9 pe-3 text-base outline-hidden focus-visible:ring-2 focus-visible:ring-fd-ring sm:h-10 sm:text-sm" /></label>}
           </div>
-          <p className="mt-3 leading-relaxed text-fd-muted-foreground">{now === 'risk' ? (risk.length ? 'A hunt saw these, or they sit on a machine the attacker may hold.' : c.findings.length ? 'The hunts saw none of them, and none sits on a machine that is on your board.' : 'Run the hunts first. Then this shows which identities somebody may be using.') : now === 'strong' ? 'These can change Azure, read secrets or take over the tenant. Losing one of them hurts most.' : 'Everything in the tenant, the most dangerous first.'}</p>
+          <p className="mt-3 leading-relaxed text-fd-muted-foreground">{now === 'risk' ? (risk.length ? 'A hunt saw these, or they sit on a machine the attacker may hold.' : looked(c) ? 'The hunts saw none of them, and none sits on a machine that is on your board.' : 'Run the hunts first. Then this shows which identities somebody may be using.') : now === 'strong' ? 'These can change Azure, read secrets or take over the tenant. Losing one of them hurts most.' : 'Everything in the tenant, the most dangerous first.'}</p>
           {shown.length > 0 && <Card className="mt-4"><div className="flex items-center justify-between gap-3 border-b px-4 py-1.5 sm:px-5"><span className="text-sm text-fd-muted-foreground">{plural(shown.length, 'identity', 'identities')}</span><Button look="quiet" className="-me-4" onClick={() => setPicked(new Set(free.every((i) => picked.has(i.id)) ? [] : [...picked, ...free.map((i) => i.id)]))}>{free.length > 0 && free.every((i) => picked.has(i.id)) ? 'Pick none' : 'Pick all of these'}</Button></div>
             <ul className="divide-y">{shown.slice(0, max).map((i) => <Row key={i.id} i={i} why={why.get(i.id)} on={picked.has(i.id)} flip={() => flip(i.id)} />)}</ul></Card>}
           {shown.length > max && <Button className="mt-3 w-full" onClick={() => setMax(max + 100)}>Show {Math.min(100, shown.length - max)} more of {shown.length}</Button>}
@@ -104,7 +108,7 @@ export function IdentityCard({ className = '' }: { className?: string }) {
     <a href={toHref('/console/identities')} className={`flex min-h-15 items-center gap-3.5 rounded-2xl border bg-fd-card px-4 py-3.5 transition-colors hover:bg-fd-accent sm:px-5 ${risk ? 'border-attack/50' : ''} ${className}`}>
       <Fingerprint aria-hidden className={`size-5.5 shrink-0 ${risk ? 'text-attack' : 'text-signal-ink'}`} />
       <span className="min-w-0 flex-1"><span className="block font-semibold">Managed identities</span><span className="block text-sm leading-snug text-fd-muted-foreground">{!mi ? (miBusy ? 'Reading them now' : 'See what a stolen machine token opens, and cut it') : risk ? `${risk} to look at first. ${power} of ${l.length} can change Azure or read secrets` : `${l.length} in this tenant. ${power} can change Azure or read secrets`}</span></span>
-      {mi && !risk && c.findings.length > 0 ? <CircleCheck aria-hidden className="size-5 shrink-0 text-ok" /> : miBusy && !mi ? <Loader aria-hidden className="size-4.5 shrink-0 animate-spin text-fd-muted-foreground" /> : <ArrowRight aria-hidden className="size-4.5 shrink-0 text-fd-muted-foreground" />}
+      {mi && !risk && looked(c) ? <CircleCheck aria-hidden className="size-5 shrink-0 text-ok" /> : miBusy && !mi ? <Loader aria-hidden className="size-4.5 shrink-0 animate-spin text-fd-muted-foreground" /> : <ArrowRight aria-hidden className="size-4.5 shrink-0 text-fd-muted-foreground" />}
     </a>
   );
 }

@@ -17,7 +17,7 @@ These act on Entra ID, Microsoft 365 and Azure. They don't reach a domain contro
 
 ## What each switch stops
 
-Select the things the attacker holds. The column totals show which switch covers most of them. Select a cell to see why.
+Select the things the attacker holds. The column totals show how many each switch stops in full, and below that how many it stops partly. They are a first guide, not an answer. A switch that stops only part of something can still be the right one, so select a cell to see why.
 
 ```matrix for=cloud
 cols: [k1, k2, k3, k4, k5, k6, k7, k8, k9]
@@ -59,7 +59,7 @@ rows:
       k2: ["no", Apps have no sessions to revoke.]
       k3: ["no", An app isn't a user.]
       k4: [stop, "Refused in your tenant. The secret still works in other tenants unless you deactivate the app."]
-      k5: [part, "It still gets tokens, but Azure refuses them. The policy step also blocks apps registered in your tenant."]
+      k5: [part, "It still gets tokens, but Azure refuses them. The policy step also blocks single-tenant apps registered in your tenant."]
       k6: [part, Azure refuses it in that subscription.]
       k7: ["no", It signs in to Entra ID from anywhere.]
       k8: ["no", The app lives in the tenant and not in the subscription.]
@@ -73,7 +73,7 @@ rows:
       k2: ["no", Apps have no sessions to revoke.]
       k3: ["no", An app isn't a user.]
       k4: [part, "One lab saw Graph refuse it in one to two minutes. Azure accepts it until it expires."]
-      k5: [stop, Azure refuses it within 10 minutes. Graph needs K4.]
+      k5: [part, "Azure refuses it within 10 minutes, or several hours for data access given on a management group. Graph needs K4."]
       k6: [part, Azure refuses it in that subscription.]
       k7: [part, Data services refuse it from outside.]
       k8: [part, "Changes are refused. Reads and deletes still work if the role is there."]
@@ -87,7 +87,7 @@ rows:
       k2: ["no", There is no session to revoke.]
       k3: ["no", A managed identity isn't a user.]
       k4: ["no", The script leaves managed identities alone on purpose.]
-      k5: [stop, "Its roles are gone within 10 minutes, so the token opens nothing."]
+      k5: [part, "Azure refuses it within 10 minutes, or several hours for data access given on a management group. Microsoft Graph permissions stay, and K4 doesn't cover them. Delete those app role assignments by hand. A token already taken can keep them until it expires."]
       k6: [part, Azure refuses it in that subscription. Roles in other subscriptions remain.]
       k7: [part, "Replay from outside is refused. Use from inside your network isn't."]
       k8: [part, "Changes are refused. Reads and deletes still work if the role is there."]
@@ -101,9 +101,9 @@ rows:
       k2: ["no", A key isn't a sign-in.]
       k3: ["no", A key isn't a sign-in.]
       k4: ["no", A key isn't a sign-in.]
-      k5: ["no", A key needs no role.]
+      k5: [part, "Ends SAS links that a workload identity signed with its own sign-in (user delegation), after a delay. Keys, and links signed with a key, need no role."]
       k6: [new, "The lock stops anyone listing keys again. Copies already taken still work."]
-      k7: [part, Refused from outside. Rotate the keys to finish the job.]
+      k7: [part, "Refused from outside. To finish the job, rotate the keys and revoke the user delegation keys."]
       k8: [part, Writes stop. Reads still work.]
       k9: ["no", A key isn't a sign-in.]
   - id: cp
@@ -131,8 +131,8 @@ rows:
       k4: ["no", It isn't an Entra ID app.]
       k5: ["no", It needs no role.]
       k6: [new, "The lock stops anyone downloading it again. A copy still works."]
-      k7: [part, "The app is stopped. Reset the password before you start it again."]
-      k8: [part, "The app is stopped. Reset the password before you turn it back on."]
+      k7: [part, "The app stops. The script asks Azure to stop Kudu with it, but check that it did. If Kudu still runs, a copied password opens it. Reset the password right away."]
+      k8: [part, "The app is disabled with the subscription, but it isn't confirmed that Kudu is. Reset the password before you cancel, because you can't afterwards."]
       k9: ["no", It isn't an Entra ID sign-in.]
   - id: kc
     t: Kubernetes admin config

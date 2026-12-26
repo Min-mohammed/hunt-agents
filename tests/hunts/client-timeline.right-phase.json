@@ -1,0 +1,30 @@
+{
+ "about": "A federated credential and roles through Privileged Identity Management are persistence. Copied connection strings and signed links are credential access.",
+ "query": "client-timeline",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21",
+  "CUT_TIME": "2026-12-20 08:00:00",
+  "SP_ID": "11110000-aaaa-4aaa-8aaa-000000000001",
+  "MI_ID": "22220000-aaaa-4aaa-8aaa-000000000002",
+  "USER_ID": "33330000-aaaa-4aaa-8aaa-000000000003",
+  "RESPONDER_ID": "44440000-aaaa-4aaa-8aaa-000000000004",
+  "KNOWN_EGRESS_IP": "203.0.113.1"
+ },
+ "rows": {
+  "AuditLogs": [
+   {"TimeGenerated": "2026-12-20T09:00:00Z", "OperationName": "Update application", "Result": "success", "InitiatedBy": {"user": {"userPrincipalName": "eve@contoso.com", "id": "33330000-aaaa-4aaa-8aaa-000000000003", "ipAddress": "198.51.100.24"}}, "TargetResources": [{"displayName": "app", "type": "Application", "modifiedProperties": [{"displayName": "FederatedIdentityCredentials", "newValue": "[x]"}]}]},
+   {"TimeGenerated": "2026-12-20T09:00:01Z", "OperationName": "Update service principal", "Result": "success", "InitiatedBy": {"user": {"userPrincipalName": "eve@contoso.com", "id": "33330000-aaaa-4aaa-8aaa-000000000003", "ipAddress": "198.51.100.24"}}, "TargetResources": [{"displayName": "target", "id": "t"}]},
+   {"TimeGenerated": "2026-12-20T09:00:02Z", "OperationName": "Add role assignment to role definition", "Result": "success", "InitiatedBy": {"user": {"userPrincipalName": "eve@contoso.com", "id": "33330000-aaaa-4aaa-8aaa-000000000003", "ipAddress": "198.51.100.24"}}, "TargetResources": [{"displayName": "target", "id": "t"}]}
+  ],
+  "AzureActivity": [
+   {"TimeGenerated": "2026-12-20T09:00:10Z", "OperationNameValue": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTSCHEDULEREQUESTS/WRITE", "ActivityStatusValue": "Success", "ActivitySubstatusValue": "", "Caller": "11110000-aaaa-4aaa-8aaa-000000000001", "CallerIpAddress": "198.51.100.24", "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"11110000-aaaa-4aaa-8aaa-000000000001\"}", "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/x", "CorrelationId": "10", "Properties": ""},
+   {"TimeGenerated": "2026-12-20T09:00:11Z", "OperationNameValue": "MICROSOFT.AUTHORIZATION/ROLEELIGIBILITYSCHEDULEREQUESTS/WRITE", "ActivityStatusValue": "Success", "ActivitySubstatusValue": "", "Caller": "11110000-aaaa-4aaa-8aaa-000000000001", "CallerIpAddress": "198.51.100.24", "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"11110000-aaaa-4aaa-8aaa-000000000001\"}", "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/x", "CorrelationId": "11", "Properties": ""},
+   {"TimeGenerated": "2026-12-20T09:00:12Z", "OperationNameValue": "MICROSOFT.WEB/SITES/CONFIG/LISTCONNECTIONSTRINGS/ACTION", "ActivityStatusValue": "Success", "ActivitySubstatusValue": "", "Caller": "11110000-aaaa-4aaa-8aaa-000000000001", "CallerIpAddress": "198.51.100.24", "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"11110000-aaaa-4aaa-8aaa-000000000001\"}", "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/x", "CorrelationId": "12", "Properties": ""},
+   {"TimeGenerated": "2026-12-20T09:00:13Z", "OperationNameValue": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION", "ActivityStatusValue": "Success", "ActivitySubstatusValue": "", "Caller": "11110000-aaaa-4aaa-8aaa-000000000001", "CallerIpAddress": "198.51.100.24", "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"11110000-aaaa-4aaa-8aaa-000000000001\"}", "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/x", "CorrelationId": "13", "Properties": ""},
+   {"TimeGenerated": "2026-12-20T09:00:14Z", "OperationNameValue": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION", "ActivityStatusValue": "Success", "ActivitySubstatusValue": "", "Caller": "11110000-aaaa-4aaa-8aaa-000000000001", "CallerIpAddress": "198.51.100.24", "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"11110000-aaaa-4aaa-8aaa-000000000001\"}", "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/x", "CorrelationId": "14", "Properties": ""},
+   {"TimeGenerated": "2026-12-20T09:00:15Z", "OperationNameValue": "MICROSOFT.CONTAINERREGISTRY/REGISTRIES/LISTCREDENTIALS/ACTION", "ActivityStatusValue": "Success", "ActivitySubstatusValue": "", "Caller": "11110000-aaaa-4aaa-8aaa-000000000001", "CallerIpAddress": "198.51.100.24", "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"11110000-aaaa-4aaa-8aaa-000000000001\"}", "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/x", "CorrelationId": "15", "Properties": ""}
+  ]
+ },
+ "expect": {"count": 9, "contains": [{"Action": "Update application", "AttackPhase": "3. Persistence"}, {"Action": "Update service principal", "AttackPhase": "Other change"}, {"Action": "Add role assignment to role definition", "AttackPhase": "3. Persistence"}, {"Action": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTSCHEDULEREQUESTS/WRITE", "AttackPhase": "3. Persistence"}, {"Action": "MICROSOFT.AUTHORIZATION/ROLEELIGIBILITYSCHEDULEREQUESTS/WRITE", "AttackPhase": "3. Persistence"}, {"Action": "MICROSOFT.WEB/SITES/CONFIG/LISTCONNECTIONSTRINGS/ACTION", "AttackPhase": "4. Credential access"}, {"Action": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTACCOUNTSAS/ACTION", "AttackPhase": "4. Credential access"}, {"Action": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTSERVICESAS/ACTION", "AttackPhase": "4. Credential access"}, {"Action": "MICROSOFT.CONTAINERREGISTRY/REGISTRIES/LISTCREDENTIALS/ACTION", "AttackPhase": "4. Credential access"}]}
+}

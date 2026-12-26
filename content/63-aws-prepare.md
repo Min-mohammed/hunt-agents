@@ -49,12 +49,12 @@ CloudShell also ends a session after 20 to 30 minutes in which nobody presses a 
 
 ## Save the state before you change it
 
-The copy is your evidence of what the attacker changed, and it helps you to put things back. It holds users, roles, policies, keys, buckets, machines, networks, functions and trails. It holds the names of your secrets and never their values.
+The copy is your evidence of what the attacker changed, and it helps you to put things back. It holds users, roles, policies, keys, buckets, machines, networks and functions. It also holds which users have a password or a second factor, and whether each trail is recording. It holds the names of your secrets and never their values.
 
 ```bash risk=readonly title="Copy the settings of the account to a folder" file=aws-save-state.sh
 ```
 
-It says what it couldn't read. Settings of Lambda functions are left out on purpose, because people keep passwords there. Take the folder out of the account when it's done. It is a map of who may do what.
+It says what it couldn't read. Settings of Lambda functions are left out on purpose, because people keep passwords there. Also not in the copy: who may use a secret, a function or an encryption key by its own policy, and with whom disk copies are shared. [The trace](#/a1/trace) shows changes to those by the identity you follow. Take the folder out of the account when it's done. It is a map of who may do what.
 
 > [!IMPORTANT]
 > Don't let the copy hold up an urgent cut. The FBI's advice on ARTEX is to preserve logs, and also not to wait with containment while an export runs.[^fbi]
@@ -65,7 +65,7 @@ Logs don't reach back. Whatever is off today is unknown until now.
 
 | Log | Tells you | Is it on? |
 | --- | --- | --- |
-| CloudTrail event history | Every change, and most reads of settings | Always, for 90 days. In one account and one region at a time[^aws-ct-history] |
+| CloudTrail event history | Changes to settings, and most reads of them. Not who read or wrote data, such as the objects in a bucket | Always, for 90 days. In one account and one region at a time[^aws-ct-history] |
 | A CloudTrail trail | The same, for as long as you keep it | Only if you made one. Send it to a bucket in another account |
 | Data events of CloudTrail | Who read which object in S3, and which function ran | Off[^aws-data-events] |
 | VPC flow logs | Which machine talked to which address | Off, until you turn them on |

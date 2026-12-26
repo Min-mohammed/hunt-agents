@@ -13,12 +13,15 @@ const RAW = `https://raw.githubusercontent.com/${new URL(repo).pathname.slice(1)
 const DEPLOY = 'https://portal.azure.com/#create/Microsoft.Template/uri/';
 const PAGES = { azure: '52a-detections.md', aws: '67-aws-detections.md', gcp: '77-gcp-detections.md' };
 const CLOUD = { azure: 'Azure', aws: 'AWS', gcp: 'Google Cloud' };
-// Sentinel refuses a technique that belongs to none of the rule's tactics
+// Sentinel refuses a technique that belongs to none of the rule's tactics. Microsoft's own check (KillChainTechniquesHelper.cs in Azure/Azure-Sentinel)
+// has no T1685 and no tactic "Stealth" or "DefenseImpairment" yet, so the import files keep T1562 and DefenseEvasion
 const TACTICS = {
   T1021: ['LateralMovement'], T1059: ['Execution'], T1078: ['InitialAccess', 'Persistence', 'PrivilegeEscalation', 'DefenseEvasion'], T1098: ['Persistence', 'PrivilegeEscalation'], T1136: ['Persistence'],
   T1485: ['Impact'], T1496: ['Impact'], T1537: ['Exfiltration'], T1548: ['PrivilegeEscalation', 'DefenseEvasion'], T1550: ['DefenseEvasion', 'LateralMovement'], T1552: ['CredentialAccess'], T1555: ['CredentialAccess'],
   T1562: ['DefenseEvasion'], T1580: ['Discovery'], T1651: ['Execution'],
 };
+// What a page shows for a technique that ATT&CK 19 withdrew (April 2026). The import files keep the old number, see TACTICS
+const NOW = { T1562: 'T1685' };
 const ENTITY = { Account: ['Account', 'FullName'], IP: ['IP', 'Address'], AzureResource: ['AzureResource', 'ResourceId'] };
 const KEYS = ['id', 'title', 'severity', 'tactics', 'techniques', 'data', 'why', 'look', 'noise', 'next', 'xdr', 'sentinel', 'entities', 'native', 'sql', 'filter'];
 
@@ -89,7 +92,7 @@ function section(cloud, r) {
 
 ${r.why}
 
-- **Severity:** ${r.severity}. **MITRE ATT&CK:** ${r.techniques.join(', ')}.${r.data ? '\n- **Needs data access logs.** Google leaves them off by default.' : ''}
+- **Severity:** ${r.severity}. **MITRE ATT&CK:** ${r.techniques.map((t) => (NOW[t] ? `${NOW[t]} (${t} in the import file: Microsoft's own check for Sentinel rules doesn't know the new number yet)` : t)).join(', ')}.${r.data ? '\n- **Needs data access logs.** Google leaves them off by default.' : ''}
 - **A real hit:** ${r.look}
 - **Often harmless:** ${r.noise}
 - **Next:** ${r.next}

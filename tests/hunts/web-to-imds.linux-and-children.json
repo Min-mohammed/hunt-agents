@@ -1,0 +1,128 @@
+{
+ "about": "Apache on Ubuntu, versioned PHP, a database and a shell command under a web server are found; a person's curl and other addresses are not.",
+ "query": "web-to-imds",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceNetworkEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "ubuntu",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessFileName": "apache2",
+    "InitiatingProcessParentFileName": "apache2",
+    "InitiatingProcessCommandLine": "apache2",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "php",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessFileName": "php-fpm8.1",
+    "InitiatingProcessParentFileName": "php-fpm8.1",
+    "InitiatingProcessCommandLine": "php-fpm8.1",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "py",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessFileName": "python3.11",
+    "InitiatingProcessParentFileName": "bash",
+    "InitiatingProcessCommandLine": "python3.11",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "db",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessFileName": "postgres",
+    "InitiatingProcessParentFileName": "postgres",
+    "InitiatingProcessCommandLine": "postgres",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "iis",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessFileName": "powershell.exe",
+    "InitiatingProcessParentFileName": "w3wp.exe",
+    "InitiatingProcessCommandLine": "powershell.exe",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "sh",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessFileName": "curl",
+    "InitiatingProcessParentFileName": "php-fpm8.1",
+    "InitiatingProcessCommandLine": "curl",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "old",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "InitiatingProcessParentFileName": "svchost.exe",
+    "InitiatingProcessCommandLine": "w3wp.exe",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "admin",
+    "RemoteIP": "169.254.169.254",
+    "InitiatingProcessFileName": "curl",
+    "InitiatingProcessParentFileName": "bash",
+    "InitiatingProcessCommandLine": "curl",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "other",
+    "RemoteIP": "20.1.2.3",
+    "InitiatingProcessFileName": "apache2",
+    "InitiatingProcessParentFileName": "systemd",
+    "InitiatingProcessCommandLine": "apache2",
+    "InitiatingProcessAccountName": "www-data"
+   }
+  ]
+ },
+ "expect": {
+  "count": 7,
+  "contains": [
+   {
+    "DeviceName": "ubuntu"
+   },
+   {
+    "DeviceName": "php"
+   },
+   {
+    "DeviceName": "py"
+   },
+   {
+    "DeviceName": "db"
+   },
+   {
+    "DeviceName": "iis"
+   },
+   {
+    "DeviceName": "sh"
+   },
+   {
+    "DeviceName": "old"
+   }
+  ],
+  "absent": [
+   {
+    "DeviceName": "admin"
+   },
+   {
+    "DeviceName": "other"
+   }
+  ]
+ }
+}

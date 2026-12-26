@@ -11,7 +11,7 @@ Everything on this site is on GitHub under the MIT license: [@repo@](@repo@). Re
 
 ## What to read first
 
-The scripts for your own domain and servers are plain files in [powershell](@repo@/tree/main/powershell), and the pages show those very files. [tests/onprem-tested.json](@repo@/blob/main/tests/onprem-tested.json) has the fingerprint of every version that passed its test on Windows Server.
+The scripts for your own domain and servers are plain files in [powershell](@repo@/tree/main/powershell), and the pages show those very files. [tests/onprem-tested.json](@repo@/blob/main/tests/onprem-tested.json) has the fingerprint of every version, and names the ones that got a small correction after their last run on Windows Server.
 
 <!-- only: docs -->
 The playbook has no sign-in and nothing in it sends a request. If you use the page that turns [your own list](#/lists) into a script, start with [src/lists/lists.ts](@repo@/blob/main/src/lists/lists.ts): the list is read in the page and goes nowhere.
@@ -21,11 +21,11 @@ The console isn't part of this page. These are the parts of it that matter to so
 <!-- /only -->
 | Your question | The file that answers it |
 | --- | --- |
-| What can the console change in my tenant? | [src/console/safety.ts](@repo@/blob/main/src/console/safety.ts). Every request passes it. A change that isn't on its list isn't sent |
+| What can the console change in my tenant? | [src/console/safety.ts](@repo@/blob/main/src/console/safety.ts). Every request to Microsoft Graph and Azure Resource Manager passes it, and a change to an address that isn't on its list isn't sent. It refuses cuts that name you, the console's own app or an emergency account. It doesn't check everything: [SECURITY.md](@repo@/blob/main/SECURITY.md) says where it stops. Searches in Sentinel's logs only read, and don't pass it |
 | What does each cut send? | [src/console/actions.ts](@repo@/blob/main/src/console/actions.ts) |
 | Where do my tokens go? | [src/console/auth.ts](@repo@/blob/main/src/console/auth.ts). Microsoft's own library signs you in, and the tokens stay in the tab's memory |
 | Which permissions does it ask for? | [src/console/scopes.ts](@repo@/blob/main/src/console/scopes.ts), and [src/console/setup.ts](@repo@/blob/main/src/console/setup.ts) for the script that registers it |
-| Who does it talk to? | [src/console/api.ts](@repo@/blob/main/src/console/api.ts) is the only file that calls Microsoft's services after sign-in. [scripts/console.mjs](@repo@/blob/main/scripts/console.mjs) writes the list of addresses that the browser allows |
+| Who does it talk to? | [src/console/api.ts](@repo@/blob/main/src/console/api.ts) is the only file that calls Microsoft Graph, Azure and the log service. Microsoft's library in `auth.ts` signs you in and renews the sign-in. [scripts/console.mjs](@repo@/blob/main/scripts/console.mjs) writes the list of addresses that the browser allows |
 | What can the AI guide do, and what does it see? | [src/ai/tools.ts](@repo@/blob/main/src/ai/tools.ts) and [src/ai/mask.ts](@repo@/blob/main/src/ai/mask.ts). [src/ai/brains.ts](@repo@/blob/main/src/ai/brains.ts) is the only file that calls an AI. The console without AI has none of the three |
 | What happens to a list that I upload? | [src/lists/lists.ts](@repo@/blob/main/src/lists/lists.ts). It is read in the page and goes nowhere |
 

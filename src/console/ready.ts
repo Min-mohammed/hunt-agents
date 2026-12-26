@@ -15,7 +15,7 @@ const NEED: [string, string[]][] = [
   ['Lock out people', ['User Administrator', 'Privileged Authentication Administrator']],
   ['Lock out administrators', ['Privileged Authentication Administrator']],
   ['Disable apps and delete their secrets', ['Cloud Application Administrator', 'Application Administrator']],
-  ['Remove administrator roles', ['Privileged Role Administrator']],
+  ['Remove administrator roles, and freeze new apps and approvals', ['Privileged Role Administrator']],
   ['Block sign-ins for the whole tenant', ['Conditional Access Administrator', 'Security Administrator']],
   ['Shut out other tenants', ['Security Administrator']],
 ];
@@ -26,14 +26,14 @@ export async function checkReady(api: Api): Promise<Can[]> {
   const soft = <T,>(p: Promise<T>, other: T) => p.catch((e) => { if (e instanceof ApiError && [400, 403, 404].includes(e.status)) return other; throw e; });
   const [mine, eligible, groups, subs] = await Promise.all([
     soft(list<Member>(api, 'graph', '/v1.0/me/transitiveMemberOf?$top=999'), null),
-    soft(list<{ roleDefinitionId: string }>(api, 'graph', `/v1.0/roleManagement/directory/roleEligibilityScheduleInstances?$filter=${encodeURIComponent(`principalId eq '${api.me.id}'`)}`), []),
+    soft(list<{ roleDefinitionId: string }>(api, 'graph', `/v1.0/roleManagement/directory/roleEligibilityScheduleInstances?$filter=${encodeURIComponent(`principalId eq '${api.me.id}'`)}`), null),
     groupsOf(api, api.me.id),
     list<{ subscriptionId: string; displayName: string; state: string }>(api, 'arm', '/subscriptions?api-version=2022-12-01').then((l) => (l.forEach((x) => subNames.set(x.subscriptionId.toLowerCase(), x.displayName)), l).filter((x) => x.state === 'Enabled')),
   ]);
-  const has = new Set((mine ?? []).filter((m) => m['@odata.type'] === '#microsoft.graph.directoryRole').map((m) => ENTRA[m.roleTemplateId ?? ''])), later = new Set(eligible.map((r) => ENTRA[r.roleDefinitionId])), all = 'Global Administrator';
+  const has = new Set((mine ?? []).filter((m) => m['@odata.type'] === '#microsoft.graph.directoryRole').map((m) => ENTRA[m.roleTemplateId ?? ''])), later = new Set((eligible ?? []).map((r) => ENTRA[r.roleDefinitionId])), all = 'Global Administrator';
   const out: Can[] = NEED.map(([t, any]) => {
     const got = [...any, all].find((r) => has.has(r)), can = [...any, all].find((r) => later.has(r));
-    return { t, ok: got ? true : mine ? false : null, d: got ? `You are ${got}` : can ? `Switch on your ${can} role first` : `Needs ${any[0]}` };
+    return { t, ok: got ? true : mine ? false : null, d: got ? `You are ${got}` : can ? `Switch on your ${can} role first` : `Needs ${any[0]}${eligible ? '' : '. Your account may not read which roles it could switch on, so look in Privileged Identity Management, under My roles'}` };
   });
   // Azure roles, from the subscription itself or anything above it. Smaller scopes don't count, because a cut can be needed anywhere.
   const roles = subs.length ? await azureRoles(api, [api.me.id, ...groups.map((g) => g.id)]) : [];

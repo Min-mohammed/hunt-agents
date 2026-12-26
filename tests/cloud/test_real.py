@@ -151,6 +151,22 @@ def test_the_metadata_call_names_the_endpoint(aws):
     assert out.code == 0 and i not in out, "one without a metadata service must not get it switched on"
 
 
+def test_metadata_undo_when_a_machine_is_gone(aws):
+    ec2, a = machine(aws)
+    _, b = machine(aws)
+    assert aws.run("aws-require-imdsv2", RUN="yes", REGIONS="us-east-1").code == 0
+    record = aws.dir / "before-imdsv2-123456789012.txt"
+    record.write_text("us-east-1 i-0123456789abcdef0 optional\n" + record.read_text())
+    ec2.terminate_instances(InstanceIds=[a])
+    out = aws.run("aws-require-imdsv2", RUN="undo")
+    assert out.code == 0 and "i-0123456789abcdef0 has been deleted" in out and f"{a} has been deleted" in out and not record.exists(), out
+    assert ec2.describe_instances(InstanceIds=[b])["Reservations"][0]["Instances"][0]["MetadataOptions"]["HttpTokens"] == "optional"
+    aws.run("aws-require-imdsv2", RUN="yes", REGIONS="us-east-1")
+    aws_sim.FAIL["ModifyInstanceMetadataOptions"] = (500, "InternalError")
+    out = aws.run("aws-require-imdsv2", RUN="undo")
+    assert out.code != 0 and "FAILED" in out and record.exists(), out
+
+
 def test_public_and_secrets_when_aws_answers_late(aws):
     s3 = aws.client("s3"); s3.create_bucket(Bucket="web")
     n = behind(aws, "aws", "get-public-access-block --bucket web")

@@ -1,0 +1,165 @@
+{
+ "about": "Five what-if runs in a minute are found. Three validations with a start row and an end row each are three, not six.",
+ "platform": "xdr",
+ "query": "x-validate-sweep",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "CloudAuditEvents": [
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r37",
+    "OperationName": "Microsoft.Resources/deployments/whatIf/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d0",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "w0"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:01Z",
+    "DataSource": "Azure",
+    "ReportId": "r38",
+    "OperationName": "Microsoft.Resources/deployments/whatIf/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d1",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "w1"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:02Z",
+    "DataSource": "Azure",
+    "ReportId": "r39",
+    "OperationName": "Microsoft.Resources/deployments/whatIf/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d2",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "w2"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:03Z",
+    "DataSource": "Azure",
+    "ReportId": "r40",
+    "OperationName": "Microsoft.Resources/deployments/whatIf/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d3",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "w3"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:04Z",
+    "DataSource": "Azure",
+    "ReportId": "r41",
+    "OperationName": "Microsoft.Resources/deployments/whatIf/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d4",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "w4"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r42",
+    "OperationName": "Microsoft.Resources/deployments/validate/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d",
+    "IPAddress": "203.0.113.10",
+    "RawEventData": {
+     "status": "Started",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "v0"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r43",
+    "OperationName": "Microsoft.Resources/deployments/validate/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d",
+    "IPAddress": "203.0.113.10",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "v0"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:01Z",
+    "DataSource": "Azure",
+    "ReportId": "r44",
+    "OperationName": "Microsoft.Resources/deployments/validate/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d",
+    "IPAddress": "203.0.113.10",
+    "RawEventData": {
+     "status": "Started",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "v1"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:01Z",
+    "DataSource": "Azure",
+    "ReportId": "r45",
+    "OperationName": "Microsoft.Resources/deployments/validate/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d",
+    "IPAddress": "203.0.113.10",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "v1"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:02Z",
+    "DataSource": "Azure",
+    "ReportId": "r46",
+    "OperationName": "Microsoft.Resources/deployments/validate/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d",
+    "IPAddress": "203.0.113.10",
+    "RawEventData": {
+     "status": "Started",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "v2"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:02Z",
+    "DataSource": "Azure",
+    "ReportId": "r47",
+    "OperationName": "Microsoft.Resources/deployments/validate/action",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/d",
+    "IPAddress": "203.0.113.10",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001",
+     "operationId": "v2"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "IPAddress": "198.51.100.23",
+    "Validations": 5
+   }
+  ]
+ }
+}

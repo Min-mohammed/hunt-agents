@@ -1,0 +1,105 @@
+{
+ "about": "Output of a web app that names one of the tunnel and callback services is found. Ordinary output is not.",
+ "query": "app-egress",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AppServiceConsoleLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "Host": "h0",
+    "ResultDescription": "POST https://abc.webhook.site/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "Host": "h1",
+    "ResultDescription": "POST https://x.oast.fun/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "Host": "h2",
+    "ResultDescription": "POST https://x.oastify.com/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "Host": "h3",
+    "ResultDescription": "POST https://x.burpcollaborator.net/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "Host": "h4",
+    "ResultDescription": "POST https://x.interact.sh/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "Host": "h5",
+    "ResultDescription": "POST https://x.m.pipedream.net/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "Host": "h6",
+    "ResultDescription": "POST https://x.ngrok.io/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:07Z",
+    "Host": "h7",
+    "ResultDescription": "POST https://a.trycloudflare.com/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:08Z",
+    "Host": "h8",
+    "ResultDescription": "POST https://region1.v2.argotunnel.com/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:09Z",
+    "Host": "h9",
+    "ResultDescription": "POST https://h2.cftunnel.com/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:10Z",
+    "Host": "h10",
+    "ResultDescription": "POST https://a.euw.devtunnels.ms/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:11Z",
+    "Host": "h11",
+    "ResultDescription": "POST https://a.serveo.net/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:12Z",
+    "Host": "h12",
+    "ResultDescription": "POST https://a.free.beeceptor.com/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:13Z",
+    "Host": "h13",
+    "ResultDescription": "POST https://a.requestrepo.com/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:14Z",
+    "Host": "h14",
+    "ResultDescription": "POST https://transfer.sh/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:15Z",
+    "Host": "h15",
+    "ResultDescription": "POST https://vpn1.softether.net/x"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:16Z",
+    "Host": "h16",
+    "ResultDescription": "POST https://www.contoso.com/x"
+   }
+  ]
+ },
+ "expect": {
+  "count": 16,
+  "absent": [
+   {
+    "Host": "h16"
+   }
+  ]
+ }
+}

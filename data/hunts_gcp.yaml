@@ -3,7 +3,7 @@ gcp-burst:
   s: gcp-burst
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "Many refusals across services that have nothing to do with each other, from one address, within minutes."
-  noise: "Security scanners, inventory tools and Terraform do this every day, from addresses you know."
+  noise: "Security scanners, inventory tools and Terraform do this every day, from addresses you know. Google may leave the name out of a refused read, so one row can hold several people behind the same address. An address that reads `gce-internal-ip` can stand for many machines inside Google Cloud."
   next: "Ask the owner of the account. If they can't explain it, [cut it](#/g1/cut)."
 gcp-new-address:
   cat: Google Cloud
@@ -16,8 +16,8 @@ gcp-new-login:
   cat: Google Cloud
   s: gcp-new-login
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: "A person who has never used the command line and now lists every project, or two addresses far apart in one hour."
-  noise: "Travel, home networks and phones change addresses all the time. Look at the tool and the calls, not at the address alone."
+  look: "A person who has never used the command line and now lists every project, or two addresses far apart in one hour. The column `New` says whether the address is new, or only the tool."
+  noise: "Travel, home networks and phones change addresses all the time. Look at the tool and the calls, not at the address alone. `no tool named` is a call from the usual address that doesn't say which tool made it."
   next: "Suspending the person isn't enough. Follow all three steps in [If it's a person](#/g1/person)."
 gcp-act-as:
   cat: Google Cloud
@@ -45,14 +45,14 @@ gcp-public:
   s: gcp-public
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "A bucket or service that nobody meant to publish, opened by an account that was busy elsewhere minutes before."
-  noise: "Public websites and public APIs are open on purpose. They have been for a long time."
+  noise: "Public websites and public APIs are open on purpose. They have been for a long time. A later change to one of them, such as a new port on an open firewall rule, can show up here again."
   next: "[Close the bucket](#/g4/buckets). For a service or a firewall rule, take the change back, then cut the account."
 gcp-machine-access:
   cat: Google Cloud
   s: gcp-machine-access
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "A change for every machine in the project, or by an account that never touched a machine before."
-  noise: "Google's own command line adds a key when an administrator first connects with SSH. Terraform sets startup scripts."
+  noise: "Google's own command line adds a key when an administrator first connects with SSH. Terraform sets startup scripts. Tunnel connections show only if data access logs are on for Identity-Aware Proxy, and they are off by default."
   next: "Read the current metadata to see what went in. Then [isolate](#/g3/isolate) each machine it applies to."
 gcp-new-machine:
   cat: Google Cloud
@@ -100,6 +100,6 @@ gcp-destroy:
   cat: Google Cloud
   s: gcp-destroy
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: "The export of your logs removed, and minutes later deletions in a row."
-  noise: "Terraform removes test projects in one go. It doesn't touch the log export."
+  look: "The export of your logs removed, and minutes later deletions in a row. Deleted objects show only with data access logs for Cloud Storage."
+  noise: "Terraform removes test projects in one go. It doesn't touch the log export. Data pipelines delete their own temporary files, always as the same account."
   next: "[Freeze the project](#/g2/all) first and ask later. Deleted buckets can usually be brought back for seven days."

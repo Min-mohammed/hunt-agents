@@ -125,8 +125,9 @@ export function Matrix({ a = 'cloud' }: { a?: Area }) {
     n.has(k) ? n.delete(k) : n.add(k);
     setPicked(n);
   };
-  const total = (c: string) => rows.filter((r) => picked.has(r.id) && r.v[c][0] === 'stop').length;
-  const top = Math.max(0, ...cols.map(total));
+  const n = (c: string, e: string) => rows.filter((r) => picked.has(r.id) && r.v[c][0] === e).length;
+  // a full stop counts before any number of partial ones, and those decide only where nothing else does
+  const total = (c: string) => n(c, 'stop') * (rows.length + 1) + n(c, 'part'), top = Math.max(0, ...cols.map(total));
   const row = rows.find((r) => r.id === cell.r)!, [e, why] = row.v[cell.c];
   return (
     <div className="not-prose my-7 overflow-hidden rounded-2xl border bg-fd-card">
@@ -141,7 +142,7 @@ export function Matrix({ a = 'cloud' }: { a?: Area }) {
               {cols.map((c) => (
                 <th key={c} scope="col" className="sticky top-0 z-2 bg-fd-card p-0 text-center align-bottom font-medium">
                   <span className={`block px-1 py-2.5 ${picked.size && total(c) === top && top ? 'bg-signal/15' : ''}`}><a href={toHref(pageById[c].path)} title={pageById[c].title} className="block min-w-11 font-mono text-[0.8125rem] underline decoration-fd-border underline-offset-4 hover:decoration-current">{c.toUpperCase()}</a>
-                  <span className="num mt-0.5 block h-4 font-mono text-xs font-normal text-fd-muted-foreground">{picked.size ? `${total(c)}/${picked.size}` : ''}</span></span>
+                  <span className="num mt-0.5 block h-4 font-mono text-xs font-normal text-fd-muted-foreground">{picked.size ? `${n(c, 'stop')}/${picked.size}` : ''}</span>{picked.size > 0 && cols.some((x) => n(x, 'part')) && <span className="num block h-4 font-mono text-xs font-normal whitespace-nowrap text-fd-muted-foreground">{n(c, 'part') ? `+${n(c, 'part')} part` : ''}</span>}</span>
                 </th>
               ))}
             </tr>

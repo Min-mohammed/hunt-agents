@@ -1,0 +1,67 @@
+{
+ "about": "An image shared with an organization or an organizational unit is found. Taking an account away is not.",
+ "query": "aws-disk-copies",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000006",
+    "EventSource": "ec2.amazonaws.com",
+    "EventName": "ModifyImageAttribute",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/mallory",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLELORY",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"imageId\": \"ami-0123456789abcdef0\", \"launchPermission\": {\"add\": {\"items\": [{\"organizationArn\": \"arn:aws:organizations::222222222222:organization/o-abcde12345\"}]}}, \"attributeType\": \"launchPermission\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000007",
+    "EventSource": "ec2.amazonaws.com",
+    "EventName": "ModifyImageAttribute",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/mallory",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLELORY",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"imageId\": \"ami-0123456789abcdef0\", \"launchPermission\": {\"add\": {\"items\": [{\"organizationalUnitArn\": \"arn:aws:organizations::222222222222:ou/o-abcde12345/ou-ab12-cdefghij\"}]}}, \"attributeType\": \"launchPermission\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "AwsEventId": "00000000-0000-4000-8000-000000000008",
+    "EventSource": "ec2.amazonaws.com",
+    "EventName": "ModifyImageAttribute",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/admin",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEDMIN",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"imageId\": \"ami-0123456789abcdef0\", \"launchPermission\": {\"remove\": {\"items\": [{\"userId\": \"333333333333\"}]}}, \"attributeType\": \"launchPermission\"}",
+    "RecipientAccountId": "111111111111",
+    "UserAgent": "aws-cli/2.44.8",
+    "AWSRegion": "eu-west-1"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/mallory",
+    "What": "shared with another account",
+    "Calls": 2
+   }
+  ]
+ }
+}

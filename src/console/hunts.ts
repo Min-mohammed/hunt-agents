@@ -1,28 +1,32 @@
 import kqlJson from '../gen/kql.json';
-import { ApiError, explain, type Api } from './api';
+import { ApiError, NoAnswer, explain, type Api } from './api';
 import { isGuid, isIp, kindOf } from './clues';
 import type { Case, Finding, Kind, Row, Table, Workspace } from './types';
 
 export interface HuntDef { t: string; cat: string; m: string; look: string; noise: string; next: string; s: string | null; x: string | null; pages: string[] }
 export const HUNTS = kqlJson as Record<string, HuntDef>;
-/** The first pass. Each of these is rare in a healthy tenant, so a hit is worth a look. */
+/** The first pass: what an attacker like this tends to leave behind. Everyday work shows up in some of them too. webshell-exec lists every server whose web application starts a shell, also on purpose. So a hit is worth a look, and proves nothing yet. */
 export const QUICK = ['ioc-sweep', 'kv-bulk', 'kv-scripted', 'run-fanout', 'mint-ops', 'token-many-ips', 'sp-new-source', 'sp-fail-success', 'cred-and-role', 'app-self-change', 'rbac-changes', 'elevate-access', 'trust-changes', 'spray-success', 'session-replay', 'device-code', 'list-keys', 'publish-creds', 'mass-delete', 'webshell-exec', 'webshell-write', 'footholds', 'tunnel-tools', 'imds-host'];
 /** These need to know who you suspect, or when you cut. They run after the board has names on it. */
 export const NEEDS: Record<string, 'suspects' | 'cut'> = { 'kv-reads': 'suspects', 'hold-end': 'suspects', 'graph-suspects': 'suspects', footprint: 'suspects', 'client-timeline': 'suspects', 'after-cut': 'cut', 'undo-azure': 'cut', 'undo-entra': 'cut', 'still-signing-in': 'cut' };
 
-export interface Sources { ws: Workspace[]; use?: Workspace; tables: Set<string>; defender: boolean; notes: string[] }
+export interface Sources { ws: Workspace[]; use?: Workspace; tables: Set<string>; defender: boolean; notes: string[]; /** why the list of tables couldn't be read. Then nobody knows what is collected */ unread?: string }
 interface WsRow extends Row { id: string; name: string; guid: string }
+/** A search changes nothing, so when no answer came it can simply run again */
+export const whyNot = (e: unknown) => (e instanceof NoAnswer ? `${e.message}. Run it again.` : explain(e));
 export async function findSources(api: Api): Promise<Sources> {
   const notes: string[] = [];
-  const ws = await api.rg<WsRow>(`resources | where type =~ 'microsoft.operationalinsights/workspaces' | project id, name, guid = tostring(properties.customerId)`).catch((e) => (notes.push(`Workspaces: ${explain(e)}`), []));
+  let unread: string | undefined;
+  const ws = await api.rg<WsRow>(`resources | where type =~ 'microsoft.operationalinsights/workspaces' | project id, name, guid = tostring(properties.customerId)`).catch((e) => (notes.push(`Workspaces: ${whyNot(e)}`), []));
   const sentinel = await api.rg<{ name: string }>(`resources | where type =~ 'microsoft.operationsmanagement/solutions' and name startswith 'SecurityInsights(' | project name`).catch(() => []);
   const has = new Set(sentinel.map((s) => s.name.slice(17, -1).toLowerCase())), use = ws.find((w) => has.has(w.name.toLowerCase())) ?? ws[0];
-  const tables = use ? await tablesIn(api, use).catch((e) => (notes.push(`${use.name}: ${explain(e)}`), new Set<string>())) : new Set<string>();
+  const tables = use ? await tablesIn(api, use, notes).catch((e) => (notes.push(tablesUnread(use, (unread = whyNot(e)))), new Set<string>())) : new Set<string>();
   if (!ws.length && !notes.length) notes.push('No Log Analytics workspace in the subscriptions you can see.');
-  const defender = await api.xdr('print ready = 1', 'probe').then(() => true, (e) => (notes.push(`Defender XDR: ${explain(e)}`), false));
-  return { ws, use, tables, defender, notes };
+  const defender = await api.xdr('print ready = 1', 'probe').then(() => true, (e) => (notes.push(`Defender XDR: ${whyNot(e)}`), false));
+  return { ws, use, tables, defender, notes, unread };
 }
-export const tablesIn = async (api: Api, w: Workspace) => new Set((await api.logs(w, 'Usage | where TimeGenerated > ago(31d) | distinct DataType', 'tables')).rows.map((r) => String(r.DataType)));
+export const tablesUnread = (w: Workspace, why: string) => `${w.name}: the list of its tables couldn’t be read, so every hunt is tried. ${why}`;
+export const tablesIn = async (api: Api, w: Workspace, notes: string[] = []) => { const t = await api.logs(w, 'Usage | where TimeGenerated > ago(31d) | distinct DataType', 'tables'); if (t.via) notes.push(viaGraph(w)); return new Set(t.rows.map((r) => String(r.DataType))); };
 
 const ZERO = '00000000-0000-0000-0000-000000000000';
 const kql = (iso: string) => iso.slice(0, 19).replace('T', ' ');
@@ -68,21 +72,32 @@ export function namesIn(t: Table): Finding['names'] {
   }
   return [...out.values()].slice(0, 40);
 }
+/** From when on a query reads. Some compare the window with the days before it, and those must not be cut off. */
+export const reads = (q: string, from: string) => new Date(Date.parse(from) - Math.max(0, ...[...q.replace(/^\s*\/\/.*$/gm, '').replace(/"[^"\n]*"|'[^'\n]*'/g, '').matchAll(/[=(-]\s*(\d{1,3})([dh])\b/g)].map((m) => Number(m[1]) * (m[2] === 'd' ? 24 : 1))) * 36e5).toISOString();
+export const viaGraph = (w: Workspace) => `Microsoft Graph answered this, because the browser couldn’t use the Log Analytics API. If Graph can’t open the workspace ${w.name}, it reads your primary workspace instead and doesn’t say so. Check in the portal that the rows are from ${w.name}.`;
+const KEEP = 30 * 864e5;
 const MAX = 100;
+export const CUT_SHORT = 'The query was cut short before it found anything, so this doesn’t say that nothing is there. Pick a shorter window and run it again.';
 export async function runHunt(api: Api, c: Case, src: Sources, id: string, side: 'sentinel' | 'defender'): Promise<Finding> {
   const h = HUNTS[id], raw = side === 'sentinel' ? h.s : h.x, base = { hunt: id, src: side, n: 0, names: [], at: new Date().toISOString() } as const;
   if (!raw) return { ...base, names: [], state: 'blind', note: 'There is no version of this hunt for this source.' };
-  const need = tablesOf(raw), missing = side === 'sentinel' ? need.filter((t) => !src.tables.has(t)) : [];
+  const need = tablesOf(raw), missing = side === 'sentinel' && !src.unread ? need.filter((t) => !src.tables.has(t)) : [];
   if (side === 'sentinel' && need.length && missing.length === need.length) return { ...base, names: [], state: 'blind', note: `Your workspace doesn’t collect ${missing.join(' or ')}.` };
   try {
-    const span = Date.now() - Date.parse(c.from) > 30 * 864e5 ? `${c.from}/${c.to}` : undefined;
-    const t = side === 'sentinel' ? await api.logs(src.use!, fill(raw, c, api), id, span) : await api.xdr(fill(raw, c, api), id, span);
-    const note = missing.length ? `Only part of the picture: ${missing.join(' and ')} ${missing.length > 1 ? 'aren’t' : 'isn’t'} collected.` : undefined;
+    const start = reads(raw, c.from), old = Date.now() - Date.parse(start) > KEEP, span = old ? `${start}/${Date.now() > Date.parse(c.to) ? new Date().toISOString() : c.to}` : undefined;
+    const t: Table & { via?: 'graph' } = side === 'sentinel' ? await api.logs(src.use!, fill(raw, c, api), id, span) : await api.xdr(fill(raw, c, api), id, span);
+    if (t.cut && !t.rows.length) return { ...base, names: [], state: 'error', note: CUT_SHORT };
+    // Defender XDR normally keeps 30 days. When the days to compare with are gone, a new address no longer stands out
+    const short = side === 'defender' && old && /Baseline/.test(raw) && start !== new Date(c.from).toISOString() ? 'This hunt compares your window with the days before it, and Defender XDR normally keeps only 30 days. So known things can look new, and new ones can be missed. Pick a window that starts less than two weeks ago.' : '';
+    if (short && !t.rows.length && /AppHasBaseline == "Yes"/.test(raw)) return { ...base, names: [], state: 'blind', note: short };
+    const note = [missing.length ? `Only part of the picture: ${missing.join(' and ')} ${missing.length > 1 ? 'aren’t' : 'isn’t'} collected.` : '', short, t.via ? viaGraph(src.use!) : ''].filter(Boolean).join(' ') || undefined;
     return { ...base, state: t.rows.length ? 'hit' : 'none', n: t.rows.length, table: { cols: t.cols, rows: t.rows.slice(0, MAX), cut: t.cut || t.rows.length > MAX }, note, names: namesIn(t) };
   } catch (e) {
     if (e instanceof ApiError && /resolve (table|scalar|column|entity)|SEM0100|SEM0104|could not be found/i.test(e.message)) return { ...base, names: [], state: 'blind', note: 'The table behind this hunt doesn’t exist here.' };
-    return { ...base, names: [], state: 'error', note: explain(e) };
+    return { ...base, names: [], state: 'error', note: whyNot(e) };
   }
 }
+/** “Nothing found” is only as good as what was searched, so the notes about that belong to it, and so does a source that couldn't look. */
+export const foundNothing = (l: (Pick<Finding, 'state' | 'note'> & Partial<Pick<Finding, 'src'>>)[], t = 'Nothing found here.') => [t, ...new Set(l.flatMap((f) => (f.state === 'none' ? (f.note ? [f.note] : []) : f.src && f.state !== 'hit' ? [`${f.src === 'sentinel' ? 'Sentinel' : 'Defender XDR'} couldn’t look: ${f.note ?? 'no reason given.'}`] : [])))].join(' ');
 export const inOrder = (api: Api, src: Sources, ids: string[]) =>
   ids.flatMap((id) => [...(src.use && HUNTS[id].s ? [{ id, side: 'sentinel' as const }] : []), ...(src.defender && HUNTS[id].x ? [{ id, side: 'defender' as const }] : [])]);

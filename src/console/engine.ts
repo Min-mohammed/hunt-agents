@@ -1,7 +1,7 @@
 import { ACTIONS, actionById, switchById, type Plan } from './actions';
 import { ApiError, NoAnswer, explain, type Api } from './api';
 import { edit, getCase, log, now, patchCut, putFinding } from './case';
-import { runHunt, type Sources } from './hunts';
+import { HUNTS, runHunt, type Sources } from './hunts';
 import { pool } from './pool';
 import { withoutProtected } from './safety';
 import type { Call, Change, Check, Cut, Entity } from './types';
@@ -90,7 +90,9 @@ export async function runCuts(api: Api, ids: string[], sent?: () => void): Promi
 export async function retry(api: Api, id: string, sent?: () => void) {
   const c = getCase()!.cuts.find((x) => x.id === id)!, e = target(c), worked = (x: Change) => ['done', 'gone'].includes(c.results[x.id]?.s ?? '');
   patchCut(id, { state: 'running', checks: [] });
-  const plan = await (c.action === 'switch:k5' ? switchById.k5.plan(api, getCase()!) : e && !c.action.startsWith('switch:') ? actionById[c.action].plan(api, e, getCase()!) : Promise.resolve(null)).catch(() => null);
+  // K1 is planned anew only when it never went out, because an emergency account may have been named since. K5 always is, to find what came back
+  const sw = c.action === 'switch:k5' || (c.action === 'switch:k1' && !live(c).some(worked)) ? switchById[c.action.slice(7)] : undefined;
+  const plan = await (sw ? sw.plan(api, getCase()!) : e && !c.action.startsWith('switch:') ? actionById[c.action].plan(api, e, getCase()!) : Promise.resolve(null)).catch(() => null);
   let todo = live(c).filter((x) => !worked(x));
   if (plan) {
     const now = withoutProtected(plan.changes).changes.filter((x) => !c.changes.some((o) => o.id === x.id && o.off)), back = now.some((x) => !x.always && !x.off && (!c.changes.some((o) => o.id === x.id) || worked(x)));
@@ -133,47 +135,53 @@ export async function undo(api: Api, id: string): Promise<void> {
   const c = getCase()!.cuts.find((x) => x.id === id)!;
   let bad = 0;
   await pool(undoable(c).reverse(), actionById[c.action]?.seq ? 1 : 5, async (ch) => {
+    // the request as it goes out, with the ID of what the cut made. The timeline shows this one too
+    const made = c.results[ch.id]?.made, real = ch.undo!.map((u) => (made ? { ...u, u: u.u.replace('{id}', () => made) } : u));
     try {
-      for (const u of ch.undo!) await api.send({ ...u, u: u.u.replace('{id}', c.results[ch.id]?.made ?? '{id}') });
+      for (const u of real) await api.send(u);
       patchCut(id, (x) => ({ results: { ...x.results, [ch.id]: { s: 'waiting' } } }));
-      log('undo', ch.t, { d: `${ch.now} → ${ch.was}`, call: say(ch.undo![0]) });
+      log('undo', ch.t, { d: `${ch.now} → ${ch.was}`, call: say(real[0]) });
     } catch (e) {
       bad++;
       patchCut(id, (x) => ({ results: { ...x.results, [ch.id]: { ...x.results[ch.id], e: `Couldn’t undo: ${explain(e)}` } } }));
-      log('undo', ch.t, { d: explain(e), bad: true, call: say(ch.undo![0]) });
+      log('undo', ch.t, { d: explain(e), bad: true, call: say(real[0]) });
     }
   });
   if (!bad) patchCut(id, { state: 'undone', checks: [] });
 }
 
 // ---------- standing guard ----------
-export interface Guard { on: boolean; last?: string; back: number }
-let guardState: Guard = { on: false, back: 0 }, timer: ReturnType<typeof setTimeout> | undefined, tick = 0;
+export interface Guard { on: boolean; /** when everything could last be read */ last?: string; back: number; /** cuts and searches that the last round couldn't read, so nobody knows about them */ blind: number }
+let guardState: Guard = { on: false, back: 0, blind: 0 }, timer: ReturnType<typeof setTimeout> | undefined, tick = 0;
 const subs = new Set<() => void>();
 export const getGuard = () => guardState;
 export const onGuard = (f: () => void) => (subs.add(f), () => void subs.delete(f));
 const setGuard = (g: Partial<Guard>) => ((guardState = { ...guardState, ...g }), subs.forEach((f) => f()));
+const WATCH = ['undo-azure', 'undo-entra', 'after-cut'];
 /** After the cut: read every change back each minute, and ask the logs every few minutes whether somebody is undoing it. */
 export async function patrol(api: Api, src: Sources | null): Promise<void> {
-  let back = 0;
+  let back = 0, blind = 0;
+  const sides = (['sentinel', 'defender'] as const).filter((x) => (x === 'sentinel' ? src?.use : src?.defender));
   for (const c of getCase()?.cuts.filter((x) => x.state === 'done' || x.state === 'partly') ?? []) {
-    const was = c.checks, is = await look(api, c).catch(() => was);
+    const was = c.checks, is = await look(api, c).catch(() => (blind++, was));
     for (const k of is) if (k.ok === false) { back++; if (was.find((w) => w.t === k.t)?.ok !== false) log('watch', `It’s back: ${k.t}`, { d: c.t, bad: true }); }
     if (JSON.stringify(is) !== JSON.stringify(was)) patchCut(c.id, { checks: is });
   }
-  if (src && tick++ % 3 === 0) for (const h of ['undo-azure', 'undo-entra', 'after-cut']) for (const side of ['sentinel', 'defender'] as const) {
-    if (side === 'sentinel' ? !src.use : !src.defender) continue;
+  if (src && tick++ % 3 === 0) for (const h of WATCH) for (const side of sides) {
     const f = await runHunt(api, getCase()!, src, h, side), old = getCase()!.findings.find((x) => x.hunt === h && x.src === side);
     if (f.state === 'hit' && f.n > (old?.n ?? 0)) log('watch', 'The logs show activity after the cut', { d: `${f.n} rows`, bad: true });
+    if (f.state === 'error' && old?.state !== 'error') log('watch', `Couldn’t search the logs: ${HUNTS[h].t}`, { d: f.note, bad: true });
     putFinding({ ...f, verdict: old && f.n === old.n ? old.verdict : undefined });
   }
-  setGuard({ last: now(), back });
+  // the logs are asked every third round, so a search that failed counts until the next one
+  blind += getCase()?.findings.filter((f) => WATCH.includes(f.hunt) && sides.includes(f.src) && f.state === 'error').length ?? 0;
+  setGuard({ ...(blind ? {} : { last: now() }), back, blind });
 }
 export function startGuard(api: Api, src: Sources | null, every = 60_000) {
   clearTimeout(timer);
   tick = 0;
   setGuard({ on: true });
-  const go = async () => { await patrol(api, src).catch(() => {}); if (guardState.on) timer = setTimeout(go, every); };
+  const go = async () => { await patrol(api, src).catch(() => setGuard({ blind: 1 })); if (guardState.on) timer = setTimeout(go, every); };
   void go();
 }
 export function stopGuard() {

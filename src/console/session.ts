@@ -7,12 +7,12 @@ import { addEntity, edit, entityId, getCase, lastDays, leavePractice, loadCase, 
 import { follow } from './clues';
 import { DEMO_ME, DemoApi } from './demo';
 import { stopGuard } from './engine';
-import { findSources, inOrder, runHunt, tablesIn, type Sources } from './hunts';
+import { findSources, inOrder, runHunt, tablesIn, tablesUnread, viaGraph, whyNot, type Sources } from './hunts';
 import { identities, readIdentities, type Identity } from './identities';
 import { pool } from './pool';
 import { checkReady, type Can } from './ready';
 import { disarm, protect } from './safety';
-import type { Me, Verdict, Workspace } from './types';
+import type { Finding, Me, Verdict, Workspace } from './types';
 
 export interface Session {
   api: Api | null;
@@ -40,7 +40,7 @@ export const setSession = (p: Partial<Session>) => ((s = { ...s, ...p }), subs.f
 /** The person at the keyboard, the emergency accounts and this app itself are off limits for every cut. */
 export function protectNow(own?: string) {
   const me = s.api?.me, c = getCase();
-  if (me) protect([{ id: me.id, name: `Your own account (${me.upn})` }, ...(own ? [{ id: own, name: 'This console' }] : []), ...(c?.emergency.map((x) => ({ id: x.id, name: `The emergency account ${x.name}` })) ?? [])]);
+  if (me) protect([{ id: me.id, name: `Your own account (${me.upn})` }, ...(own ? [{ id: own, name: 'This console', app: true }] : []), ...(c?.emergency.map((x) => ({ id: x.id, name: `The emergency account ${x.name}` })) ?? [])]);
 }
 export async function startDemo() {
   disarm();
@@ -77,8 +77,11 @@ export async function readMi() {
 export async function pickWorkspace(w: Workspace) {
   const { api, src } = s;
   if (!api || !src) return;
-  const tables = await tablesIn(api, w).catch(() => new Set<string>());
-  setSession({ src: { ...src, use: w, tables } });
+  let unread: string | undefined;
+  // what was said about the workspace before doesn't hold for this one
+  const old = src.use, notes = src.notes.filter((n) => !old || (n !== viaGraph(old) && !n.startsWith(`${old.name}: `)));
+  const tables = await tablesIn(api, w, notes).catch((e) => (notes.push(tablesUnread(w, (unread = whyNot(e)))), new Set<string>()));
+  setSession({ src: { ...src, use: w, tables, notes, unread } });
   log('hunt', `Hunting in the workspace ${w.name}`);
 }
 interface Org { id: string; displayName: string; verifiedDomains: { name: string; isDefault: boolean }[] }
@@ -134,17 +137,21 @@ export async function sweep(ids: string[], label: string) {
   const days = getCase()?.days;
   if (days) edit(() => lastDays(days)); // the window moves with the clock
   const jobs = inOrder(api, src, ids);
+  if (!jobs.length) return log('hunt', `${label} couldn’t run`, { d: 'None of the logs that these hunts read can be searched here.' });
   stop = false;
   let done = 0;
+  const got = new Map<string, Finding['state'][]>();
   setSession({ sweep: { done, all: jobs.length, label } });
   log('hunt', `${label} started`, { d: `${ids.length} hunt${ids.length === 1 ? '' : 's'}, ${days ? `last ${days} day${days === 1 ? '' : 's'}` : 'custom window'}` });
   await pool(jobs, 4, async ({ id, side }) => {
     const old = getCase()?.findings.find((x) => x.hunt === id && x.src === side), f = await runHunt(api, getCase()!, src, id, side);
+    got.set(id, [...(got.get(id) ?? []), f.state]);
     if (getCase()) putFinding({ ...f, verdict: old && old.n === f.n ? old.verdict : undefined });
     setSession({ sweep: { done: ++done, all: jobs.length, label } });
   }, () => stop);
-  const hits = new Set(getCase()?.findings.filter((f) => f.state === 'hit' && ids.includes(f.hunt)).map((f) => f.hunt)).size;
-  log('hunt', `${label} ${stop ? 'stopped' : 'finished'}`, { d: `${hits} of ${ids.length} hunts found something` });
+  // a hunt that couldn't look, or that was never reached, is not one that found nothing
+  const all = [...new Set(ids)], hits = all.filter((id) => got.get(id)?.includes('hit')).length, late = stop ? all.filter((id) => !got.has(id) && jobs.some((j) => j.id === id)).length : 0, blind = all.filter((id) => !got.get(id)?.some((x) => x === 'hit' || x === 'none')).length - late;
+  log('hunt', `${label} ${stop ? 'stopped' : 'finished'}`, { d: `${hits} of ${ids.length} hunts found something${blind ? `. ${blind} couldn’t look` : ''}${late ? `. ${late} didn’t run` : ''}` });
   setSession({ sweep: undefined });
 }
 /** The one way a verdict is set from a screen. Confirming a name also looks up what it leads to, once, and puts that on the board as a suspect. */

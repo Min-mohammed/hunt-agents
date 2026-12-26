@@ -27,6 +27,8 @@ Hold these on a clean account, not on one the attacker may have touched.
 | Remove directory roles | Privileged Role Administrator |
 | Restrict other tenants | Security Administrator[^xtap] |
 | Change app credential restrictions | Security Administrator with Cloud Application Administrator, or Global Administrator[^app-policy] |
+| Freeze user consent, app registration and guest invitations | Privileged Role Administrator[^authz-update] |
+| Disable AI agents and their blueprints | Agent ID Administrator[^agent-off] |
 | Remove Azure roles and create locks | Owner or User Access Administrator at that scope[^locks] |
 | Act on every subscription | Global Administrator who elevates access to root scope, then gives themselves the role they need[^elevate] |
 | Cancel a subscription | Owner, with no condition on the role assignment[^sub-cancel] |
@@ -56,12 +58,12 @@ Set an alert on every sign-in by these two accounts, failed ones included. Match
 ```powershell risk=readonly title="Sign in to Microsoft Graph with the scopes this playbook uses"
 $scopes = @(
     'User.ReadWrite.All', 'User.EnableDisableAccount.All', 'User.RevokeSessions.All', 'Directory.AccessAsUser.All',
-    'UserAuthenticationMethod.ReadWrite.All', 'Device.ReadWrite.All', 'Application.ReadWrite.All',
+    'UserAuthenticationMethod.ReadWrite.All', 'Application.ReadWrite.All',
     'AppRoleAssignment.ReadWrite.All', 'DelegatedPermissionGrant.ReadWrite.All',
     'RoleManagement.ReadWrite.Directory', 'Policy.Read.All', 'Policy.ReadWrite.ConditionalAccess',
     'Policy.ReadWrite.Authorization', 'Policy.ReadWrite.CrossTenantAccess',
     'Policy.ReadWrite.ApplicationConfiguration', 'Domain.ReadWrite.All', 'Domain-InternalFederation.ReadWrite.All', 'Synchronization.ReadWrite.All', 'Organization.ReadWrite.All',
-    'IdentityRiskyUser.ReadWrite.All', 'IdentityRiskyServicePrincipal.ReadWrite.All', 'AuditLog.Read.All'
+    'IdentityRiskyUser.ReadWrite.All', 'IdentityRiskyServicePrincipal.ReadWrite.All', 'AuditLog.Read.All', 'GroupMember.Read.All'
 )
 Connect-MgGraph -TenantId '{{TENANT_ID}}' -Scopes $scopes -NoWelcome
 Get-MgContext | Select-Object Account, TenantId, AuthType
@@ -84,45 +86,77 @@ az account show --query "{user:user.name, tenant:tenantId, subscription:name}" -
 
 The copy is your evidence of what the attacker changed, and it helps you to put things back. Store it outside the tenant.
 
+Read the last line of each script. It says whether everything was saved, or what is missing. No export can hold the secrets themselves. This one also leaves out group members, devices and people's sign-in methods.
+
 #### [Entra ID (PowerShell 7)](#tab/ps)
 
 ```powershell risk=readonly title="Export the Entra ID configuration that containment touches"
 $out = New-Item -ItemType Directory -Force -Path ".\ir-state-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-function Save-State($Name, $Data) { $Data | ConvertTo-Json -Depth 20 | Out-File -FilePath (Join-Path $out "$Name.json") -Encoding utf8 }
+$missed = [System.Collections.Generic.List[string]]::new()
+function Save-State($Name, [scriptblock] $Read) {
+    $got  = @(try { & $Read 2>&1 } catch { $_ })
+    $bad  = @($got | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] })
+    $rows = @($got | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] })
+    $file = if ($bad) { "$Name.INCOMPLETE.json" } else { "$Name.json" }
+    if ($rows -or -not $bad) {
+        try { $ErrorActionPreference = 'Stop'; ConvertTo-Json -InputObject $rows -Depth 20 | Out-File -FilePath (Join-Path $out $file) -Encoding utf8 }
+        catch { $bad = @($_); $rows = @() }
+    }
+    if ($bad) { $missed.Add($Name); "FAILED  $Name, $($rows.Count) rows saved: $($bad[0].Exception.Message)" } else { "saved   $Name, $($rows.Count) rows" }
+}
 
-Save-State 'ca-policies'          (Get-MgIdentityConditionalAccessPolicy -All)
-Save-State 'ca-named-locations'   (Get-MgIdentityConditionalAccessNamedLocation -All)
-Save-State 'authorization-policy' (Get-MgPolicyAuthorizationPolicy)
-Save-State 'xtap-default'         (Get-MgPolicyCrossTenantAccessPolicyDefault)
-Save-State 'xtap-partners'        (Get-MgPolicyCrossTenantAccessPolicyPartner -All)
-Save-State 'domains'              (Get-MgDomain -All)
-Save-State 'role-assignments'     (Get-MgRoleManagementDirectoryRoleAssignment -All)
-Save-State 'role-eligibility'     (Get-MgRoleManagementDirectoryRoleEligibilitySchedule -All)
-Save-State 'oauth-grants'         (Get-MgOauth2PermissionGrant -All)
-Save-State 'applications'         (Get-MgApplication -All)
-Save-State 'service-principals'   (Get-MgServicePrincipal -All)
-Save-State 'users'                (Get-MgUser -All -Property Id, UserPrincipalName, AccountEnabled, UserType, OnPremisesSyncEnabled)
+Save-State 'ca-policies'          { Get-MgIdentityConditionalAccessPolicy -All }
+Save-State 'ca-named-locations'   { Get-MgIdentityConditionalAccessNamedLocation -All }
+Save-State 'authorization-policy' { Get-MgPolicyAuthorizationPolicy }
+Save-State 'token-lifetimes'      { Get-MgPolicyTokenLifetimePolicy -All }
+Save-State 'xtap-default'         { Get-MgPolicyCrossTenantAccessPolicyDefault }
+Save-State 'xtap-partners'        { Get-MgPolicyCrossTenantAccessPolicyPartner -All }
+Save-State 'domains'              { Get-MgDomain -All | Select-Object Id, AuthenticationType, IsDefault, IsInitial, IsVerified, IsRoot, IsAdminManaged, SupportedServices, PasswordValidityPeriodInDays, PasswordNotificationWindowInDays }
+Save-State 'domain-federation'    { foreach ($d in Get-MgDomain -All | Where-Object AuthenticationType -eq 'Federated') { Get-MgDomainFederationConfiguration -DomainId $d.Id | Select-Object @{ n = 'DomainId'; e = { $d.Id } }, * } }
+Save-State 'role-assignments'     { Get-MgRoleManagementDirectoryRoleAssignment -All }
+Save-State 'role-eligibility'     { Get-MgRoleManagementDirectoryRoleEligibilitySchedule -All }
+Save-State 'oauth-grants'         { Get-MgOauth2PermissionGrant -All }
+Save-State 'applications'         { Get-MgApplication -All }
+Save-State 'service-principals'   { Get-MgServicePrincipal -All }
+Save-State 'users'                { Get-MgUser -All -Property Id, UserPrincipalName, AccountEnabled, UserType, OnPremisesSyncEnabled | Select-Object Id, UserPrincipalName, AccountEnabled, UserType, OnPremisesSyncEnabled }
+# One call for each app, so these two take longest in a big tenant
+Save-State 'federated-credentials' { foreach ($a in Get-MgApplication -All -Property Id, AppId) { Get-MgApplicationFederatedIdentityCredential -ApplicationId $a.Id -All | Select-Object @{ n = 'ApplicationId'; e = { $a.Id } }, @{ n = 'AppId'; e = { $a.AppId } }, Id, Name, Issuer, Subject, Audiences, Description } }
+Save-State 'app-role-assignments'  { foreach ($s in Get-MgServicePrincipal -All -Property Id) { Get-MgServicePrincipalAppRoleAssignment -ServicePrincipalId $s.Id -All } }
 
 Get-ChildItem $out -Filter *.json | Get-FileHash -Algorithm SHA256 | Export-Csv -Path (Join-Path $out 'hashes.csv') -NoTypeInformation
+if ($missed.Count) { "NOT COMPLETE. Failed: $($missed -join ', ')" } else { "Saved in $out" }
 ```
 
 #### [Azure (Bash)](#tab/bash)
 
 ```azurecli risk=readonly title="Export roles, locks and network rules for every subscription"
 STATE="ir-state-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$STATE"
-az account list --refresh --all -o json > "$STATE/subscriptions.json"
-for SUB in $(az account list --refresh --query "[?state=='Enabled'].id" -o tsv); do
+save() {   # save FILE COMMAND...: a refused call is written down, and leaves no file that looks like an empty result
+  local FILE="$STATE/$1"; shift
+  if "$@" -o json </dev/null > "$FILE.part" && [ -s "$FILE.part" ]; then mv "$FILE.part" "$FILE"
+  else rm -f "$FILE.part"; echo "NOT SAVED: $FILE" | tee -a "$STATE/not-saved.txt"; fi
+}
+save subscriptions.json az account list --refresh --all
+SUBS=$(jq -r '.[] | select(.state=="Enabled") | .id' "$STATE/subscriptions.json")
+[ -n "$SUBS" ] || echo "NOT SAVED: no enabled subscription could be read, so no roles, locks or rules" | tee -a "$STATE/not-saved.txt"
+for SUB in $SUBS; do
   echo "Exporting $SUB"
-  az role assignment list --all --include-inherited --subscription "$SUB" -o json > "$STATE/roles-$SUB.json"
-  az lock list --subscription "$SUB" -o json                      > "$STATE/locks-$SUB.json"
-  az policy assignment list --subscription "$SUB" -o json         > "$STATE/policy-$SUB.json"
-  az network nsg list --subscription "$SUB" -o json               > "$STATE/nsg-$SUB.json"
-  az storage account list --subscription "$SUB" -o json           > "$STATE/storage-$SUB.json"
-  for KV in $(az keyvault list --subscription "$SUB" --query "[].name" -o tsv); do
-    az keyvault show --name "$KV" --subscription "$SUB" -o json   > "$STATE/kv-$KV.json"
+  save "roles-$SUB.json"   az role assignment list --all --include-inherited --subscription "$SUB"
+  save "locks-$SUB.json"   az lock list --subscription "$SUB"
+  save "policy-$SUB.json"  az policy assignment list --subscription "$SUB"
+  save "nsg-$SUB.json"     az network nsg list --subscription "$SUB"
+  save "storage-$SUB.json" az storage account list --subscription "$SUB"
+  save "vaults-$SUB.json"  az keyvault list --subscription "$SUB"
+  [ -f "$STATE/vaults-$SUB.json" ] || continue
+  for KV in $(jq -r '.[].name' "$STATE/vaults-$SUB.json"); do
+    save "kv-$KV.json" az keyvault show --name "$KV" --subscription "$SUB"
   done
 done
-( cd "$STATE" && { sha256sum *.json 2>/dev/null || shasum -a 256 *.json; } > hashes.txt )
+if [ ! -f "$STATE/subscriptions.json" ]; then echo "NOTHING WAS EXPORTED. Sign in again, then repeat."
+else
+  ( cd "$STATE" && { sha256sum *.json 2>/dev/null || shasum -a 256 *.json; } > hashes.txt )
+  if [ -f "$STATE/not-saved.txt" ]; then echo "NOT COMPLETE. What is missing is listed in $STATE/not-saved.txt"; else echo "Saved in $STATE"; fi
+fi
 ```
 
 ---

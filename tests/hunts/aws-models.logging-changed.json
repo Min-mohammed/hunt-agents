@@ -1,0 +1,147 @@
+{
+ "about": "A known identity that replaces the logging settings shows, and ordinary use by it doesn't. A refused try isn't counted as a change.",
+ "query": "aws-models",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "UserIdentityArn": "changer",
+    "LoggingChanged": 1,
+    "LoggingOff": 0
+   },
+   {
+    "UserIdentityArn": "tried",
+    "LoggingChanged": 0,
+    "Refused": 1
+   }
+  ]
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-15T09:01:02Z",
+    "AwsEventId": "e62",
+    "EventSource": "bedrock.amazonaws.com",
+    "EventName": "InvokeModel",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "changer",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"modelId\": \"m\"}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:03Z",
+    "AwsEventId": "e63",
+    "EventSource": "bedrock.amazonaws.com",
+    "EventName": "InvokeModel",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "changer",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"modelId\": \"m\"}"
+   },
+   {
+    "TimeGenerated": "2026-12-15T09:01:04Z",
+    "AwsEventId": "e64",
+    "EventSource": "bedrock.amazonaws.com",
+    "EventName": "InvokeModel",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "tried",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"modelId\": \"m\"}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:05Z",
+    "AwsEventId": "e65",
+    "EventSource": "bedrock.amazonaws.com",
+    "EventName": "InvokeModel",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "tried",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"modelId\": \"m\"}"
+   },
+   {
+    "TimeGenerated": "2026-12-15T09:01:06Z",
+    "AwsEventId": "e66",
+    "EventSource": "bedrock.amazonaws.com",
+    "EventName": "InvokeModel",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "quiet",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"modelId\": \"m\"}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:07Z",
+    "AwsEventId": "e67",
+    "EventSource": "bedrock.amazonaws.com",
+    "EventName": "InvokeModel",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "quiet",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"modelId\": \"m\"}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:08Z",
+    "AwsEventId": "e68",
+    "EventSource": "bedrock.amazonaws.com",
+    "EventName": "PutModelInvocationLoggingConfiguration",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "changer",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "",
+    "RequestParameters": "{\"loggingConfig\": {\"textDataDeliveryEnabled\": false}}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:09Z",
+    "AwsEventId": "e69",
+    "EventSource": "bedrock.amazonaws.com",
+    "EventName": "PutModelInvocationLoggingConfiguration",
+    "UserIdentityType": "IAMUser",
+    "UserIdentityArn": "tried",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "RecipientAccountId": "111122223333",
+    "SourceIpAddress": "198.51.100.9",
+    "UserAgent": "aws-cli/2",
+    "AWSRegion": "us-east-1",
+    "ErrorCode": "AccessDeniedException",
+    "RequestParameters": "{\"loggingConfig\": {}}"
+   }
+  ]
+ }
+}

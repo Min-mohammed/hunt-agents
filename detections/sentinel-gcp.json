@@ -18,10 +18,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: ARTEX by name in Google Cloud",
-        "description": "The names come from AWS and Azure. No public report shows them in Google Cloud yet.\n\nA real hit: Any hit in a user agent, or a resource whose name starts that way.\n\nOften harmless: Your own tests of these rules.\n\nNext: Attack 1, then G1.",
+        "description": "The names come from AWS, and Microsoft lists artex in user agents too. No public report shows them in Google Cloud yet.\n\nA real hit: Any hit in a user agent, or a resource or acting account whose name is that or starts that way.\n\nOften harmless: Your own tests of these rules, and a project or resource whose ordinary name happens to start the same way.\n\nNext: Attack 1, then G1.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| extend Agent = tostring(RequestMetadata.callerSuppliedUserAgent), CallerIp = tostring(RequestMetadata.callerIp)\n| where Agent matches regex @\"(?i)(^|[\\s/(;])art(e)?x([-_/ \\d]|$)\" or GCPResourceName matches regex @\"(?i)/art(e)?x[-_\\d][^/]*\"\n| summarize TimeGenerated = max(TimeGenerated), Calls = count(), Methods = make_set(MethodName, 50), Resources = make_set(GCPResourceName, 25), Agents = make_set(Agent, 10) by ProjectId, PrincipalEmail, CallerIp",
+        "query": "GCPAuditLogs\n| extend Agent = tostring(RequestMetadata.callerSuppliedUserAgent), CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| where Agent matches regex @\"(?i)(^|[\\s/(;\\[])art(e)?x([-_/ \\d]|$)\" or GCPResourceName matches regex @\"(?i)/art(e)?x\" or PrincipalEmail matches regex @\"(?i)^art(e)?x\"\n| summarize TimeGenerated = max(TimeGenerated), Calls = count(), Methods = make_set(MethodName, 50), Resources = make_set(GCPResourceName, 25), Agents = make_set(Agent, 10) by ProjectId, Who, CallerIp",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -57,7 +57,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -81,10 +81,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: One account, refused all over your projects",
-        "description": "An agent with a new key asks for everything, and most of it is refused.\n\nA real hit: Refusals from five or more services.\n\nOften harmless: Inventory tools with too few rights. They come from the same address every day.\n\nNext: Attack 1 for a key, attack 2 for a machine's account.",
+        "description": "An agent with a new key tries many things quickly, and what the key may not do is refused. Google saw the speed in AWS: 27 events in 23 seconds.\n\nA real hit: Refusals from five or more services.\n\nOften harmless: Inventory tools with too few rights. They come from the same address every day.\n\nNext: Attack 1 for a key, attack 2 for a machine's account.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where tostring(Status.code) == \"7\" and isnotempty(PrincipalEmail)\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Refused = count(), Services = dcount(ServiceName), Methods = make_set(MethodName, 50), Projects = make_set(ProjectId, 25), Addresses = make_set(CallerIp, 10), CallerIp = take_any(CallerIp) by PrincipalEmail\n| where Services >= 5",
+        "query": "GCPAuditLogs\n| extend CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| where tostring(Status.code) == \"7\" and isnotempty(Who)\n| summarize TimeGenerated = max(TimeGenerated), Refused = count(), Services = dcount(ServiceName), Methods = make_set(MethodName, 50), Projects = make_set(ProjectId, 25), Addresses = make_set(CallerIp, 10), CallerIp = take_any(CallerIp) by Who\n| where Services >= 5",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -120,7 +120,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -147,7 +147,7 @@
         "description": "In a real case from April 2026 the attacker made an Editor account and exported its key.\n\nA real hit: A new or uploaded service account key, storage HMAC key or API key.\n\nOften harmless: Teams that still work with key files. Each one is worth a question.\n\nNext: Attack 11. G1 switches off a service account key, G5 an API key.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(?i)(CreateServiceAccountKey|UploadServiceAccountKey|storage\\.hmacKeys\\.create|ApiKeys\\.CreateKey)$\"\n| where tostring(Status.code) in (\"\", \"0\")\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Keys = count(), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25) by ProjectId, PrincipalEmail, CallerIp",
+        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(?i)(CreateServiceAccountKey|UploadServiceAccountKey|storage\\.hmacKeys\\.create|ApiKeys\\.CreateKey)$\"\n| where tostring(Status.code) in (\"\", \"0\")\n| extend CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| summarize TimeGenerated = max(TimeGenerated), Keys = count(), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25) by ProjectId, Who, CallerIp",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -183,7 +183,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -207,10 +207,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: One account that acts as several others",
-        "description": "Mandiant saw attackers take tokens for stronger accounts, and then the secrets those could read.\n\nA real hit: Tokens or signatures asked for in the name of three or more service accounts, granted or refused.\n\nOften harmless: Terraform and similar tools that act as one account per environment.\n\nNext: Attack 3, and G2 for the right that allows it.",
+        "description": "Mandiant saw an attacker take tokens for stronger accounts, and then passwords and keys from cloud secret stores.\n\nA real hit: Tokens or signatures asked for in the name of three or more service accounts, granted or refused.\n\nOften harmless: Terraform and similar tools that act as one account per environment.\n\nNext: Attack 3, and G2 for the right that allows it.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where ServiceName == \"iamcredentials.googleapis.com\" and MethodName matches regex @\"(GenerateAccessToken|GenerateIdToken|SignJwt|SignBlob)$\"\n| extend CallerIp = tostring(RequestMetadata.callerIp), Target = extract(@\"serviceAccounts/([^/:]+)\", 1, coalesce(tostring(Request.name), GCPResourceName))\n| summarize TimeGenerated = max(TimeGenerated), Tries = count(), Refused = countif(tostring(Status.code) == \"7\"), Accounts = dcount(Target), Names = make_set(Target, 50), CallerIp = take_any(CallerIp) by PrincipalEmail\n| where Accounts >= 3",
+        "query": "GCPAuditLogs\n| where ServiceName == \"iamcredentials.googleapis.com\" and MethodName matches regex @\"(GenerateAccessToken|GenerateIdToken|SignJwt|SignBlob)$\"\n| extend CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject)), Target = extract(@\"serviceAccounts/([^/:]+)\", 1, coalesce(tostring(Request.name), GCPResourceName))\n| summarize TimeGenerated = max(TimeGenerated), Tries = count(), Refused = countif(tostring(Status.code) == \"7\"), Accounts = dcount(Target), Names = make_set(Target, 50), CallerIp = take_any(CallerIp) by Who\n| where Accounts >= 3 and isnotempty(Who)",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -246,7 +246,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -270,10 +270,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: A strong role handed out",
-        "description": "These roles open a whole project, or let somebody act as other accounts.\n\nA real hit: Owner, Editor, or a role that manages accounts, tokens or rights, given to anyone.\n\nOften harmless: Setting up a new project. Google's own service agents get roles when you switch on a service.\n\nNext: Take the role away with G2, and look for a new key of the same account.",
+        "description": "These roles open a whole project, or let somebody act as other accounts.\n\nA real hit: Owner or Admin, Editor or Writer, or a role that manages accounts, tokens or rights, given to anyone. An invitation to become an owner counts too.\n\nOften harmless: Setting up a new project. Google's own service agents get roles when you switch on a service.\n\nNext: Take the role away with G2, and look for a new key of the same account.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where MethodName contains \"SetIamPolicy\" and tostring(Status.code) in (\"\", \"0\")\n| mv-expand Change = coalesce(ServiceData.policyDelta.bindingDeltas, Metadata.policyDelta.bindingDeltas)\n| extend Role = tostring(Change.role), Member = tostring(Change.member), CallerIp = tostring(RequestMetadata.callerIp)\n| where Change.action == \"ADD\" and Role in (\"roles/owner\", \"roles/editor\", \"roles/resourcemanager.organizationAdmin\", \"roles/resourcemanager.projectIamAdmin\", \"roles/resourcemanager.folderIamAdmin\", \"roles/iam.securityAdmin\", \"roles/iam.serviceAccountAdmin\", \"roles/iam.serviceAccountKeyAdmin\", \"roles/iam.serviceAccountTokenCreator\")\n| where not(Member matches regex @\"@(gcp-sa-[a-z0-9-]+|[a-z0-9.-]*system)\\.(iam\\.)?gserviceaccount\\.com$\")\n| summarize TimeGenerated = max(TimeGenerated), Roles = make_set(Role), Members = make_set(Member, 25), Resources = make_set(GCPResourceName, 25) by ProjectId, PrincipalEmail, CallerIp",
+        "query": "GCPAuditLogs\n| extend Invite = MethodName has \"InsertProjectOwnershipInvite\"\n| where (Invite or MethodName contains \"SetIamPolicy\") and tostring(Status.code) in (\"\", \"0\")\n| mv-expand Change = iff(Invite, pack_array(bag_pack(\"action\", \"ADD\", \"role\", \"roles/owner\", \"member\", Request.member)), coalesce(ServiceData.policyDelta.bindingDeltas, Metadata.policyDelta.bindingDeltas))\n| extend Role = tostring(Change.role), Member = tostring(Change.member), CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| where Change.action == \"ADD\" and Role in (\"roles/owner\", \"roles/admin\", \"roles/editor\", \"roles/writer\", \"roles/resourcemanager.organizationAdmin\", \"roles/resourcemanager.projectIamAdmin\", \"roles/resourcemanager.folderIamAdmin\", \"roles/iam.securityAdmin\", \"roles/iam.serviceAccountAdmin\", \"roles/iam.serviceAccountKeyAdmin\", \"roles/iam.serviceAccountTokenCreator\")\n| where not(Member matches regex @\"@(gcp-sa-[a-z0-9-]+|compute-system)\\.iam\\.gserviceaccount\\.com$\")\n| summarize TimeGenerated = max(TimeGenerated), Roles = make_set(Role), Members = make_set(Member, 25), Resources = make_set(GCPResourceName, 25) by ProjectId, Who, CallerIp",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -310,7 +310,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -334,10 +334,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: Something opened to everyone",
-        "description": "The attacker in the April 2026 case opened a service to everyone, so that it needed no account afterwards.\n\nA real hit: A right for allUsers or allAuthenticatedUsers. The second one is everybody with a Google account.\n\nOften harmless: Public websites and public downloads. List those by name.\n\nNext: Attack 8 for Cloud Run, attack 9 for buckets, and G4 to close it.",
+        "description": "The attacker in the April 2026 case opened a service to everyone, so that it needed no account afterwards.\n\nA real hit: A right for allUsers or allAuthenticatedUsers. The second one is everybody with a Google account.\n\nOften harmless: Public websites and public downloads. List those by name. The Google filter also matches a later change to something that is already public, and one change that removes everyone while it adds somebody else.\n\nNext: Attack 8 for Cloud Run, attack 9 for buckets, and G4 to close it.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(?i)setIam(Policy|Permissions)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend Added = tostring(coalesce(ServiceData.policyDelta.bindingDeltas, Metadata.policyDelta.bindingDeltas)), Asked = tostring(Request.policy)\n| where Added matches regex @\"\"\"ADD\"\"[^}]*\"\"all(Authenticated)?Users\"\"|\"\"all(Authenticated)?Users\"\"[^}]*\"\"ADD\"\"\" or (isempty(Added) and Asked matches regex @\"\"\"all(Authenticated)?Users\"\"\")\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Resources = make_set(GCPResourceName, 50), Services = make_set(ServiceName) by ProjectId, PrincipalEmail, CallerIp",
+        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(?i)setIam(Policy|Permissions)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend Added = tostring(coalesce(ServiceData.policyDelta.bindingDeltas, Metadata.policyDelta.bindingDeltas)), Asked = tostring(Request.policy)\n| where Added matches regex @\"\"\"ADD\"\"[^}]*\"\"all(Authenticated)?Users\"\"|\"\"all(Authenticated)?Users\"\"[^}]*\"\"ADD\"\"\" or (isempty(Added) and Asked matches regex @\"\"\"all(Authenticated)?Users\"\"\")\n| extend CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| summarize TimeGenerated = max(TimeGenerated), Resources = make_set(GCPResourceName, 50), Services = make_set(ServiceName) by ProjectId, Who, CallerIp",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -374,7 +374,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -398,10 +398,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: Logs switched off or sent elsewhere",
-        "description": "A deleted sink cuts Sentinel off at once. Google keeps the admin log for 400 days, so you can still read it there.\n\nA real hit: A sink, exclusion or log bucket that was changed or deleted, or audit logging taken away from a service.\n\nOften harmless: Changes by the team that runs your logging.\n\nNext: Put it back, then read the gap in the project itself. Attack 12.",
+        "description": "A deleted sink cuts Sentinel off. Google keeps the admin log for 400 days, so you can still read it there.\n\nA real hit: A sink, exclusion, log bucket or logging setting that was changed or deleted, a deleted dataset link, or audit logging taken away from a service. Also a change to the Pub/Sub topic or subscription that feeds Sentinel. The rule knows those by the word sentinel in the name, which Microsoft's setup scripts use. If yours are called something else, put your names there.\n\nOften harmless: Changes by the team that runs your logging.\n\nNext: Put it back, then read the gap in the project itself. Attack 12.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| extend AuditOff = tostring(ServiceData.policyDelta.auditConfigDeltas) has \"REMOVE\"\n| where (ServiceName == \"logging.googleapis.com\" and MethodName matches regex @\"(DeleteSink|UpdateSink|CreateExclusion|UpdateExclusion|DeleteBucket|UpdateBucket|DeleteLog)$\") or AuditOff\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Tries = count(), Refused = countif(tostring(Status.code) == \"7\"), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25) by ProjectId, PrincipalEmail, CallerIp",
+        "query": "GCPAuditLogs\n| extend AuditOff = tostring(ServiceData.policyDelta.auditConfigDeltas) has \"REMOVE\"\n| where (ServiceName == \"logging.googleapis.com\" and MethodName matches regex @\"(DeleteSink|UpdateSink|CreateExclusion|UpdateExclusion|DeleteBucket|UpdateBucket(Async)?|UpdateSettings|DeleteLink|DeleteLog)$\") or (ServiceName == \"pubsub.googleapis.com\" and MethodName matches regex @\"(DeleteTopic|DeleteSubscription|DetachSubscription|UpdateSubscription|ModifyPushConfig)$\" and GCPResourceName contains \"sentinel\") or AuditOff\n| extend CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| summarize TimeGenerated = max(TimeGenerated), Tries = count(), Refused = countif(tostring(Status.code) == \"7\"), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25) by ProjectId, Who, CallerIp",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -437,7 +437,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -461,10 +461,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: Many secrets read by one account",
-        "description": "Mandiant names secrets as the step after the first token.\n\nA real hit: Ten or more different secrets.\n\nOften harmless: Deployment and backup jobs. They read the same list every time.\n\nNext: What it read is your list for new secrets. Attack 3.",
+        "description": "Mandiant reports that attackers look for more credentials after the first foothold. One used borrowed tokens to take passwords and keys from cloud secret stores.\n\nA real hit: Ten or more different secrets.\n\nOften harmless: Deployment and backup jobs. They read the same list every time.\n\nNext: What it read is your list for new secrets. Attack 3.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where ServiceName == \"secretmanager.googleapis.com\" and MethodName endswith \"AccessSecretVersion\" and tostring(Status.code) in (\"\", \"0\")\n| extend Secret = extract(@\"(projects/[^/]+/secrets/[^/]+)\", 1, GCPResourceName), CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Reads = count(), Secrets = dcount(Secret), Names = make_set(Secret, 200), CallerIp = take_any(CallerIp) by PrincipalEmail\n| where Secrets >= 10",
+        "query": "GCPAuditLogs\n| where ServiceName == \"secretmanager.googleapis.com\" and MethodName endswith \"AccessSecretVersion\" and tostring(Status.code) in (\"\", \"0\")\n| extend Secret = extract(@\"(projects/[^/]+/(?:locations/[^/]+/)?secrets/[^/]+)\", 1, GCPResourceName), CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| summarize TimeGenerated = max(TimeGenerated), Reads = count(), Secrets = dcount(Secret), Names = make_set(Secret, 200), CallerIp = take_any(CallerIp) by Who\n| where Secrets >= 10 and isnotempty(Who)",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -500,7 +500,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -524,10 +524,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: An SSH key or start script put on machines",
-        "description": "One change to the project's metadata opens every machine in it that takes project keys.\n\nA real hit: The words ssh-keys or startup-script among the changed names. The log leaves out the values.\n\nOften harmless: gcloud compute ssh adds a key each time somebody connects from a new computer.\n\nNext: Attack 4, and G3 for the machines.",
+        "description": "One change to the project's metadata opens every machine in it that takes project keys.\n\nA real hit: The words ssh-keys or startup-script among the names that were added or changed. The log leaves out the values.\n\nOften harmless: gcloud compute ssh adds a key each time somebody connects from a new computer.\n\nNext: Attack 4, and G3 for the machines.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where ServiceName == \"compute.googleapis.com\" and MethodName matches regex @\"(setCommonInstanceMetadata|instances\\.setMetadata)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend Changed = strcat(tostring(Metadata.projectMetadataDelta), tostring(Metadata.instanceMetadataDelta)), CallerIp = tostring(RequestMetadata.callerIp)\n| where Changed has_any (\"ssh-keys\", \"sshKeys\", \"startup-script\", \"startup-script-url\", \"windows-startup-script-ps1\", \"windows-startup-script-url\")\n| summarize TimeGenerated = max(TimeGenerated), Changes = count(), Resources = make_set(GCPResourceName, 50), Changed = make_set(Changed, 10) by ProjectId, PrincipalEmail, CallerIp",
+        "query": "GCPAuditLogs\n| where ServiceName == \"compute.googleapis.com\" and MethodName matches regex @\"(setCommonInstanceMetadata|instances\\.setMetadata)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend Changed = strcat(tostring(bag_remove_keys(Metadata.projectMetadataDelta, dynamic([\"deletedMetadataKeys\"]))), tostring(bag_remove_keys(Metadata.instanceMetadataDelta, dynamic([\"deletedMetadataKeys\"])))), CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| where Changed has_any (\"ssh-keys\", \"sshKeys\", \"startup-script\", \"startup-script-url\", \"windows-startup-script-ps1\", \"windows-startup-script-url\")\n| summarize TimeGenerated = max(TimeGenerated), Changes = count(), Resources = make_set(GCPResourceName, 50), Changed = make_set(Changed, 10) by ProjectId, Who, CallerIp",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -564,7 +564,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -588,10 +588,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: Google Cloud told to trust somebody outside",
-        "description": "A new identity provider lets an outside account in without a key that you could switch off.\n\nA real hit: A new or changed provider in a workload or workforce identity pool.\n\nOften harmless: New pipelines. Check the issuer against your own.\n\nNext: Attack 11.",
+        "description": "A new identity provider, together with a role grant, lets an outside identity in with no service account key for you to find. Where the grant exists already, a changed provider can be enough.\n\nA real hit: A new or changed provider in a workload or workforce identity pool.\n\nOften harmless: New pipelines. Check the issuer against your own.\n\nNext: Attack 11.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(Create|Update|Undelete)(WorkloadIdentityPoolProvider|WorkforcePoolProvider)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25), Request = take_any(tostring(Request)) by ProjectId, PrincipalEmail, CallerIp",
+        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(Create|Update|Undelete)(WorkloadIdentityPoolProvider|WorkforcePoolProvider)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| summarize TimeGenerated = max(TimeGenerated), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25), Request = take_any(tostring(Request)) by ProjectId, Who, CallerIp",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -627,7 +627,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -651,10 +651,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: A guard rail of the organization taken down",
-        "description": "Organization policies forbid new keys and public buckets. The attacker has to lift them first.\n\nA real hit: A changed or deleted organization policy, above all one with serviceAccountKey, publicAccessPrevention or allowedPolicyMemberDomains in its name.\n\nOften harmless: Planned exceptions for one project.\n\nNext: Look for what the same account did in the next hour.",
+        "description": "Organizations created since 3 May 2024 start with policies that forbid new service account keys, and members from outside your own organization. An attacker who wants either has to lift them first.\n\nA real hit: A changed or deleted organization policy or custom constraint, above all one with serviceAccountKey, publicAccessPrevention or allowedPolicyMemberDomains in its name.\n\nOften harmless: Planned exceptions for one project.\n\nNext: Look for what the same account did in the next hour.",
         "severity": "Medium",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(OrgPolicy\\.(DeletePolicy|UpdatePolicy|CreatePolicy)|(Set|Clear)OrgPolicy(V1)?)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Methods = make_set(MethodName), Policies = make_set(GCPResourceName, 25), Request = take_any(tostring(Request)) by ProjectId, PrincipalEmail, CallerIp",
+        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(?i)(OrgPolicy\\.(DeletePolicy|UpdatePolicy|CreatePolicy|UpdateCustomConstraint|DeleteCustomConstraint)|(Set|Clear)OrgPolicy(V1)?)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n| summarize TimeGenerated = max(TimeGenerated), Methods = make_set(MethodName), Policies = make_set(GCPResourceName, 25), Request = take_any(tostring(Request)) by ProjectId, Who, CallerIp",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -690,7 +690,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },
@@ -714,10 +714,10 @@
       "kind": "Scheduled",
       "properties": {
         "displayName": "Hunt ARTEX: Data deleted in a row",
-        "description": "Mass deletion in minutes is reported in Azure. In Google Cloud it's our inference.\n\nA real hit: Five or more buckets, disks, snapshots, databases or clusters, or a single project or encryption key.\n\nOften harmless: Test projects that a pipeline tears down.\n\nNext: A deleted project can be brought back for 30 days. Attack 12.",
+        "description": "Mass deletion in minutes is reported in Azure. In Google Cloud it's our inference.\n\nA real hit: Five or more buckets, disks, snapshots, machines, images, databases, backups, clusters or secrets, or a single project or encryption key. Machines deleted by two of Google's own accounts are left out, because Google also deletes machines automatically. An attacker who gets Google to do it, for example by shrinking a machine group, may not show here.\n\nOften harmless: Test projects that a pipeline tears down.\n\nNext: A deleted project can be brought back for 30 days, but some of its data, such as files in Cloud Storage, can be gone sooner. Attack 12.",
         "severity": "High",
         "enabled": false,
-        "query": "GCPAuditLogs\n| where tostring(Status.code) in (\"\", \"0\") and isnotempty(PrincipalEmail)\n| extend Final = MethodName matches regex @\"(DeleteProject|DestroyCryptoKeyVersion)$\"\n| where Final or MethodName matches regex @\"(?i)(storage\\.buckets\\.delete|compute\\.(disks|snapshots|instances|images)\\.delete|cloudsql\\.(instances|backupRuns)\\.delete|DatasetService\\.DeleteDataset|ClusterManager\\.DeleteCluster|DeleteSecret|DeleteDatabase)$\"\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Deleted = dcount(GCPResourceName), Finals = countif(Final), Methods = make_set(MethodName), Names = make_set(GCPResourceName, 100), CallerIp = take_any(CallerIp) by PrincipalEmail\n| where Deleted >= 5 or Finals > 0",
+        "query": "GCPAuditLogs\n| where tostring(Status.code) in (\"\", \"0\")\n| extend Final = MethodName matches regex @\"(?i)(DeleteProject|cloudresourcemanager\\.v\\w+\\.projects\\.delete|DestroyCryptoKeyVersion)$\"\n| where Final or MethodName matches regex @\"(?i)(storage\\.buckets\\.delete|compute\\.(disks|snapshots|instances|images)\\.delete|cloudsql\\.(instances|backupRuns|backups)\\.delete|DatasetService\\.DeleteDataset|ClusterManager\\.DeleteCluster|DeleteSecret|DeleteDatabase)$\"\n| extend CallerIp = tostring(RequestMetadata.callerIp), Who = coalesce(PrincipalEmail, tostring(AuthenticationInfo.principalSubject))\n// leaves out machines that Google itself deleted, but nothing else that these two accounts delete\n| where not(MethodName endswith \"compute.instances.delete\" and (Who =~ \"system@google.com\" or Who endswith \"@cloudservices.gserviceaccount.com\"))\n| summarize TimeGenerated = max(TimeGenerated), Deleted = dcount(GCPResourceName), Finals = countif(Final), Methods = make_set(MethodName), Names = make_set(GCPResourceName, 100), CallerIp = take_any(CallerIp) by Who\n| where (Deleted >= 5 or Finals > 0) and isnotempty(Who)",
         "queryFrequency": "PT1H",
         "queryPeriod": "PT2H",
         "triggerOperator": "GreaterThan",
@@ -753,7 +753,7 @@
             "fieldMappings": [
               {
                 "identifier": "FullName",
-                "columnName": "PrincipalEmail"
+                "columnName": "Who"
               }
             ]
           },

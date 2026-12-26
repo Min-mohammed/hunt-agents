@@ -1,0 +1,100 @@
+{
+ "about": "Tasks, services, new accounts, new local administrators and a program that starts at sign-in are found. Another registry value and another event stay out.",
+ "query": "footholds",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DeviceName": "t",
+    "ActionType": "ScheduledTaskUpdated",
+    "AdditionalFields": {}
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:01Z",
+    "DeviceName": "s",
+    "ActionType": "ServiceInstalled",
+    "AdditionalFields": {}
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:02Z",
+    "DeviceName": "u",
+    "ActionType": "UserAccountCreated",
+    "AdditionalFields": {}
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:03Z",
+    "DeviceName": "g",
+    "ActionType": "UserAccountAddedToLocalGroup",
+    "AdditionalFields": {}
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:04Z",
+    "DeviceName": "o",
+    "ActionType": "ScreenshotTaken",
+    "AdditionalFields": {}
+   }
+  ],
+  "DeviceRegistryEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActionType": "RegistryValueSet",
+    "RegistryValueName": "upd",
+    "RegistryValueData": "c:\\x.exe",
+    "DeviceName": "r",
+    "RegistryKey": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:01Z",
+    "ActionType": "RegistryValueSet",
+    "RegistryValueName": "upd",
+    "RegistryValueData": "c:\\x.exe",
+    "DeviceName": "ro",
+    "RegistryKey": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:02Z",
+    "ActionType": "RegistryValueSet",
+    "RegistryValueName": "upd",
+    "RegistryValueData": "c:\\x.exe",
+    "DeviceName": "no",
+    "RegistryKey": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunMRU"
+   }
+  ]
+ },
+ "expect": {
+  "count": 6,
+  "contains": [
+   {
+    "DeviceName": "t"
+   },
+   {
+    "DeviceName": "s"
+   },
+   {
+    "DeviceName": "u"
+   },
+   {
+    "DeviceName": "g"
+   },
+   {
+    "DeviceName": "r"
+   },
+   {
+    "DeviceName": "ro"
+   }
+  ],
+  "absent": [
+   {
+    "DeviceName": "no"
+   },
+   {
+    "DeviceName": "o"
+   }
+  ]
+ }
+}

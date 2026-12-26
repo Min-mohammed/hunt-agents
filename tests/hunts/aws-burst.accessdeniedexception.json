@@ -1,0 +1,336 @@
+{
+ "about": "A key refused with AccessDeniedException counts as refused, and a key that nothing refuses still shows when it touches ten services",
+ "query": "aws-burst",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "secretsmanager.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "AccessDeniedException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "lambda.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "AccessDeniedException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "dynamodb.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "AccessDeniedException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "logs.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "AccessDeniedException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:04Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "ssm.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "AccessDeniedException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:05Z",
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "eks.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "AccessDeniedException",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "secretsmanager.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "lambda.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "dynamodb.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "logs.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:04Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "ssm.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:05Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "eks.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:06Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:07Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:08Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "ec2.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:09Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "rds.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:10Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "sqs.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:11Z",
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPL2",
+    "EventSource": "kms.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "UserIdentityAccessKeyId": "AKIAI44QH8DHBEXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "secretsmanager.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "UserIdentityAccessKeyId": "AKIAI44QH8DHBEXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "lambda.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "UserIdentityAccessKeyId": "AKIAI44QH8DHBEXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "dynamodb.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "UserIdentityAccessKeyId": "AKIAI44QH8DHBEXAMPLE",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/MPLE",
+    "EventSource": "logs.amazonaws.com",
+    "EventName": "List",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEQUIET0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "GetObject",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEQUIET0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "GetObject",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEQUIET0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "GetObject",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEQUIET0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "GetObject",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:04Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEQUIET0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "GetObject",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:05Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEQUIET0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "GetObject",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:06Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEQUIET0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "GetObject",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:07Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEQUIET0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "GetObject",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:08Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEQUIET0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "GetObject",
+    "ErrorCode": "AccessDenied",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "UserIdentityAccessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "Refused": 6
+   },
+   {
+    "UserIdentityAccessKeyId": "ASIAIOSFODNN7EXAMPL2",
+    "Refused": 0,
+    "Services": 12
+   }
+  ]
+ }
+}

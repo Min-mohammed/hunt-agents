@@ -7,7 +7,7 @@ export type Kind = 'user' | 'app' | 'identity' | 'vm' | 'webapp' | 'vault' | 'st
 export interface Act { id: string; t: string; d: string; risk: 'reversible' | 'disruptive' | 'irreversible'; on: boolean; page: string }
 export interface KindInfo { one: string; many: string; icon: string; acts: Act[] }
 
-const roles = (page: string): Act => ({ id: 'roles', t: 'Remove Azure roles', d: 'Direct roles in every subscription you can see, and entries on vault access lists. Roles that come from a group are listed for you to remove.', risk: 'disruptive', on: true, page });
+const roles = (page: string): Act => ({ id: 'roles', t: 'Remove Azure roles', d: 'Direct roles in every subscription you can see, and entries on vault access lists. Roles and vault access that come from a group, and roles in Entra ID, are listed for you to remove.', risk: 'disruptive', on: true, page });
 /** In the order the script works: people and apps first, then what they could reach. */
 export const KINDS: Record<Kind, KindInfo> = {
   user: { one: 'user', many: 'users', icon: 'user', acts: [
@@ -34,7 +34,7 @@ export const KINDS: Record<Kind, KindInfo> = {
     { id: 'stop', t: 'Stop it', d: 'You lose what is in memory, so capture that first.', risk: 'irreversible', on: false, page: '/k7/compute' },
   ] },
   webapp: { one: 'web app', many: 'web apps and functions', icon: 'web', acts: [
-    { id: 'stop', t: 'Stop it, with its slots', d: 'The site is down until you start it.', risk: 'disruptive', on: true, page: '/k7/compute' },
+    { id: 'stop', t: 'Stop it, with its slots', d: 'The site is down until you start it. Its admin site (Kudu) can keep running.', risk: 'disruptive', on: true, page: '/k7/compute' },
     { id: 'passwords', t: 'Turn off publishing passwords', d: 'And replace the one that exists. The old one can’t be brought back.', risk: 'irreversible', on: true, page: '/s4/basic' },
     { ...roles('/s4/strip'), d: 'What its managed identities may do, in every subscription you can see. An identity it shares with other resources loses them there too.' },
   ] },
@@ -81,7 +81,7 @@ export function kindOf(text: string): Kind | '' {
 }
 /** One row of cells, with quotes read the way Excel writes them. */
 function table(text: string): { line: number; cells: string[] }[] {
-  const src = text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+  const src = text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').replace(/^(\s*)"?#TYPE .*/, '$1');
   const first = src.trimStart().split('\n', 1)[0];
   const split = first.includes('\t') ? '\t' : first.includes(';') && !first.includes(',') ? ';' : ',';
   const rows: { line: number; cells: string[] }[] = [];
@@ -101,12 +101,15 @@ function table(text: string): { line: number; cells: string[] }[] {
   return rows;
 }
 const COLUMNS: Record<'user' | 'app' | 'identity' | 'azure', string[]> = {
-  user: ['userprincipalname', 'upn', 'objectid', 'id', 'principalid', 'userid', 'signinname', 'username', 'user', 'email', 'mail'],
+  user: ['userprincipalname', 'upn', 'objectid', 'id', 'principalid', 'userid', 'signinname', 'username', 'user', 'email', 'mail', 'emailaddress', 'name'],
   app: ['appid', 'applicationid', 'applicationclientid', 'clientid', 'objectid', 'id', 'principalid', 'serviceprincipalid', 'app'],
   identity: ['principalid', 'objectid', 'id', 'resourceid', 'clientid', 'appid'],
   azure: ['resourceid', 'id', 'resource', 'name', 'resourcename'],
 };
 const usable = (kind: Kind, v: string) => (kind === 'user' ? GUID.test(v) || UPN.test(v) : kind === 'app' ? GUID.test(v) : kind === 'identity' ? GUID.test(v) || ARM.test(v) : ARM.test(v));
+/** The ID of a vault itself, and not of a secret inside it: closing a part of something would close nothing. */
+const inside = (kind: Kind, v: string) => ['vault', 'storage', 'vm', 'webapp'].includes(kind) && ARM.test(v) && (v.split('/').length !== 9 || kindOf(v.split('/').slice(6, 8).join('/')) !== kind);
+const TYPES = ['type', 'kind', 'resourcetype', 'objecttype', 'usertype'];
 const SHOW = (cells: string[]) => cells.filter(Boolean).join(', ').slice(0, 90);
 
 /** Reads a .csv file from the portal, a list somebody typed, or a column copied out of Excel. */
@@ -125,33 +128,40 @@ export function readList(text: string, everything: Kind | '' = ''): Reading {
   if (!rows.length) return { items, skipped, twice };
   const known = (v: string) => GUID.test(v) || UPN.test(v) || ARM.test(v);
   const keys = rows[0].cells.map((c) => c.replace(/[^A-Za-z0-9]/g, '').toLowerCase());
-  const named = !rows[0].cells.some(known) && keys.some((k) => ['type', 'kind', 'resourcetype', 'objecttype', 'usertype', ...Object.values(COLUMNS).flat()].includes(k));
+  const named = !rows[0].cells.some(known) && keys.some((k) => [...TYPES, ...Object.values(COLUMNS).flat()].includes(k));
   for (const { line, cells } of named ? rows.slice(1) : rows) {
     const row = new Map<string, string>();
     cells.forEach((v, i) => { const k = named ? keys[i] || `c${i}` : `c${i}`; if (v && !row.has(k)) row.set(k, v); });
     const all = [...row.values()];
     let kind: Kind | '' = '';
-    for (const k of ['type', 'kind', 'resourcetype', 'objecttype', 'usertype']) kind ||= kindOf(row.get(k) ?? '');
+    for (const k of TYPES) kind ||= kindOf(row.get(k) ?? '');
     if (!named) for (const v of all) kind ||= kindOf(v);
     const id = all.find((v) => ARM.test(v));
     if (id && (!kind || kind === 'other')) { const p = id.split('/'); kind = kindOf(`${p[6]}/${p[7]}`); }
-    if (!kind && all.some((v) => UPN.test(v))) kind = 'user';
+    const said = named && !kind ? TYPES.map((k) => row.get(k)).find(Boolean) : '';
+    if (said && !everything) { skipped.push({ line, text: SHOW(all), why: `“${said.slice(0, 40)}” isn’t a type this page knows. Use user, app, identity, vault, storage, vm, webapp or other.` }); continue; }
+    if (said) kind = everything;
+    // With column names, only a column that is about the user counts. Somebody named as an owner or a creator is not on the list
+    if (!kind && (named ? COLUMNS.user.map((k) => row.get(k) ?? '') : all).some((v) => UPN.test(v))) kind = 'user';
     if (!kind && (row.has('appid') || row.has('applicationclientid'))) kind = 'app';
     kind ||= everything;
     if (!kind) {
       skipped.push({ line, text: SHOW(all), why: all.some((v) => GUID.test(v)) ? 'An ID on its own doesn’t say what it is. Choose it under “Everything is”, or add a Type column.' : 'Not a sign-in name, an ID or a resource. Add a Type column, or choose it under “Everything is”.' });
       continue;
     }
+    const parts = all.filter((v) => inside(kind as Kind, v)), right = all.some((v) => ARM.test(v) && !parts.includes(v));
+    if (parts.length && (!named || !right)) for (const v of parts) skipped.push({ line, text: v, why: `This isn’t the ID of a ${KINDS[kind].one} itself, but of something else or of a part of it.` });
+    if (parts.length && !right) continue;
     if (!named) {
-      const people = all.filter((v) => UPN.test(v)), things = all.filter((v) => ARM.test(v)), ids = people.length ? [] : all.filter((v) => GUID.test(v));
+      const people = all.filter((v) => UPN.test(v)), things = all.filter((v) => ARM.test(v) && !parts.includes(v)), ids = people.length ? [] : all.filter((v) => GUID.test(v));
       const many = [people, things, ids].find((x) => x.length > 1);
       if (many) { for (const v of many) if (usable(kind, v)) add(kind, v, line); continue; }
     }
     const order = COLUMNS[kind === 'user' || kind === 'app' || kind === 'identity' ? kind : 'azure'];
-    let ref = [...order.map((k) => row.get(k) ?? ''), ...all].find((v) => usable(kind as Kind, v));
+    let ref = [...order.map((k) => row.get(k) ?? ''), ...(named && kind === 'user' ? [] : all)].find((v) => usable(kind as Kind, v) && !parts.includes(v));
     if (!ref && order === COLUMNS.azure) ref = [...['name', 'resourcename', 'resource', 'id'].map((k) => row.get(k) ?? ''), ...(!named || all.length === 1 ? all : [])].find((v) => NAME.test(v) && !(!named && kindOf(v)));
     if (ref) add(kind, ref, line);
-    else skipped.push({ line, text: SHOW(all), why: kind === 'user' ? 'No sign-in name or object ID.' : kind === 'app' ? 'No application ID. Names alone aren’t safe, because two apps can share one.' : kind === 'identity' ? 'No object ID or resource ID.' : 'No resource ID or name.' });
+    else skipped.push({ line, text: SHOW(all), why: kind === 'user' ? 'No sign-in name or object ID in a column for it.' : kind === 'app' ? 'No application ID. Names alone aren’t safe, because two apps can share one.' : kind === 'identity' ? 'No object ID or resource ID.' : 'No resource ID or name.' });
   }
   return { items, skipped, twice };
 }

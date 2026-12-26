@@ -20,7 +20,7 @@ Built by a Senior Security Researcher on Microsoft's DART team, as a personal pr
 
 Open the [live console](https://huntartex.com/) and press **Practice on a made-up company first**. Nothing leaves the page. New to all this? The site has a page for you, **New here? Start with this**, and another one that explains the words. The [playbook alone](https://huntartex.com/playbook/) is there too, or download a file from [`built/`](built) and open it on your computer.
 
-The live site is made from this repository. After every push, GitHub checks that it serves the files in `built/`, byte for byte.
+The live site is made from this repository. After every push to `main`, GitHub checks that it serves the files in `built/`, byte for byte.
 
 ## Connect your tenant
 
@@ -28,9 +28,9 @@ The live site is made from this repository. After every push, GitHub checks that
 2. **Register it in your tenant.** The page gives you a script for Azure Cloud Shell. It creates an app registration of your own, without a secret, that only you can sign in to. Run it as Cloud Application Administrator or Global Administrator.
 3. **Sign in.** Paste the two IDs that the script prints. You sign in on Microsoft's page.
 
-Do this on a quiet day. The start page then tells you which rights your account is missing, and you name your emergency accounts before you need them.
+Do this on a quiet day. The start page then tells you which of the main rights your account is missing, and you name your emergency accounts before you need them.
 
-To remove it: `az ad app delete --id <App ID>`.
+To remove it: `az ad app delete --id <App ID>`. It stays under Deleted applications for 30 days.
 
 ### A copy on your own computer
 
@@ -76,7 +76,7 @@ Nobody independent has audited it yet. The page **Read the code and check it** i
 
 ## What it does
 
-1. **Hunt.** 24 hunts for things that are rare in a healthy tenant, across Sentinel and Defender XDR. The rest of the playbook's hunts are there too.
+1. **Hunt.** 24 hunts for traces that an attacker like this leaves, across Sentinel and Defender XDR. Everyday work shows up in some of them too, so each result says what is often harmless. The rest of the playbook's hunts are there too.
 2. **Decide.** Names come out of the results. A page of its own lists every managed identity in the tenant, what a stolen token of it would open, and which ones the hunts saw. Confirm a machine, and the console finds the identities it can ask tokens for. Confirm a person, and it finds the apps they own.
 3. **Cut.** It reads what each name can reach and shows every change, the exact request, who will notice, how long it takes and what can't be undone. You approve once. It goes out in the right order.
 4. **Prove.** Every cut is read back. A watch repeats that once a minute, and notices new roles, permissions, credentials and attachments.
@@ -86,13 +86,13 @@ Nobody independent has audited it yet. The page **Read the code and check it** i
 | --- | --- |
 | Person | Account, sessions, Azure roles, vault access, administrator roles, apps they allowed |
 | App | Sign-in, Azure roles, vault access, administrator roles, API permissions, secrets, certificates and federated trusts |
-| Managed identity | Azure roles, vault access, administrator roles, API permissions, federated trusts, and every machine and app it is attached to |
+| Managed identity | Azure roles, vault access, administrator roles, API permissions and federated trusts. If the identity is a resource of its own (user-assigned), also the virtual machines, scale sets and web apps it is attached to. The console names anything else that uses it, and you detach it there by hand |
 | Key vault, storage account | Public network access. For storage also keys, shared-key access and SAS links |
 | Virtual machine | Network, run commands left on it, and the machine itself |
 | Web app | The app, its slots, password sign-in and publishing passwords |
 | The whole tenant | Block sign-ins, sign everyone out, freeze new apps, cut every managed identity, shut out other tenants, stop deletion |
 
-It has no code that deletes a person, an app or a resource, resets a password, reads a secret or runs a script on a machine. The only things it deletes in Azure are role assignments, federated trusts of managed identities, run commands left on a machine and its own locks. What it can't do, such as replacing the secrets that were read, it lists as tasks that open the right step in the playbook with your names already in the scripts.
+It has no code that deletes a person, an app or a resource, resets a person's password, asks for a secret or runs a script on a machine. It can replace two credentials: the keys of a storage account and the publishing password of a web app. The only things it deletes in Azure are role assignments, federated trusts of managed identities, run commands left on a machine and its own locks. What it can't do, such as replacing the secrets that were read, it lists as tasks that open the right step in the playbook with your names already in the scripts.
 
 ## The AI guide
 
@@ -174,6 +174,7 @@ npm run dev        # live reload at http://localhost:8400/
 | `scripts/web.mjs`, `src/seo.ts` | Every page of the playbook at an address of its own, with its text in the HTML, for search engines and links. The site map, titles and descriptions come from here. Your own copy or domain needs its address under `url` in `site.config.json` |
 | `src/menu.ts` | The menu. A new page needs a place in it, and `npm test` says so if it has none |
 | `shell/` | The scripts for AWS and Google Cloud, one file each. How to test them is in [`tests/cloud/README.md`](tests/cloud/README.md) |
+| `tests/hunts/` | Cases for the hunts, which run on Microsoft's Kusto emulator. How to run them is in [`tests/hunts/README.md`](tests/hunts/README.md) |
 | `powershell/` | The scripts for Active Directory, Windows servers and IIS, one file each. The pages show these very files |
 | `src/console/` | The console. Start with `safety.ts`, `actions.ts` and `engine.ts` |
 | `src/console/ui/` | Its screens |

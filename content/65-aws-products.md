@@ -28,13 +28,13 @@ groups:
         want: "A key that works from anywhere and has no expiry date. It's the most common way in."
         paths:
           - t: A leaked key is tried out
-            how: "**Reported.** Someone finds a key that starts with `AKIA` in code, a web server's settings or a build log, and the agent asks what it may do. AWS counts such keys in nearly half of its cases.[^aws-artex] Google saw 27 events in 23 seconds, partly as dry runs.[^gtig]"
+            how: "**Reported.** Someone finds a key that starts with `AKIA` in a public code repository, client-side code or a container image, and the agent asks what it may do. AWS counts exposed keys in nearly half of its cases.[^aws-artex] Google saw 27 events in 23 seconds of probing, and in the AWS work also saw dry runs.[^gtig]"
             see: "`GetCallerIdentity`, then `List` and `Describe` calls to many services, most of them refused. In EC2 the error `Client.DryRunOperation` means that the call would have worked."
             mitre: [T1078.004, T1580]
             scenario: as1
             hunts: [aws-burst, aws-artex]
           - t: The key becomes a session that outlives it
-            how: "**Reported for a similar tool.** `GetSessionToken` turns a key into a session of up to 36 hours with the same rights.[^aws-gst] Exaforce saw its actor do that, and says the session goes on when the key is off.[^aws-exaforce]"
+            how: "**Reported for a similar tool.** `GetSessionToken` turns a key into a session of up to 36 hours with the user's permissions, except that it can call IAM only if MFA was given, and only a few STS calls.[^aws-gst] Exaforce saw its actor do that, and says the session goes on when the key is off.[^aws-exaforce]"
             see: "`GetSessionToken` by a user who never called it, then calls with a key ID that starts with `ASIA`."
             mitre: [T1550.001, T1078.004]
             scenario: as1
@@ -51,20 +51,20 @@ groups:
         want: "Rights that nobody has to sign in for. Whoever can take a role gets its credentials."
         paths:
           - t: Every role name is tried
-            how: "**Reported.** AWS lists many `AssumeRole` attempts against different names as part of the first minutes, with session names such as `artx-readonly`.[^aws-artex]"
+            how: "**Reported.** AWS lists many `AssumeRole` attempts against different role names as typical of agent frameworks during discovery. Separately, it lists ARTEX session names such as `artx-readonly`.[^aws-artex]"
             see: "`AssumeRole` with `AccessDenied` for one role after the other."
             mitre: [T1078.004, T1548.005]
             scenario: as1
             hunts: [aws-artex, aws-burst]
           - t: A stronger role is passed to something new
-            how: "**Reported**, and it seems to have failed. Google saw ARTEX start machines with promising roles attached, to read the role's credentials there. The names of the instance profiles were invalid.[^gtig]"
+            how: "**Reported**, and it seems to have failed. Google saw ARTEX try to start machines with promising roles attached, to read the role's credentials there. The tries seem to have failed because the instance profile ARNs were invalid.[^gtig]"
             see: "`RunInstances` with an `iamInstanceProfile`, several times, with errors. The right to pass a role leaves no event of its own.[^aws-pass]"
             mitre: [T1098.003, T1552.005]
             scenario: as5
             hunts: [aws-pass-role]
           - t: Trust in another account
             how: "**Reported**, for cloud trust in general. The FBI describes access through a partner's trust and doesn't name AWS.[^fbi] In AWS that would be a role whose trust policy names the partner's account."
-            see: "`AssumeRole` from an account number that isn't yours, at an hour or from an address that the partner never used."
+            see: "`AssumeRole` from an account number that isn't yours, at an hour or from an address that the partner never used. The linked hunt doesn't look for these calls. It shows only trust that was written or changed in the time you search."
             mitre: [T1199]
             scenario: as11
             hunts: [aws-new-identities]
@@ -93,8 +93,8 @@ groups:
         want: "The role of the machine, what is on its disks, and a place inside your network."
         paths:
           - t: A web flaw reaches the metadata service
-            how: "**Reported.** A web application is tricked into asking `169.254.169.254`, and the answer holds the credentials of the machine's role. AWS found this in about a third of its cases, with version 1 of the service as the common factor.[^aws-artex]"
-            see: "The role of the machine used from an address that isn't the machine's."
+            how: "**Reported.** A web application is tricked, or made to run code, so that it asks `169.254.169.254`, and the answer holds the credentials of the machine's role. AWS found this in about a third of its cases, with version 1 of the service as the common factor.[^aws-artex]"
+            see: "The role of the machine used from an address that isn't the machine's. The hunt shows this only if the machine itself also made a logged call in the time you search."
             mitre: [T1190, T1552.005]
             scenario: as2
             hunts: [aws-machine-creds]
@@ -116,7 +116,7 @@ groups:
         want: "A shell on every machine that it manages, without an open port."
         paths:
           - t: Commands go out through the service
-            how: "**Reported for a similar tool.** Its agent runs as root on Linux and SYSTEM on Windows.[^aws-ssm-root] Elastic saw CyberStrikeAI send a command 29 seconds after it read a parameter.[^aws-elastic] Wiz saw it open sessions.[^wiz-artex] CrowdStrike saw ARTEX issue commands through a cloud systems manager, and doesn't name the cloud.[^aws-crowdstrike]"
+            how: "**Reported for a similar tool.** Its agent runs as root on Linux and SYSTEM on Windows.[^aws-ssm-root] Elastic saw CyberStrikeAI send a command 29 seconds after it read a parameter.[^aws-elastic] Wiz saw it open sessions.[^wiz-artex] CrowdStrike saw ARTEX issue commands through a cloud systems manager, and doesn't name the cloud.[^vapor]"
             see: "`SendCommand` or `StartSession` from a role that belongs to a machine or a pod."
             mitre: [T1651]
             scenario: as12
@@ -133,7 +133,7 @@ groups:
             scenario: as12
             hunts: [aws-run-code]
           - t: Its settings are read
-            how: "**Not reported.** The settings of a function hold environment variables. Anyone who may read the configuration reads them too. Code inside the function also finds the role's credentials there.[^aws-lambda-env]"
+            how: "**Not reported.** The settings of a function hold environment variables. Anyone who may read the configuration usually reads them too, unless they are encrypted with a key of your own that the reader can't use.[^aws-lambda-env-kms] Code inside the function also finds the role's credentials there.[^aws-lambda-env]"
             see: "`GetFunctionConfiguration20150331v2` or `ListFunctions20150331` in a burst. Listing functions shows their variables as well."
             mitre: [T1552]
             scenario: as6
@@ -144,13 +144,13 @@ groups:
         want: "One node, then the token of every pod on it, then the cluster and the AWS roles behind the pods."
         paths:
           - t: A powerful pod opens the node
-            how: "**Reported.** For ARTEX-Harvester, Wiz describes a stolen service account token, a pod with the node's disk mounted, and then the tokens of all other pods. It doesn't say that this was EKS. In seven EKS clusters the tool was CyberStrikeAI.[^wiz-artex]"
+            how: "**Reported.** For ARTEX-Harvester, Wiz describes a stolen service account token, a pod with the node's disk mounted, and then the tokens of the other pods on that node. It doesn't say that this was EKS. In seven EKS clusters the tool was CyberStrikeAI.[^wiz-artex]"
             see: "A pod with `hostPath` or `privileged` in the audit log, made by the account of an application. The log is off by default.[^aws-eks-logs]"
             mitre: [T1610, T1611]
             scenario: as10
             hunts: [aws-cluster]
           - t: A pod's token is used from outside
-            how: "**Reported for a similar tool.** Exaforce saw the token of a pod taken through an open endpoint and sent to AWS from the attacker's own servers.[^aws-exaforce]"
+            how: "**Reported for a similar tool.** Exaforce describes an open endpoint that gave up the token of a pod. It also says that its actor sends stolen tokens to AWS from its own servers.[^aws-exaforce]"
             see: "`AssumeRoleWithWebIdentity` for a pod's role, from an address outside your network."
             mitre: [T1528, T1550.001]
             scenario: as10
@@ -161,7 +161,7 @@ groups:
         want: "The role of the task, and the secrets that were passed to the container."
         paths:
           - t: The container's own credentials address
-            how: "**Not reported.** A task gets its role from `169.254.170.2` and not from the machine's metadata service.[^aws-container-creds] A web flaw in the container can ask there in the same way, so version 2 of the metadata service doesn't cover it."
+            how: "**Not reported.** A task gets its role from `169.254.170.2` and not from the machine's metadata service.[^aws-container-creds] A flaw that can read the container's environment and make requests can get the role there. Version 2 of the metadata service doesn't cover it."
             see: "The task's role used from an address outside your network. Its session is named after the task, so the hunt for machines misses it. Compare the addresses of that role by hand."
             mitre: [T1190, T1552.005]
             scenario: as2
@@ -186,7 +186,7 @@ groups:
         paths:
           - t: The logs are searched for keys
             how: "**Reported.** With a stolen key, the most frequent call was `FilterLogEvents`, always with a limit of 1,000. The search words included `password`, `AKIA`, `mongo`, `s3://` and the names of funds.[^dd-artex]"
-            see: "Those words in the `filterPattern` of `FilterLogEvents`."
+            see: "Many `FilterLogEvents` calls from one identity, with those words in `filterPattern` where your events show it."
             mitre: [T1552, T1654]
             scenario: as1
             hunts: [aws-log-search]
@@ -201,15 +201,15 @@ groups:
             mitre: [T1619, T1530]
             scenario: as7
             hunts: [aws-objects]
-          - t: A landing page is overwritten
-            how: "**Reported.** An open web API gave away S3 keys, and the agent tested writing to a public bucket that held landing pages. Its owners put the file back.[^checkpoint]"
-            see: "`PutObject` on a web page by an identity that never deploys."
-            mitre: [T1565.001, T1491.002]
+          - t: A bucket with apps and landing pages is changed
+            how: "**Reported.** An open web API gave away S3 keys, and the agent wrote to a bucket that held iOS apps and landing pages. Its owners put the manifest file back later.[^checkpoint]"
+            see: "`PutObject` on a web page, an app or its manifest by an identity that never deploys. You only see it if data events are on.[^aws-data-events] Don't count on the hunt to show an app file that was overwritten: look for `PutObject` on `.ipa` and `.apk` files in CloudTrail yourself."
+            mitre: [T1565.001]
             scenario: as7
             hunts: [aws-objects]
           - t: Objects are copied and deleted
             how: "**Reported for a similar tool.** Arctic Wolf saw AntiFox list, read, copy and delete objects with valid keys.[^arctic]"
-            see: "`ListObjectVersions`, then `CopyObject` and `DeleteObject` in a row."
+            see: "`ListObjectVersions`, then `CopyObject` and `DeleteObject` in a row. You only see them if data events are on.[^aws-data-events]"
             mitre: [T1530, T1485]
             scenario: as7
             hunts: [aws-objects]
@@ -233,7 +233,7 @@ groups:
         contain: a5
       - prod: RDS and other databases
         icon: db
-        want: "Customer data, reached with a password from a secret, a settings file or a copy of the database."
+        want: "Customer data, reached with a password from a secret, a settings file or a copy of the database. No switch on this site closes a database itself: change its main password and close its security group."
         paths:
           - t: A password from somewhere else
             how: "**Reported for a similar tool.** Arctic Wolf saw AntiFox try a password from a web server's settings on a production database.[^arctic]"
@@ -243,9 +243,8 @@ groups:
             hunts: [aws-secrets]
           - t: A copy is restored with a new password
             how: "**Not reported** in a public case. AWS lists a restored database, followed by a new main password and sign-ins, as something to look for.[^aws-artex]"
-            see: "`RestoreDBInstanceFromDBSnapshot`, then `ModifyDBInstance`."
+            see: "`RestoreDBInstanceFromDBSnapshot`, then `ModifyDBInstance`. Keep a snapshot of a restored database that isn't yours before you delete it."
             mitre: [T1578, T1537]
-            scenario: as4
             hunts: []
         contain: a5
   - name: Pipelines, models and the organization
@@ -266,7 +265,7 @@ groups:
         want: "Models to think with, on your bill and under your name."
         paths:
           - t: Stolen keys run the agents
-            how: "**Reported.** Amazon saw campaigns collect keys for AI services and use them for the search for more keys.[^aws-ti-artex] Those were mostly keys for other companies' models and for gateways in front of them."
+            how: "**Reported.** Amazon read in the agents' own records that campaigns collected keys for AI services and used them for the search for more keys.[^aws-ti-artex] The agents took provider keys out of exposed AI gateways and applications, and put premium models ahead of general cloud rights.[^aws-ti-artex]"
             see: "A jump in use on the bill of that service. CloudTrail doesn't cover services outside AWS."
             mitre: [T1552, T1496.004]
             scenario: as13
@@ -283,9 +282,9 @@ groups:
         want: "Silence, and an account that your organization can't reach."
         paths:
           - t: The log is looked at, or switched off
-            how: "**Reported for a similar tool**, for looking: Exaforce saw its actor check the settings of CloudTrail.[^aws-exaforce] **Not reported** for switching off. AWS lists it as something to look for, and leaving the organization too.[^aws-artex]"
+            how: "**Reported for a similar tool**, for looking: Exaforce saw its actor check the settings of CloudTrail.[^aws-exaforce] **Not reported** in a public case for switching off. AWS lists it, and trying to leave the organization, among the typical behaviour of agent frameworks, in a list of examples.[^aws-artex]"
             see: "`DescribeTrails` and `GetEventSelectors`, or `StopLogging` and `LeaveOrganization`."
-            mitre: [T1562.008, T1526]
+            mitre: [T1685.002, T1526]
             scenario: as11
             hunts: []
         contain: a3

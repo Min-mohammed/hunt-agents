@@ -16,15 +16,15 @@ groups:
   - name: Identities
     items:
       - {t: Access keys of users, icon: key, take: "Long-lived keys that start with AKIA, found in code, build logs, settings files and your own log groups", who: "The start of nearly half of the cases AWS worked on.[^aws-artex] Datadog saw one used to search logs for more of them.[^dd-artex]", s: [as1], life: "Until someone switches it off"}
-      - {t: Roles of machines, icon: tag, take: "Credentials that the metadata service hands to any program on the machine", who: "About a third of the cases AWS worked on.[^aws-artex] CrowdStrike saw one that could send commands to thousands of machines, without naming the cloud.[^aws-crowdstrike]", s: [as2, as5], life: "Hours, and the machine keeps handing out new ones"}
+      - {t: Roles of machines, icon: tag, take: "Credentials that the metadata service hands to any program on the machine", who: "About a third of the cases AWS worked on.[^aws-artex] CrowdStrike saw one that could send commands to thousands of machines, without naming the cloud.[^vapor]", s: [as2, as5], life: "Hours, and the machine keeps handing out new ones"}
       - {t: Roles of pipelines and pods, icon: branch, take: "Tokens that a build job or a pod trades for a role", who: "Wiz, for ARTEX-Harvester and for CyberStrikeAI.[^wiz-artex] Exaforce, for an actor that probably uses a tool like ARTEX.[^aws-exaforce]", s: [as9, as10], life: "A role session for hours. The token behind it for up to a day"}
       - {t: Accounts it registers itself, icon: user, take: "A user in your public sign-up, and the AWS role that signed-in people get", who: "Datadog. Everything it tried with that role was refused.[^dd-artex]", s: [as8], life: "An hour for the AWS credentials, and the account until you disable it"}
       - {t: "New users, roles and trust", icon: crown, take: "Identities of its own, with names such as artex-i8831-verify and artx864-durable-admin", who: "AWS.[^aws-artex]", s: [as11], life: "Until you find and remove each one"}
   - name: Secrets and data
     items:
       - {t: Secrets Manager and Parameter Store, icon: vault, take: "Passwords and API keys. One production secret was also changed 16 times", who: "Arctic Wolf, for AntiFox.[^aws-arctic-blog] Elastic, for CyberStrikeAI.[^aws-elastic]", s: [as6], life: "Until each secret is changed where it came from"}
-      - {t: Log groups, icon: file, take: "Passwords, keys, customer names and file links that applications wrote to their logs", who: "Datadog. It was the most frequent action in one case.[^dd-artex]", s: [as1], life: "As long as the secrets in them"}
-      - {t: S3 buckets, icon: db, take: "Objects read, copied and deleted, and a public landing page overwritten", who: "Check Point for the landing page.[^checkpoint] Arctic Wolf for the copies and deletions, by AntiFox.[^arctic]", s: [as7], life: "Not recoverable once copied"}
+      - {t: Log groups, icon: file, take: "Passwords, keys, company names and file links that applications wrote to their logs", who: "Datadog. It was the most frequent action in one case.[^dd-artex]", s: [as1], life: "As long as the secrets in them"}
+      - {t: S3 buckets, icon: db, take: "Objects read, copied and deleted, and files written to a bucket that held iOS apps and landing pages", who: "Check Point for the write.[^checkpoint] Arctic Wolf for the copies and deletions, by AntiFox.[^arctic]", s: [as7], life: "Not recoverable once copied"}
       - {t: Copies of disks, icon: db, take: "Snapshots of your disks, mounted on a machine that the attacker started", who: "Google. Seventeen copies on one machine.[^gtig]", s: [as4], life: "Not recoverable once copied"}
       - {t: State files of Terraform, icon: file, take: "The secrets that a deployment created, in clear text", who: "Wiz, for ARTEX-Harvester and for CyberStrikeAI.[^wiz-artex]", s: [as9], life: "As long as the secrets inside"}
   - name: Compute
@@ -52,7 +52,7 @@ The loop is the same as in Azure:
 
 Two things differ from Azure, and both help you:
 
-- **AWS keeps one record of nearly everything.** CloudTrail names the key behind each call, so you can follow one key into the next role. The [trace script](#/a1/trace) does that.
+- **AWS records changes and reads of settings by default.** CloudTrail names the key behind each call, so you can follow one key into the next role. The [trace script](#/a1/trace) does that. Reads and writes of the data itself, such as objects in S3, need data events, which are off by default.[^aws-data-events]
 - **Role credentials can be ended.** A rule on the role refuses everything that it handed out before a moment you choose.[^aws-revoke] A managed identity's token in Azure can't be recalled like that.
 
 One thing is worse. A user's key has no expiry date.

@@ -1,0 +1,67 @@
+{
+ "about": "A command of the web server that opens web.config is found, directly or one step below. An administrator who opens it is not.",
+ "platform": "xdr",
+ "query": "x-machinekey-read",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "a",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "cmd.exe /c type C:\\inetpub\\wwwroot\\web.config",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "b",
+    "InitiatingProcessFileName": "cmd.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "findstr x C:\\inetpub\\wwwroot\\web.config",
+    "AccountName": "www",
+    "InitiatingProcessParentFileName": "w3wp.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "c",
+    "InitiatingProcessFileName": "explorer.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "notepad C:\\inetpub\\wwwroot\\web.config",
+    "AccountName": "www"
+   },
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DeviceName": "d",
+    "InitiatingProcessFileName": "explorer.exe",
+    "FileName": "sh",
+    "ProcessCommandLine": "findstr machineKey x.txt",
+    "AccountName": "www"
+   }
+  ],
+  "DeviceEvents": []
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "DeviceName": "a",
+    "What": "the web server's command opens the settings file",
+    "FromWebServer": true
+   },
+   {
+    "DeviceName": "b",
+    "What": "the web server's command opens the settings file",
+    "FromWebServer": true
+   },
+   {
+    "DeviceName": "d",
+    "What": "a command names the keys",
+    "FromWebServer": false
+   }
+  ]
+ }
+}

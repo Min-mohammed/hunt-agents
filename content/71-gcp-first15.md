@@ -64,12 +64,12 @@ Your applications lose their roles as well. Ask the business owner early, becaus
 
 | Action | What it leaves working | Do this instead |
 | --- | --- | --- |
-| Switch off or delete the key | Tokens that were bought with it, for up to an hour[^gcp-keys] | [G1](#/g1), which switches the account off |
+| Switch off or delete the key | Tokens that were bought with it, for up to an hour,[^gcp-keys] or longer if your organization allows it[^gcp-creds] | [G1](#/g1), which switches the account off |
 | Reset a person's password | Access tokens they already have[^gcp-creds] | [The three steps](#/g1/person) |
-| Suspend a person, and nothing else | The same[^gcp-creds] | Take the roles away too |
+| Suspend a person, and nothing else | The same[^gcp-creds] | [The three steps](#/g1/person). They also take the roles away and remove two apps, **Google Cloud CLI** and **Google Auth Library** |
 | Take the role away in the project | The same role, if it was given higher up | [G2](#/g2/above) |
 | Turn the account back on after ten minutes | Stolen tokens work again[^gcp-creds] | Wait an hour |
-| Delete the service account | You lose its history. Making one with the same name gives you a different account | [G1](#/g1), and delete at the end |
+| Delete the service account | It ends the tokens too, but you have only 30 days to bring it back. One with the same name is a different account[^gcp-r-sadelete] | [G1](#/g1), and delete at the end |
 | Put a firewall rule in front of a machine | Open connections, and its road to new tokens[^gcp-fw] | [G3](#/g3) with `AFTER=suspend` |
 | Close a bucket to the public | Signed links, and members with a role | [G4](#/g4). For the links, replace the key that signed them, or move the objects |
 

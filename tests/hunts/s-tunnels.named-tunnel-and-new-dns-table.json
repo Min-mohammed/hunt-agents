@@ -1,0 +1,72 @@
+{
+ "about": "A cloudflared tunnel with an account, Burp's callback name, and lookups in the current DNS table all show",
+ "query": "s-tunnels",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "ASimDnsActivityLogs": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "SrcIpAddr": "10.0.0.4",
+    "DnsQuery": "region1.v2.argotunnel.com",
+    "EventProduct": "DNS Server"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "SrcIpAddr": "10.0.0.5",
+    "DnsQuery": "abc123.oastify.com",
+    "EventProduct": "DNS Server"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "SrcIpAddr": "10.0.0.6",
+    "DnsQuery": "www.microsoft.com",
+    "EventProduct": "DNS Server"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "SrcIpAddr": "10.0.0.7",
+    "DnsQuery": "x1.oast.fun",
+    "EventProduct": "DNS Server"
+   }
+  ],
+  "AZFWApplicationRule": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "SourceIp": "10.0.0.8",
+    "Fqdn": "h2.cftunnel.com",
+    "Action": "Allow"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "SourceIp": "10.0.0.6",
+    "Fqdn": "api.cloudflare.com",
+    "Action": "Allow"
+   }
+  ]
+ },
+ "expect": {
+  "count": 4,
+  "contains": [
+   {
+    "Host": "10.0.0.4"
+   },
+   {
+    "Host": "10.0.0.5"
+   },
+   {
+    "Host": "10.0.0.7"
+   },
+   {
+    "Host": "10.0.0.8"
+   }
+  ],
+  "absent": [
+   {
+    "Host": "10.0.0.6"
+   }
+  ]
+ }
+}

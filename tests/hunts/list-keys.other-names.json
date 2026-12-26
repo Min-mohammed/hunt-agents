@@ -1,0 +1,426 @@
+{
+ "about": "Eleven documented operations that read or renew a key are listed, and a call that wrote a start row and an end row counts once.",
+ "query": "list-keys",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c0@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000035",
+    "CorrelationId": "00000000-0000-4000-8000-000000000036",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c0\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c0@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000035",
+    "CorrelationId": "00000000-0000-4000-8000-000000000036",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c0\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.EVENTHUB/NAMESPACES/AUTHORIZATIONRULES/REGENERATEKEYS/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c1@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000037",
+    "CorrelationId": "00000000-0000-4000-8000-000000000038",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c1\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.EVENTHUB/NAMESPACES/AUTHORIZATIONRULES/REGENERATEKEYS/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c1@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000037",
+    "CorrelationId": "00000000-0000-4000-8000-000000000038",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c1\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.CONTAINERREGISTRY/REGISTRIES/REGENERATECREDENTIAL/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c2@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000039",
+    "CorrelationId": "00000000-0000-4000-8000-000000000040",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c2\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.CONTAINERREGISTRY/REGISTRIES/REGENERATECREDENTIAL/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c2@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000039",
+    "CorrelationId": "00000000-0000-4000-8000-000000000040",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c2\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.DOCUMENTDB/DATABASEACCOUNTS/READONLYKEYS/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c3@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000041",
+    "CorrelationId": "00000000-0000-4000-8000-000000000042",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c3\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.DOCUMENTDB/DATABASEACCOUNTS/READONLYKEYS/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c3@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000041",
+    "CorrelationId": "00000000-0000-4000-8000-000000000042",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c3\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/SHAREDKEYS/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c4@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000043",
+    "CorrelationId": "00000000-0000-4000-8000-000000000044",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c4\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.OPERATIONALINSIGHTS/WORKSPACES/SHAREDKEYS/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c4@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000043",
+    "CorrelationId": "00000000-0000-4000-8000-000000000044",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c4\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.WEB/SITES/CONFIG/LIST/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c5@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000045",
+    "CorrelationId": "00000000-0000-4000-8000-000000000046",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c5\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.WEB/SITES/CONFIG/LIST/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c5@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000045",
+    "CorrelationId": "00000000-0000-4000-8000-000000000046",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c5\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.SEARCH/SEARCHSERVICES/LISTQUERYKEYS/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c6@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000047",
+    "CorrelationId": "00000000-0000-4000-8000-000000000048",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c6\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.SEARCH/SEARCHSERVICES/LISTQUERYKEYS/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c6@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000047",
+    "CorrelationId": "00000000-0000-4000-8000-000000000048",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c6\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.LOGIC/WORKFLOWS/LISTCALLBACKURL/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c7@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000049",
+    "CorrelationId": "00000000-0000-4000-8000-000000000050",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c7\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.LOGIC/WORKFLOWS/LISTCALLBACKURL/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c7@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000049",
+    "CorrelationId": "00000000-0000-4000-8000-000000000050",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c7\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.DATAFACTORY/FACTORIES/INTEGRATIONRUNTIMES/LISTAUTHKEYS/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c8@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000051",
+    "CorrelationId": "00000000-0000-4000-8000-000000000052",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c8\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.DATAFACTORY/FACTORIES/INTEGRATIONRUNTIMES/LISTAUTHKEYS/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c8@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000051",
+    "CorrelationId": "00000000-0000-4000-8000-000000000052",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c8\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.WEB/CONNECTIONS/LISTCONNECTIONKEYS/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c9@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000053",
+    "CorrelationId": "00000000-0000-4000-8000-000000000054",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c9\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.WEB/CONNECTIONS/LISTCONNECTIONKEYS/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c9@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000053",
+    "CorrelationId": "00000000-0000-4000-8000-000000000054",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c9\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.SEARCH/SEARCHSERVICES/REGENERATEADMINKEY/ACTION",
+    "ActivityStatusValue": "Start",
+    "Caller": "c10@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000055",
+    "CorrelationId": "00000000-0000-4000-8000-000000000056",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c10\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.SEARCH/SEARCHSERVICES/REGENERATEADMINKEY/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "c10@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000055",
+    "CorrelationId": "00000000-0000-4000-8000-000000000056",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-c10\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.WEB/SITES/CONFIG/WRITE",
+    "ActivityStatusValue": "Start",
+    "Caller": "ops@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000057",
+    "CorrelationId": "00000000-0000-4000-8000-000000000058",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-ops\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.1Z",
+    "OperationNameValue": "MICROSOFT.WEB/SITES/CONFIG/WRITE",
+    "ActivityStatusValue": "Success",
+    "Caller": "ops@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000057",
+    "CorrelationId": "00000000-0000-4000-8000-000000000058",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-ops\"}",
+    "Properties": "{}"
+   }
+  ]
+ },
+ "expect": {
+  "count": 11,
+  "contains": [
+   {
+    "Caller": "c0@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c1@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c2@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c3@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c4@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c5@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c6@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c7@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c8@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c9@contoso.com",
+    "Pulls": 1
+   },
+   {
+    "Caller": "c10@contoso.com",
+    "Pulls": 1
+   }
+  ],
+  "absent": [
+   {
+    "Caller": "ops@contoso.com"
+   }
+  ]
+ }
+}

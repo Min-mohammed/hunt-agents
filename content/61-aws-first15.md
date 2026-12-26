@@ -13,7 +13,7 @@ Work from a clean computer, with a role that the attacker never touched. Talk to
 
 1. **Find the one thing you know in the table below.** The row says which cut comes first.
 2. **Follow it.** By now, a stolen key has often become something else: a role, a new user, a machine of their own.
-3. **Cut all of it within the same few minutes**, and once more after 10 minutes.
+3. **Cut all of it within the same few minutes**, and once more after 15 minutes.
 4. **Check that they're really out.** Only then change passwords and keys.
 
 > [!IMPORTANT]
@@ -49,7 +49,7 @@ aws iam list-access-keys --user-name NAME
 | 3. Follow it | [The trace](#/a1/trace), then A1 or A2 for each identity in it | The next identity is usually a role session that move 2 left alive |
 | 4. Close what is public | [A5](#/a5/public) | Needs no credential, so no cut before this one touches it |
 | 5. Isolate machines | [A4](#/a4/isolate), theirs first | A shell doesn't care about IAM |
-| 6. Cut again | Moves 2 and 3, after 10 minutes | A cut takes up to 10 minutes to hold everywhere[^aws-410] |
+| 6. Cut again | Moves 2 and 3, after 15 minutes | In one set of tests, single requests still got through about 11 minutes after the cut. AWS promises no limit[^aws-410] |
 | 7. Check, then change secrets | [Check that they're really out](#/aws-prove) | New values are safe only when nobody can read them |
 
 Moves 2 to 5 belong in the same few minutes. ARTEX takes the next identity as soon as one is refused.
@@ -75,7 +75,7 @@ The freeze stops your applications as well. Ask the business owner early, becaus
 | Take a role off a machine | The credentials it handed out already, which work from anywhere | [A2](#/a2) for that role |
 | Change the trust policy of a role | Sessions that are open | [A2](#/a2), then the trust policy |
 | Disable a person in IAM Identity Center | Sessions in AWS accounts, for up to 12 hours[^aws-idc-sessions] | A [deny for that person](#/aws-tokens/people-from-iam-identity-center) in the organization |
-| Change a machine's security group | Connections that are open already[^aws-track] | [A4](#/a4) with `AFTER=stop` |
+| Change a machine's security group | DNS, and often the connections that are open already[^aws-track] | [A4](#/a4) with `AFTER=stop` |
 | Terminate their machine | Everything they did elsewhere, and the evidence is gone | [A4](#/a4) |
 | Block their address | They have others | Cut the identity |
 

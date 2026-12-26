@@ -1,23 +1,66 @@
 # Sources of the AWS attack pages. Same fields as refs.yaml
-aws-exaforce: {g: ARTEX reporting, o: Exaforce, t: "SILENT CLAIMANT: ARTEX-style data theft in AWS (activity from August to October 2026, link to ARTEX assessed and not proven)", u: "https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration"}
-aws-elastic: {g: ARTEX reporting, o: Elastic Security Labs, t: "CyberStrikeAI: an AWS intrusion seen in CloudTrail (13 November 2026, not ARTEX)", u: "https://www.elastic.co/security-labs/threat-command/cyberstrikeai-aws-cloudtrail-intrusion"}
+aws-exaforce: {g: ARTEX reporting, o: Exaforce, t: "SILENT CLAIMANT: Tracing a Threat Actor Suspected of Using ARTEX to Exfiltrate Data in AWS (19 November 2026)", u: "https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration"}
+aws-elastic: {g: ARTEX reporting, o: Elastic Security Labs, t: "56 AWS API calls in 141 milliseconds: Inside an AI-run intrusion (13 November 2026; CyberStrikeAI, not ARTEX)", u: "https://www.elastic.co/security-labs/threat-command/cyberstrikeai-aws-cloudtrail-intrusion"}
 aws-arctic-blog: {g: ARTEX reporting, o: Arctic Wolf, t: "Agentic intrusions in the wild (2 December 2026, AntiFox)", u: "https://arcticwolf.com/resources/blog/agentic-intrusions-in-the-wild/"}
-aws-crowdstrike: {g: ARTEX reporting, o: CrowdStrike, t: "VAPOR PANDA uses AI-driven ARTEX to scale a global espionage campaign (29 October 2026)", u: "https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/"}
 aws-unit42: {g: ARTEX reporting, o: Palo Alto Networks Unit 42, t: "ARTEX agent prompts and attacks (21 December 2026)", u: "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt"}
 aws-gst: {g: AWS, o: AWS documentation, t: "GetSessionToken", u: "https://docs.aws.amazon.com/STS/latest/APIReference/API_GetSessionToken.html"}
+aws-signin: {g: AWS, o: AWS documentation, t: "Sign-in session management", u: "https://docs.aws.amazon.com/signin/latest/userguide/oauth-sign-in-session-management.html"}
+aws-root-task: {g: AWS, o: AWS documentation, t: "Perform a privileged task on an AWS Organizations member account", u: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user-privileged-task.html"}
+aws-org-delegate: {g: AWS, o: AWS documentation, t: "Resource-based policy examples for AWS Organizations", u: "https://docs.aws.amazon.com/organizations/latest/userguide/security_iam_resource-based-policy-examples.html"}
+aws-sg: {g: AWS, o: AWS documentation, t: "Control traffic to your AWS resources using security groups", u: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"}
+aws-rcp: {g: AWS, o: AWS documentation, t: "Resource control policies (RCPs)", u: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html"}
+aws-bedrock-keys: {g: AWS, o: AWS documentation, t: "How Amazon Bedrock API keys work", u: "https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-how.html"}
 aws-whoami: {g: AWS, o: AWS documentation, t: "GetCallerIdentity", u: "https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html"}
 aws-pass: {g: AWS, o: AWS documentation, t: "Grant a user permissions to pass a role to an AWS service", u: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"}
 aws-imds-role: {g: AWS, o: AWS documentation, t: "Retrieve security credentials from instance metadata", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html"}
+aws-imds-default: {g: AWS, o: AWS documentation, t: "Configure instance metadata options for new instances", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-IMDS-new-instances.html"}
+aws-imds-blog: {g: AWS, o: AWS Security Blog, t: "Add defense in depth against open firewalls, reverse proxies, and SSRF vulnerabilities with enhancements to the EC2 Instance Metadata Service", u: "https://aws.amazon.com/blogs/security/defense-in-depth-open-firewalls-reverse-proxies-ssrf-vulnerabilities-ec2-instance-metadata-service/"}
+aws-gd-iam: {g: AWS, o: AWS documentation, t: "GuardDuty IAM finding types", u: "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html"}
 aws-data-events: {g: AWS, o: AWS documentation, t: "Logging data events with CloudTrail", u: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"}
+aws-s3-logs: {g: AWS, o: AWS documentation, t: "Logging options for Amazon S3", u: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/logging-with-S3.html"}
+aws-dead-key: {g: AWS, o: Classmethod DevelopersIO, t: "Does CloudTrail show access with a deactivated access key? (in Japanese, 25 June 2021)", u: "https://dev.classmethod.jp/articles/check-the-log-of-the-disabled-access-key"}
 aws-container-creds: {g: AWS, o: AWS documentation, t: "Container credential provider", u: "https://docs.aws.amazon.com/sdkref/latest/guide/feature-container-credentials.html"}
 aws-lambda-env: {g: AWS, o: AWS documentation, t: "Working with Lambda environment variables", u: "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html"}
+aws-lambda-env-kms: {g: AWS, o: AWS documentation, t: "Securing Lambda environment variables", u: "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars-encryption.html"}
+aws-code-signing: {g: AWS, o: AWS documentation, t: "Using code signing to verify code integrity with Lambda", u: "https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html"}
 aws-ssm-root: {g: AWS, o: AWS documentation, t: "Restricting access to root-level commands through SSM Agent", u: "https://docs.aws.amazon.com/systems-manager/latest/userguide/ssm-agent-restrict-root-level-commands.html"}
+aws-ssm-end: {g: AWS, o: AWS documentation, t: "TerminateSession", u: "https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_TerminateSession.html"}
+aws-ssm-assoc: {g: AWS, o: AWS documentation, t: "CreateAssociation", u: "https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_CreateAssociation.html"}
 aws-user-data: {g: AWS, o: AWS documentation, t: "Run commands when you launch an EC2 instance with user data input", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html"}
 aws-irsa: {g: AWS, o: AWS documentation, t: "IAM roles for service accounts", u: "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html"}
 aws-eks-logs: {g: AWS, o: AWS documentation, t: "Send control plane logs to CloudWatch Logs", u: "https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html"}
+aws-pod-identity: {g: AWS, o: AWS documentation, t: "Learn how EKS Pod Identity grants pods access to AWS services", u: "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html"}
+aws-eks-authmap: {g: AWS, o: AWS documentation, t: "Grant IAM users access to Kubernetes with a ConfigMap", u: "https://docs.aws.amazon.com/eks/latest/userguide/auth-configmap.html"}
+aws-eks-mode: {g: AWS, o: AWS documentation, t: "Change authentication mode to use access entries", u: "https://docs.aws.amazon.com/eks/latest/userguide/setting-up-access-entries.html"}
+aws-eks-netpol: {g: AWS, o: AWS documentation, t: "Restrict Pod network traffic with Kubernetes network policies", u: "https://docs.aws.amazon.com/eks/latest/userguide/cni-network-policy-configure.html"}
+k8s-daemonset: {g: Hosts and databases, o: Kubernetes documentation, t: "DaemonSet", u: "https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/", p: "k8s-website/content/en/docs/concepts/workloads/controllers/daemonset.md"}
 aws-cognito-flow: {g: AWS, o: AWS documentation, t: "Identity pools authentication flow", u: "https://docs.aws.amazon.com/cognito/latest/developerguide/authentication-flow.html"}
-aws-cognito-logs: {g: AWS, o: AWS documentation, t: "Amazon Cognito information in CloudTrail", u: "https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-info-in-cloudtrail.html"}
+aws-cognito-logs: {g: AWS, o: AWS documentation, t: "Amazon Cognito logging in AWS CloudTrail", u: "https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-info-in-cloudtrail.html"}
+aws-cognito-rbac: {g: AWS, o: AWS documentation, t: "Using role-based access control", u: "https://docs.aws.amazon.com/cognito/latest/developerguide/role-based-access-control.html"}
+aws-cognito-signup: {g: AWS, o: AWS documentation, t: "Configuring policies for user creation", u: "https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-admin-create-user-policy.html"}
+aws-cognito-signout: {g: AWS, o: AWS documentation, t: "AdminUserGlobalSignOut", u: "https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminUserGlobalSignOut.html"}
+aws-cognito-client: {g: AWS, o: AWS documentation, t: "CreateUserPoolClient", u: "https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_CreateUserPoolClient.html"}
+aws-web-identity: {g: AWS, o: AWS documentation, t: "AssumeRoleWithWebIdentity", u: "https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html"}
+aws-sts-events: {g: AWS, o: AWS documentation, t: "Logging IAM and AWS STS API calls with AWS CloudTrail", u: "https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html"}
+aws-s3-block: {g: AWS, o: AWS documentation, t: "Blocking public access to your Amazon S3 storage", u: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"}
+aws-s3-versions: {g: AWS, o: AWS documentation, t: "Restoring previous versions", u: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/RestoringPreviousVersions.html"}
+aws-s3-copy: {g: AWS, o: AWS documentation, t: "CopyObject", u: "https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html"}
+aws-copy-snap: {g: AWS, o: AWS documentation, t: "CopySnapshot", u: "https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CopySnapshot.html"}
+aws-secret-copies: {g: AWS, o: AWS documentation, t: "Replicate AWS Secrets Manager secrets across Regions", u: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/replicate-secrets.html"}
 aws-github-oidc: {g: AWS, o: GitHub documentation, t: "Configuring OpenID Connect in Amazon Web Services", u: "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws"}
-aws-sm-logs: {g: AWS, o: AWS documentation, t: "CloudTrail entries for Secrets Manager", u: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/cloudtrail_log_entries.html"}
+aws-sm-logs: {g: AWS, o: AWS documentation, t: "AWS CloudTrail entries for Secrets Manager", u: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/cloudtrail_log_entries.html"}
+aws-sm-versions: {g: AWS, o: AWS documentation, t: "What's in a Secrets Manager secret?", u: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/whats-in-a-secret.html"}
+aws-sm-list: {g: AWS, o: AWS documentation, t: "Actions, resources, and condition keys for AWS Secrets Manager", u: "https://docs.aws.amazon.com/service-authorization/latest/reference/list_awssecretsmanager.html"}
+aws-iam-eval: {g: AWS, o: AWS documentation, t: "Policy evaluation for requests within a single account", u: "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-basics.html"}
 aws-bedrock-logs: {g: AWS, o: AWS documentation, t: "Monitor Amazon Bedrock API calls using CloudTrail", u: "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html"}
-aws-cwl-logs: {g: AWS, o: AWS documentation, t: "Logging CloudWatch Logs API calls in CloudTrail", u: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html"}
+aws-mantle-logs: {g: AWS, o: AWS documentation, t: "Monitor bedrock-mantle API calls using CloudTrail", u: "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-cloudtrail-mantle.html"}
+aws-claude-actions: {g: AWS, o: AWS documentation, t: "IAM actions for Claude Platform on AWS", u: "https://docs.aws.amazon.com/claude-platform/latest/userguide/iam-actions.html"}
+aws-claude-keys: {g: AWS, o: AWS documentation, t: "Authentication (Claude Platform on AWS)", u: "https://docs.aws.amazon.com/claude-platform/latest/userguide/authentication.html"}
+aws-sm-training: {g: AWS, o: AWS documentation, t: "SampleTrainingSession", u: "https://docs.aws.amazon.com/sagemakertrainingsession/latest/APIReference/API_SampleTrainingSession.html"}
+aws-model-access: {g: AWS, o: AWS documentation, t: "Request access to models (Amazon Bedrock)", u: "https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html"}
+aws-ct-global: {g: AWS, o: AWS documentation, t: "Using the update-trail command to update a trail", u: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail-by-using-the-aws-cli-update-trail.html"}
+aws-sso-roles: {g: AWS, o: AWS documentation, t: "Referencing permission sets in resource policies, Amazon EKS Cluster config maps, and AWS KMS key policies", u: "https://docs.aws.amazon.com/singlesignon/latest/userguide/referencingpermissionsets.html"}
+aws-cwl-logs: {g: AWS, o: AWS documentation, t: "Logging CloudWatch Logs API and console operations in AWS CloudTrail", u: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html"}
+aws-cwl-mask: {g: AWS, o: AWS documentation, t: "PutDataProtectionPolicy", u: "https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_PutDataProtectionPolicy.html"}
+aws-cwl-cdi: {g: AWS, o: AWS documentation, t: "Custom data identifiers", u: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL-custom-data-identifiers.html"}
+aws-cwl-creds: {g: AWS, o: AWS documentation, t: "Credentials", u: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/protect-sensitive-log-data-types-credentials.html"}

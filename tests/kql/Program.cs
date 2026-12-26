@@ -1,4 +1,6 @@
 // kql RUN.json : runs queries on an in-memory Kusto engine and checks them with Microsoft's parser
+// This engine reads has, has_any and has_all as "contains". Microsoft's engine matches whole terms only: 'SecretGet' has 'Get' is true here and false there.
+// So a pass here proves nothing about those filters. The cases in tests/hunts/ run on Microsoft's own engine: use them for every query that has such a filter.
 // RUN.json: { "schemas": { "Table": "Col:type, Col:type" }, "rows": { "Table": [ { "Col": value } ] }, "queries": { "id": "text" } }
 using System.Text.Json; using System.Text.Json.Nodes; using System.Globalization;
 using Kusto.Language; using Kusto.Language.Symbols; using KustoLoco.Core;

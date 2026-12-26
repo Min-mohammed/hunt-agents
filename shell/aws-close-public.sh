@@ -56,10 +56,10 @@ if [ "$RUN" = undo ]; then
     case $kind in account | bucket) only=$BUCKETS ;; *) only=$ONLY ;; esac
     if [ -z "$only" ] || [[ " $only " == *" $name "* ]]; then put "$kind" "$name" "$was"; else echo "$kind $name $was" >> "$file.left"; fi
   done < "$file"
-  [ "$failed" = 0 ] || exit 1
+  [ "$failed" = 0 ] || { echo "Not finished. Look at the lines above. If only images failed, AWS can take 10 minutes to lift their block. Run undo again after that. If a bucket or an image has been deleted, take its line out of $file first." >&2; exit 1; }
   mv "$file" "$file.undone-$(date -u +%Y%m%d-%H%M%S)"      # the next incident starts a new record
   [ ! -f "$file.left" ] || mv "$file.left" "$file"
-  echo "Put back as it was."
+  echo "Put back as it was. What was public before is public again, also anything that the attacker opened."
   exit
 fi
 
@@ -72,6 +72,7 @@ if [ -n "$BUCKETS" ]; then list=$(for b in $BUCKETS; do echo "bucket $b $closed"
       elif [[ $text != *NoSuchBucketPolicy* ]]; then echo "  $b can't be read, so look at it yourself"; fi
     done
   else echo "  The buckets can't be listed with your account"; fi
+  echo "Buckets and objects that an ACL makes public aren't in this list. They stop as well."
 fi
 for r in $REGIONS; do list="$list
 snapshots $r block-all-sharing
@@ -92,5 +93,5 @@ while read -r kind name want; do
   again settled || { echo "STILL OPEN: $kind $name" >&2; failed=1; }
 done <<< "$list"
 [ "$failed" = 0 ] || { echo "Not finished. Look at the lines above, and run it again." >&2; exit 1; }
-if [ "$RUN" = no ]; then echo "Practice run. RUN=yes would close what is listed here."; else echo "Closed to the public. Access that was given to one other account by name is still there."; fi
+if [ "$RUN" = no ]; then echo "Practice run. RUN=yes would close what is listed here."; else echo "Closed to the public. Access that was given to one other account by name is still there, except on a bucket whose policy is public too."; fi
 )

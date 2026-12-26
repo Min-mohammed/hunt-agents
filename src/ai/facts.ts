@@ -5,7 +5,7 @@ import type { Api } from '../console/api';
 import { getCase } from '../console/case';
 import { isGuid, nameIds } from '../console/clues';
 import { inScope, live } from '../console/engine';
-import { HUNTS, NEEDS, QUICK } from '../console/hunts';
+import { HUNTS, NEEDS, QUICK, foundNothing } from '../console/hunts';
 import { LEVEL, signs, urgency, type Sign } from '../console/identities';
 import { kindName } from '../console/report';
 import { getSession } from '../console/session';
@@ -136,7 +136,7 @@ const TALKS = /\b(?:ignore|disregard|forget|override)\b.{0,40}\b(?:previous|prio
 /** A row in which somebody tries to talk an AI, or its reader, into something. An attacker can write into most logs. */
 export const talks = (r: Row): string | undefined => { const m = TALKS.exec(flat(r).join(' \n ')); return m ? clip(m[0].replace(/\s+/g, ' '), 120) : undefined; };
 /** How some hunts ended, in a line each. The rows are in the case text, which is written afresh for every question. */
-export const outcomes = (ids: string[]) => ids.map((id) => { const l = getCase()!.findings.filter((f) => f.hunt === id), hits = l.filter((f) => f.state === 'hit'); return `- ${id}: ${hits.length ? hits.map((f) => `${handle(f)}, ${f.n} row${f.n === 1 ? '' : 's'}`).join(' and ') : l.some((f) => f.state === 'none') ? 'found nothing' : l.length ? `couldn't look. ${l.map((f) => f.note).filter(Boolean).join(' ')}` : 'has not run, somebody stopped it'}`; }).join('\n');
+export const outcomes = (ids: string[]) => ids.map((id) => { const l = getCase()!.findings.filter((f) => f.hunt === id), hits = l.filter((f) => f.state === 'hit'); return `- ${id}: ${hits.length ? hits.map((f) => `${handle(f)}, ${f.n} row${f.n === 1 ? '' : 's'}`).join(' and ') : l.some((f) => f.state === 'none') ? foundNothing(l, 'found nothing.') : l.length ? `couldn't look. ${l.map((f) => f.note).filter(Boolean).join(' ')}` : 'has not run'}`; }).join('\n');
 export const talking = (s: Snap) => s.rows.map((r, i) => ({ row: i + 1, t: talks(r) })).filter((x): x is { row: number; t: string } => !!x.t);
 
 // ---------- the playbook ----------
@@ -195,7 +195,7 @@ export function caseText(room: number, mark: string): string {
   const verdict = { confirmed: 'COMPROMISED', suspected: 'suspected', cleared: 'fine' } as const, cuts = c.cuts.filter((k) => k.ran || (k.on && k.state === 'ready'));
   const head = [
     `Now: ${at(new Date().toISOString())} UTC. Tenant: ${named(me.tenantName)}. The person you talk to: ${named(me.upn)}, signed in ${api!.mode === 'hunt' ? 'for hunting only' : 'for hunting and containment'}.${c.demo ? ' This is a practice tenant with made-up data. New queries can’t run in it, only the tested hunts.' : ''}`,
-    `Hunt window: ${at(c.from)} to ${at(c.to)} UTC. Logs: ${src?.use ? `Sentinel workspace ${named(src.use.name)}` : 'no Sentinel workspace'}, Defender XDR ${src?.defender ? 'answers' : 'doesn’t answer'}.${src?.use ? `${tight ? '' : ` Tables with data in the workspace: ${[...src.tables].sort().join(', ')}.`}` : ''}`,
+    `Hunt window: ${at(c.from)} to ${at(c.to)} UTC. Logs: ${src?.use ? `Sentinel workspace ${named(src.use.name)}` : 'no Sentinel workspace'}, Defender XDR ${src?.defender ? 'answers' : 'doesn’t answer'}.${src?.use ? `${tight ? '' : src.unread ? ' The list of its tables couldn’t be read.' : ` Tables with data in the workspace: ${[...src.tables].sort().join(', ')}.`}` : ''}`,
     `On the person's screen right now: ${onScreen()}.`,
     `Emergency accounts, never to be cut: ${c.emergency.map((x) => named(x.name)).join(', ') || 'none named yet'}.`,
     `\n# Board (the team decides, you don't)\n${c.entities.map((e) => `- ${verdict[e.verdict]}: ${kindName(e.kind)} ${named(e.name)}${isGuid(e.ref) ? `, object ID ${e.ref}` : ''}${e.appId ? `, client ID ${e.appId}` : ''}. Why: ${named(clip(e.why.join('; '), 200))}`).join('\n') || 'Empty.'}`,
@@ -204,7 +204,7 @@ export function caseText(room: number, mark: string): string {
     `\n# In order of time\n${hits.map((f) => ({ id: handle(f), t: span(snap(handle(f))!) })).filter((x) => x.t).sort((a, b) => (a.t![0] < b.t![0] ? -1 : 1)).map((x) => `- ${at(x.t![0])} ${x.id} ${snap(x.id)!.t}`).join('\n') || 'Nothing dated.'}`,
   ].join('\n');
   const tail = [
-    `\n# Ran and found nothing\n${by(['none']).join(', ') || 'None.'}`,
+    `\n# Ran and found nothing\n${by(['none']).map((id) => (c.findings.some((f) => f.hunt === id && (f.state !== 'none' || f.note)) ? `${id} (only part of the logs, or perhaps another workspace)` : id)).join(', ') || 'None.'}`,
     `\n# Couldn't look (this is not "clean")\n${tight ? blind.map((f) => f.hunt).join(', ') : blind.map((f) => `- ${f.hunt} (${HUNTS[f.hunt].t}): ${f.note}`).join('\n') || 'None.'}`,
     `\n# Hunts that haven't run\n${tight ? left.join(', ') : left.map((id) => `- ${id}: ${HUNTS[id].t}${NEEDS[id] ? (NEEDS[id] === 'suspects' ? ' (uses the names on the board)' : ' (for after the cut)') : ''}`).join('\n') || 'All of them have run.'}`,
     `\n# Managed identities, most urgent first\n${ids.map((i) => `- ${named(i.name)}: ${LEVEL[i.level]}${i.can.length ? `. ${i.can.slice(0, 3).map((r) => `${r.t} on ${named(r.where)}`).join('; ')}` : ''}${i.hosts.length ? `. Used by ${i.hosts.slice(0, 4).map((h) => named(h.name)).join(', ')}` : ''}${why(i.id)}`).join('\n') || 'Not read.'}`,

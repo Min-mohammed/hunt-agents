@@ -1,0 +1,3416 @@
+{
+ "about": "Many deleted objects show, and so does a log bucket changed with --async or a change of the log settings. Twenty deleted objects do not.",
+ "query": "gcp-destroy",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/0",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/1",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/2",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/3",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/4",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/5",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/6",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:07Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/7",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:08Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/8",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:09Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/9",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:10Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/10",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:11Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/11",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:12Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/12",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:13Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/13",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:14Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/14",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:15Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/15",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:16Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/16",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:17Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/17",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:18Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/18",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:19Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/19",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:20Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/20",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:21Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/21",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:22Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/22",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:23Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/23",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:24Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/24",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:25Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/25",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:26Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/26",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:27Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/27",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:28Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/28",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:29Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/29",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:30Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/30",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:31Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/31",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:32Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/32",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:33Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/33",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:34Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/34",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:35Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/35",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:36Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/36",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:37Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/37",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:38Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/38",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:39Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/39",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:40Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/40",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:41Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/41",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:42Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/42",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:43Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/43",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:44Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/44",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:45Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/45",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:46Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/46",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:47Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/47",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:48Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/48",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:49Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/49",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:50Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/50",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:51Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/51",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:52Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/52",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:53Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/53",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:54Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/54",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:55Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/55",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:56Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/56",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:57Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/57",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:58Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/58",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:59Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/59",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/60",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:01Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/61",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:02Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/62",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:03Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/63",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:04Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/64",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:05Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/65",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:06Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/66",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:07Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/67",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:08Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/68",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:09Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/69",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:10Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/70",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:11Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/71",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:12Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/72",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:13Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/73",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:14Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/74",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:15Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/75",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:16Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/76",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:17Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/77",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:18Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/78",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:19Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/79",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:20Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/80",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:21Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/81",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:22Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/82",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:23Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/83",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:24Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/84",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:25Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/85",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:26Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/86",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:27Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/87",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:28Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/88",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:29Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/89",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:30Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/90",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:31Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/91",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:32Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/92",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:33Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/93",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:34Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/94",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:35Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/95",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:36Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/96",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:37Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/97",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:38Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/98",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:39Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/99",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:40Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/100",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:41Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/101",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:42Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/102",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:43Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/103",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:44Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/104",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:45Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/105",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:46Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/106",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:47Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/107",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:48Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/108",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:49Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/109",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:50Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/110",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:51Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/111",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:52Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/112",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:53Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/113",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:54Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/114",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:55Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/115",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:56Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/116",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:57Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/117",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:58Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/118",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:59Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/119",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/120",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:01Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/121",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:02Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/122",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:03Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/123",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:04Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/124",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:05Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/125",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:06Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/126",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:07Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/127",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:08Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/128",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:09Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/129",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:10Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/130",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:11Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/131",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:12Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/132",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:13Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/133",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:14Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/134",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:15Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/135",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:16Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/136",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:17Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/137",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:18Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/138",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:19Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/139",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:20Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/140",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:21Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/141",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:22Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/142",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:23Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/143",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:24Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/144",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:25Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/145",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:26Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/146",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:27Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/147",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:28Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/148",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:29Z",
+    "PrincipalEmail": "mallory@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/b/objects/149",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "mallory@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:00Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/0",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:01Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/1",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:02Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/2",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:03Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/3",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:04Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/4",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:05Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/5",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:06Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/6",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:07Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/7",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:08Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/8",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:09Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/9",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:10Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/10",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:11Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/11",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:12Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/12",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:13Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/13",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:14Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/14",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:15Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/15",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:16Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/16",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:17Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/17",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:18Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/18",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:20:19Z",
+    "PrincipalEmail": "app@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.objects.delete",
+    "GCPResourceName": "projects/_/buckets/t/objects/19",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "app@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:30:00Z",
+    "PrincipalEmail": "eve@example.com",
+    "ServiceName": "logging.googleapis.com",
+    "MethodName": "google.logging.v2.ConfigServiceV2.UpdateBucketAsync",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "eve@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:31:00Z",
+    "PrincipalEmail": "oscar@example.com",
+    "ServiceName": "logging.googleapis.com",
+    "MethodName": "google.logging.v2.ConfigServiceV2.UpdateSettings",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "oscar@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:32:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "logging.googleapis.com",
+    "MethodName": "google.logging.v2.ConfigServiceV2.GetSettings",
+    "GCPResourceName": "",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "dev@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:40:00Z",
+    "PrincipalEmail": "trent@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.delete",
+    "GCPResourceName": "projects/_/buckets/0",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "trent@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:40:01Z",
+    "PrincipalEmail": "trent@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.delete",
+    "GCPResourceName": "projects/_/buckets/1",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "trent@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:40:02Z",
+    "PrincipalEmail": "trent@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.delete",
+    "GCPResourceName": "projects/_/buckets/2",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "trent@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:40:03Z",
+    "PrincipalEmail": "trent@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.delete",
+    "GCPResourceName": "projects/_/buckets/3",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "trent@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:40:04Z",
+    "PrincipalEmail": "trent@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.delete",
+    "GCPResourceName": "projects/_/buckets/4",
+    "ProjectId": "shop-prod",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24",
+     "callerSuppliedUserAgent": "python-requests/2.32"
+    },
+    "Status": {},
+    "Request": {},
+    "ServiceData": {},
+    "Metadata": {},
+    "AuthenticationInfo": {
+     "principalEmail": "trent@example.com"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 4,
+  "contains": [
+   {
+    "PrincipalEmail": "mallory@example.com",
+    "Sign": "objects deleted",
+    "Calls": 150
+   },
+   {
+    "PrincipalEmail": "eve@example.com",
+    "Sign": "logging changed"
+   },
+   {
+    "PrincipalEmail": "oscar@example.com",
+    "Sign": "logging changed"
+   },
+   {
+    "PrincipalEmail": "trent@example.com",
+    "Sign": "deletions"
+   }
+  ]
+ }
+}

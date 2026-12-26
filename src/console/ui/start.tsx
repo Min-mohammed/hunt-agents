@@ -9,7 +9,7 @@ import { addEntity, edit, log, useCase } from '../case';
 import { readClues, resolveClues } from '../clues';
 import { getGuard, inScope, startGuard } from '../engine';
 import { QUICK } from '../hunts';
-import { kindName } from '../report';
+import { kindName, sure as allYes } from '../report';
 import { decide, startDemo, stopSweep, sweep, useSession } from '../session';
 import type { Case } from '../types';
 import { IdentityCard } from './identities';
@@ -24,7 +24,7 @@ export function nextStep(c: Case, s: ReturnType<typeof useSession>): Next | null
   const open_ = sure.filter((e) => !c.cuts.some((k) => k.target === e.id && (k.ran ? k.state !== 'undone' : k.state === 'nothing' && !c.cuts.some((x) => x.target === e.id && x.state === 'ready' && x.on)))), uncut = open_.length, broken = ran.filter((k) => k.state === 'failed' || k.state === 'partly' || k.checks.some((x) => x.ok === false)).length;
   if (s.sweep) return null;
   if (broken) return { t: `${plural(broken, 'cut')} didn’t hold`, d: 'Something is still open or has come back. Look at it before anything else.', b: 'Show me', go: open('/console/contain'), icon: CircleAlert };
-  if (!c.findings.length && !sure.length) return { t: 'Find out what they touched', d: `${QUICK.length} hunts across Sentinel and Defender XDR, for things that are rare in a healthy tenant. It takes about a minute and changes nothing.`, b: 'Run the first sweep', go: () => (void router.push('/console/hunt'), void sweep(QUICK, 'First sweep')), icon: Crosshair };
+  if (!c.findings.length && !sure.length) return { t: 'Find out what they touched', d: `${QUICK.length} hunts across Sentinel and Defender XDR, for traces that an attacker like this leaves. It takes about a minute and changes nothing.`, b: 'Run the first sweep', go: () => (void router.push('/console/hunt'), void sweep(QUICK, 'First sweep')), icon: Crosshair };
   if (uncut) return { t: `Cut off ${uncut === 1 ? open_[0].name : `${uncut} names`}`, d: `${open_.some((e) => e.caution) ? (uncut === 1 ? 'You picked it, and it has' : 'You picked or confirmed them, and they have') : uncut === 1 ? 'It is confirmed as compromised and has' : 'They are confirmed as compromised and have'} not been cut yet. See exactly what would change, then approve it in one go.`, b: 'Prepare the cut', go: open('/console/contain'), icon: Scissors };
   if (hits) return { t: `Look at ${plural(hits, 'result')}`, d: 'Each one says what a real hit looks like and what is often harmless. Your answer decides who ends up on the board.', b: 'Go through them', go: open('/console/hunt'), icon: Crosshair };
   if (suspects) return { t: `Decide about ${plural(suspects, 'name')}`, d: 'Confirm what the attacker holds and clear what they don’t. Only confirmed names get cut.', b: 'Open the board', go: open('/console/board'), icon: Users };
@@ -88,7 +88,7 @@ export function Paste({ compact }: { compact?: boolean }) {
   );
 }
 function Stages({ c }: { c: Case }) {
-  const s = useSession(), hits = c.findings.filter((f) => f.state === 'hit'), left = new Set(hits.filter((f) => !f.verdict).map((f) => f.hunt)).size, sure = c.entities.filter((e) => e.verdict === 'confirmed').length, open = c.entities.filter((e) => e.verdict === 'suspected').length, ran = c.cuts.filter((k) => k.ran && k.state !== 'undone'), held = ran.filter((k) => k.checks.length && k.checks.every((x) => x.ok !== false)).length;
+  const s = useSession(), hits = c.findings.filter((f) => f.state === 'hit'), left = new Set(hits.filter((f) => !f.verdict).map((f) => f.hunt)).size, sure = c.entities.filter((e) => e.verdict === 'confirmed').length, open = c.entities.filter((e) => e.verdict === 'suspected').length, ran = c.cuts.filter((k) => k.ran && k.state !== 'undone'), held = ran.filter(allYes).length;
   const rows = [
     { p: '/console/hunt', icon: Crosshair, t: 'Hunt', done: c.findings.length > 0 && !left, d: s.sweep ? `Running, ${s.sweep.done} of ${s.sweep.all}` : !c.findings.length ? 'Not started' : left ? `${plural(left, 'result')} to look at` : `${plural(new Set(c.findings.map((f) => f.hunt)).size, 'hunt')} done, all looked at` },
     { p: '/console/board', icon: Users, t: 'Decide', done: sure > 0 && !open, d: !sure && !open ? 'No names yet' : `${sure} confirmed${open ? `, ${open} to decide` : ''}` },

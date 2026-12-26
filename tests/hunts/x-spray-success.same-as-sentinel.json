@@ -1,0 +1,794 @@
+{
+ "about": "Every code is judged as in the Sentinel version. An office where most people sign in is no spray, a right first guess counts, a sign-in long before the spray does not, and your own address is marked.",
+ "platform": "xdr",
+ "query": "x-spray-success",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21",
+  "KNOWN_EGRESS_IP": "203.0.113.10"
+ },
+ "rows": {
+  "EntraIdSignInEvents": [
+   {
+    "Timestamp": "2026-12-20T10:00:00Z",
+    "AccountUpn": "v0@contoso.com",
+    "AccountObjectId": "v0",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:01Z",
+    "AccountUpn": "v1@contoso.com",
+    "AccountObjectId": "v1",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:02Z",
+    "AccountUpn": "v2@contoso.com",
+    "AccountObjectId": "v2",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:03Z",
+    "AccountUpn": "v3@contoso.com",
+    "AccountObjectId": "v3",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:04Z",
+    "AccountUpn": "v4@contoso.com",
+    "AccountObjectId": "v4",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:05Z",
+    "AccountUpn": "v5@contoso.com",
+    "AccountObjectId": "v5",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:06Z",
+    "AccountUpn": "v6@contoso.com",
+    "AccountObjectId": "v6",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:07Z",
+    "AccountUpn": "v7@contoso.com",
+    "AccountObjectId": "v7",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:08Z",
+    "AccountUpn": "v8@contoso.com",
+    "AccountObjectId": "v8",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:09Z",
+    "AccountUpn": "v9@contoso.com",
+    "AccountObjectId": "v9",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:10Z",
+    "AccountUpn": "v10@contoso.com",
+    "AccountObjectId": "v10",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:11Z",
+    "AccountUpn": "v11@contoso.com",
+    "AccountObjectId": "v11",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:12Z",
+    "AccountUpn": "v12@contoso.com",
+    "AccountObjectId": "v12",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:13Z",
+    "AccountUpn": "v13@contoso.com",
+    "AccountObjectId": "v13",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:14Z",
+    "AccountUpn": "v14@contoso.com",
+    "AccountObjectId": "v14",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:15Z",
+    "AccountUpn": "v15@contoso.com",
+    "AccountObjectId": "v15",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:16Z",
+    "AccountUpn": "v16@contoso.com",
+    "AccountObjectId": "v16",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:17Z",
+    "AccountUpn": "v17@contoso.com",
+    "AccountObjectId": "v17",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:18Z",
+    "AccountUpn": "v18@contoso.com",
+    "AccountObjectId": "v18",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:19Z",
+    "AccountUpn": "v19@contoso.com",
+    "AccountObjectId": "v19",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:20Z",
+    "AccountUpn": "v20@contoso.com",
+    "AccountObjectId": "v20",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:21Z",
+    "AccountUpn": "v21@contoso.com",
+    "AccountObjectId": "v21",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:22Z",
+    "AccountUpn": "v22@contoso.com",
+    "AccountObjectId": "v22",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:23Z",
+    "AccountUpn": "v23@contoso.com",
+    "AccountObjectId": "v23",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:24Z",
+    "AccountUpn": "v24@contoso.com",
+    "AccountObjectId": "v24",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:25Z",
+    "AccountUpn": "v25@contoso.com",
+    "AccountObjectId": "v25",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:26Z",
+    "AccountUpn": "v26@contoso.com",
+    "AccountObjectId": "v26",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:27Z",
+    "AccountUpn": "v27@contoso.com",
+    "AccountObjectId": "v27",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:28Z",
+    "AccountUpn": "v28@contoso.com",
+    "AccountObjectId": "v28",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:29Z",
+    "AccountUpn": "v29@contoso.com",
+    "AccountObjectId": "v29",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:58:00Z",
+    "AccountUpn": "first@contoso.com",
+    "AccountObjectId": "first",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50076,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T08:00:00Z",
+    "AccountUpn": "early@contoso.com",
+    "AccountObjectId": "early",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c53000@contoso.com",
+    "AccountObjectId": "c53000",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 53000,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c53001@contoso.com",
+    "AccountObjectId": "c53001",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 53001,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c53002@contoso.com",
+    "AccountObjectId": "c53002",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 53002,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c53003@contoso.com",
+    "AccountObjectId": "c53003",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 53003,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c53004@contoso.com",
+    "AccountObjectId": "c53004",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 53004,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c530032@contoso.com",
+    "AccountObjectId": "c530032",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 530032,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c50158@contoso.com",
+    "AccountObjectId": "c50158",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50158,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c65001@contoso.com",
+    "AccountObjectId": "c65001",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 65001,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c50074@contoso.com",
+    "AccountObjectId": "c50074",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50074,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "c50079@contoso.com",
+    "AccountObjectId": "c50079",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50079,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:02:00Z",
+    "AccountUpn": "deleted-or-disabled@contoso.com",
+    "AccountObjectId": "deleted-or-disabled",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50144,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "w0@contoso.com",
+    "AccountObjectId": "w0",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:10:00Z",
+    "AccountUpn": "w1@contoso.com",
+    "AccountObjectId": "w1",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:20:00Z",
+    "AccountUpn": "w2@contoso.com",
+    "AccountObjectId": "w2",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:30:00Z",
+    "AccountUpn": "w3@contoso.com",
+    "AccountObjectId": "w3",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:40:00Z",
+    "AccountUpn": "w4@contoso.com",
+    "AccountObjectId": "w4",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:50:00Z",
+    "AccountUpn": "w5@contoso.com",
+    "AccountObjectId": "w5",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:00Z",
+    "AccountUpn": "w6@contoso.com",
+    "AccountObjectId": "w6",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:10:00Z",
+    "AccountUpn": "w7@contoso.com",
+    "AccountObjectId": "w7",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:20:00Z",
+    "AccountUpn": "w8@contoso.com",
+    "AccountObjectId": "w8",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:30:00Z",
+    "AccountUpn": "w9@contoso.com",
+    "AccountObjectId": "w9",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:40:00Z",
+    "AccountUpn": "w10@contoso.com",
+    "AccountObjectId": "w10",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:50:00Z",
+    "AccountUpn": "w11@contoso.com",
+    "AccountObjectId": "w11",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "o0@contoso.com",
+    "AccountObjectId": "o0",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:10:00Z",
+    "AccountUpn": "o1@contoso.com",
+    "AccountObjectId": "o1",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:20:00Z",
+    "AccountUpn": "o2@contoso.com",
+    "AccountObjectId": "o2",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:30:00Z",
+    "AccountUpn": "o3@contoso.com",
+    "AccountObjectId": "o3",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:40:00Z",
+    "AccountUpn": "o4@contoso.com",
+    "AccountObjectId": "o4",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:50:00Z",
+    "AccountUpn": "o5@contoso.com",
+    "AccountObjectId": "o5",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:00Z",
+    "AccountUpn": "o6@contoso.com",
+    "AccountObjectId": "o6",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:10:00Z",
+    "AccountUpn": "o7@contoso.com",
+    "AccountObjectId": "o7",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:20:00Z",
+    "AccountUpn": "o8@contoso.com",
+    "AccountObjectId": "o8",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:30:00Z",
+    "AccountUpn": "o9@contoso.com",
+    "AccountObjectId": "o9",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:40:00Z",
+    "AccountUpn": "o10@contoso.com",
+    "AccountObjectId": "o10",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:50:00Z",
+    "AccountUpn": "o11@contoso.com",
+    "AccountObjectId": "o11",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T11:00:00Z",
+    "AccountUpn": "o12@contoso.com",
+    "AccountObjectId": "o12",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T11:10:00Z",
+    "AccountUpn": "o13@contoso.com",
+    "AccountObjectId": "o13",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T11:20:00Z",
+    "AccountUpn": "o14@contoso.com",
+    "AccountObjectId": "o14",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T11:30:00Z",
+    "AccountUpn": "o15@contoso.com",
+    "AccountObjectId": "o15",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T11:40:00Z",
+    "AccountUpn": "o16@contoso.com",
+    "AccountObjectId": "o16",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T11:50:00Z",
+    "AccountUpn": "o17@contoso.com",
+    "AccountObjectId": "o17",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "o18@contoso.com",
+    "AccountObjectId": "o18",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T12:10:00Z",
+    "AccountUpn": "o19@contoso.com",
+    "AccountObjectId": "o19",
+    "IPAddress": "192.0.2.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "z0@contoso.com",
+    "AccountObjectId": "z0",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:20:00Z",
+    "AccountUpn": "z1@contoso.com",
+    "AccountObjectId": "z1",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:40:00Z",
+    "AccountUpn": "z2@contoso.com",
+    "AccountObjectId": "z2",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:00:00Z",
+    "AccountUpn": "z3@contoso.com",
+    "AccountObjectId": "z3",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:20:00Z",
+    "AccountUpn": "z4@contoso.com",
+    "AccountObjectId": "z4",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:40:00Z",
+    "AccountUpn": "z5@contoso.com",
+    "AccountObjectId": "z5",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T11:00:00Z",
+    "AccountUpn": "z6@contoso.com",
+    "AccountObjectId": "z6",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T11:20:00Z",
+    "AccountUpn": "z7@contoso.com",
+    "AccountObjectId": "z7",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T11:40:00Z",
+    "AccountUpn": "z8@contoso.com",
+    "AccountObjectId": "z8",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "z9@contoso.com",
+    "AccountObjectId": "z9",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T12:20:00Z",
+    "AccountUpn": "z10@contoso.com",
+    "AccountObjectId": "z10",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T12:40:00Z",
+    "AccountUpn": "z11@contoso.com",
+    "AccountObjectId": "z11",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T10:40:00Z",
+    "AccountUpn": "inside@contoso.com",
+    "AccountObjectId": "inside",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   }
+  ]
+ },
+ "expect": {
+  "count": 13,
+  "contains": [
+   {
+    "AccountObjectId": "c53000",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "c53001",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "c53002",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "c53003",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "c53004",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "c530032",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "c50158",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "c65001",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "c50074",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "c50079",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": false
+   },
+   {
+    "AccountObjectId": "first",
+    "PasswordWasRight": "Yes"
+   },
+   {
+    "AccountObjectId": "deleted-or-disabled",
+    "PasswordWasRight": "Check: expired or disabled account"
+   },
+   {
+    "AccountObjectId": "inside",
+    "PasswordWasRight": "Yes",
+    "YourOwnAddress": true
+   }
+  ],
+  "absent": [
+   {
+    "IPAddress": "192.0.2.10"
+   },
+   {
+    "AccountObjectId": "early"
+   }
+  ]
+ }
+}

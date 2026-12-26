@@ -1,0 +1,91 @@
+{
+ "about": "php-fpm8.4 and Tomcat 11 count as web servers, and a Sysmon row names the account that wrote the file",
+ "query": "s-webshell-write",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "DeviceFileEvents": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "DeviceName": "lin01",
+    "ActionType": "FileCreated",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FolderPath": "/var/www/html/up/s1.php",
+    "FileName": "s1.php",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "DeviceName": "web02",
+    "ActionType": "FileCreated",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FolderPath": "D:\\tomcat\\webapps\\ROOT\\a.jsp",
+    "FileName": "a.jsp",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:02Z",
+    "DeviceName": "lin01",
+    "ActionType": "FileCreated",
+    "InitiatingProcessFileName": "rsync",
+    "FolderPath": "/var/www/html/index.php",
+    "FileName": "index.php",
+    "InitiatingProcessAccountName": "www-data"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:03Z",
+    "DeviceName": "lin01",
+    "ActionType": "FileCreated",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FolderPath": "/var/www/html/cache/a.html",
+    "FileName": "a.html",
+    "InitiatingProcessAccountName": "www-data"
+   }
+  ],
+  "Event": [
+   {
+    "TimeGenerated": "2026-12-20T10:01:00Z",
+    "Source": "Microsoft-Windows-Sysmon",
+    "EventID": 11,
+    "Computer": "web01",
+    "UserName": "NT AUTHORITY\\SYSTEM",
+    "EventData": "<DataItem type=\"System.XmlData\" time=\"2026-12-20T10:00:00Z\"><EventData xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><Data Name=\"RuleName\">-</Data><Data Name=\"Image\">C:\\Windows\\System32\\inetsrv\\w3wp.exe</Data><Data Name=\"TargetFilename\">C:\\inetpub\\wwwroot\\app\\s1.aspx</Data><Data Name=\"User\">IIS APPPOOL\\DefaultAppPool</Data></EventData></DataItem>"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:00Z",
+    "Source": "Microsoft-Windows-Sysmon",
+    "EventID": 11,
+    "Computer": "web09",
+    "UserName": "NT AUTHORITY\\SYSTEM",
+    "EventData": "<DataItem type=\"System.XmlData\" time=\"2026-12-20T10:00:00Z\"><EventData xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"><Data Name=\"RuleName\">-</Data><Data Name=\"Image\">C:\\Windows\\System32\\inetsrv\\w3wp.exe</Data><Data Name=\"TargetFilename\">C:\\inetpub\\wwwroot\\app\\s1.aspx</Data></EventData></DataItem>"
+   }
+  ]
+ },
+ "expect": {
+  "count": 4,
+  "contains": [
+   {
+    "Host": "lin01",
+    "Writer": "php-fpm8.4"
+   },
+   {
+    "Host": "web02"
+   },
+   {
+    "Host": "web01",
+    "Account": "IIS APPPOOL\\DefaultAppPool"
+   },
+   {
+    "Host": "web09",
+    "Account": "NT AUTHORITY\\SYSTEM"
+   }
+  ],
+  "absent": [
+   {
+    "Writer": "rsync"
+   }
+  ]
+ }
+}

@@ -21,12 +21,18 @@ ident=$(guests) || stop "There is no identity pool $IDENTITY_POOL in $REGION."
 file="before-signup-$USER_POOL.json"; file2="before-signup-${IDENTITY_POOL//:/_}.json"      # one record for each pool
 echo "$(jq -r .Name <<< "$pool"): $(jq -r 'if .AdminCreateUserConfig.AllowAdminCreateUserOnly then "only administrators add people" else "anyone can register themselves" end' <<< "$pool")"
 [ "$ident" = null ] || jq -r '"\(.IdentityPoolName): \(if .AllowUnauthenticatedIdentities then "gives AWS credentials to anyone" else "asks people to sign in" end)"' <<< "$ident"
-if [ "$RUN" = no ]; then echo "Practice run. RUN=yes would close both."; exit; fi
+left="NOT CLOSED: no IDENTITY_POOL is filled in, so guests may still get AWS credentials."
+if [ "$RUN" = no ]; then
+  if [ "$ident" = null ]; then echo "Practice run. RUN=yes would close the sign-up only."; echo "$left"; else echo "Practice run. RUN=yes would close both."; fi
+  exit
+fi
 
 if [ "$RUN" = undo ]; then
-  [ -s "$file" ] || stop "There is no $file here, so there's no record of how it was."
+  [ -s "$file" ] || [ -s "$file2" ] || stop "There is no $file here, so there's no record of how it was."
   [ "$ident" = null ] || [ -s "$file2" ] || stop "There is no $file2 here, so there's no record of how $IDENTITY_POOL was."
-  only=$(jq '.AdminCreateUserConfig.AllowAdminCreateUserOnly // false' "$file"); anyone=false
+  # With a second identity pool, the user pool was put back already. Then it stays as it is now
+  if [ -s "$file" ]; then only=$(jq '.AdminCreateUserConfig.AllowAdminCreateUserOnly // false' "$file"); else only=$(jq '.AdminCreateUserConfig.AllowAdminCreateUserOnly // false' <<< "$pool"); fi
+  anyone=false
   [ "$ident" = null ] || anyone=$(jq '.AllowUnauthenticatedIdentities // false' "$file2")
 else
   [ -s "$file" ] || jq --argjson f "$factors" '. + {SecondFactors: $f}' <<< "$pool" > "$file"
@@ -58,6 +64,9 @@ other=$(jq -nr --argjson a "$pool" --argjson b "$(users)" --argjson c "$ident" -
 [ "$failed" = 0 ] || exit 1
 if [ "$RUN" = undo ]; then
   for f in "$file" "$file2"; do [ ! -s "$f" ] || { [ "$f" = "$file2" ] && [ "$ident" = null ]; } || mv "$f" "$f.undone-$(date -u +%Y%m%d-%H%M%S)"; done
-  echo "Open again, as it was."
-else echo "Closed. Accounts that exist can still sign in, and credentials that were handed out work until the role is cut."; fi
+  if [ "$ident" = null ]; then echo "The sign-up is as it was. No IDENTITY_POOL is filled in, so guests stay as they are now."; else echo "Open again, as it was."; fi
+else
+  if [ "$ident" = null ]; then echo "The sign-up is closed."; echo "$left"; else echo "Both are closed."; fi
+  echo "Accounts that exist can still sign in and get new credentials. Those that were handed out work until the role is cut."
+fi
 )

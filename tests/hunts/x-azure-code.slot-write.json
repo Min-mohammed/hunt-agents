@@ -1,0 +1,12 @@
+{
+ "about": "An identity can be attached to a slot of a web app too, by a write to the slot.",
+ "platform": "xdr",
+ "query": "x-azure-code",
+ "fill": {"HUNT_START": "2026-12-19", "HUNT_END": "2026-12-21", "CUT_TIME": "2026-12-20T10:00:00Z", "SP_ID": "aaaaaaaa-0000-0000-0000-000000000001", "MI_ID": "aaaaaaaa-0000-0000-0000-000000000002", "USER_ID": "aaaaaaaa-0000-0000-0000-000000000003", "APP_ID": "aaaaaaaa-0000-0000-0000-000000000004", "RESPONDER_ID": "bbbbbbbb-0000-0000-0000-000000000009"},
+ "rows": {
+  "CloudAuditEvents": [
+   {"Timestamp": "2026-12-20T11:00:00Z", "DataSource": "Azure", "ReportId": "r392", "OperationName": "Microsoft.Web/sites/slots/write", "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/a", "IPAddress": "198.51.100.23", "Isp": "x", "RawEventData": {"status": "Succeeded", "caller": "aaaaaaaa-0000-0000-0000-000000000001", "operationId": "o392"}}
+  ]
+ },
+ "expect": {"count": 1, "contains": [{"IPAddress": "198.51.100.23", "OnlyMachineWrites": true}]}
+}

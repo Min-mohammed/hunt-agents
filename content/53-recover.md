@@ -58,16 +58,21 @@ Don't let everybody in at once. The [full lockdown page](#/k10/coming-back) says
 
 ## Open the doors in this order
 
-1. Lift the lockdown: turn off the policies that start with **IR-01**, then the ones for AI agents that start with **IR-04**, then the one that starts with **IR-05**. Watch sign-ins for an hour after each. The ones for agents need [their own script](#/k4/undo). On-premises there is [an order of its own](#/onprem/undo-in-the-opposite-order).
-2. Keep the [emergency sign-in rules](#/policies). Update the named locations, so that branch offices and people at home aren't refused.
+1. Lift the lockdown: turn off the policies that start with **IR-01**, then the ones for AI agents that start with **IR-04**, then the one that starts with **IR-05**. If you shut out service providers with [K9](#/k9), **IR-09** goes last, once they have shown that they are clean. Watch sign-ins for an hour after each. The ones for agents need [their own script](#/k4/undo). On-premises there is [an order of its own](#/onprem/undo-in-the-opposite-order).
+2. Keep the [emergency sign-in rules](#/policies). Update the named locations, so that branch offices and people at home aren't refused. If you want to go back to security defaults instead, [K1](#/k1/undo) says what has to be off first.
 3. Let people at high risk help themselves again, once their sign-in methods are clean. This replaces the block with a password change:
 
 ```powershell risk=reversible title="High user risk: from block to password change"
-$p = Get-MgIdentityConditionalAccessPolicy -All | Where-Object DisplayName -eq 'IR - Block users at high risk' | Select-Object -First 1
+& {
+$ErrorActionPreference = 'Stop'
+$p = Get-MgIdentityConditionalAccessPolicy -All -ErrorAction Stop | Where-Object DisplayName -eq 'IR - Block users at high risk' | Select-Object -First 1
+if (-not $p) { throw 'No policy has the name IR - Block users at high risk, so nothing was changed.' }
 Update-MgIdentityConditionalAccessPolicy -ConditionalAccessPolicyId $p.Id -BodyParameter @{
     displayName     = 'Password change at high user risk'
     grantControls   = @{ operator = 'AND'; builtInControls = @('mfa', 'passwordChange') }
     sessionControls = @{ signInFrequency = @{ isEnabled = $true; authenticationType = 'primaryAndSecondaryAuthentication'; frequencyInterval = 'everyTime' } }
+} -ErrorAction Stop
+"changed $($p.DisplayName)"
 }
 ```
 
@@ -77,7 +82,8 @@ Update-MgIdentityConditionalAccessPolicy -ConditionalAccessPolicyId $p.Id -BodyP
 
 Stopping an attack leaves things behind too. Each of these is a risk if it stays.
 
-- [ ] Conditional Access policies whose name starts with `IR-`, once their job is done. Rename the ones you keep.
+- [ ] Conditional Access policies whose name starts with `IR`, once their job is done. Some start with `IR-01`, others with `IR - `. Rename the ones you keep.
+- [ ] The named locations `IR - Corporate network`, `IR - Attacker addresses` and `IR trusted egress`, once no policy uses them.
 - [ ] Your elevated access at the root scope.
 - [ ] The consent you gave to Microsoft Graph PowerShell, and extra roles on your responder account.
 - [ ] Locks and policies named `ir-`, after the owner agrees.
@@ -98,7 +104,7 @@ During the incident you disabled things instead of deleting them. Now decide, on
 - The compromised managed identities, after the hold.
 - Rogue virtual machines, snapshots, runbooks and AI deployments. Check the bill for the ones you missed.
 
-A deleted app, service principal or user can be restored for 30 days.[^entra-backup] Don't count on it after that. An app registration that works in several tenants isn't removed by itself, so delete it for good if it was the attacker's.[^app-purge]
+A deleted app, service principal or user can be restored for 30 days.[^entra-backup] Don't count on it after that. An app registration that works in several tenants isn't removed by itself, so delete it for good if it was the attacker's.[^app-purge] A deleted managed identity can't be restored at all.[^mi-faq]
 
 ## Close the doors
 

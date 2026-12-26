@@ -1,0 +1,106 @@
+{
+ "about": "A privileged pod is found whether the request is kept as an object or as escaped text. An ordinary pod is not.",
+ "platform": "xdr",
+ "query": "x-rogue-pods",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "CloudAuditEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DataSource": "Kubernetes Audit",
+    "OperationName": "create",
+    "ActionType": "Create",
+    "ResourceId": "aks-198.51.100.23",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "kind": "Event",
+     "apiVersion": "audit.k8s.io/v1",
+     "verb": "create",
+     "requestURI": "/api/v1/namespaces/shop/pods",
+     "user": {
+      "username": "dev@contoso.com"
+     },
+     "objectRef": {
+      "resource": "pods",
+      "namespace": "shop",
+      "name": "web-1",
+      "subresource": ""
+     },
+     "requestObject": "{\"spec\": {\"containers\": [{\"securityContext\": {\"privileged\": true}}]}}"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DataSource": "Kubernetes Audit",
+    "OperationName": "create",
+    "ActionType": "Create",
+    "ResourceId": "aks-198.51.100.24",
+    "IPAddress": "198.51.100.24",
+    "RawEventData": {
+     "kind": "Event",
+     "apiVersion": "audit.k8s.io/v1",
+     "verb": "create",
+     "requestURI": "/api/v1/namespaces/shop/pods",
+     "user": {
+      "username": "dev@contoso.com"
+     },
+     "objectRef": {
+      "resource": "pods",
+      "namespace": "shop",
+      "name": "web-1",
+      "subresource": ""
+     },
+     "requestObject": {
+      "spec": {
+       "containers": [
+        {
+         "securityContext": {
+          "privileged": true
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DataSource": "Kubernetes Audit",
+    "OperationName": "create",
+    "ActionType": "Create",
+    "ResourceId": "aks-203.0.113.10",
+    "IPAddress": "203.0.113.10",
+    "RawEventData": {
+     "kind": "Event",
+     "apiVersion": "audit.k8s.io/v1",
+     "verb": "create",
+     "requestURI": "/api/v1/namespaces/shop/pods",
+     "user": {
+      "username": "dev@contoso.com"
+     },
+     "objectRef": {
+      "resource": "pods",
+      "namespace": "shop",
+      "name": "web-1",
+      "subresource": ""
+     },
+     "requestObject": "{\"spec\": {\"containers\": [{\"securityContext\": {\"privileged\": false}}]}}"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "IPAddress": "198.51.100.23"
+   },
+   {
+    "IPAddress": "198.51.100.24"
+   }
+  ]
+ }
+}

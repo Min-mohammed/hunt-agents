@@ -1,0 +1,251 @@
+{
+ "about": "Commands on scale set machines, extensions on Arc servers, and machines with one name in three resource groups all count; four commands on one machine do not",
+ "query": "run-fanout",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMAND/ACTION",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/mc_aks/providers/microsoft.compute/virtualmachinescalesets/aks-pool-vmss/virtualmachines/0",
+    "ActivityStatusValue": "Success",
+    "Caller": "node-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMAND/ACTION",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/mc_aks/providers/microsoft.compute/virtualmachinescalesets/aks-pool-vmss/virtualmachines/1",
+    "ActivityStatusValue": "Success",
+    "Caller": "node-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMAND/ACTION",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/mc_aks/providers/microsoft.compute/virtualmachinescalesets/aks-pool-vmss/virtualmachines/2",
+    "ActivityStatusValue": "Success",
+    "Caller": "node-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMANDS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/mc_aks/providers/microsoft.compute/virtualmachinescalesets/aks-pool-vmss/virtualmachines/0/runcommands/rc1",
+    "ActivityStatusValue": "Success",
+    "Caller": "node-attacker2",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMANDS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/mc_aks/providers/microsoft.compute/virtualmachinescalesets/aks-pool-vmss/virtualmachines/1/runcommands/rc1",
+    "ActivityStatusValue": "Success",
+    "Caller": "node-attacker2",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/RUNCOMMANDS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/mc_aks/providers/microsoft.compute/virtualmachinescalesets/aks-pool-vmss/virtualmachines/2/runcommands/rc1",
+    "ActivityStatusValue": "Success",
+    "Caller": "node-attacker2",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/mc_aks/providers/microsoft.compute/virtualmachinescalesets/aks-pool-vmss/virtualmachines/0/extensions/customscript",
+    "ActivityStatusValue": "Success",
+    "Caller": "node-attacker3",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/mc_aks/providers/microsoft.compute/virtualmachinescalesets/aks-pool-vmss/virtualmachines/1/extensions/customscript",
+    "ActivityStatusValue": "Success",
+    "Caller": "node-attacker3",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINESCALESETS/VIRTUALMACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/mc_aks/providers/microsoft.compute/virtualmachinescalesets/aks-pool-vmss/virtualmachines/2/extensions/customscript",
+    "ActivityStatusValue": "Success",
+    "Caller": "node-attacker3",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.HYBRIDCOMPUTE/MACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-arc/providers/microsoft.hybridcompute/machines/srv0/extensions/customscriptextension",
+    "ActivityStatusValue": "Success",
+    "Caller": "arc-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.HYBRIDCOMPUTE/MACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-arc/providers/microsoft.hybridcompute/machines/srv1/extensions/customscriptextension",
+    "ActivityStatusValue": "Success",
+    "Caller": "arc-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.HYBRIDCOMPUTE/MACHINES/EXTENSIONS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-arc/providers/microsoft.hybridcompute/machines/srv2/extensions/customscriptextension",
+    "ActivityStatusValue": "Success",
+    "Caller": "arc-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-eu/providers/microsoft.compute/virtualmachines/web01",
+    "ActivityStatusValue": "Success",
+    "Caller": "same-name-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-us/providers/microsoft.compute/virtualmachines/web01",
+    "ActivityStatusValue": "Success",
+    "Caller": "same-name-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-asia/providers/microsoft.compute/virtualmachines/web01",
+    "ActivityStatusValue": "Success",
+    "Caller": "same-name-attacker",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachines/vm1/runcommands/rc0",
+    "ActivityStatusValue": "Success",
+    "Caller": "one-vm-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachines/vm1/runcommands/rc1",
+    "ActivityStatusValue": "Success",
+    "Caller": "one-vm-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachines/vm1/runcommands/rc2",
+    "ActivityStatusValue": "Success",
+    "Caller": "one-vm-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.compute/virtualmachines/vm1/runcommands/rc3",
+    "ActivityStatusValue": "Success",
+    "Caller": "one-vm-admin",
+    "CallerIpAddress": "203.0.113.9",
+    "CorrelationId": "c",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "Claims": "{}"
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "Caller": "node-attacker",
+    "Machines": 3
+   },
+   {
+    "Caller": "node-attacker2",
+    "Machines": 3
+   },
+   {
+    "Caller": "node-attacker3",
+    "Machines": 3
+   },
+   {
+    "Caller": "arc-attacker",
+    "Machines": 3
+   },
+   {
+    "Caller": "same-name-attacker",
+    "Machines": 3
+   }
+  ],
+  "absent": [
+   {
+    "Caller": "one-vm-admin"
+   }
+  ]
+ }
+}

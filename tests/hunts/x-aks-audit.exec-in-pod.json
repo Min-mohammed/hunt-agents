@@ -1,0 +1,68 @@
+{
+ "about": "A Kubernetes audit event keeps the resource and the subresource apart, with the pod name between them in the address. A shell in a pod is marked, reading its log is not.",
+ "platform": "xdr",
+ "query": "x-aks-audit",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "CloudAuditEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DataSource": "Kubernetes Audit",
+    "OperationName": "create",
+    "ActionType": "Create",
+    "ResourceId": "aks-198.51.100.23",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "kind": "Event",
+     "apiVersion": "audit.k8s.io/v1",
+     "verb": "create",
+     "requestURI": "/api/v1/namespaces/shop/pods/web-1/exec?command=sh&stdin=true",
+     "user": {
+      "username": "dev@contoso.com"
+     },
+     "objectRef": {
+      "resource": "pods",
+      "namespace": "shop",
+      "name": "web-1",
+      "subresource": "exec"
+     }
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DataSource": "Kubernetes Audit",
+    "OperationName": "create",
+    "ActionType": "Create",
+    "ResourceId": "aks-203.0.113.10",
+    "IPAddress": "203.0.113.10",
+    "RawEventData": {
+     "kind": "Event",
+     "apiVersion": "audit.k8s.io/v1",
+     "verb": "create",
+     "requestURI": "/api/v1/namespaces/shop/pods/web-1/log",
+     "user": {
+      "username": "dev@contoso.com"
+     },
+     "objectRef": {
+      "resource": "pods",
+      "namespace": "shop",
+      "name": "web-1",
+      "subresource": "log"
+     }
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "ResourceId": "aks-198.51.100.23",
+    "Exec": true
+   }
+  ]
+ }
+}

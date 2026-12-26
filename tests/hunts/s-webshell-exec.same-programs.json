@@ -1,0 +1,110 @@
+{
+ "about": "Both shell hunts know the same servers and tools, and list a server after a single command. A person who opens a shell stays out.",
+ "query": "s-webshell-exec",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "AccountName": "svc",
+    "DeviceName": "one",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "hostname.exe",
+    "ProcessCommandLine": "hostname.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "AccountName": "svc",
+    "DeviceName": "php84",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FileName": "sh",
+    "ProcessCommandLine": "sh"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "AccountName": "svc",
+    "DeviceName": "tomcat11",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FileName": "ipconfig.exe",
+    "ProcessCommandLine": "ipconfig.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "AccountName": "svc",
+    "DeviceName": "sqllinux",
+    "InitiatingProcessFileName": "sqlservr",
+    "FileName": "bash",
+    "ProcessCommandLine": "bash"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "AccountName": "svc",
+    "DeviceName": "pg",
+    "InitiatingProcessFileName": "postgres.exe",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "AccountName": "svc",
+    "DeviceName": "gun",
+    "InitiatingProcessFileName": "gunicorn",
+    "FileName": "python",
+    "ProcessCommandLine": "python"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:06Z",
+    "AccountName": "svc",
+    "DeviceName": "perl",
+    "InitiatingProcessFileName": "apache2",
+    "FileName": "perl",
+    "ProcessCommandLine": "perl"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:07Z",
+    "AccountName": "svc",
+    "DeviceName": "person",
+    "InitiatingProcessFileName": "explorer.exe",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:08Z",
+    "AccountName": "svc",
+    "DeviceName": "conv",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "convert.exe",
+    "ProcessCommandLine": "convert.exe"
+   }
+  ]
+ },
+ "expect": {
+  "count": 7,
+  "contains": [
+   {
+    "Host": "one"
+   },
+   {
+    "Host": "php84"
+   },
+   {
+    "Host": "tomcat11"
+   },
+   {
+    "Host": "sqllinux"
+   },
+   {
+    "Host": "pg"
+   },
+   {
+    "Host": "gun"
+   },
+   {
+    "Host": "perl"
+   }
+  ]
+ }
+}

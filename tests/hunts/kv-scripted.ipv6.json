@@ -1,0 +1,109 @@
+{
+ "about": "A script that reads a vault from a public IPv6 address is found; private addresses and Azure's own tools are not",
+ "query": "kv-scripted",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AZKVAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "SecretGet",
+    "CallerIpAddress": "203.0.113.9",
+    "ClientInfo": "curl/8.5.0",
+    "HttpStatusCode": 200,
+    "Id": "https://kv-app.vault.azure.net/secrets/db",
+    "Identity": {
+     "claim": {
+      "appid": "app-v4-public",
+      "http://schemas.microsoft.com/identity/claims/objectidentifier": "v4-public"
+     }
+    },
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv-app"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "SecretGet",
+    "CallerIpAddress": "2001:db8::1",
+    "ClientInfo": "curl/8.5.0",
+    "HttpStatusCode": 200,
+    "Id": "https://kv-app.vault.azure.net/secrets/db",
+    "Identity": {
+     "claim": {
+      "appid": "app-v6-public",
+      "http://schemas.microsoft.com/identity/claims/objectidentifier": "v6-public"
+     }
+    },
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv-app"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "SecretGet",
+    "CallerIpAddress": "10.1.2.3",
+    "ClientInfo": "curl/8.5.0",
+    "HttpStatusCode": 200,
+    "Id": "https://kv-app.vault.azure.net/secrets/db",
+    "Identity": {
+     "claim": {
+      "appid": "app-v4-private",
+      "http://schemas.microsoft.com/identity/claims/objectidentifier": "v4-private"
+     }
+    },
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv-app"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "SecretGet",
+    "CallerIpAddress": "fd12:3456::4",
+    "ClientInfo": "curl/8.5.0",
+    "HttpStatusCode": 200,
+    "Id": "https://kv-app.vault.azure.net/secrets/db",
+    "Identity": {
+     "claim": {
+      "appid": "app-v6-private",
+      "http://schemas.microsoft.com/identity/claims/objectidentifier": "v6-private"
+     }
+    },
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv-app"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "SecretGet",
+    "CallerIpAddress": "203.0.113.10",
+    "ClientInfo": "azsdk-net-Security.KeyVault.Secrets/4.6.0",
+    "HttpStatusCode": 200,
+    "Id": "https://kv-app.vault.azure.net/secrets/db",
+    "Identity": {
+     "claim": {
+      "appid": "app-portal",
+      "http://schemas.microsoft.com/identity/claims/objectidentifier": "portal"
+     }
+    },
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv-app"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "ObjectId": "v4-public"
+   },
+   {
+    "ObjectId": "v6-public"
+   }
+  ],
+  "absent": [
+   {
+    "ObjectId": "v4-private"
+   },
+   {
+    "ObjectId": "v6-private"
+   },
+   {
+    "ObjectId": "portal"
+   }
+  ]
+ }
+}

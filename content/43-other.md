@@ -17,7 +17,7 @@ Not everything signs in with Entra ID or Active Directory. These switches work o
 
 ## What each switch stops
 
-Select the things the attacker holds. The column totals show which switch covers most of them. Select a cell to see why.
+Select the things the attacker holds. The column totals show how many each switch stops in full, and below that how many it stops partly. Select a cell to see why.
 
 ```matrix for=other
 cols: [x1, x2, x3, x4, x5]
@@ -80,7 +80,7 @@ rows:
       x1: [part, Only if they come in from outside.]
       x2: ["no", "Don't isolate a hypervisor host. That cuts off every machine on it."]
       x3: ["no", It isn't a web site of yours.]
-      x4: [stop, "Its console listens only to you, and the old accounts are out."]
+      x4: [part, "Its console listens only to you, and the old accounts are out. A Hyper-V host still obeys the policies of the domain until it leaves the domain."]
       x5: ["no", It isn't a build system.]
   - id: bak
     t: Backup console
@@ -101,7 +101,7 @@ rows:
       x2: ["no", The token works from any computer.]
       x3: ["no", It isn't a web site of yours.]
       x4: ["no", Other systems aren't touched.]
-      x5: [stop, "Sign-in is blocked, tokens are revoked, and nothing gets built or deployed."]
+      x5: [part, "Sign-in is blocked and people's tokens are revoked. Installed apps and deploy keys you have to remove by hand."]
   - id: runner
     t: A build machine
     s: Holds the keys to production
@@ -111,7 +111,7 @@ rows:
       x2: [stop, "It keeps its keys, but can't use them anywhere."]
       x3: ["no", It isn't a web site.]
       x4: ["no", Other machines aren't touched.]
-      x5: [stop, "No new jobs reach it, and the trust that production has in it is gone."]
+      x5: [part, "No new jobs reach it. Keys that are stored on it still work until you change them."]
   - id: pw
     t: "Copied passwords, keys and secrets"
     s: Used from anywhere

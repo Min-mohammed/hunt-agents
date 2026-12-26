@@ -1,0 +1,87 @@
+{
+ "about": "An outside identity, which has a subject and no address, is followed by its subject: its own calls, and those of a stranger from its address.",
+ "query": "gcp-after",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21",
+  "CUT_TIME": "2026-12-20T10:00:00Z",
+  "GCP_ACCOUNT": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/runner"
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "ProjectId": "p",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.23"
+    },
+    "Status": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/runner"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T11:00:00Z",
+    "Timestamp": "2026-12-20T11:00:00Z",
+    "PrincipalEmail": "",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "ProjectId": "p",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.99"
+    },
+    "Status": {},
+    "AuthenticationInfo": {
+     "principalSubject": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/runner"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T11:00:00Z",
+    "Timestamp": "2026-12-20T11:00:00Z",
+    "PrincipalEmail": "other@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "ProjectId": "p",
+    "RequestMetadata": {
+     "callerIp": "198.51.100.23"
+    },
+    "Status": {},
+    "AuthenticationInfo": {
+     "principalSubject": "user:other@example.com"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T11:00:00Z",
+    "Timestamp": "2026-12-20T11:00:00Z",
+    "PrincipalEmail": "dev@example.com",
+    "ServiceName": "storage.googleapis.com",
+    "MethodName": "storage.buckets.list",
+    "ProjectId": "p",
+    "RequestMetadata": {
+     "callerIp": "203.0.113.10"
+    },
+    "Status": {},
+    "AuthenticationInfo": {
+     "principalSubject": "user:dev@example.com"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Why": "the account",
+    "PrincipalEmail": "principal://iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/subject/runner"
+   },
+   {
+    "Why": "the same address",
+    "PrincipalEmail": "other@example.com"
+   }
+  ]
+ }
+}

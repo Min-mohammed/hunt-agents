@@ -1,0 +1,126 @@
+{
+ "about": "An account whose name ends in the same words isn't taken for the account, and the account is still found behind a prefix and behind another account",
+ "query": "gcp-after",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22",
+  "CUT_TIME": "2026-12-20 12:00:00",
+  "GCP_ACCOUNT": "build@proj-a.iam.gserviceaccount.com"
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "Timestamp": "2026-12-20T10:00:00Z",
+    "PrincipalEmail": "build@proj-a.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "build@proj-a.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:00Z",
+    "Timestamp": "2026-12-20T10:01:00Z",
+    "PrincipalEmail": "ci-build@proj-a.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "ci-build@proj-a.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "10.0.0.8"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "PrincipalEmail": "ci-build@proj-a.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "ci-build@proj-a.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "10.0.0.8"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:01:00Z",
+    "Timestamp": "2026-12-20T13:01:00Z",
+    "PrincipalEmail": "ann@example.com",
+    "AuthenticationInfo": {
+     "principalEmail": "ann@example.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "10.0.0.8"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:02:00Z",
+    "Timestamp": "2026-12-20T13:02:00Z",
+    "PrincipalEmail": "",
+    "AuthenticationInfo": {
+     "principalSubject": "serviceAccount:build@proj-a.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "203.0.113.1"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:03:00Z",
+    "Timestamp": "2026-12-20T13:03:00Z",
+    "PrincipalEmail": "other@proj-b.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "other@proj-b.iam.gserviceaccount.com",
+     "serviceAccountDelegationInfo": [
+      {
+       "firstPartyPrincipal": {
+        "principalEmail": "build@proj-a.iam.gserviceaccount.com"
+       }
+      }
+     ]
+    },
+    "RequestMetadata": {
+     "callerIp": "203.0.113.2"
+    },
+    "MethodName": "x",
+    "ProjectId": "proj-a",
+    "Status": {}
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Why": "the account",
+    "PrincipalEmail": "serviceAccount:build@proj-a.iam.gserviceaccount.com"
+   },
+   {
+    "Why": "the account",
+    "PrincipalEmail": "other@proj-b.iam.gserviceaccount.com"
+   }
+  ],
+  "absent": [
+   {
+    "PrincipalEmail": "ci-build@proj-a.iam.gserviceaccount.com"
+   },
+   {
+    "PrincipalEmail": "ann@example.com"
+   }
+  ]
+ }
+}

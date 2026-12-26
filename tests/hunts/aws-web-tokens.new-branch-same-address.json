@@ -1,0 +1,65 @@
+{
+ "about": "A strange branch is found with its key ID, also when the build machine has an address that the role always comes from. The usual branch is not.",
+ "query": "aws-web-tokens",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-15T09:00:00Z",
+    "EventSource": "sts.amazonaws.com",
+    "EventName": "AssumeRoleWithWebIdentity",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/x",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleArn\": \"arn:aws:iam::111111111111:role/deploy\", \"roleSessionName\": \"s\"}",
+    "RecipientAccountId": "111111111111",
+    "AWSRegion": "eu-west-1",
+    "UserIdentityUserName": "repo:shop/web:ref:refs/heads/main",
+    "ResponseElements": "{\"credentials\": {\"accessKeyId\": \"ASIA1\"}}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "EventSource": "sts.amazonaws.com",
+    "EventName": "AssumeRoleWithWebIdentity",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/x",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleArn\": \"arn:aws:iam::111111111111:role/deploy\", \"roleSessionName\": \"s\"}",
+    "RecipientAccountId": "111111111111",
+    "AWSRegion": "eu-west-1",
+    "UserIdentityUserName": "repo:shop/web:ref:refs/heads/main",
+    "ResponseElements": "{\"credentials\": {\"accessKeyId\": \"ASIA2\"}}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "EventSource": "sts.amazonaws.com",
+    "EventName": "AssumeRoleWithWebIdentity",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/x",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"roleArn\": \"arn:aws:iam::111111111111:role/deploy\", \"roleSessionName\": \"s\"}",
+    "RecipientAccountId": "111111111111",
+    "AWSRegion": "eu-west-1",
+    "UserIdentityUserName": "repo:shop/web:ref:refs/heads/tmp-1",
+    "ResponseElements": "{\"credentials\": {\"accessKeyId\": \"ASIA3\"}}"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Subject": "repo:shop/web:ref:refs/heads/tmp-1",
+    "KeyIds": [
+     "ASIA3"
+    ]
+   }
+  ]
+ }
+}

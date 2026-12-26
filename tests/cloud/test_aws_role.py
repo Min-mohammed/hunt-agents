@@ -60,6 +60,37 @@ def test_undo_takes_away_only_what_it_added(aws):
     assert out.code == 0 and out.changed == [], out
 
 
+def test_undo_after_all_refuses_sessions_that_were_taken_during_the_cut(aws):
+    """The deny on a role doesn't stop anyone from taking it. Those sessions wait for the undo"""
+    web(aws)
+    aws.run("aws-cut-role", RUN="yes", WHAT="all")
+    time.sleep(3)
+    taken = ago(29)      # after the first rule's time, which reaches half a minute ahead
+    late = lambda: aws.can(role="web-role", issued=taken)
+    doc = aws.iam.get_role_policy(RoleName="web-role", PolicyName="IR-Contain-Sessions")["PolicyDocument"]
+    assert doc["Statement"][0]["Condition"]["DateLessThan"]["aws:TokenIssueTime"] <= taken and late() == "ExplicitlyDenied"
+    out = aws.run("aws-cut-role", RUN="undo")
+    assert out.code == 0 and late() == "ExplicitlyDenied" and aws.can(role="web-role", issued=ago(60)) == "Allowed", out
+
+
+def test_undo_stays_closed_when_the_rule_can_not_be_moved(aws):
+    web(aws)
+    aws.run("aws-cut-role", RUN="yes", WHAT="all")
+    aws_sim.FAIL["PutRolePolicy"] = (409, "LimitExceeded")
+    out = aws.run("aws-cut-role", RUN="undo")
+    assert out.code != 0 and "NOT OPENED" in out and aws.can(role="web-role", issued=ago(60)) == "ExplicitlyDenied", out
+
+
+def test_a_long_sign_in_is_waited_for(aws, monkeypatch):
+    """Sessions of 'aws login' can last 90 days"""
+    from moto.iam.models import Role
+    web(aws)
+    monkeypatch.setattr(Role, "max_signin_session_duration", 7776000, raising=False)
+    aws.run("aws-cut-role", RUN="yes")
+    out = aws.run("aws-cut-role", RUN="undo")
+    assert out.code == 0 and ago(90 * 86400)[:10] in out, out
+
+
 def test_roles_that_have_to_be_cut_somewhere_else(aws):
     aws.role("AWSReservedSSO_Admin_0123456789abcdef", path="/aws-reserved/sso.amazonaws.com/")
     aws.role("AWSServiceRoleForSupport", path="/aws-service-role/support.amazonaws.com/")
@@ -97,3 +128,51 @@ def test_wrong_input(aws):
     for s in ({"ACCOUNT": "999999999999"}, {"RUN": "x"}, {"WHAT": "x"}):
         out = aws.run("aws-cut-role", **{"RUN": "yes", **s})
         assert out.code != 0 and out.changed == [], out
+
+
+def refuse(aws, words, nth):
+    """An aws in front of the real one that refuses one call: the nth with these words in it"""
+    import os, shutil
+    b = aws.dir / "refuse"; b.mkdir()
+    (b / "n").write_text("0")
+    (b / "aws").write_text(f'''#!/bin/bash
+if [[ "$*" == *"{words}"* ]]; then
+  n=$(( $(cat "{b}/n") + 1 )); echo $n > "{b}/n"
+  [ $n != {nth} ] || {{ echo "An error occurred (Throttling): Rate exceeded" >&2; exit 254; }}
+fi
+exec {shutil.which("aws")} "$@"
+''')
+    (b / "aws").chmod(0o755)
+    env = aws.env
+    aws.env = lambda: {**env(), "PATH": f"{b}:{os.environ['PATH']}"}
+
+
+def test_undo_never_opens_the_role_when_a_read_fails(aws):
+    """A refused call must not pass for 'the rule isn't there'. Whichever read fails, sessions taken during the cut stay out"""
+    web(aws)
+    aws.run("aws-cut-role", RUN="yes", WHAT="all")
+    time.sleep(3)
+    taken = ago(29)
+    env = aws.env
+    for nth in (1, 2):
+        refuse(aws, "iam list-role-policies", nth)
+        out = aws.run("aws-cut-role", RUN="undo")
+        assert aws.can(role="web-role", issued=taken) == "ExplicitlyDenied", (nth, out)
+        if nth == 1:
+            assert out.code != 0 and "NOT OPENED" in out and "Neither" not in out and out.changed == [], out
+        aws.env = env
+        (aws.dir / "refuse").rename(aws.dir / f"refuse{nth}")
+
+
+def test_undo_says_to_wait_for_the_half_minute(aws):
+    web(aws)
+    aws.run("aws-cut-role", RUN="yes", WHAT="all")
+    out = aws.run("aws-cut-role", RUN="undo")
+    assert out.code == 0 and "New sessions work" not in out and "Wait half a minute" in out, out
+
+
+def test_a_sign_in_without_a_setting_counts_as_12_hours(aws):
+    web(aws)
+    aws.run("aws-cut-role", RUN="yes")
+    out = aws.run("aws-cut-role", RUN="undo")
+    assert out.code == 0 and any(ago(12 * 3600 + s)[:16] in out for s in range(-120, 60, 20)), out

@@ -1,0 +1,92 @@
+{
+ "about": "A role given through Privileged Identity Management and a whole network security group replaced or deleted are found.",
+ "platform": "xdr",
+ "query": "x-undo-azure",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21",
+  "RESPONDER_ID": "aaaaaaaa-0000-0000-0000-000000000003",
+  "CUT_TIME": "2026-12-20T09:00:00Z"
+ },
+ "rows": {
+  "CloudAuditEvents": [
+   {
+    "Timestamp": "2026-12-20T09:01:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r48",
+    "OperationName": "Microsoft.Authorization/roleAssignmentScheduleRequests/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/a",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:02:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r49",
+    "OperationName": "Microsoft.Authorization/roleEligibilityScheduleRequests/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/b",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:03:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r51",
+    "OperationName": "Microsoft.Network/networkSecurityGroups/delete",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/n",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:04:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r52",
+    "OperationName": "Microsoft.Network/networkSecurityGroups/write",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/n",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:05:00Z",
+    "DataSource": "Azure",
+    "ReportId": "r53",
+    "OperationName": "Microsoft.Compute/virtualMachines/read",
+    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/c",
+    "IPAddress": "198.51.100.23",
+    "RawEventData": {
+     "status": "Succeeded",
+     "caller": "aaaaaaaa-0000-0000-0000-000000000001"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 4,
+  "contains": [
+   {
+    "OperationName": "Microsoft.Authorization/roleAssignmentScheduleRequests/write"
+   },
+   {
+    "OperationName": "Microsoft.Authorization/roleEligibilityScheduleRequests/write"
+   },
+   {
+    "OperationName": "Microsoft.Network/networkSecurityGroups/delete"
+   },
+   {
+    "OperationName": "Microsoft.Network/networkSecurityGroups/write"
+   }
+  ]
+ }
+}

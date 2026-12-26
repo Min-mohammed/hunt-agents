@@ -1,0 +1,63 @@
+{
+ "about": "Numbered scripts under /srv/www are found, as in the Defender version.",
+ "query": "s-webshell-numbered",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceFileEvents": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "DeviceName": "srv",
+    "FolderPath": "/srv/www/site/s0.php",
+    "FileName": "s0.php",
+    "ActionType": "FileCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "DeviceName": "srv",
+    "FolderPath": "/srv/www/site/s0.php",
+    "FileName": "s0.php",
+    "ActionType": "FileDeleted"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "DeviceName": "srv",
+    "FolderPath": "/srv/www/site/s1.php",
+    "FileName": "s1.php",
+    "ActionType": "FileCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "DeviceName": "srv",
+    "FolderPath": "/srv/www/site/s1.php",
+    "FileName": "s1.php",
+    "ActionType": "FileDeleted"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:04Z",
+    "DeviceName": "srv",
+    "FolderPath": "/srv/www/site/s2.php",
+    "FileName": "s2.php",
+    "ActionType": "FileCreated"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:05Z",
+    "DeviceName": "srv",
+    "FolderPath": "/srv/www/site/s2.php",
+    "FileName": "s2.php",
+    "ActionType": "FileDeleted"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "DeviceName": "srv",
+    "Files": 3
+   }
+  ]
+ }
+}

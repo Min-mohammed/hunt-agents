@@ -1,0 +1,80 @@
+{
+ "about": "Associations are found with their document and their targets. Listing them is not.",
+ "query": "aws-run-code",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "EventSource": "ssm.amazonaws.com",
+    "EventName": "CreateAssociation",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/a",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"name\": \"AWS-RunShellScript\", \"targets\": [{\"key\": \"tag:env\", \"values\": [\"prod\"]}]}",
+    "RecipientAccountId": "111111111111",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "EventSource": "ssm.amazonaws.com",
+    "EventName": "CreateAssociationBatch",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/b",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"entries\": [{\"name\": \"AWS-RunShellScript\", \"instanceId\": \"i-1\"}]}",
+    "RecipientAccountId": "111111111111",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "EventSource": "ssm.amazonaws.com",
+    "EventName": "UpdateAssociation",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/c",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{\"associationId\": \"as-1\"}",
+    "RecipientAccountId": "111111111111",
+    "AWSRegion": "eu-west-1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "EventSource": "ssm.amazonaws.com",
+    "EventName": "ListAssociations",
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/d",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLE",
+    "SourceIpAddress": "198.51.100.9",
+    "ErrorCode": "",
+    "RequestParameters": "{}",
+    "RecipientAccountId": "111111111111",
+    "AWSRegion": "eu-west-1"
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/a",
+    "Documents": [
+     "AWS-RunShellScript"
+    ]
+   },
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/b"
+   },
+   {
+    "UserIdentityArn": "arn:aws:iam::111111111111:user/c",
+    "Targets": [
+     "as-1"
+    ]
+   }
+  ]
+ }
+}

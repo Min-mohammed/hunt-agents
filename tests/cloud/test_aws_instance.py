@@ -90,6 +90,46 @@ def test_in_an_auto_scaling_group(web):
     assert out.code == 0 and paused() == {"AZRebalance"}, out
 
 
+def group(web, name, **more):
+    s, e = web.client("autoscaling"), web.ec2
+    lt = e.create_launch_template(LaunchTemplateName="t2", LaunchTemplateData={"ImageId": e.describe_images()["Images"][0]["ImageId"], "InstanceType": "t3.micro"})["LaunchTemplate"]["LaunchTemplateId"]
+    s.create_auto_scaling_group(AutoScalingGroupName=name, MinSize=1, MaxSize=1, LaunchTemplate={"LaunchTemplateId": lt}, VPCZoneIdentifier=web.net["SubnetId"], **more)
+    web.id = s.describe_auto_scaling_groups()["AutoScalingGroups"][0]["Instances"][0]["InstanceId"]
+    return lambda: {p["ProcessName"] for p in s.describe_auto_scaling_groups()["AutoScalingGroups"][0]["SuspendedProcesses"]}
+
+
+def test_undo_waits_for_the_machine_before_the_group_starts_again(web):
+    """The group deletes a machine that isn't running. The slash in the name must not stop the script either"""
+    paused = group(web, "prod/web")
+    out = web.run("aws-isolate-instance", INSTANCE=web.id, RUN="yes", AFTER="stop")
+    assert out.code == 0 and "Terminate" in paused() and look(web)["state"] == "stopped", out
+    aws_sim.FAIL["DescribeInstanceStatus"] = (400, "InvalidParameterValue")
+    out = web.run("aws-isolate-instance", INSTANCE=web.id, RUN="undo")
+    assert out.code != 0 and "NOT FINISHED" in out and "Terminate" in paused() and "back as it was" not in out, out
+    aws_sim.FAIL.clear()
+    out = web.run("aws-isolate-instance", INSTANCE=web.id, RUN="undo")
+    calls = [c["action"] for c in out.calls]
+    assert out.code == 0 and paused() == set() and calls.index("DescribeInstanceStatus") < calls.index("ResumeProcesses"), out
+
+
+def test_a_group_that_asks_a_load_balancer_stays_paused(web):
+    paused = group(web, "shop", HealthCheckType="ELB")
+    web.run("aws-isolate-instance", INSTANCE=web.id, RUN="yes")
+    out = web.run("aws-isolate-instance", INSTANCE=web.id, RUN="undo")
+    assert out.code == 0 and "stays paused" in out and "resume-processes" in out and "Terminate" in paused(), out
+
+
+def test_a_shutdown_from_inside_does_not_delete_it(web):
+    ask = lambda: web.ec2.describe_instance_attribute(InstanceId=web.id, Attribute="instanceInitiatedShutdownBehavior")["InstanceInitiatedShutdownBehavior"]["Value"]
+    web.ec2.modify_instance_attribute(InstanceId=web.id, InstanceInitiatedShutdownBehavior={"Value": "terminate"})
+    assert ask() == "terminate"
+    for _ in range(2):
+        out = web.run("aws-isolate-instance", RUN="yes")
+        assert out.code == 0 and ask() == "stop", out
+    out = web.run("aws-isolate-instance", RUN="undo")
+    assert out.code == 0 and ask() == "terminate", out
+
+
 def test_the_cut_happens_even_if_the_copy_fails_and_it_does_not_say_done(web):
     aws_sim.FAIL["CreateSnapshots"] = (400, "SnapshotLimitExceeded")
     out = web.run("aws-isolate-instance", RUN="yes")

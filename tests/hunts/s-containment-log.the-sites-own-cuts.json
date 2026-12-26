@@ -1,0 +1,185 @@
+{
+ "about": "The cuts that this site's own commands make have a row, and other operations have none",
+ "query": "s-containment-log",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.Storage/storageAccounts/write",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.MANAGEDIDENTITY/USERASSIGNEDIDENTITIES/FEDERATEDIDENTITYCREDENTIALS/DELETE",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.Search/searchServices/regenerateAdminKey/action",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:03:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.WEB/SITES/STOP/ACTION",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:04:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.Sql/servers/write",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:05:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.SQL/SERVERS/FIREWALLRULES/DELETE",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:06:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.DocumentDB/databaseAccounts/write",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:07:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.SERVICEBUS/NAMESPACES/AUTHORIZATIONRULES/REGENERATEKEYS/ACTION",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:08:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.ContainerRegistry/registries/regenerateCredential/action",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:09:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.LOGIC/WORKFLOWS/REGENERATEACCESSKEY/ACTION",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:10:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.Storage/storageAccounts/regenerateKey/action",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:11:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.KEYVAULT/VAULTS/WRITE",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:12:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.Network/networkSecurityGroups/securityRules/write",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:13:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:14:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.Compute/virtualMachines/extensions/delete",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:15:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/DELETE",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:16:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.ContainerService/managedClusters/write",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:17:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.SERVICEBUS/NAMESPACES/WRITE",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:18:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.DBforPostgreSQL/flexibleServers/write",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:19:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.CONTAINERINSTANCE/CONTAINERGROUPS/STOP/ACTION",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:20:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.Web/sites/config/write",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:21:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.NETWORK/NETWORKINTERFACES/WRITE",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:22:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.CognitiveServices/accounts/deployments/delete",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:23:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.SQL/SERVERS/ADMINISTRATORS/WRITE",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:24:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "Microsoft.Storage/storageAccounts/listKeys/action",
+    "Caller": "ir@contoso.com"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:25:00Z",
+    "ActivityStatusValue": "Success",
+    "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/START/ACTION",
+    "Caller": "ir@contoso.com"
+   }
+  ]
+ },
+ "expect": {
+  "count": 24,
+  "absent": [
+   {
+    "Action": "Microsoft.Storage/storageAccounts/listKeys/action"
+   },
+   {
+    "Action": "Microsoft.Compute/virtualMachines/start/action"
+   },
+   {
+    "Action": "MICROSOFT.STORAGE/STORAGEACCOUNTS/LISTKEYS/ACTION"
+   },
+   {
+    "Action": "MICROSOFT.COMPUTE/VIRTUALMACHINES/START/ACTION"
+   }
+  ]
+ }
+}

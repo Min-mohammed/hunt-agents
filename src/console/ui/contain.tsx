@@ -8,8 +8,9 @@ import { explain } from '../api';
 import { edit, patchCut, useCase } from '../case';
 import { getGuard, inScope, live, makePlans, onGuard, phaseOf, planSwitch, retry, runCuts, say, startGuard, stopGuard, undo, undoable } from '../engine';
 import { isArmed } from '../safety';
+import { unsure } from '../report';
 import { look, setSession, useSession } from '../session';
-import type { Case, Change, Cut } from '../types';
+import type { Call, Case, Change, Cut } from '../types';
 import { Bar, Button, Card, Throw, Title, ago, plural, utc } from './bits';
 import { Connected } from './gate';
 import { IdentityCard } from './identities';
@@ -20,6 +21,8 @@ import { UnlockDialog } from './unlock';
 const isSwitch = (c: Cut) => c.action.startsWith('switch:');
 const held = (c: Cut) => (c.state === 'done' || c.state === 'partly') && c.checks.length > 0 && c.checks.every((x) => x.ok !== false);
 const broken = (c: Cut) => !!c.ran && c.state !== 'undone' && c.state !== 'running' && (c.state !== 'done' || c.checks.some((x) => x.ok === false));
+/** An undo that was refused leaves the cut in place, and has to be said where the button was */
+const stuck = (c: Cut) => (c.state === 'undone' ? undefined : Object.values(c.results).find((r) => r.s === 'done' && r.e)?.e);
 const pageOf = (c: Cut) => (isSwitch(c) ? switchById[c.action.slice(7)].page : actionById[c.action].page);
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
@@ -33,6 +36,11 @@ const busy = async (f: (sent: () => void) => Promise<unknown>) => { const sent =
 
 // ---------- one cut ----------
 const DOT = { waiting: Hourglass, running: Loader, done: Check, gone: Check, failed: CircleAlert, unknown: CircleHelp } as const;
+/** Requests as they would go out */
+const raw = (l: Call[]) => l.map((u) => say(u) + (u.b === undefined ? '' : '\n' + JSON.stringify(u.b, null, 2))).join('\n\n');
+const PRE = 'mt-1.5 max-h-60 overflow-auto rounded-lg border bg-fd-background p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]';
+/** What undo would send. A case file can hold another undo than the cut it shows, so for those it stands open on the screen. */
+const UndoRequests = ({ l }: { l: Call[] }) => <><p className="mt-2 text-xs text-amber">Undo would send this:</p><pre className={PRE}>{raw(l)}</pre></>;
 function ChangeRow({ cut, ch }: { cut: Cut; ch: Change }) {
   const r = cut.results[ch.id], I = r && DOT[r.s], ran = !!cut.ran && cut.state !== 'undone';
   return (
@@ -42,7 +50,8 @@ function ChangeRow({ cut, ch }: { cut: Cut; ch: Change }) {
       <div className={`min-w-0 flex-1 ${ch.off ? 'opacity-55' : ''}`}>
         <p className="leading-snug font-medium [overflow-wrap:anywhere]">{ch.t}</p>
         <p className="mt-0.5 text-sm leading-relaxed text-fd-muted-foreground [overflow-wrap:anywhere]">{ch.was} <ArrowRight aria-label="becomes" className="mx-0.5 inline size-3.5" /> <span className="text-fd-foreground">{ch.now}</span>{!ch.undo && <span className="text-amber">. Can’t be undone</span>}</p>
-        <details className="mt-1"><summary className="cursor-pointer py-2 text-xs text-fd-muted-foreground underline-offset-4 hover:underline sm:pointer-fine:py-0.5">The request</summary><pre className="mt-1.5 max-h-60 overflow-auto rounded-lg border bg-fd-background p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{say(ch.call)}{ch.call.b !== undefined && '\n' + JSON.stringify(ch.call.b, null, 2)}</pre></details>
+        <details className="mt-1"><summary className="cursor-pointer py-2 text-xs text-fd-muted-foreground underline-offset-4 hover:underline sm:pointer-fine:py-0.5">The request</summary><pre className={PRE}>{raw([ch.call])}</pre></details>
+        {cut.file && undoable(cut).includes(ch) && <UndoRequests l={ch.undo!} />}
         {r?.e && <p className="mt-1 text-sm leading-relaxed text-attack">{r.e}</p>}
       </div>
     </li>
@@ -54,7 +63,7 @@ function State({ c }: { c: Cut }) {
   if (c.state === 'undone') return tag(Undo2, 'text-fd-muted-foreground', 'Put back');
   if (c.state === 'failed') return tag(CircleAlert, 'text-attack', c.ran ? 'Failed' : 'Couldn’t read');
   if (c.state === 'partly') return tag(CircleAlert, 'text-attack', `${done} of ${n.length} done`);
-  if (c.state === 'done') return !c.checks.length ? tag(Loader, '', 'Checking', true) : held(c) ? tag(CircleCheck, 'text-ok', 'In place') : tag(CircleAlert, 'text-attack', 'Didn’t hold');
+  if (c.state === 'done') return !c.checks.length ? tag(Loader, '', 'Checking', true) : c.checks.every((x) => x.ok === null) ? tag(CircleHelp, 'text-amber', 'Couldn’t be checked') : held(c) ? tag(CircleCheck, 'text-ok', 'In place') : tag(CircleAlert, 'text-attack', 'Didn’t hold');
   return <span className="text-sm whitespace-nowrap text-fd-muted-foreground">{plural(n.length, 'change')}</span>;
 }
 function CutRow({ c }: { c: Cut }) {
@@ -69,7 +78,8 @@ function CutRow({ c }: { c: Cut }) {
       <div className="col-span-2 sm:col-span-1 sm:col-start-2">
         {ran && c.checks.length > 0 && <ul className="mt-2 space-y-1 text-sm max-sm:ms-20">{c.checks.slice(0, open ? undefined : 4).map((k) => <li key={k.t} className="flex items-start gap-2">{k.ok ? <Check aria-label="Yes" className="mt-0.5 size-4 shrink-0 text-ok" strokeWidth={3} /> : k.ok === null ? <CircleHelp aria-label="Can’t tell" className="mt-0.5 size-4 shrink-0 text-amber" /> : <CircleAlert aria-label="No" className="mt-0.5 size-4 shrink-0 text-attack" />}<span className="[overflow-wrap:anywhere]">{k.t}{k.d && <span className="text-fd-muted-foreground">. {k.d}</span>}</span></li>)}{!open && c.checks.length > 4 && <li className="ps-6 text-fd-muted-foreground">and {c.checks.length - 4} more</li>}</ul>}
         {(c.warn?.length ?? 0) > 0 && !ran && <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed">{c.warn!.map((w) => <li key={w} className="flex gap-2"><CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-amber" /><span>{w}</span></li>)}</ul>}
-        {c.file && <p className="mt-2 text-sm text-amber">This came in with a case file. Read its requests before you put anything back.</p>}
+        {ran && !open && stuck(c) && <p role="alert" className="mt-2 text-sm leading-relaxed text-attack">{stuck(c)}</p>}
+        {c.file && <p className="mt-2 text-sm text-amber">This came in with a case file. Read its requests before you put anything back or try again.</p>}
         <div className="mt-1.5 -ms-2 flex flex-wrap items-center">
           {c.changes.length > 0 && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground sm:min-h-9"><ChevronDown aria-hidden className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />{open ? 'Hide' : ran ? 'What was changed' : 'What will change'}</button>}
           <StepLink page={pageOf(c)} target={c.target} className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground sm:min-h-9">Playbook</StepLink>
@@ -151,19 +161,19 @@ function Watch() {
   return (
     <Card className="flex flex-wrap items-center gap-x-5 gap-y-3 p-4 sm:p-5">
       <Radio aria-hidden className={`size-5 shrink-0 ${g.on ? 'text-ok' : 'text-fd-muted-foreground'}`} />
-      <div className="min-w-0 flex-1 basis-56"><p className="font-semibold">{g.on ? (g.back ? `${plural(g.back, 'thing')} came back` : 'Watching. Nothing has come back') : 'Keep watch'}</p><p className="mt-0.5 text-sm leading-relaxed text-fd-muted-foreground">{g.on ? <>Every cut is read back once a minute, and the logs are searched for anyone undoing it. {g.last && <>Last look {ago(g.last)}.</>} Keep this page open.</> : 'They often return within minutes. Let the console read every cut back once a minute.'}</p></div>
+      <div className="min-w-0 flex-1 basis-56"><p className="font-semibold">{g.on ? (g.back ? `${plural(g.back, 'thing')} came back` : g.blind ? 'Watching, but not everything could be read' : 'Watching. Nothing has come back') : 'Keep watch'}</p><p className="mt-0.5 text-sm leading-relaxed text-fd-muted-foreground">{g.on ? <>Every cut is read back once a minute, and the logs are searched for anyone undoing it. {g.blind > 0 && <span className="text-amber">{plural(g.blind, 'read')} failed in the last round, so something may be back without showing here. If your sign-in has ended, sign in again. </span>}{g.last && <>Last {g.blind ? 'complete ' : ''}look {ago(g.last)}.</>} Keep this page open.</> : 'They often return within minutes. Let the console read every cut back once a minute.'}</p></div>
       <Button look={g.on ? 'plain' : 'main'} onClick={() => (g.on ? stopGuard() : startGuard(api!, src))}>{g.on ? 'Stop' : 'Start watching'}</Button>
     </Card>
   );
 }
 function Result({ c, cuts }: { c: Case; cuts: Cut[] }) {
-  const ran = cuts.filter((k) => k.ran && k.state !== 'undone'), bad = ran.filter(broken), good = ran.filter(held).length, going = ran.some((k) => k.state === 'running');
+  const ran = cuts.filter((k) => k.ran && k.state !== 'undone'), bad = ran.filter(broken), good = ran.filter(held).length, open = ran.filter(unsure).length, going = ran.some((k) => k.state === 'running');
   if (going) { const all = ran.flatMap((k) => (k.state === 'running' ? live(k).map((x) => k.results[x.id]?.s) : [])), done = all.filter((x) => x && x !== 'waiting' && x !== 'running').length; return <Card className="p-5"><Bar done={done} all={all.length} label="Cutting" /></Card>; }
   const waiting = ran.length - good - bad.length;
   return (
     <Card className={`p-5 sm:p-6 ${bad.length ? 'border-attack/60' : ''}`}>
       <p className="flex items-start gap-3 text-xl leading-snug font-semibold tracking-tight">{bad.length ? <CircleAlert aria-hidden className="mt-0.5 size-6 shrink-0 text-attack" /> : waiting ? <Loader aria-hidden className="mt-0.5 size-6 shrink-0 animate-spin" /> : <CircleCheck aria-hidden className="mt-0.5 size-6 shrink-0 text-ok" />}<span>{bad.length ? `${plural(bad.length, 'cut')} didn’t work or didn’t hold` : waiting ? 'Checking that it held' : `${good === 1 ? 'The cut is' : `All ${good} cuts are`} in place`}</span></p>
-      <p className="mt-2 leading-relaxed text-fd-muted-foreground sm:ps-9">{bad.length ? 'Look at the lines marked in red. Until they are closed, assume the attacker still has a way in.' : waiting ? 'Some changes take a few seconds to show.' : <>Each one was read back from Microsoft after the change. First cut at {utc(c.cutAt ?? '')} UTC.</>}</p>
+      <p className="mt-2 leading-relaxed text-fd-muted-foreground sm:ps-9">{bad.length ? 'Look at the lines marked in red. Until they are closed, assume the attacker still has a way in.' : waiting ? 'Some changes take a few seconds to show.' : <>{open ? <span className="text-amber">{good === 1 ? 'Something' : `In ${open} of them, something`} is still open or couldn’t be checked. Look for the question marks below. </span> : 'Each one was read back from Microsoft after the change. '}First cut at {utc(c.cutAt ?? '')} UTC.</>}</p>
     </Card>
   );
 }
@@ -189,6 +199,8 @@ export function Switches({ only, title = 'When cutting names isn’t enough', su
                 <p className="mt-0.5 text-sm leading-relaxed text-(--engrave)">{w.d} <StepLink page={w.page} className="font-medium whitespace-nowrap text-fd-foreground underline underline-offset-4">Playbook</StepLink></p>
                 {wait === w.id && <p className="mt-1.5 flex items-center gap-2 text-sm"><Loader aria-hidden className="size-4 animate-spin" />Reading the current state</p>}
                 {on && k && <p className="mt-1.5 text-sm">{k.state === 'running' ? 'Pulling' : held(k) ? <span className="text-ok">On since {utc(k.ran!).slice(11, 16)} UTC, and checked. {back ? 'Flip it back to undo it.' : 'This one can’t be undone.'}</span> : k.checks.length || k.state !== 'done' ? <span className="text-attack">{k.state === 'partly' ? 'Only partly done.' : 'Not in place.'} {Object.values(k.results).find((r) => r.e)?.e ?? k.checks.find((x) => x.ok === false)?.t}</span> : 'Checking'}{broken(k) && k.state !== 'running' && <button type="button" disabled={s.cutting} onClick={() => run(() => void busy((sent) => retry(s.api!, k.id, sent)))} className="ms-2 cursor-pointer font-semibold underline underline-offset-4">Try again</button>}</p>}
+                {on && held(k!) && stuck(k!) && <p role="alert" className="mt-1.5 text-sm leading-relaxed text-attack">{stuck(k!)}</p>}
+                {on && back && k!.file && <><p className="mt-1.5 text-sm text-amber">This came in with a case file. Read its requests before you put anything back or try again.</p><UndoRequests l={undoable(k!).flatMap((x) => x.undo!)} /></>}
                 {err[w.id] && <p role="alert" className="mt-1.5 text-sm leading-relaxed text-attack">{err[w.id]}</p>}
               </div>
             </li>

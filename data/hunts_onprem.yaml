@@ -18,7 +18,7 @@ onprem-delegation:
   cat: Windows domain and cloud sync
   s: onprem-delegation
   x: x-onprem-delegation
-  look: A user who makes a computer account and, minutes later, a change to who may act for others on a server.
+  look: A user who makes a computer account and, minutes later, a change to who may act for others on a server. The Defender version may show only the new computer account.
   noise: People who join computers to the domain make accounts all day. Windows Hello writes sign-in keys. Clusters and some web farms use delegation on purpose.
   next: "[Take the entry away](#/os3/entry) and switch off the account that made it."
 onprem-shares:
@@ -40,20 +40,20 @@ other-github:
   cat: GitHub, Okta and hypervisors
   s: other-github
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: A runner that nobody on your team registered, or a rule that was taken off a branch just before a run.
-  noise: Runners that live for one job register all day. They carry the name your platform team gave them.
+  look: A runner that nobody on your team registered, a rule that was taken off a branch just before a run, or a workflow file that got secrets it never got before.
+  noise: Runners that live for one job register all day. The log has no name for a new runner, so look it up in GitHub's list of runners. A new workflow of your own shows up as well.
   next: "[Remove the runner](#/xs1/runner), then read every workflow file that changed in the same hour."
 other-okta:
   cat: GitHub, Okta and hypervisors
   s: other-okta
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: One account or token that makes users, resets factors and reads client secrets in the same hour.
-  noise: The tool that feeds Okta from your personnel system makes and changes users too. It never reads client secrets.
+  look: An account or token that makes users and never did before, resets the password and all factors of one person, or reads client secrets.
+  noise: The tool that feeds Okta from your personnel system makes and changes users too. It never reads client secrets. A help desk resets password and factors when somebody loses a phone.
   next: "[Revoke the token](#/xs2/token), then undo each change in the row."
 other-esxi:
   cat: GitHub, Okta and hypervisors
   s: other-esxi
   x: "Run it in Sentinel, or in Defender with that workspace connected."
-  look: SSH on a host that normally has it off, or a domain controller's disk attached to another machine.
+  look: SSH on a host that normally has it off, many machines switched off at once, or a domain controller's disk attached to another machine.
   noise: Support engineers switch SSH on for an hour. Planned maintenance moves machines first and seldom switches them off.
   next: "[Close the consoles](#/xs5/network) at once. This is minutes before the damage, not days."

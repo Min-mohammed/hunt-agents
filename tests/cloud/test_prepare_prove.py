@@ -1,7 +1,7 @@
 """The copies of the settings on the prepare pages, and the loops that try an old credential again on the prove pages."""
 import json, os, pathlib, re, subprocess, threading, time
 import pytest, requests
-import gcp_sim
+import aws_sim, gcp_sim
 from conftest import Out, ROOT, URL, fill
 from gcp_env import gcp, URL as GURL
 P = gcp_sim.PROJECT
@@ -45,6 +45,62 @@ def test_aws_state_is_complete_and_holds_no_secret(aws):
     assert f["functions-eu-west-1"][0]["Name"] == "job" and f["secrets-us-east-1"]["SecretList"][0]["Name"] == "db"
     assert all(f"{k}-{r}" in f for k in ("instances", "security-groups", "network-acls", "snapshots", "key-pairs", "trails") for r in ("us-east-1", "eu-west-1"))
     assert "SECRET-VALUE" not in json.dumps(f)
+
+
+def test_aws_state_holds_what_an_attacker_changes_quietly(aws):
+    """A trail that was stopped, a password for an old user, a second factor, a Bedrock key, and open rights on a bucket"""
+    s3 = shop(aws)
+    ct = aws.client("cloudtrail", region="eu-west-1"); s3.create_bucket(Bucket="logs")
+    ct.create_trail(Name="main", S3BucketName="logs", IsMultiRegionTrail=True); ct.start_logging(Name="main")
+    aws_sim.SPECIFIC["ACCA1"] = {"UserName": "deploy", "ServiceSpecificCredentialId": "ACCA1", "ServiceName": "bedrock.amazonaws.com", "Status": "Active", "CreateDate": "2026-12-01T00:00:00Z"}
+    def copy():
+        out = aws.run("aws-save-state", REGIONS="us-east-1 eu-west-1")
+        assert out.code == 0 and out.changed == [] and "NOT" not in out, out
+        f = folder(aws)
+        import shutil
+        for d in pathlib.Path(aws.dir).glob("aws-state-*"): shutil.rmtree(d)
+        return f
+    before = copy()
+    assert before["trail-status-eu-west-1-123456789012-main"]["IsLogging"] is True and len([n for n in before if n.startswith("trail-status-")]) == 1
+    assert "password-deploy" not in before and before["mfa-deploy"]["MFADevices"] == [] and "account-public" not in before
+    assert before["service-keys-deploy"]["ServiceSpecificCredentials"][0]["ServiceSpecificCredentialId"] == "ACCA1"
+    ct.stop_logging(Name="main"); aws.iam.create_login_profile(UserName="deploy", Password="SECRET-value-1"); s3.put_bucket_acl(Bucket="plain", ACL="public-read")
+    aws.client("s3control").put_public_access_block(AccountId="123456789012", PublicAccessBlockConfiguration={"BlockPublicAcls": True})
+    after = copy()
+    assert after["trail-status-eu-west-1-123456789012-main"]["IsLogging"] is False and after["password-deploy"]["LoginProfile"]["UserName"] == "deploy"
+    assert "AllUsers" in json.dumps(after["bucket-acl-plain"]) and "AllUsers" not in json.dumps(before["bucket-acl-plain"])
+    assert after["account-public"]["PublicAccessBlockConfiguration"]["BlockPublicAcls"] is True
+    assert "SECRET-value" not in json.dumps(after)
+
+
+def test_aws_state_says_what_it_could_not_read_of_a_user(aws):
+    """Only 'has no password' may pass in silence"""
+    aws.user("deploy")
+    aws_sim.FAIL["GetLoginProfile"] = (403, "AccessDenied")
+    out = aws.run("aws-save-state", REGIONS="us-east-1")
+    assert out.code == 1 and "NOT READ: password-deploy" in out and "NOT COMPLETE" in out, out
+
+
+def test_aws_state_two_trails_with_one_name_and_a_sign_of_progress(aws):
+    """An organization's trail can have the name and the region of your own. Neither may overwrite the other"""
+    b = aws.dir / "bin"; b.mkdir()
+    users = json.dumps({"UserDetailList": [{"UserName": f"u{i}"} for i in range(51)], "RoleDetailList": []})
+    trails = json.dumps({"trailList": [{"HomeRegion": "us-east-1", "TrailARN": f"arn:aws:cloudtrail:us-east-1:{a}:trail/main"} for a in ("123456789012", "999999999999")]})
+    (b / "aws").write_text(f"""#!/bin/sh
+case "$*" in
+  *get-caller-identity*) echo 123456789012 ;;
+  *get-account-authorization-details*) echo '{users}' ;;
+  *describe-trails*) echo '{trails}' ;;
+  *) echo '{{}}' ;;
+esac
+""")
+    (b / "aws").chmod(0o755)
+    env = aws.env
+    aws.env = lambda: {**env(), "PATH": f"{b}:{os.environ['PATH']}"}
+    out = aws.run("aws-save-state", REGIONS="us-east-1")
+    f = folder(aws)
+    assert out.code == 0 and "of 51 users" in out and "  50 of 51 users" in out, out
+    assert {n for n in f if n.startswith("trail-status")} == {f"trail-status-us-east-1-{a}-main" for a in ("123456789012", "999999999999")}
 
 
 def test_aws_state_says_what_it_could_not_read(aws):
@@ -135,6 +191,27 @@ def test_aws_replay_tells_refusals_apart(aws, code, word):
     assert out.code == (0 if code in ("AccessDenied", "403") else 1), out
 
 
+# ---- the copy of an Azure tenant. A stand-in for az answers, because there is no simulated Azure
+@pytest.mark.parametrize("case", ["ok", "no jq", "no subscription"])
+def test_azure_state_does_not_call_an_empty_export_saved(tmp_path, case):
+    import shutil
+    text = (ROOT / "content" / "04-prepare.md").read_text()
+    block = re.search(r'(?ms)^```azurecli [^\n]*title="Export roles, locks and network rules[^\n]*\n(.*?)^```$', text)[1]
+    d = tmp_path / "bin"; d.mkdir()
+    for tool in "bash date mkdir mv rm tee cat sha256sum".split() + ([] if case == "no jq" else ["jq"]):
+        (d / tool).symlink_to(shutil.which(tool))
+    subs = "[]" if case == "no subscription" else '[{"id": "s1", "state": "Enabled"}]'
+    (d / "az").write_text(f"#!/bin/bash\ncase \"$1 $2\" in 'account list') echo '{subs}';; *) echo '[]';; esac\n"); (d / "az").chmod(0o755)
+    r = subprocess.run([str(d / "bash"), "-c", block], cwd=tmp_path, env={"PATH": str(d)}, capture_output=True, text=True, timeout=60)
+    last = r.stdout.strip().splitlines()[-1]
+    (state,) = tmp_path.glob("ir-state-*")
+    if case == "ok":
+        assert last.startswith("Saved in ") and (state / "roles-s1.json").exists(), r
+    else:
+        assert last.startswith("NOT COMPLETE") and "no enabled subscription" in (state / "not-saved.txt").read_text(), r
+    assert case != "no jq" or "jq" in r.stderr, r
+
+
 # ---- the copy of a Google Cloud project
 def test_gcp_state_is_complete(gcp):
     a = gcp.w.account("deployer", "roles/editor"); gcp.w.sa_key(a); gcp.w.vm("web")
@@ -153,6 +230,25 @@ def test_gcp_state_says_what_it_could_not_read(gcp):
     out = gcp.run("gcp-save-state")
     assert out.code == 1 and "NOT COMPLETE" in out and "secrets" in out and "Copy the folder" not in out, out
     assert "roles" in folder(gcp)
+
+
+def test_gcp_state_keeps_what_a_custom_role_may_do(gcp):
+    out = gcp.run("gcp-save-state")
+    assert out.code == 0 and folder(gcp)["own-role-helper"]["includedPermissions"] == ["storage.objects.get"], out
+
+
+def test_gcp_state_leaves_out_the_keys_that_google_changes_itself(gcp):
+    a = gcp.w.account("deployer"); mine = gcp.w.sa_key(a); gcp.w.sa_key(a, managed="SYSTEM_MANAGED")
+    out = gcp.run("gcp-save-state")
+    assert out.code == 0 and [k["name"].split("/")[-1] for k in folder(gcp)[f"keys-{a}"]] == [mine], out
+
+
+def test_gcp_state_says_when_a_zone_was_missing(gcp):
+    """gcloud ends well and only warns when it can't reach a zone"""
+    gcp.w.vm("web"); gcp.w.unreachable = ["europe-west1-b"]
+    out = gcp.run("gcp-save-state")
+    assert out.code == 1 and "ONLY PARTLY READ: machines" in out and "europe-west1-b" in out and "NOT COMPLETE" in out and "Copy the folder" not in out, out
+    assert folder(gcp)["machines"][0]["name"] == "web"
 
 
 def test_gcp_state_stops_in_another_project(gcp):
@@ -268,6 +364,22 @@ def test_aws_shared_copies(aws):
     for name in "ModifySnapshotAttribute", "ModifyImageAttribute", "ModifyDBSnapshotAttribute", "ModifyDBClusterSnapshotAttribute", "CreateSnapshot":
         event(name, "AKIAEXAMPLEEXAMPLE01", write=True, request={"with": f"999-{name}"})
     out = sh(aws, look); assert out.code == 0 and out.text.count("999-") == 4 and "CreateSnapshot" not in out, out
+    assert out.text.count('"worked"') == 4, out
+    aws_sim.EVENTS[0]["raw"]["errorCode"] = "Client.UnauthorizedOperation"      # a try that was refused has to look different
+    out = sh(aws, look); assert out.text.count('"worked"') == 3 and "Client.UnauthorizedOperation" in out, out
+
+
+def test_aws_rules_are_still_there(aws):
+    look = short("68-aws-prove.md", "Is each rule still there?")
+    k = aws.user("deploy"); aws.role("web-role"); aws.values.update(AWS_ROLE="web-role", AWS_KEY=k["AccessKeyId"])
+    text = look.replace("NAME", "deploy")
+    for n, v in aws.values.items(): text = text.replace("{{%s}}" % n, v)
+    run = lambda: Out(subprocess.run(["bash", "-c", text], cwd=aws.dir, env=aws.env(), capture_output=True, text=True, timeout=60))
+    assert run().text.count("NoSuchEntity") == 3
+    assert aws.run("aws-cut-key", RUN="yes").code == 0 and aws.run("aws-cut-role", RUN="yes", WHAT="all").code == 0
+    out = run(); assert "NoSuchEntity" not in out and out.text.count('"Deny"') == 3 and "Inactive" in out, out
+    aws.iam.delete_user_policy(UserName="deploy", PolicyName="IR-Contain"); aws.iam.delete_role_policy(RoleName="web-role", PolicyName="IR-Contain-Sessions")
+    assert run().text.count("NoSuchEntity") == 2
 
 
 def test_gcp_short_commands(gcp):

@@ -1,0 +1,15 @@
+{
+ "about": "A vault read from a listed address is found when the vault logs go to AzureDiagnostics.",
+ "query": "ioc-sweep",
+ "fill": {"HUNT_START": "2026-12-19", "HUNT_END": "2026-12-21", "CUT_TIME": "2026-12-20 12:00:00", "SP_ID": "11110000-aaaa-4aaa-8aaa-000000000001", "MI_ID": "22220000-aaaa-4aaa-8aaa-000000000002", "USER_ID": "33330000-aaaa-4aaa-8aaa-000000000003", "RESPONDER_ID": "44440000-aaaa-4aaa-8aaa-000000000004", "ATTACKER_IP": "198.51.100.24", "UAMI_ID": "/subscriptions/s1/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-app", "KNOWN_EGRESS_IP": "203.0.113.1"},
+ "rows": {
+  "AzureActivity": [
+   {"TimeGenerated": "2026-12-20T09:00:00Z", "OperationNameValue": "MICROSOFT.COMPUTE/VIRTUALMACHINES/WRITE", "ActivityStatusValue": "Success", "Caller": "11110000-aaaa-4aaa-8aaa-000000000001", "CallerIpAddress": "203.0.113.9", "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"11110000-aaaa-4aaa-8aaa-000000000001\"}", "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-app/providers/microsoft.compute/virtualmachines/vm1", "CorrelationId": "c1"}
+  ],
+  "AzureDiagnostics": [
+   {"TimeGenerated": "2026-12-20T09:00:00Z", "ResourceType": "VAULTS", "Category": "AuditEvent", "OperationName": "SecretGet", "id_s": "https://kv1.vault.azure.net/secrets/db", "CallerIPAddress": "144.172.64.99", "httpStatusCode_d": 200, "clientInfo_s": "python-requests/2.31", "identity_claim_appid_g": "app-1", "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-app/providers/microsoft.keyvault/vaults/kv1", "identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g": "11110000-aaaa-4aaa-8aaa-000000000001"},
+   {"TimeGenerated": "2026-12-20T09:00:00Z", "ResourceType": "VAULTS", "Category": "AuditEvent", "OperationName": "SecretGet", "id_s": "https://kv1.vault.azure.net/secrets/db", "CallerIPAddress": "203.0.113.9", "httpStatusCode_d": 200, "clientInfo_s": "python-requests/2.31", "identity_claim_appid_g": "app-1", "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg-app/providers/microsoft.keyvault/vaults/kv1", "identity_claim_http_schemas_microsoft_com_identity_claims_objectidentifier_g": "55550000-aaaa-4aaa-8aaa-000000000005"}
+  ]
+ },
+ "expect": {"count": 1, "contains": [{"Plane": "Key Vault", "SourceIp": "144.172.64.99", "Identity": "app-1"}], "absent": [{"SourceIp": "203.0.113.9"}]}
+}

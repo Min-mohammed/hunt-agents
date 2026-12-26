@@ -1,0 +1,110 @@
+{
+ "about": "Azure roles granted or made eligible through Privileged Identity Management are listed; the responder's own change and a read-only cancel are not.",
+ "query": "rbac-changes",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21",
+  "RESPONDER_ID": "user-resp"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTSCHEDULEREQUESTS/WRITE",
+    "ActivityStatusValue": "Success",
+    "Caller": "active@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000081",
+    "CorrelationId": "00000000-0000-4000-8000-000000000082",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-active\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.AUTHORIZATION/ROLEELIGIBILITYSCHEDULEREQUESTS/WRITE",
+    "ActivityStatusValue": "Success",
+    "Caller": "eligible@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000083",
+    "CorrelationId": "00000000-0000-4000-8000-000000000084",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-eligible\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE",
+    "ActivityStatusValue": "Success",
+    "Caller": "plain@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000085",
+    "CorrelationId": "00000000-0000-4000-8000-000000000086",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-plain\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.AUTHORIZATION/ROLEELIGIBILITYSCHEDULEREQUESTS/WRITE",
+    "ActivityStatusValue": "Success",
+    "Caller": "resp@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000087",
+    "CorrelationId": "00000000-0000-4000-8000-000000000088",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-resp\"}",
+    "Properties": "{}"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.0Z",
+    "OperationNameValue": "MICROSOFT.AUTHORIZATION/ROLEELIGIBILITYSCHEDULEREQUESTS/CANCEL/ACTION",
+    "ActivityStatusValue": "Success",
+    "Caller": "ops@contoso.com",
+    "CallerIpAddress": "198.51.100.23",
+    "_ResourceId": "/subscriptions/11111111-1111-4111-8111-111111111111/resourcegroups/rg-app/providers/microsoft.web/sites/shop",
+    "SubscriptionId": "11111111-1111-4111-8111-111111111111",
+    "ResourceGroup": "rg-app",
+    "CategoryValue": "Administrative",
+    "OperationId": "00000000-0000-4000-8000-000000000089",
+    "CorrelationId": "00000000-0000-4000-8000-000000000090",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"user-ops\"}",
+    "Properties": "{}"
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "Caller": "active@contoso.com"
+   },
+   {
+    "Caller": "eligible@contoso.com"
+   },
+   {
+    "Caller": "plain@contoso.com"
+   }
+  ],
+  "absent": [
+   {
+    "Caller": "resp@contoso.com"
+   },
+   {
+    "Caller": "ops@contoso.com"
+   }
+  ]
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "about": "With only the role filled in, a new key from the attacker's address shows. A service's name isn't taken for an address",
+ "query": "aws-after",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22",
+  "CUT_TIME": "2026-12-20 12:00:00",
+  "AWS_KEY": "",
+  "AWS_ROLE": "web-role"
+ },
+ "rows": {
+  "AWSCloudTrail": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLEROLE00001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "ListBuckets",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333",
+    "SessionIssuerUserName": "web-role"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLEROLE00001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "ListBuckets",
+    "ErrorCode": "",
+    "SourceIpAddress": "cloudformation.amazonaws.com",
+    "RecipientAccountId": "111122223333",
+    "SessionIssuerUserName": "web-role"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:30:00Z",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLEROLE00001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "ListBuckets",
+    "ErrorCode": "ExpiredToken",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333",
+    "SessionIssuerUserName": "web-role"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:40:00Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLENEWKEY001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/Y001",
+    "EventSource": "iam.amazonaws.com",
+    "EventName": "CreateUser",
+    "ErrorCode": "",
+    "SourceIpAddress": "198.51.100.24",
+    "RecipientAccountId": "111122223333"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:41:00Z",
+    "UserIdentityAccessKeyId": "ASIAEXAMPLEOTHER0001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/0001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "PutObject",
+    "ErrorCode": "",
+    "SourceIpAddress": "cloudformation.amazonaws.com",
+    "RecipientAccountId": "111122223333",
+    "SessionIssuerUserName": "deploy"
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:42:00Z",
+    "UserIdentityAccessKeyId": "AKIAEXAMPLEFRIEND001",
+    "UserIdentityArn": "arn:aws:iam::111122223333:user/D001",
+    "EventSource": "s3.amazonaws.com",
+    "EventName": "ListBuckets",
+    "ErrorCode": "",
+    "SourceIpAddress": "203.0.113.9",
+    "RecipientAccountId": "111122223333"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "UserIdentityAccessKeyId": "AKIAEXAMPLENEWKEY001",
+    "Worked": 1,
+    "Why": "the same address"
+   },
+   {
+    "UserIdentityAccessKeyId": "ASIAEXAMPLEROLE00001",
+    "Worked": 0,
+    "Refused": 1,
+    "Why": "the role"
+   }
+  ]
+ }
+}

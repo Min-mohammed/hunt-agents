@@ -5,7 +5,7 @@ import { currentLoc, router, toHref, useLoc } from '../../router';
 import { addEntity, edit, entityId, lastDays, log, useCase } from '../case';
 import { explain } from '../api';
 import { isGuid, nameIds, readClues, resolveClues } from '../clues';
-import { HUNTS, NEEDS, QUICK, fill } from '../hunts';
+import { HUNTS, NEEDS, QUICK, fill, foundNothing } from '../hunts';
 import { decide as confirm, pickWorkspace, stopSweep, sweep, useSession } from '../session';
 import type { Case, Finding, Table } from '../types';
 import { Bar, Button, Card, Choice, CopyButton, KIND_ICON, Title, plural } from './bits';
@@ -102,7 +102,7 @@ function One({ g, open }: { g: Group; open: Group[] }) {
       <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-3">
         {g.f.length > 1 ? <Choice label="Source" value={side} onChange={setSide} items={g.f.map((x) => ({ v: x.src, t: `${SRC[x.src]}${x.state === 'hit' ? `, ${x.n}` : ''}` }))} /> : <p className="font-medium">{SRC[f.src]}{f.state === 'hit' && <span className="text-fd-muted-foreground">, {plural(f.n, 'row')}</span>}</p>}
       </div>
-      {f.table && f.table.rows.length > 0 ? <Rows t={f.table} /> : <p className="rounded-xl border bg-fd-card px-4 py-3 text-fd-muted-foreground">{f.state === 'none' ? 'Nothing found here.' : f.note}</p>}
+      {f.table && f.table.rows.length > 0 ? <Rows t={f.table} /> : <p className="rounded-xl border bg-fd-card px-4 py-3 text-fd-muted-foreground">{f.state === 'none' ? foundNothing([f]) : f.note}</p>}
       {f.state === 'hit' && f.note && <p className="mt-2 text-sm text-amber">{f.note}</p>}
       {names.length > 0 && (
         <section className="mt-8">
@@ -160,7 +160,7 @@ function List({ title, sub, icon: I, tone, items, quiet }: { title: string; sub?
   const list = (
     <ul className="divide-y overflow-hidden rounded-2xl border bg-fd-card">
       {items.map((g) => {
-        const what = g.state === 'hit' ? g.f.filter((x) => x.state === 'hit').map((x) => `${plural(x.n, 'row')} in ${SRC[x.src]}`).join(', ') : g.state === 'none' ? g.f.map((x) => (x.state === 'none' ? `Looked in ${SRC[x.src]}` : x.note)).join('. ') : [...new Set(g.f.map((x) => x.note))].join(' ');
+        const what = g.state === 'hit' ? g.f.filter((x) => x.state === 'hit').map((x) => `${plural(x.n, 'row')} in ${SRC[x.src]}`).join(', ') : g.state === 'none' ? g.f.map((x) => (x.state === 'none' ? foundNothing([x], `Looked in ${SRC[x.src]}.`) : x.note)).join(' ') : [...new Set(g.f.map((x) => x.note))].join(' ');
         return <li key={g.id}><a href={toHref(`/console/hunt#${g.id}`)} className="flex min-h-15 items-center gap-3 px-4 py-3 hover:bg-fd-accent sm:px-5"><span className="min-w-0 flex-1"><span className="block leading-snug font-medium">{HUNTS[g.id].t}</span><span className="mt-0.5 block text-sm leading-snug text-fd-muted-foreground">{what}</span></span><ArrowRight aria-hidden className="size-4 shrink-0 text-fd-muted-foreground" /></a></li>;
       })}
     </ul>
@@ -203,7 +203,7 @@ function Results() {
       <List title="Not sure" icon={CircleAlert} tone="text-amber" items={by('unsure')} />
       <List title="Couldn’t look" sub="These aren’t clean. The data isn’t there, or the query failed." icon={EyeOff} tone="text-amber" items={all.filter((g) => g.state === 'blind' || g.state === 'error')} />
       <List quiet title="Harmless" icon={CircleCheck} tone="text-ok" items={by('harmless')} />
-      <List quiet title="Nothing found" sub="The logs were there and held nothing that matches, in the time you chose." icon={CircleCheck} tone="text-ok" items={all.filter((g) => g.state === 'none')} />
+      <List quiet title="Nothing found" sub="Nothing that matches, in the logs that could be read and the time you chose. Where a line says that something is missing or couldn’t look, it isn’t settled." icon={CircleCheck} tone="text-ok" items={all.filter((g) => g.state === 'none')} />
     </>
   );
 }
@@ -212,7 +212,7 @@ export function Sources({ bare }: { bare?: boolean }) {
   if (!src) return <p className={`text-sm text-fd-muted-foreground ${bare ? '' : 'mt-5 border-t pt-4'}`}>Finding your logs</p>;
   return (
     <ul className={`space-y-1.5 text-sm leading-relaxed text-fd-muted-foreground ${bare ? '' : 'mt-5 border-t pt-4'}`}>
-      {line(!!src.use, src.use ? <>Sentinel, workspace {src.use.name}, {plural(src.tables.size, 'table')} with data</> : 'No Sentinel workspace')}
+      {line(!!src.use, src.use ? <>Sentinel, workspace {src.use.name}, {src.unread ? 'list of tables not read' : `${plural(src.tables.size, 'table')} with data`}</> : 'No Sentinel workspace')}
       {line(src.defender, src.defender ? 'Defender XDR' : 'Defender XDR didn’t answer')}
       {src.notes.map((n) => <li key={n} className="text-amber">{n}</li>)}
     </ul>

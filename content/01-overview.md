@@ -29,7 +29,7 @@ Do only the first half, and the attacker can go on for up to a day. [What ends a
 
 ## Five rules that decide whether containment holds
 
-1. **Take away what the token opens.** Only a few services can refuse a token before it runs out (that is called continuous access evaluation). Everywhere else, nothing calls it back.[^saf-app][^cae] Removing an Azure role works within about 10 minutes, whoever holds the token.[^rbac-ts]
+1. **Take away what the token opens.** Only a few services can refuse a token before it runs out (that is called continuous access evaluation). Everywhere else, nothing calls it back.[^saf-app][^cae] Removing an Azure role works within about 10 minutes, whoever holds the token. One case is slower: a built-in role with data access, given at a management group, can go on opening data for several hours.[^rbac-ts]
 2. **Cut everything in one go.** ARTEX has a planner that hands short tasks to several workers.[^td-artex] Close one path, and the planner learns from it and tries another. Prepare every cut first, then make them all within the same few minutes.
 3. **Cut access first, change passwords and keys second.** In one real break-in the defenders changed the keys of a storage account. The attacker, who still had an app account, simply listed the new ones.[^td-rules]
 4. **Don't delete anything yet.** Azure accepts the tokens of a deleted managed identity until they run out, and you can't bring the identity back.[^mi-faq] Microsoft and the FBI both advise against deleting apps as a first step, because you lose their settings and the evidence.[^ms-storm0940][^fbi]

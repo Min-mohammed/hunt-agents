@@ -1,0 +1,125 @@
+{
+ "about": "The last call that worked is told apart from later refusals, a call from before the cut that arrived late isn't counted, and a neighbour on the same address is marked as one",
+ "query": "gcp-after",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22",
+  "CUT_TIME": "2026-12-20 12:00:00",
+  "GCP_ACCOUNT": "ci@proj.iam.gserviceaccount.com"
+ },
+ "rows": {
+  "GCPAuditLogs": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "Timestamp": "2026-12-20T10:00:00Z",
+    "PrincipalEmail": "ci@proj.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "ci@proj.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "storage.buckets.list",
+    "ProjectId": "proj",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:00:20Z",
+    "Timestamp": "2026-12-20T11:59:50Z",
+    "PrincipalEmail": "ci@proj.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "ci@proj.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "late.arrival",
+    "ProjectId": "proj",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:01:00Z",
+    "Timestamp": "2026-12-20T12:01:00Z",
+    "PrincipalEmail": "ci@proj.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "ci@proj.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "storage.objects.list",
+    "ProjectId": "proj",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T17:00:00Z",
+    "Timestamp": "2026-12-20T17:00:00Z",
+    "PrincipalEmail": "ci@proj.iam.gserviceaccount.com",
+    "AuthenticationInfo": {
+     "principalEmail": "ci@proj.iam.gserviceaccount.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "iam.serviceAccounts.list",
+    "ProjectId": "proj",
+    "Status": {
+     "code": 7,
+     "message": "PERMISSION_DENIED"
+    }
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "PrincipalEmail": "ann@example.com",
+    "AuthenticationInfo": {
+     "principalEmail": "ann@example.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "198.51.100.24"
+    },
+    "MethodName": "compute.instances.list",
+    "ProjectId": "proj",
+    "Status": {}
+   },
+   {
+    "TimeGenerated": "2026-12-20T13:00:00Z",
+    "Timestamp": "2026-12-20T13:00:00Z",
+    "PrincipalEmail": "bob@example.com",
+    "AuthenticationInfo": {
+     "principalEmail": "bob@example.com"
+    },
+    "RequestMetadata": {
+     "callerIp": "203.0.113.9"
+    },
+    "MethodName": "compute.instances.list",
+    "ProjectId": "proj",
+    "Status": {}
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "PrincipalEmail": "ci@proj.iam.gserviceaccount.com",
+    "Worked": 1,
+    "Refused": 1,
+    "LastWorked": "2026-12-20T12:01:00Z",
+    "Methods": [
+     "storage.objects.list"
+    ],
+    "Why": "the account"
+   },
+   {
+    "PrincipalEmail": "ann@example.com",
+    "Why": "the same address"
+   }
+  ],
+  "absent": [
+   {
+    "PrincipalEmail": "bob@example.com"
+   }
+  ]
+ }
+}

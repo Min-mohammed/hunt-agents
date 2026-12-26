@@ -4,10 +4,10 @@ path: /reference/dart-guidance
 title: Compared with Microsoft's own advice (DART)
 nav: Compared with Microsoft's advice
 group: About this site
-desc: DART is Microsoft's incident response team. Every step of its advice for attacks by AI agents, where to find it on this site, and where we do it differently.
+desc: DART is Microsoft's incident response team. The main steps of its advice for attacks by AI agents, where to find them on this site, and where we do it differently.
 ---
 
-Microsoft's Detection and Response Team published its containment and recovery guidance for AI-driven intrusions on 14 December 2026,[^dart] with a step-by-step version on Microsoft Learn.[^dart-learn] This page follows their order. The right column is where to do it here. **New** marks what this playbook didn't have before the comparison.
+Microsoft's Detection and Response Team published its containment and recovery guidance for AI-driven intrusions on 14 December 2026,[^dart] with a step-by-step version on Microsoft Learn.[^dart-learn] This page follows their phases and lists the main steps, not every one. The right column is where to do it here. **New** marks what this playbook didn't have before the comparison.
 
 [The person who built this site](#/author) works on that team. This comparison is still a personal reading of what DART has published, and DART hasn't reviewed it.
 
@@ -21,7 +21,6 @@ Microsoft's Detection and Response Team published its containment and recovery g
 | Alert on every sign-in by an emergency account | **New.** [Check your way back in](#/prepare) |
 | Register the emergency accounts' keys again | **New.** [K10, the hold](#/k10/hold) |
 | Talk where the attacker can't listen | [The first 15 minutes](#/first15) |
-| Turn on app governance | **New.** [Set up your access and tools](#/prepare) |
 
 ## Phase 1. Contain the applications
 
@@ -38,6 +37,7 @@ Microsoft's Detection and Response Team published its containment and recovery g
 | Rotate the secrets the app could read | [Scenario 2, step 7](#/s2/rotate) |
 | Remove permissions it doesn't need, prefer certificates or federation, turn it on, watch it | **New.** [Scenario 2, step 8](#/s2/return) |
 | Take Key Vault roles at the root away from apps | **New.** [What they left behind, step 2](#/sweep/root) |
+| Use app governance to find other risky or unused apps | **New.** [Set up your access and tools](#/prepare) |
 
 ## Phase 2. Isolate identity
 
@@ -102,14 +102,16 @@ Microsoft's Detection and Response Team published its containment and recovery g
 
 | DART says | We do | Why |
 | --- | --- | --- |
-| Wait 90 minutes for app tokens to run out | [Remove the Azure roles](#/s2/strip) at once, and hold as well | A token without roles opens nothing in Azure after 10 minutes.[^rbac-ts] Ninety minutes is a long time for an agent |
+| Wait 90 minutes for app tokens to run out | [Remove the Azure roles](#/s2/strip) at once, and hold as well | Azure can take up to 10 minutes to stop honoring a role that you removed. Data access from a role on a management group can last several hours.[^rbac-ts] Vault access policies aren't roles, so [remove them too](#/s2/strip). Ninety minutes is a long time for an agent |
 | Create the new client secret while the app is still off | [No new credential](#/s2/return) until the hold is over, and then not a secret | If the attacker still has a way to read it, the new one is lost too |
 | Block the Graph tools with a Conditional Access policy | [Disable the tools](#/k4/tools) in your tenant | Policies apply to the service that is called, and not to the calling tool.[^ca-apps] DART itself notes that there's no public guidance for this one[^dart] |
 | Restrict access to corporate locations as a baseline | A [kill switch option](#/k1/block), and never a reason to skip MFA | In the public lab run, an exception for the office network gave the agents an administrator[^mizan2] |
 | Shut down AD FS together with Entra Connect | [Turn the domains to managed](#/s12/domains) first | Otherwise everyone in those domains is locked out, responders included |
-| Turn on app governance at the start of the response | [Set up your access and tools](#/prepare) | It can take 10 hours to show anything[^app-gov] |
+| Use app governance while you contain and recover the apps | Turn it on [before an attack](#/prepare) | It can take 10 hours to show anything[^app-gov] |
 | Self-service password reset for all users | [After their sign-in methods are checked](#/recover) | An attacker who added a phone number could reset the password again |
 
 ## What we have that DART's guidance doesn't cover
+
+DART's guidance touches on some of these. For example, it asks for a hold of about a day for managed identities and the removal of their roles, and for limits on guests and outside collaboration. The pages here go into more detail.
 
 [Managed identity tokens](#/s1) that outlive the machine, [Kubernetes](#/s6), [pipelines](#/s16), [AI services](#/s13), [web shells](#/s18), closing the [network on data services](#/k7), [other tenants](#/k9), and [proving that a stolen token is dead](#/prove).

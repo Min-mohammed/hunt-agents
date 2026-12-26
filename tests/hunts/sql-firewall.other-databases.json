@@ -1,0 +1,41 @@
+{
+ "about": "A firewall rule of a PostgreSQL server that is made and deleted 5 minutes later is one row with both times.",
+ "query": "sql-firewall",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORPOSTGRESQL/FLEXIBLESERVERS/FIREWALLRULES/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbforpostgresql/flexibleservers/p/firewallrules/r",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:05:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORPOSTGRESQL/FLEXIBLESERVERS/FIREWALLRULES/DELETE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbforpostgresql/flexibleservers/p/firewallrules/r",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Caller": "eve",
+    "OpenMinutes": 5
+   }
+  ]
+ }
+}

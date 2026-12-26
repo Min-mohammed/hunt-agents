@@ -1,0 +1,42 @@
+{
+ "about": "With the columns of the Defender XDR reference page (IpAddress, no Tor or country column) the query runs and finds the attacker's address.",
+ "query": "storage-xdr",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21",
+  "ATTACKER_IP": "198.51.100.23"
+ },
+ "rows": {
+  "CloudStorageAggregatedEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DataAggregationStartTime": "2026-12-20T09:00:00Z",
+    "StorageAccount": "a",
+    "StorageContainer": "c",
+    "IpAddress": "198.51.100.23",
+    "OperationNamesList": [
+     "GetBlob"
+    ]
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DataAggregationStartTime": "2026-12-20T09:00:00Z",
+    "StorageAccount": "a",
+    "StorageContainer": "c",
+    "IpAddress": "203.0.113.10",
+    "OperationNamesList": [
+     "GetBlob"
+    ]
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "IPAddress": "198.51.100.23"
+   }
+  ]
+ }
+}

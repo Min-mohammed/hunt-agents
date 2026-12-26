@@ -1,0 +1,65 @@
+{
+ "about": "After the cut, an opened PostgreSQL firewall and copied keys of an AI account are found, as in the Defender version. The responder and plain reads stay out.",
+ "query": "undo-azure",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21",
+  "CUT_TIME": "2026-12-20 08:00:00",
+  "RESPONDER_ID": "99999999-0000-4000-8000-000000000009"
+ },
+ "rows": {
+  "AzureActivity": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationNameValue": "MICROSOFT.DBFORPOSTGRESQL/FLEXIBLESERVERS/FIREWALLRULES/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbforpostgresql/flexibleservers/p/firewallrules/r",
+    "Caller": "eve",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "OperationNameValue": "MICROSOFT.COGNITIVESERVICES/ACCOUNTS/LISTKEYS/ACTION",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.cognitiveservices/accounts/a",
+    "Caller": "eve2",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:02Z",
+    "OperationNameValue": "MICROSOFT.COGNITIVESERVICES/ACCOUNTS/READ",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.cognitiveservices/accounts/a",
+    "Caller": "ops",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:03Z",
+    "OperationNameValue": "MICROSOFT.DBFORPOSTGRESQL/FLEXIBLESERVERS/FIREWALLRULES/WRITE",
+    "_ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourcegroups/rg/providers/microsoft.dbforpostgresql/flexibleservers/p/firewallrules/r",
+    "Caller": "responder",
+    "CallerIpAddress": "198.51.100.9",
+    "ActivityStatusValue": "Success",
+    "Claims": "{\"http://schemas.microsoft.com/identity/claims/objectidentifier\": \"99999999-0000-4000-8000-000000000009\"}",
+    "SubscriptionId": "aaaaaaaa-0000-4000-8000-000000000001"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Caller": "eve"
+   },
+   {
+    "Caller": "eve2"
+   }
+  ]
+ }
+}

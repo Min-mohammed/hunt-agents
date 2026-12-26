@@ -1,0 +1,83 @@
+{
+ "about": "A session from two countries, or with two client fingerprints, is found. A sign-in without a country or a fingerprint does not count as a second one.",
+ "query": "session-replay-xdr",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "EntraIdSignInEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "SessionId": "two-countries",
+    "Country": "SE",
+    "GatewayJA4": "a",
+    "ErrorCode": 0,
+    "AccountUpn": "two-countries",
+    "IPAddress": "198.51.100.9"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:01Z",
+    "SessionId": "two-countries",
+    "Country": "US",
+    "GatewayJA4": "a",
+    "ErrorCode": 0,
+    "AccountUpn": "two-countries",
+    "IPAddress": "198.51.100.9"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:02Z",
+    "SessionId": "two-clients",
+    "Country": "SE",
+    "GatewayJA4": "a",
+    "ErrorCode": 0,
+    "AccountUpn": "two-clients",
+    "IPAddress": "198.51.100.9"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:03Z",
+    "SessionId": "two-clients",
+    "Country": "SE",
+    "GatewayJA4": "b",
+    "ErrorCode": 0,
+    "AccountUpn": "two-clients",
+    "IPAddress": "198.51.100.9"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:04Z",
+    "SessionId": "empty",
+    "Country": "SE",
+    "GatewayJA4": "a",
+    "ErrorCode": 0,
+    "AccountUpn": "empty",
+    "IPAddress": "198.51.100.9"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:05Z",
+    "SessionId": "empty",
+    "Country": "",
+    "GatewayJA4": "",
+    "ErrorCode": 0,
+    "AccountUpn": "empty",
+    "IPAddress": "198.51.100.9"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "SessionId": "two-countries"
+   },
+   {
+    "SessionId": "two-clients"
+   }
+  ],
+  "absent": [
+   {
+    "SessionId": "empty"
+   }
+  ]
+ }
+}

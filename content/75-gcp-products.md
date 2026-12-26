@@ -31,20 +31,20 @@ groups:
             scenario: gs4
             hunts: [gcp-machine-access]
           - t: A startup script runs as root
-            how: "**Not reported.** The same right sets a script that every machine runs as root when it starts.[^gcp-r-startup] A restart is all it takes. It's the closest thing to Run Command in Azure."
+            how: "**Not reported.** The same right sets a script that Linux machines run as root when they start, except those that have a startup script of their own.[^gcp-r-startup] A restart is all it takes. It's the closest thing to Run Command in Azure."
             see: "The same metadata change, then a restart of the machine."
             mitre: [T1037, T1651]
             scenario: gs4
             hunts: [gcp-machine-access]
           - t: The token from the metadata server
-            how: "**Carried over.** Any program on the machine can ask for the account's token. ARTEX did this in AWS and Azure.[^aws-artex][^ms-artex] In Google Cloud the request needs a special header, so the attacker has to run code or control the whole request.[^gcp-r-metadata]"
+            how: "**Carried over.** Any program on the machine can ask for the account's token. ARTEX did this in AWS.[^aws-artex] Microsoft saw it ask a metadata service for role credentials through a web flaw, and doesn't name the cloud.[^ms-artex] In Google Cloud the request needs a special header, so the attacker has to run code or control the whole request.[^gcp-r-metadata]"
             see: "Nothing when it's taken. Later, the machine's account appears from an address outside."
             mitre: [T1552.005, T1550.001]
             scenario: gs2
             hunts: [gcp-new-address, gcp-burst]
           - t: A new machine reads copies of your disks
-            how: "**Carried over.** In AWS, ARTEX copied disks and attached the copies to a small machine of its own.[^gtig]"
-            see: "`disks.createSnapshot` or `snapshots.insert` many times in a row, then `instances.insert`."
+            how: "**Carried over.** In AWS, ARTEX started small jump hosts. It also set up short-lived machines without keys that mounted copies of disks, possibly to take the data.[^gtig]"
+            see: "`disks.createSnapshot` or `snapshots.insert` many times in a row, then `instances.insert`. A disk cloned straight from another disk shows as `disks.insert` only.[^gcp-r-clone]"
             mitre: [T1578.001, T1578.002]
             scenario: gs5
             hunts: [gcp-new-machine]
@@ -61,7 +61,7 @@ groups:
             hunts: [gcp-new-address, gcp-secrets]
           - t: The attacker deploys a service of their own
             how: "**Seen in Google Cloud.** In the April 2026 case the attacker built images in the victim's own registry, ran them on Cloud Run, and opened them to everyone.[^gcp-r-tracker]"
-            see: "`CreateRepository`, `CreateService`, then `SetIamPolicy` with `allUsers`."
+            see: "`CreateRepository`, `CreateService`, then either `SetIamPolicy` with `allUsers`, or a service change that turns the invoker IAM check off (`--no-invoker-iam-check`).[^gcp-r-run-public]"
             mitre: [T1648, T1610]
             scenario: gs8
             hunts: [gcp-deploy, gcp-public]
@@ -101,7 +101,7 @@ groups:
         want: "Every password, key and certificate that the account may read."
         paths:
           - t: An account reads everything it can
-            how: "**Seen, cloud not named.** Borrowed service accounts emptied the secret managers in one case.[^gcp-r-llmjack] ARTEX did the same to Key Vault in Azure.[^ms-storm0940]"
+            how: "**Seen, cloud not named.** In one case, borrowed service accounts took infrastructure credentials, database passwords and API keys from the secret managers.[^gcp-r-llmjack] In Azure, the group Storm-0940, which used ARTEX, read secrets at scale from several Key Vaults.[^ms-storm0940]"
             see: "`AccessSecretVersion` for many secrets in a minute. **Needs data access logs.**[^gcp-r-secret-log]"
             mitre: [T1555.006]
             scenario: gs3
@@ -118,13 +118,13 @@ groups:
             scenario: gs9
             hunts: [gcp-public]
           - t: A state file gives away the next secret
-            how: "**Carried over.** Terraform keeps its state in a bucket, with secrets in clear text. Such a file was the way into a real Azure intrusion.[^real-sp]"
+            how: "**Carried over.** Terraform keeps its state in a bucket, with secrets in clear text. In a real Azure intrusion, such a file gave the attacker a deployment app's secret.[^real-sp]"
             see: "`storage.objects.get` for a `.tfstate` file from an address outside. **Needs data access logs.**"
             mitre: [T1552.001, T1530]
             scenario: gs9
             hunts: [gcp-buckets]
           - t: A signed address or a storage key outlives the cut
-            how: "**Not reported.** A signed address opens a file for up to 7 days without any sign-in.[^gcp-r-signed] An HMAC key, made for tools that expect AWS, works until someone deletes it.[^gcp-r-hmac]"
+            how: "**Not reported.** A signed address opens a file without any sign-in, for up to 7 days with today's V4 signing.[^gcp-r-signed] For the older V2, Google only advises a week at most.[^gcp-r-signedv2] An HMAC key, made for tools that expect AWS, works until someone deletes it.[^gcp-r-hmac]"
             see: "`storage.hmacKeys.create`. Signing with a key that the attacker holds leaves nothing."
             mitre: [T1098.001, T1550.001]
             scenario: gs9
@@ -163,8 +163,8 @@ groups:
         want: "Paid use of models and graphics processors, for themselves or to sell."
         paths:
           - t: A stolen API key
-            how: "**Carried over.** Amazon saw ARTEX campaigns run on stolen AI keys.[^aws-ti-artex] A key without limits opens every API it can, which may include Gemini.[^gcp-r-apikeys]"
-            see: "The usage page of the Gemini API. A plain key has no account, so the hunts by account miss it."
+            how: "**Carried over.** Amazon read in the agents' own records that ARTEX campaigns ran on stolen AI keys.[^aws-ti-artex] A key without limits opens every API that takes such keys.[^gcp-r-apikeys] The Gemini API now refuses ordinary keys without limits. It opens for a key whose limits allow it, and for one bound to a service account.[^gcp-r-geminikey]"
+            see: "The usage page of the Gemini API. An ordinary key has no account, so the hunts by account miss it. A key bound to a service account acts as that account.[^gcp-r-geminikey]"
             mitre: [T1552.001, T1496.004]
             scenario: gs10
             hunts: [gcp-ai]
@@ -189,7 +189,7 @@ groups:
             hunts: [gcp-new-address, gcp-burst]
           - t: One account acts as another
             how: "**Seen, cloud not named.** The right to make tokens for a stronger account is as good as its key.[^gcp-r-llmjack]"
-            see: "`GenerateAccessToken`, which **needs data access logs**. The calls that follow name both accounts.[^gcp-r-actas]"
+            see: "`GenerateAccessToken`, which **needs data access logs**. Most calls that follow name both accounts. Kubernetes Engine and App Engine don't say who was behind it.[^gcp-r-actas]"
             mitre: [T1548.005, T1550.001]
             scenario: gs3
             hunts: [gcp-act-as]
@@ -216,8 +216,8 @@ groups:
         want: "Trust that you gave to an outside system, such as GitHub."
         paths:
           - t: A rule that trusts too many
-            how: "**Not reported.** GitHub signs tokens for all its customers with one address. A rule that checks only that address, and not your organization, trusts everybody on GitHub.[^gcp-r-wif]"
-            see: "A caller without an e-mail address. The exchange itself **needs data access logs** for the Security Token Service.[^gcp-r-wif]"
+            how: "**Not reported.** GitHub signs tokens for all its customers with one address. A rule that checks only that address, and not your organization, accepts tokens from any GitHub repository.[^gcp-r-wif] If you gave roles to the whole pool, that lets anybody on GitHub in. Google now says the rule must limit tokens to your own organization.[^gcp-r-wif-pipe]"
+            see: "A caller named by an outside subject and no e-mail address, or a service account whose log shows an outside subject in the delegation details.[^gcp-r-wif-logs] The exchange itself **needs data access logs** for the Security Token Service.[^gcp-r-wif]"
             mitre: [T1199, T1550.001]
             scenario: gs8
             hunts: [gcp-act-as, gcp-way-back]
@@ -248,12 +248,12 @@ groups:
           - t: The export is removed before the damage
             how: "**Carried over.** AWS lists stopped logging among what it sees.[^aws-artex] In Google Cloud nobody can turn off the log of changes.[^gcp-r-audit] The export to your own tools can be removed."
             see: "`DeleteSink` or `UpdateSink`, and then silence in Sentinel. The project itself still has the log, for 400 days.[^gcp-r-retention]"
-            mitre: [T1562.008]
+            mitre: [T1685.002]
             scenario: gs12
             hunts: [gcp-destroy]
           - t: Deletions in a row
             how: "**Carried over**, from an Azure case that Microsoft doesn't tie to ARTEX.[^storm3168]"
-            see: "Many `delete` calls in minutes, or one `DeleteProject`."
+            see: "Many `delete` calls in minutes, or one `DeleteProject`. Deleted files show only with data access logs.[^gcp-r-storage-log]"
             mitre: [T1485, T1490]
             scenario: gs12
             hunts: [gcp-destroy]

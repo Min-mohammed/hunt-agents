@@ -1,0 +1,118 @@
+{
+ "about": "A state file that is downloaded, copied away under another name, or read through the Data Lake endpoint is found",
+ "query": "state-read",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "StorageBlobLogs": [
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "GetBlob",
+    "Uri": "https://ststate.blob.core.windows.net:443/tfstate/get.tfstate?sv=2024",
+    "UserAgentHeader": "python-requests/2.31",
+    "StatusCode": "200",
+    "AccountName": "ststate",
+    "CallerIpAddress": "203.0.113.9:4431"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "ReadFile",
+    "Uri": "https://ststate.dfs.core.windows.net:443/tfstate/read.tfstate",
+    "UserAgentHeader": "azsdk-python-storage-dfs/12.14",
+    "StatusCode": "200",
+    "AccountName": "ststate",
+    "CallerIpAddress": "203.0.113.9:4431"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "CopyBlobSource",
+    "Uri": "https://ststate.blob.core.windows.net:443/tfstate/copied.tfstate",
+    "UserAgentHeader": "AzCopy/10.24",
+    "StatusCode": "200",
+    "AccountName": "ststate",
+    "CallerIpAddress": "203.0.113.9:4431"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "CopyBlob",
+    "Uri": "https://stother.blob.core.windows.net:443/out/notes.txt",
+    "UserAgentHeader": "AzCopy/10.24",
+    "StatusCode": "202",
+    "AccountName": "ststate",
+    "CallerIpAddress": "203.0.113.9:4431"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "CopyBlobFromURL",
+    "Uri": "https://ststate.blob.core.windows.net:443/tfstate/fromurl.tfstate",
+    "UserAgentHeader": "AzCopy/10.24",
+    "StatusCode": "202",
+    "AccountName": "ststate",
+    "CallerIpAddress": "203.0.113.9:4431"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "GetBlob",
+    "Uri": "https://ststate.blob.core.windows.net:443/tfstate/own.tfstate",
+    "UserAgentHeader": "HashiCorp Terraform/1.9.0 (+https://www.terraform.io)",
+    "StatusCode": "200",
+    "AccountName": "ststate",
+    "CallerIpAddress": "203.0.113.9:4431"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "GetBlob",
+    "Uri": "https://ststate.blob.core.windows.net:443/tfstate/refused.tfstate",
+    "UserAgentHeader": "curl/8.5.0",
+    "StatusCode": "403",
+    "AccountName": "ststate",
+    "CallerIpAddress": "203.0.113.9:4431"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "GetBlobProperties",
+    "Uri": "https://ststate.blob.core.windows.net:443/tfstate/props.tfstate",
+    "UserAgentHeader": "curl/8.5.0",
+    "StatusCode": "200",
+    "AccountName": "ststate",
+    "CallerIpAddress": "203.0.113.9:4431"
+   },
+   {
+    "TimeGenerated": "2026-12-19T10:00:00Z",
+    "OperationName": "GetBlob",
+    "Uri": "https://ststate.blob.core.windows.net:443/images/a.png",
+    "UserAgentHeader": "curl/8.5.0",
+    "StatusCode": "200",
+    "AccountName": "ststate",
+    "CallerIpAddress": "203.0.113.9:4431"
+   }
+  ]
+ },
+ "expect": {
+  "count": 4,
+  "contains": [
+   {
+    "Blob": "https://ststate.blob.core.windows.net:443/tfstate/get.tfstate"
+   },
+   {
+    "Blob": "https://ststate.dfs.core.windows.net:443/tfstate/read.tfstate"
+   },
+   {
+    "Blob": "https://ststate.blob.core.windows.net:443/tfstate/copied.tfstate"
+   },
+   {
+    "Blob": "https://ststate.blob.core.windows.net:443/tfstate/fromurl.tfstate"
+   }
+  ],
+  "absent": [
+   {
+    "Blob": "https://ststate.blob.core.windows.net:443/tfstate/own.tfstate"
+   },
+   {
+    "Blob": "https://ststate.blob.core.windows.net:443/tfstate/refused.tfstate"
+   }
+  ]
+ }
+}

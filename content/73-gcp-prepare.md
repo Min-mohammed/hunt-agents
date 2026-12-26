@@ -20,7 +20,9 @@ Fill in your [incident details](#params) first. Then every command on every page
 | --- | --- |
 | Take everyone's roles away | Owner, given to you on the project itself |
 | Cut service accounts and their keys | Service Account Admin and Service Account Key Admin |
-| Isolate machines | Compute Admin |
+| Switch off HMAC keys | Storage HMAC Key Admin[^gcp-bucket-roles] |
+| Disable a pool that lets outside systems in | IAM Workload Identity Pool Admin[^gcp-r-wif-manage] |
+| Isolate machines | Compute Admin, and Service Account User if a machine runs as a service account[^gcp-r-computeiam] |
 | Close data | Storage Admin and Secret Manager Admin |
 | Delete API keys | API Keys Admin |
 | Take away a role that comes from above | Someone who may change roles on the folder or the organization |
@@ -47,16 +49,16 @@ gcloud projects get-iam-policy {{GCP_PROJECT}} --flatten "bindings[].members" --
 
 Use Google Cloud Shell, or a computer with bash, `jq` and the gcloud tool. Cloud Shell works with the rights of whoever is signed in, so check who that is before you paste anything.
 
-The undo of a script reads the file that the cut wrote. Run both in the same folder. Cloud Shell keeps your home folder.
+The undo of a script reads the file that the cut wrote. Run both in the same folder. Cloud Shell keeps your home folder until you haven't used it for 120 days.[^gcp-r-shell] Download the records.
 
 ## Save the state before you change it
 
-The copy is your evidence of what the attacker changed, and it helps you to put things back. It holds roles, the roles from above, service accounts and their keys, machines, firewall rules, buckets, log exports, and the names of secrets and API keys. It never holds the values of those.
+The copy is your evidence of what the attacker changed, and it helps you to put things back. It holds roles, the roles from above, service accounts and their keys, the project's own roles and what they may do, machines, firewall rules, buckets, log exports, and the names of secrets and API keys. It never holds the values of those.
 
 ```bash risk=readonly title="Copy the settings of the project to a folder" file=gcp-save-state.sh
 ```
 
-It says what it couldn't read. A service that nobody switched on in the project is named there too, and that's fine. Take the folder out of the project when it's done. It is a map of who may do what, and it holds the start-up scripts of your machines. People sometimes write passwords in those, so guard the folder like a secret.
+It says what it couldn't read, or could read only in part. A service that nobody switched on in the project is named there too, and that's fine. Take the folder out of the project when it's done. It is a map of who may do what, and it holds the start-up scripts of your machines. People sometimes write passwords in those, so guard the folder like a secret.
 
 > [!IMPORTANT]
 > Don't let the copy hold up an urgent cut. Start it in one window, and cut in the other.
@@ -69,7 +71,7 @@ Logs don't reach back. Whatever is off today is unknown until now.
 | --- | --- | --- |
 | Admin Activity | Every change to settings, roles, keys and machines | Always.[^gcp-r-audit] Kept for 400 days[^gcp-r-retention] |
 | Data Access | Who read a secret or an object, and who made a token for another account | Off, except for BigQuery.[^gcp-r-audit] Kept for 30 days unless you change it[^gcp-r-retention] |
-| Reads of a public object | Nothing. They are in no audit log[^gcp-r-storage-log] | Not possible |
+| Reads of a public object | Who read it, but only in the bucket's usage logs. They are in no audit log[^gcp-r-storage-log] | Off, until you turn on usage logs |
 | VPC flow logs | Which machine talked to which address | Off, until you turn them on |
 | Google Workspace sign-ins | Where a person signed in from | On, in the Google Admin console |
 

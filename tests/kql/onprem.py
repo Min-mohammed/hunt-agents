@@ -9,6 +9,7 @@ for b in re.split(r'(?m)^### ', open(SITE+'/data/queries_onprem.txt').read())[1:
 def text(i,engine=True):
     t='let hunt_window_start = datetime(2026-12-20T00:00:00Z);\nlet hunt_window_end = datetime(2026-12-21T00:00:00Z);\n'+Q[i]
     if not engine: return t
+    t=re.sub(r'column_ifexists\("(\w+)", ""\)',r'\1',t)   # this engine doesn't know the function
     for n,l in re.findall(r'let (\w+) = dynamic\(\[(.*?)\]\);',t,re.S): t=re.sub(r'(has_any|in~|in) \(%s\)'%n,lambda m:f'{m[1]} ({l})',t)
     return t
 T=lambda s:f'2026-12-20T{s}Z' if len(s)==8 else s
@@ -68,6 +69,9 @@ def g(t,a,who,repo='o/r',**k): add('GitHubAuditLogsV2_CL',t,Action=a,Actor=who,R
 g('16:00:00','repo.register_self_hosted_runner','mallory',RunnerName='sink-1'); g('16:00:01','workflows.created_workflow_run','mallory')
 for n in range(20): g('16:01:%02d'%n,'git.clone','oscar',f'o/r{n}')
 for n in range(30): g('16:02:%02d'%n,'workflows.created_workflow_run','dev')
+# a new workflow that gets secrets, and the nightly one that always gets them
+W='o/r/.github/workflows/%s@refs/heads/main'
+for t,w,f in (('16:04:00','pusher','dump.yml'),('16:04:01','nightly','ci.yml'),('2026-12-10T16:04:01Z','nightly','ci.yml')): g(t,'workflows.prepared_workflow_job',w,JobWorkflowRef=W%f,SecretsPassed='["NPM_TOKEN"]')
 for n in range(9): g('16:03:%02d'%n,'git.clone','dev2',f'o/r{n}')
 # Okta
 def o(t,a,who,ip='203.0.113.5'): add('OktaSystemLogs',t,EventOriginalType=a,ActorUsername=who,SrcIpAddr=ip,HttpUserAgent='python-requests/2.32',SecurityContextAsOrg='host')
@@ -75,21 +79,24 @@ for n,a in enumerate(['user.lifecycle.create','user.mfa.factor.reset_all','app.o
 for n in range(5): o(f'17:10:0{n}','app.generic.unauth_app_access_attempt','eve')
 for n in range(3): o(f'17:12:0{n}','app.oauth2.client.read_client_secret','rdr')
 for n in range(40): o(f'17:20:{n:02d}','user.lifecycle.create','hr'); o(f'17:21:{n:02d}','application.user_membership.add','hr')
+o('2026-12-10T17:20:00Z','user.lifecycle.create','hr'); o('17:23:00','user.lifecycle.create','maker'); o('17:24:00','user.account.reset_password','taker'); o('17:24:01','user.mfa.factor.reset_all','taker'); o('17:25:00','user.account.reset_password','helpdesk')
 for n in range(9): o(f'17:22:0{n}','user.session.start','user1')
 # hypervisors
 def y(t,c,m): add('Syslog',t,Computer=c,SyslogMessage=m)
-y('18:00:00','esx1','SSH session was opened for \'root@10.0.0.66\'.'); y('18:00:01','esx1','[HostServiceStartedEvent] Service SSH started'); y('18:00:02','esx1','esxcli system settings kernel set -s execInstalledOnly -v FALSE')
+y('18:00:00','esx1','SSH session was opened for \'root@10.0.0.66\'.'); y('18:00:01','esx1','vobd[262381]:  [UserLevelCorrelator] 621288555us: [vob.user.ssh.enabled] SSH access has been enabled'); y('18:00:02','esx1','esxcli system settings kernel set -s execInstalledOnly -v FALSE')
 y('18:00:03','vc1','VmReconfiguredEvent DC1 added /vmfs/volumes/x/DC1.vmdk')
 for n in range(6): y(f'18:05:0{n}','esx1',f'[shell] vim-cmd vmsvc/power.off {n}')
 for n in range(2): y(f'18:06:0{n}','esx2','vim.event.VmPoweredOffEvent vm')
 y('18:07:00','esx2','VmReconfiguredEvent web1 memory changed'); y('18:07:01','esx2','Accepted password for user')
 schemas=json.load(open(HERE+'/schemas.json'))
+# columns that Microsoft's connector makes (Azure-Sentinel, GitHubAuditLogs_Table.json) and its table reference leaves out
+schemas['GitHubAuditLogsV2_CL']+=', SecretsPassed:string, JobWorkflowRef:string'
 # expected: the column that names who, and who must be there
 WANT={'onprem-roast':[('Account',{'mallory','oscar',''})],'x-onprem-roast':[('AccountName',{'mallory','eve'})],'x-onprem-laps':[('AccountName',{'oscar','trent'})],
 'onprem-delegation':[('Target',{'EVILPC$','CN=FS1,DC=corp','CN=admin,DC=corp','CN=target,DC=corp'})],'x-onprem-delegation':[('Target',{'FS1','FS2','EVILPC'}),('Actor',{'mallory@corp.com','mallory'})],
 'onprem-shares':[('SubjectUserName',{'mallory','EVIL$'})],'x-onprem-collect':[('DeviceName',{'ws1','ws2','dc1'})],'x-onprem-app':[('DeviceName',{'help','help2'})],
-'other-github':[('Actor',{'mallory','oscar'})],'other-okta':[('Who',{'tok','eve','rdr'})],
-'other-esxi':[('What',{'SSH session opened','a host service was started','protection against foreign programs switched off','disk attached or removed','machine switched off by command'}),('Computer',{'esx1','vc1'})]}
+'other-github':[('Actor',{'mallory','oscar','pusher'})],'other-okta':[('Who',{'tok','eve','rdr','maker','taker'})],
+'other-esxi':[('What',{'SSH session opened','SSH switched on','protection against foreign programs switched off','disk attached or removed','machine switched off by command'}),('Computer',{'esx1','vc1'})]}
 only=sys.argv[2:] or list(Q); assert set(Q)==set(WANT)
 run={'schemas':schemas,'rows':R,'queries':{**{i:text(i) for i in only},**{i+'#raw':text(i,False) for i in only}}}
 json.dump(run,open(TMP+'/run.json','w'))

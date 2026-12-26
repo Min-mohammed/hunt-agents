@@ -1,0 +1,1267 @@
+{
+ "about": "An administrator is listed whatever the app was, and before a hundred ordinary users of an app that calls Microsoft Graph. A sign-in with MFA is not listed.",
+ "platform": "xdr",
+ "query": "x-one-factor",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "IdentityInfo": [
+   {
+    "Timestamp": "2026-12-20T01:00:00Z",
+    "AccountObjectId": "admin",
+    "AssignedRoles": [
+     "Global Administrator"
+    ]
+   },
+   {
+    "Timestamp": "2026-12-20T01:00:00Z",
+    "AccountObjectId": "admin2",
+    "AssignedRoles": [
+     "User Administrator"
+    ]
+   },
+   {
+    "Timestamp": "2026-12-20T01:00:00Z",
+    "AccountObjectId": "u1",
+    "AssignedRoles": []
+   }
+  ],
+  "EntraIdSignInEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "admin@contoso.com",
+    "AccountObjectId": "admin",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Payroll",
+    "ResourceDisplayName": "Payroll",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "admin2@contoso.com",
+    "AccountObjectId": "admin2",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Azure CLI",
+    "AuthenticationRequirement": "multiFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u0@contoso.com",
+    "AccountObjectId": "u0",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u1@contoso.com",
+    "AccountObjectId": "u1",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u2@contoso.com",
+    "AccountObjectId": "u2",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u3@contoso.com",
+    "AccountObjectId": "u3",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u4@contoso.com",
+    "AccountObjectId": "u4",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u5@contoso.com",
+    "AccountObjectId": "u5",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u6@contoso.com",
+    "AccountObjectId": "u6",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u7@contoso.com",
+    "AccountObjectId": "u7",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u8@contoso.com",
+    "AccountObjectId": "u8",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u9@contoso.com",
+    "AccountObjectId": "u9",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u10@contoso.com",
+    "AccountObjectId": "u10",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u11@contoso.com",
+    "AccountObjectId": "u11",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u12@contoso.com",
+    "AccountObjectId": "u12",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u13@contoso.com",
+    "AccountObjectId": "u13",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u14@contoso.com",
+    "AccountObjectId": "u14",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u15@contoso.com",
+    "AccountObjectId": "u15",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u16@contoso.com",
+    "AccountObjectId": "u16",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u17@contoso.com",
+    "AccountObjectId": "u17",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u18@contoso.com",
+    "AccountObjectId": "u18",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u19@contoso.com",
+    "AccountObjectId": "u19",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u20@contoso.com",
+    "AccountObjectId": "u20",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u21@contoso.com",
+    "AccountObjectId": "u21",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u22@contoso.com",
+    "AccountObjectId": "u22",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u23@contoso.com",
+    "AccountObjectId": "u23",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u24@contoso.com",
+    "AccountObjectId": "u24",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u25@contoso.com",
+    "AccountObjectId": "u25",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u26@contoso.com",
+    "AccountObjectId": "u26",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u27@contoso.com",
+    "AccountObjectId": "u27",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u28@contoso.com",
+    "AccountObjectId": "u28",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u29@contoso.com",
+    "AccountObjectId": "u29",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u30@contoso.com",
+    "AccountObjectId": "u30",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u31@contoso.com",
+    "AccountObjectId": "u31",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u32@contoso.com",
+    "AccountObjectId": "u32",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u33@contoso.com",
+    "AccountObjectId": "u33",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u34@contoso.com",
+    "AccountObjectId": "u34",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u35@contoso.com",
+    "AccountObjectId": "u35",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u36@contoso.com",
+    "AccountObjectId": "u36",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u37@contoso.com",
+    "AccountObjectId": "u37",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u38@contoso.com",
+    "AccountObjectId": "u38",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u39@contoso.com",
+    "AccountObjectId": "u39",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u40@contoso.com",
+    "AccountObjectId": "u40",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u41@contoso.com",
+    "AccountObjectId": "u41",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u42@contoso.com",
+    "AccountObjectId": "u42",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u43@contoso.com",
+    "AccountObjectId": "u43",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u44@contoso.com",
+    "AccountObjectId": "u44",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u45@contoso.com",
+    "AccountObjectId": "u45",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u46@contoso.com",
+    "AccountObjectId": "u46",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u47@contoso.com",
+    "AccountObjectId": "u47",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u48@contoso.com",
+    "AccountObjectId": "u48",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u49@contoso.com",
+    "AccountObjectId": "u49",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u50@contoso.com",
+    "AccountObjectId": "u50",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u51@contoso.com",
+    "AccountObjectId": "u51",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u52@contoso.com",
+    "AccountObjectId": "u52",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u53@contoso.com",
+    "AccountObjectId": "u53",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u54@contoso.com",
+    "AccountObjectId": "u54",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u55@contoso.com",
+    "AccountObjectId": "u55",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u56@contoso.com",
+    "AccountObjectId": "u56",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u57@contoso.com",
+    "AccountObjectId": "u57",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u58@contoso.com",
+    "AccountObjectId": "u58",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u59@contoso.com",
+    "AccountObjectId": "u59",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u60@contoso.com",
+    "AccountObjectId": "u60",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u61@contoso.com",
+    "AccountObjectId": "u61",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u62@contoso.com",
+    "AccountObjectId": "u62",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u63@contoso.com",
+    "AccountObjectId": "u63",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u64@contoso.com",
+    "AccountObjectId": "u64",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u65@contoso.com",
+    "AccountObjectId": "u65",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u66@contoso.com",
+    "AccountObjectId": "u66",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u67@contoso.com",
+    "AccountObjectId": "u67",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u68@contoso.com",
+    "AccountObjectId": "u68",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u69@contoso.com",
+    "AccountObjectId": "u69",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u70@contoso.com",
+    "AccountObjectId": "u70",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u71@contoso.com",
+    "AccountObjectId": "u71",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u72@contoso.com",
+    "AccountObjectId": "u72",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u73@contoso.com",
+    "AccountObjectId": "u73",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u74@contoso.com",
+    "AccountObjectId": "u74",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u75@contoso.com",
+    "AccountObjectId": "u75",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u76@contoso.com",
+    "AccountObjectId": "u76",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u77@contoso.com",
+    "AccountObjectId": "u77",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u78@contoso.com",
+    "AccountObjectId": "u78",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u79@contoso.com",
+    "AccountObjectId": "u79",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u80@contoso.com",
+    "AccountObjectId": "u80",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u81@contoso.com",
+    "AccountObjectId": "u81",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u82@contoso.com",
+    "AccountObjectId": "u82",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u83@contoso.com",
+    "AccountObjectId": "u83",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u84@contoso.com",
+    "AccountObjectId": "u84",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u85@contoso.com",
+    "AccountObjectId": "u85",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u86@contoso.com",
+    "AccountObjectId": "u86",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u87@contoso.com",
+    "AccountObjectId": "u87",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u88@contoso.com",
+    "AccountObjectId": "u88",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u89@contoso.com",
+    "AccountObjectId": "u89",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u90@contoso.com",
+    "AccountObjectId": "u90",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u91@contoso.com",
+    "AccountObjectId": "u91",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u92@contoso.com",
+    "AccountObjectId": "u92",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u93@contoso.com",
+    "AccountObjectId": "u93",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u94@contoso.com",
+    "AccountObjectId": "u94",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u95@contoso.com",
+    "AccountObjectId": "u95",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u96@contoso.com",
+    "AccountObjectId": "u96",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u97@contoso.com",
+    "AccountObjectId": "u97",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u98@contoso.com",
+    "AccountObjectId": "u98",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u99@contoso.com",
+    "AccountObjectId": "u99",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u100@contoso.com",
+    "AccountObjectId": "u100",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u101@contoso.com",
+    "AccountObjectId": "u101",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u102@contoso.com",
+    "AccountObjectId": "u102",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u103@contoso.com",
+    "AccountObjectId": "u103",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u104@contoso.com",
+    "AccountObjectId": "u104",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u105@contoso.com",
+    "AccountObjectId": "u105",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u106@contoso.com",
+    "AccountObjectId": "u106",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u107@contoso.com",
+    "AccountObjectId": "u107",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u108@contoso.com",
+    "AccountObjectId": "u108",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u109@contoso.com",
+    "AccountObjectId": "u109",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u110@contoso.com",
+    "AccountObjectId": "u110",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u111@contoso.com",
+    "AccountObjectId": "u111",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u112@contoso.com",
+    "AccountObjectId": "u112",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u113@contoso.com",
+    "AccountObjectId": "u113",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u114@contoso.com",
+    "AccountObjectId": "u114",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u115@contoso.com",
+    "AccountObjectId": "u115",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u116@contoso.com",
+    "AccountObjectId": "u116",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u117@contoso.com",
+    "AccountObjectId": "u117",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u118@contoso.com",
+    "AccountObjectId": "u118",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   },
+   {
+    "Timestamp": "2026-12-20T12:00:00Z",
+    "AccountUpn": "u119@contoso.com",
+    "AccountObjectId": "u119",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Shop app",
+    "ResourceDisplayName": "Microsoft Graph",
+    "AuthenticationRequirement": "singleFactorAuthentication"
+   }
+  ]
+ },
+ "expect": {
+  "count": 100,
+  "contains": [
+   {
+    "AccountObjectId": "admin",
+    "HasRole": true
+   }
+  ],
+  "absent": [
+   {
+    "AccountObjectId": "admin2"
+   }
+  ]
+ }
+}

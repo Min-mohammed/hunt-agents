@@ -22,20 +22,23 @@ if [ "$RUN" = undo ]; then
 fi
 list() { gcloud services api-keys list --format json; }
 all=$(list)
+# From version 584 on, gcloud refuses to delete a key that was used in the last 7 days, and a stolen one was. This tells it to go ahead. Older versions don't know the flag
+go=(); if [ "$RUN" = yes ]; then help=$(gcloud services api-keys delete --help 2> /dev/null < /dev/null) || help=''; [[ $help != *check-existing-usage* ]] || go=(--no-check-existing-usage); fi
 for id in $KEYS; do jq -e --arg i "$id" 'any(.[]; (.name | split("/") | last) == $i)' <<< "$all" > /dev/null || stop "There is no key with the ID $id in $PROJECT."; done
-while read -r id opens name; do
+while read -r id opens acts name; do
   [ -n "$id" ] || continue
   [ -z "$KEYS" ] || [[ " $KEYS " == *" $id "* ]] || continue
   n=$((n + 1)); echo "$id  $name  opens: $opens"
+  [ "$acts" = - ] || echo "  acts as: $acts. Cut that account as well"
   [ "$RUN" = yes ] || continue
   grep -qs -- "^$id " "$file" || echo "$id $name" >> "$file"
-  gcloud services api-keys delete "$id" --location global > /dev/null || { echo "FAILED: $id" >&2; failed=1; }
-done < <(jq -r '.[] | "\(.name | split("/") | last) \([.restrictions.apiTargets[]?.service] | if length == 0 then "every-API-that-is-on" else join(",") end) \(.displayName // "no name")"' <<< "$all")
+  gcloud services api-keys delete "$id" --location global ${go[@]+"${go[@]}"} > /dev/null || { echo "FAILED: $id" >&2; failed=1; }
+done < <(jq -r '.[] | "\(.name | split("/") | last) \([.restrictions.apiTargets[]?.service] | if length == 0 then "every-API-that-is-on" else join(",") end) \(.serviceAccountEmail // "-") \(.displayName // "no name")"' <<< "$all")
 if [ "$RUN" = yes ]; then
   gone() { left="can't be read"; left=$(list | jq -r --arg k "$KEYS" '($k | split(" ")) as $k | [.[].name | split("/") | last | select($k == [] or (. as $i | $k | index($i)))] | join(" ")') && [ -z "$left" ]; }
   again gone || { echo "STILL THERE: $left" >&2; failed=1; }
 fi
 [ "$failed" = 0 ] || { echo "Not finished. Look at the lines above, and run it again." >&2; exit 1; }
-if [ "$RUN" = no ]; then echo "Practice run. RUN=yes would delete these $n keys. Google has no way to only switch one off."
+if [ "$RUN" = no ]; then echo "Practice run. RUN=yes would delete these $n keys. gcloud has no off switch for a key."
 else echo "$n keys deleted. Allow half an hour before you count on it. The record for undo is $PWD/$file"; fi
 )

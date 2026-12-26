@@ -1,0 +1,107 @@
+{
+ "about": "A write test through the Data Lake endpoint is found and counts once; a file that stays for a minute is not.",
+ "query": "blob-write-test",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "StorageBlobLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationName": "CreatePathFile",
+    "StatusCode": "201",
+    "Uri": "https://lake1.dfs.core.windows.net/fs/t.txt?resource=file",
+    "CallerIpAddress": "198.51.100.23:4431",
+    "AccountName": "data1",
+    "AuthenticationType": "AccountKey",
+    "ResponseBodySize": 0,
+    "UserAgentHeader": "python-requests"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00.4Z",
+    "OperationName": "FlushFile",
+    "StatusCode": "200",
+    "Uri": "https://lake1.dfs.core.windows.net/fs/t.txt?action=flush",
+    "CallerIpAddress": "198.51.100.23:4431",
+    "AccountName": "data1",
+    "AuthenticationType": "AccountKey",
+    "ResponseBodySize": 0,
+    "UserAgentHeader": "python-requests"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "OperationName": "DeleteFile",
+    "StatusCode": "200",
+    "Uri": "https://lake1.dfs.core.windows.net/fs/t.txt",
+    "CallerIpAddress": "198.51.100.23:4431",
+    "AccountName": "data1",
+    "AuthenticationType": "AccountKey",
+    "ResponseBodySize": 0,
+    "UserAgentHeader": "python-requests"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationName": "PutBlob",
+    "StatusCode": "201",
+    "Uri": "https://b.blob.core.windows.net/c/t?sig=1",
+    "CallerIpAddress": "198.51.100.24:4431",
+    "AccountName": "data1",
+    "AuthenticationType": "AccountKey",
+    "ResponseBodySize": 0,
+    "UserAgentHeader": "python-requests"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "OperationName": "DeleteBlob",
+    "StatusCode": "202",
+    "Uri": "https://b.blob.core.windows.net/c/t?sig=1",
+    "CallerIpAddress": "198.51.100.24:4431",
+    "AccountName": "data1",
+    "AuthenticationType": "AccountKey",
+    "ResponseBodySize": 0,
+    "UserAgentHeader": "python-requests"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "OperationName": "CreatePathFile",
+    "StatusCode": "201",
+    "Uri": "https://lake1.dfs.core.windows.net/fs/job.txt",
+    "CallerIpAddress": "203.0.113.10:4431",
+    "AccountName": "data1",
+    "AuthenticationType": "AccountKey",
+    "ResponseBodySize": 0,
+    "UserAgentHeader": "python-requests"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "OperationName": "DeleteFile",
+    "StatusCode": "200",
+    "Uri": "https://lake1.dfs.core.windows.net/fs/job.txt",
+    "CallerIpAddress": "203.0.113.10:4431",
+    "AccountName": "data1",
+    "AuthenticationType": "AccountKey",
+    "ResponseBodySize": 0,
+    "UserAgentHeader": "python-requests"
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "CallerIp": "198.51.100.23",
+    "Tests": 1
+   },
+   {
+    "CallerIp": "198.51.100.24",
+    "Tests": 1
+   }
+  ],
+  "absent": [
+   {
+    "CallerIp": "203.0.113.10"
+   }
+  ]
+ }
+}

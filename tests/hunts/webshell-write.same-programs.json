@@ -1,0 +1,96 @@
+{
+ "about": "Both hunts for a written web shell know the same programs, folders and kinds of file. An administrator who copies a file stays out.",
+ "query": "webshell-write",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceFileEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "ActionType": "FileCreated",
+    "DeviceName": "php84",
+    "InitiatingProcessFileName": "php-fpm8.4",
+    "FolderPath": "/var/www/html/a.php5",
+    "FileName": "a.php5"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:01Z",
+    "ActionType": "FileCreated",
+    "DeviceName": "tomcat11",
+    "InitiatingProcessFileName": "tomcat11.exe",
+    "FolderPath": "C:\\tomcat\\webapps\\a.jsp",
+    "FileName": "a.jsp"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:02Z",
+    "ActionType": "FileCreated",
+    "DeviceName": "srv",
+    "InitiatingProcessFileName": "apache2",
+    "FolderPath": "/srv/www/site/a.php",
+    "FileName": "a.php"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:03Z",
+    "ActionType": "FileCreated",
+    "DeviceName": "home",
+    "InitiatingProcessFileName": "php-fpm",
+    "FolderPath": "/home/a/public_html/a.phar",
+    "FileName": "a.phar"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:04Z",
+    "ActionType": "FileCreated",
+    "DeviceName": "db",
+    "InitiatingProcessFileName": "mariadbd",
+    "FolderPath": "/var/www/html/b.php",
+    "FileName": "b.php"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:05Z",
+    "ActionType": "FileCreated",
+    "DeviceName": "gun",
+    "InitiatingProcessFileName": "gunicorn",
+    "FolderPath": "/var/www/html/c.php",
+    "FileName": "c.php"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:06Z",
+    "ActionType": "FileCreated",
+    "DeviceName": "person",
+    "InitiatingProcessFileName": "cp",
+    "FolderPath": "/var/www/html/d.php",
+    "FileName": "d.php"
+   }
+  ]
+ },
+ "expect": {
+  "count": 6,
+  "contains": [
+   {
+    "DeviceName": "php84"
+   },
+   {
+    "DeviceName": "tomcat11"
+   },
+   {
+    "DeviceName": "srv"
+   },
+   {
+    "DeviceName": "home"
+   },
+   {
+    "DeviceName": "db"
+   },
+   {
+    "DeviceName": "gun"
+   },
+   {
+    "DeviceName": "db",
+    "WrittenByDatabase": true
+   }
+  ]
+ }
+}

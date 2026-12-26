@@ -1,17 +1,25 @@
 # Sources of the detection pages and the workbook page. Same fields as refs.yaml
 det-custom: {g: Detections, o: Microsoft Learn, t: "Create custom detection rules", u: "https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules"}
 det-audit-aws: {g: Detections, o: Microsoft Learn, t: "Integrate AWS CloudTrail logs with Microsoft Defender for Cloud (preview)", u: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/integrate-cloud-trail"}
-det-audit-gcp: {g: Detections, o: Microsoft Learn, t: "Google Cloud logging ingestion in Microsoft Defender for Cloud (preview)", u: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/logging-ingestion"}
+det-audit-gcp: {g: Detections, o: Microsoft Learn, t: "Integrate GCP cloud logging with Pub/Sub (preview)", u: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/logging-ingestion"}
 det-apps-aws: {g: Detections, o: Microsoft Learn, t: "How Defender for Cloud Apps helps protect your AWS environment", u: "https://learn.microsoft.com/en-us/defender-cloud-apps/protect-aws"}
 det-connect-aws: {g: Detections, o: Microsoft Learn, t: "Connect Microsoft Sentinel to Amazon Web Services", u: "https://learn.microsoft.com/en-us/azure/sentinel/connect-aws"}
 det-connect-gcp: {g: Detections, o: Microsoft Learn, t: "Ingest Google Cloud Platform log data into Microsoft Sentinel", u: "https://learn.microsoft.com/en-us/azure/sentinel/connect-google-cloud-platform"}
 det-import: {g: Detections, o: Microsoft Learn, t: "Export and import analytics rules to and from ARM templates (preview)", u: "https://learn.microsoft.com/en-us/azure/sentinel/import-export-analytics-rules"}
+det-schedule: {g: Detections, o: Microsoft Learn, t: "Scheduled analytics rules in Microsoft Sentinel", u: "https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview"}
+det-grouping: {g: Detections, o: Microsoft Learn, t: "Create a scheduled analytics rule from scratch", u: "https://learn.microsoft.com/en-us/azure/sentinel/create-analytics-rules"}
+det-entities: {g: Detections, o: Microsoft Learn, t: "Microsoft Sentinel entity types reference", u: "https://learn.microsoft.com/en-us/azure/sentinel/entities-reference"}
+det-rg-delete: {g: Detections, o: Microsoft Learn, t: "Azure Resource Manager resource group and resource deletion", p: "azure:azure-resource-manager/management/delete-resource-group.md"}
+det-mg-log: {g: Azure control plane, o: Microsoft Learn, t: "What are Azure management groups?", p: "azure:governance/management-groups/overview.md"}
+det-mitre: {g: Detections, o: MITRE ATT&CK, t: "Updates, April 2026 (version 19)", u: "https://attack.mitre.org/resources/updates/updates-april-2026/"}
 det-workbooks: {g: Detections, o: Microsoft Learn, t: "Visualize and monitor your data by using workbooks in Microsoft Sentinel", u: "https://learn.microsoft.com/en-us/azure/sentinel/monitor-your-data"}
 det-lake: {g: Detections, o: AWS documentation, t: "AWS CloudTrail Lake availability change (closed to new customers since 31 May 2026)", u: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake-service-availability-change.html"}
-det-athena: {g: Detections, o: AWS documentation, t: "Create a table for CloudTrail logs in Athena using partition projection", u: "https://docs.aws.amazon.com/athena/latest/ug/create-cloudtrail-table-partition-projection.html"}
-det-athena-plan: {g: Detections, o: AWS re:Post, t: "How do I schedule a query in Athena?", u: "https://repost.aws/knowledge-center/schedule-query-athena"}
-det-guardduty: {g: Detections, o: AWS documentation, t: "Amazon GuardDuty Custom Detection Rules", u: "https://docs.aws.amazon.com/guardduty/latest/ug/custom-detection-rules.html"}
+det-athena: {g: Detections, o: AWS documentation, t: "Create the table for CloudTrail logs in Athena using partition projection", u: "https://docs.aws.amazon.com/athena/latest/ug/create-cloudtrail-table-partition-projection.html"}
+det-athena-plan: {g: Detections, o: AWS re:Post, t: "How do I schedule an Amazon Athena query?", u: "https://repost.aws/knowledge-center/schedule-query-athena"}
+det-guardduty: {g: Detections, o: AWS documentation, t: "Custom Detection Rules in GuardDuty", u: "https://docs.aws.amazon.com/guardduty/latest/ug/custom-detection-rules.html"}
 det-gcp-log-alert: {g: Detections, o: Google Cloud documentation, t: "Configure log-based alerting policies", u: "https://docs.cloud.google.com/logging/docs/alerting/log-based-alerts"}
-det-gcp-sql-alert: {g: Detections, o: Google Cloud documentation, t: "Monitor SQL query results with an alerting policy (preview)", u: "https://docs.cloud.google.com/logging/docs/analyze/sql-in-alerting"}
+det-gcp-sql-alert: {g: Detections, o: Google Cloud documentation, t: "Monitor your SQL query results with an alerting policy", u: "https://docs.cloud.google.com/logging/docs/analyze/sql-in-alerting"}
+det-gcp-log-limits: {g: Detections, o: Google Cloud documentation, t: "Monitor your logs: what log alerts can't see, and the daily limit", u: "https://docs.cloud.google.com/logging/docs/alerting/monitoring-logs"}
+det-gcp-caller: {g: Detections, o: Google Cloud documentation, t: "AuditLog: principalEmail and principalSubject", u: "https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog"}
+det-gcp-tf: {g: Detections, o: Azure-Sentinel on GitHub, t: "GCPAuditLogsSetup: the topic, subscription and sink of the connector", u: "https://github.com/Azure/Azure-Sentinel/blob/master/DataConnectors/GCP/Terraform/sentinel_resources_creation/GCPAuditLogsSetup/GCPAuditLogsSetup.tf"}
 det-td: {g: Detections, o: "ThreatDefence on GitHub, MIT License", t: "agentic-attack-detections: rules, and anonymised samples of two real intrusions", u: "https://github.com/ThreatDefence/agentic-attack-detections"}
-det-workbook: {g: Detections, o: "This site's author on GitHub, MIT License", t: "agent-driven-intrusion-hunting: the workbook, its queries and its test notes", u: "https://github.com/Min-mohammed/agent-driven-intrusion-hunting"}

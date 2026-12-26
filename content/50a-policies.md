@@ -7,7 +7,7 @@ group: Stop the attacker
 desc: Rules that make it harder to get in while you shut the rest. Softer than a kill switch, and faster than finding every account.
 ---
 
-A [kill switch](#/kill) stops everyone. These policies stop the ways in that an attacker likes best, and most people keep working. Turn them on in the same window as your cuts. They only refuse **new** sign-ins, so [revoke sessions](#/k2) afterwards.
+A [kill switch](#/kill) stops everyone. These policies stop the ways in that an attacker likes best, and most people keep working. Turn them on in the same window as your cuts. They are checked when someone signs in, and when an app renews its token.[^ca-when] A token that was already issued runs on, so [revoke sessions](#/k2) afterwards.
 
 Microsoft's DART lists nine baseline policies for an active attack.[^dart] This is where each one is:
 
@@ -24,7 +24,7 @@ Microsoft's DART lists nine baseline policies for an active attack.[^dart] This 
 | Security info only from your own network | [Step 6](#/policies/methods) |
 
 > [!IMPORTANT]
-> Every script leaves out your two emergency accounts. Check the IDs in your [incident details](#params) first, and sign in with both accounts before you start. Policies on this page that can lock administrators out start in report-only mode.
+> Every script leaves out your two emergency accounts. Check the IDs in your [incident details](#params) first, and sign in with both accounts before you start. Only the policy in [step 3](#/policies/admins) starts in report-only mode. All the others are switched on as soon as you create them, for administrators and responders too. Read the warning in [step 4](#/policies/risk) before you run it.
 
 :::step places | Name the places | 5 min | Nothing yet. The next steps use them | reversible
 ```powershell risk=reversible title="Create two named locations: your network, and the attacker's addresses"
@@ -48,24 +48,30 @@ If you already made the second one in [scenario 10](#/s10/block), don't make it 
 The list of attacker addresses is only useful while it's current. Add each new one as you find it:
 
 ```powershell risk=reversible title="Add an address to the list, and keep the ones that are there"
+& {
+$ErrorActionPreference = 'Stop'
 $new = '<address>/32'
-$bad = Get-MgIdentityConditionalAccessNamedLocation -All | Where-Object DisplayName -eq 'IR - Attacker addresses' | Select-Object -First 1
+$bad = Get-MgIdentityConditionalAccessNamedLocation -All -ErrorAction Stop | Where-Object DisplayName -eq 'IR - Attacker addresses' | Select-Object -First 1
+if (-not $bad) { throw 'Stopped. There is no location with the name IR - Attacker addresses, so make it first.' }
 $all = @($bad.AdditionalProperties.ipRanges | ForEach-Object { $_.cidrAddress }) + $new | Select-Object -Unique
 Update-MgIdentityConditionalAccessNamedLocation -NamedLocationId $bad.Id -BodyParameter @{
     '@odata.type' = '#microsoft.graph.ipNamedLocation'
     ipRanges      = @($all | ForEach-Object { @{ '@odata.type' = $(if ($_ -match ':') { '#microsoft.graph.iPv6CidrRange' } else { '#microsoft.graph.iPv4CidrRange' }); cidrAddress = $_ } })
-}
+} -ErrorAction Stop
 "$($all.Count) addresses on the list"
+}
 ```
 
 Attackers change addresses quickly. Treat this as a filter, and never as the cut.
 :::
 
 :::step apps | Refuse apps that sign in from the wrong place or look stolen | Minutes | New tokens for your own apps, from known attacker addresses or at high risk | disruptive
-This needs Workload Identities Premium licences.[^ca-wi] If you have none, start a trial in the Microsoft 365 admin center under **Billing**, or disable the apps with [K4](#/k4).
+This needs Workload Identities Premium licences.[^ca-wi] If you have none, start a trial on the Workload ID page of the Microsoft Entra admin center,[^wi-trial] or disable the apps with [K4](#/k4).
 
 ```powershell risk=disruptive title="Two policies for apps: attacker addresses, and high risk"
-$bad = Get-MgIdentityConditionalAccessNamedLocation -All | Where-Object DisplayName -eq 'IR - Attacker addresses' | Select-Object -First 1
+& {
+$ErrorActionPreference = 'Stop'
+$bad = Get-MgIdentityConditionalAccessNamedLocation -All -ErrorAction Stop | Where-Object DisplayName -eq 'IR - Attacker addresses' | Select-Object -First 1
 if (-not $bad) { throw 'Run step 1 first.' }
 $block = @{ operator = 'and'; builtInControls = @('block') }
 $apps  = @{ includeServicePrincipals = @('ServicePrincipalsInMyTenant'); excludeServicePrincipals = @() }
@@ -91,21 +97,25 @@ New-MgIdentityConditionalAccessPolicy -BodyParameter @{
     }
     grantControls = $block
 } | Select-Object Id, DisplayName, State
+}
 ```
 
 What they don't cover: vendor apps, multitenant apps and managed identities. A policy assigned to a group doesn't apply to the apps in that group either, so name the apps themselves.[^ca-wi]
 :::
 
 :::step admins | Require phishing-resistant MFA from administrators | Minutes | Admin sign-ins with a password, a code or a push | disruptive
-Every administrator needs a passkey, Windows Hello for Business or a certificate **before** this is enforced. A Temporary Access Pass doesn't satisfy it.[^ca-strength]
+Every administrator needs a passkey, Windows Hello for Business or a certificate that is set up as multifactor **before** this is enforced. A Temporary Access Pass doesn't satisfy it.[^ca-strength]
 
 ```powershell risk=reversible title="Create it in report-only mode"
+& {
+$ErrorActionPreference = 'Stop'
 $names = 'Global Administrator', 'Privileged Role Administrator', 'Privileged Authentication Administrator', 'Security Administrator',
          'Conditional Access Administrator', 'Application Administrator', 'Cloud Application Administrator', 'Hybrid Identity Administrator',
          'Authentication Administrator', 'User Administrator', 'Helpdesk Administrator', 'Password Administrator', 'Billing Administrator',
          'Exchange Administrator', 'SharePoint Administrator', 'Intune Administrator'
-$roles = @(Get-MgRoleManagementDirectoryRoleDefinition -All | Where-Object DisplayName -in $names | ForEach-Object { $_.TemplateId })
+$roles = @(Get-MgRoleManagementDirectoryRoleDefinition -All -ErrorAction Stop | Where-Object DisplayName -in $names | ForEach-Object { $_.TemplateId })
 "$($roles.Count) of $($names.Count) roles found"
+if (-not $roles) { throw 'Stopped. No role was found, so no policy was made.' }
 
 New-MgIdentityConditionalAccessPolicy -BodyParameter @{
     displayName   = 'IR - Phishing-resistant MFA for administrators'
@@ -117,6 +127,7 @@ New-MgIdentityConditionalAccessPolicy -BodyParameter @{
     }
     grantControls = @{ operator = 'OR'; builtInControls = @(); authenticationStrength = @{ id = '00000000-0000-0000-0000-000000000004' } }
 } | Select-Object Id, DisplayName, State
+}
 ```
 
 That ID is the built-in **Phishing-resistant MFA** strength, the same in every tenant. Once each administrator has signed in with the new method, set `state` to `enabled`.
@@ -124,6 +135,9 @@ That ID is the built-in **Phishing-resistant MFA** strength, the same in every t
 
 :::step risk | Act on what Microsoft already suspects | Minutes | Sign-ins and accounts that ID Protection rates as risky | disruptive
 This needs Entra ID P2.[^ca-signin][^ca-user]
+
+> [!WARNING]
+> Both policies are switched on as soon as you create them. In the Entra admin center, open **ID Protection**, **Risky users** first. An administrator or responder who is at high risk there is locked out by the second policy. People who haven't registered for MFA are refused at a risky sign-in.[^ca-signin] If you can wait, set `state` to `enabledForReportingButNotEnforced`, look at the sign-in log, and then enable them.
 
 ```powershell risk=disruptive title="Fresh MFA for risky sign-ins, no access for users at high risk"
 $who = @{ includeUsers = @('All'); excludeUsers = @('{{BREAKGLASS_1}}', '{{BREAKGLASS_2}}') }
@@ -165,12 +179,14 @@ New-MgIdentityConditionalAccessPolicy -BodyParameter @{
 } | Select-Object Id, DisplayName, State
 ```
 
-Some meeting room systems, shared screens and command-line tools sign in this way.[^ca-flows] Put the object ID of a group with your meeting room accounts in `excludeGroups`, and nothing else. Your own `az login --use-device-code` stops too.
+Some meeting room systems, shared screens and command-line tools sign in this way.[^ca-teams-dc] Put the object ID of a group with your meeting room accounts in `excludeGroups`, and nothing else. Your own `az login --use-device-code` stops too.
 :::
 
 :::step methods | Protect the registration of sign-in methods | Minutes | An attacker adding their own phone or passkey | disruptive
 ```powershell risk=disruptive title="Refuse new security info from outside your network"
-$corp = Get-MgIdentityConditionalAccessNamedLocation -All | Where-Object DisplayName -eq 'IR - Corporate network' | Select-Object -First 1
+& {
+$ErrorActionPreference = 'Stop'
+$corp = Get-MgIdentityConditionalAccessNamedLocation -All -ErrorAction Stop | Where-Object DisplayName -eq 'IR - Corporate network' | Select-Object -First 1
 if (-not $corp) { throw 'Run step 1 first.' }
 New-MgIdentityConditionalAccessPolicy -BodyParameter @{
     displayName   = 'IR - Security info only from the corporate network'
@@ -183,9 +199,10 @@ New-MgIdentityConditionalAccessPolicy -BodyParameter @{
     }
     grantControls = @{ operator = 'OR'; builtInControls = @('block') }
 } | Select-Object Id, DisplayName, State
+}
 ```
 
-People who work from home can't register a method while this is on.[^ca-secinfo] It doesn't remove methods the attacker already added. [Scenario 11, step 4](#/s11/methods) does.
+People who work from home can't register a method while this is on. That includes setting up Windows Hello for Business, or Platform SSO on a Mac, on a new or rebuilt computer.[^ca-secinfo] It doesn't remove methods the attacker already added. [Scenario 11, step 4](#/s11/methods) does.
 :::
 
 :::step check | Check that they work | 5 min | Nothing. This is a check | readonly
@@ -208,11 +225,21 @@ Get-MgIdentityConditionalAccessPolicy -All | Where-Object { $_.DisplayName -like
 ## Undo
 
 ```powershell risk=reversible title="Turn off the policies on this page"
+& {
+$ErrorActionPreference = 'Stop'
 $mine = 'IR - Block apps from attacker addresses', 'IR - Block apps at high risk', 'IR - Phishing-resistant MFA for administrators',
         'IR - MFA every time for risky sign-ins', 'IR - Block users at high risk', 'IR - Block device code flow', 'IR - Security info only from the corporate network'
-Get-MgIdentityConditionalAccessPolicy -All | Where-Object DisplayName -in $mine | ForEach-Object {
-    Update-MgIdentityConditionalAccessPolicy -ConditionalAccessPolicyId $_.Id -State 'disabled'
-    "$(Get-Date -Format o) turned off $($_.DisplayName)"
+$found = @(Get-MgIdentityConditionalAccessPolicy -All -ErrorAction Stop | Where-Object DisplayName -in $mine)
+$failed = 0
+foreach ($p in $found) {
+    try {
+        Update-MgIdentityConditionalAccessPolicy -ConditionalAccessPolicyId $p.Id -State 'disabled' -ErrorAction Stop | Out-Null
+        "$(Get-Date -Format o) turned off $($p.DisplayName)"
+    } catch { $failed++; "FAILED, still as it was: $($p.DisplayName). $($_.Exception.Message)" }
+}
+if (-not $found) { 'No policy has one of these names, so nothing was changed. Look for policies that were renamed.' }
+elseif ($failed) { "FAILED: $failed of $($found.Count) policies are still as they were" }
+else { "$($found.Count) policies turned off" }
 }
 ```
 

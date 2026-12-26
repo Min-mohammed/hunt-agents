@@ -1,0 +1,97 @@
+{
+ "about": "A session used from two networks is found when the attacker copies the victim's user agent; one network with two browsers is not.",
+ "query": "session-replay",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "SigninLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "IPAddress": "203.0.113.10",
+    "UserPrincipalName": "victim@contoso.com",
+    "UserId": "id-victim",
+    "ResultType": "0",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "Edge",
+    "SessionId": "s1",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:05:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "victim@contoso.com",
+    "UserId": "id-victim",
+    "ResultType": "0",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "Edge",
+    "SessionId": "s1",
+    "AutonomousSystemNumber": "2"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "IPAddress": "203.0.113.10",
+    "UserPrincipalName": "noisy@contoso.com",
+    "UserId": "id-noisy",
+    "ResultType": "0",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "Edge",
+    "SessionId": "s2",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:05:00Z",
+    "IPAddress": "198.51.100.23",
+    "UserPrincipalName": "noisy@contoso.com",
+    "UserId": "id-noisy",
+    "ResultType": "0",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "curl",
+    "SessionId": "s2",
+    "AutonomousSystemNumber": "2"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "IPAddress": "203.0.113.10",
+    "UserPrincipalName": "home@contoso.com",
+    "UserId": "id-home",
+    "ResultType": "0",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "Edge",
+    "SessionId": "s3",
+    "AutonomousSystemNumber": "1"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "IPAddress": "203.0.113.10",
+    "UserPrincipalName": "home@contoso.com",
+    "UserId": "id-home",
+    "ResultType": "0",
+    "AppDisplayName": "Azure CLI",
+    "UserAgent": "Teams",
+    "SessionId": "s3",
+    "AutonomousSystemNumber": "1"
+   }
+  ],
+  "AADNonInteractiveUserSignInLogs": []
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "UserPrincipalName": "victim@contoso.com",
+    "AgentCount": 1
+   },
+   {
+    "UserPrincipalName": "noisy@contoso.com",
+    "AgentCount": 2
+   }
+  ],
+  "absent": [
+   {
+    "UserPrincipalName": "home@contoso.com"
+   }
+  ]
+ }
+}

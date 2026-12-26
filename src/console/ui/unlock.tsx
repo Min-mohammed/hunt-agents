@@ -9,7 +9,7 @@ import { arm } from '../safety';
 import { setEmergency, useSession } from '../session';
 import { Button, Entry } from './bits';
 
-/** The accounts that get you back in. No cut touches them. */
+/** The accounts that get you back in. The gate in safety.ts refuses cuts that name them. */
 export function Emergency() {
   const c = useCase(), { api } = useSession(), [v, setV] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
   if (!c || !api) return null;
@@ -25,7 +25,7 @@ export function Emergency() {
   return (
     <div>
       <p className="flex items-center gap-2 font-semibold"><LifeBuoy aria-hidden className="size-4.5 text-signal-ink" />Your emergency accounts</p>
-      <p className="mt-1 text-sm leading-relaxed text-fd-muted-foreground">They get you back in if a cut goes too far. Nothing here can touch them, and every block leaves them out. Name two if you have them.</p>
+      <p className="mt-1 text-sm leading-relaxed text-fd-muted-foreground">They get you back in if a cut goes too far. A cut that names one is refused, and so is a sign-in block that doesn’t leave all of them out. A cut of a group or an app they depend on can still reach them. Name two if you have them.</p>
       <ul className="mt-3 space-y-1.5">
         {c.emergency.map((x) => <li key={x.id} className="flex min-h-11 items-center gap-2 rounded-xl border bg-fd-background ps-3 text-sm"><span className="min-w-0 flex-1 truncate font-medium">{x.name}</span><button type="button" onClick={() => setEmergency(c.emergency.filter((y) => y.id !== x.id))} aria-label={`Remove ${x.name}`} className="grid size-11 cursor-pointer place-items-center text-fd-muted-foreground hover:text-fd-foreground"><X aria-hidden className="size-4" /></button></li>)}
       </ul>

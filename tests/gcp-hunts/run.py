@@ -20,6 +20,7 @@ rows = []
 
 
 def log(minutes, who, service, method, resource='', ip=BAD, code=None, req=None, sd=None, meta=None, auth=None, agent='python-requests/2.32', project=P):
+    if ip == HOME and agent.startswith('python'): agent = 'gcloud'   # people and builds at home use one tool
     t = (T0 + dt.timedelta(minutes=minutes)).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
     rows.append(dict(TimeGenerated=t, Timestamp=t, PrincipalEmail=who, ServiceName=service, MethodName=method, GCPResourceName=resource, ProjectId=project,
                      RequestMetadata={'callerIp': ip, 'callerSuppliedUserAgent': agent} if ip else {}, Status={} if code is None else {'code': code}, Request=req or {},
@@ -51,6 +52,9 @@ log(201, DEV, ST, 'storage.buckets.delete', 'projects/_/buckets/old', HOME)
 log(202, DEV, 'bigquery.googleapis.com', 'google.cloud.bigquery.v2.JobService.InsertJob', f'projects/{P}/jobs/1', HOME, meta={'jobChange': {'job': {'jobConfig': {'type': 'QUERY', 'queryConfig': {'query': 'SELECT count(*) FROM sales.orders'}}}}})
 log(203, DEV, 'k8s.io', 'io.k8s.apps.v1.deployments.patch', 'apps/v1/namespaces/shop/deployments/web', HOME, req={'spec': {'containers': [{'image': 'shop:42'}]}})
 log(204, DEV, CE, 'v1.compute.firewalls.insert', f'projects/{P}/global/firewalls/deny', HOME, req={'denieds': [{'IPProtocol': 'all'}], 'sourceRanges': ['0.0.0.0/0']})
+# a long call is in the log twice, and the second entry holds no rule
+log(204.5, DEV, CE, 'v1.compute.firewalls.insert', f'projects/{P}/global/firewalls/office', HOME, req={'alloweds': [{'IPProtocol': 'tcp'}], 'direction': 'INGRESS', 'sourceRanges': ['10.0.0.0/8']})
+log(204.6, DEV, CE, 'v1.compute.firewalls.insert', f'projects/{P}/global/firewalls/office', HOME, req={'@type': 'type.googleapis.com/compute.firewalls.insert'})
 log(205, DEV, 'serviceusage.googleapis.com', 'google.api.serviceusage.v1.ServiceUsage.EnableService', f'projects/{P}/services/pubsub.googleapis.com', HOME)
 
 # ---------- the attack ----------
@@ -119,6 +123,25 @@ for i in range(8):
     log(181 + i * 0.1, STRONG, ST, 'storage.buckets.delete', f'projects/_/buckets/b{i}')
 log(183, STRONG, 'cloudkms.googleapis.com', 'DestroyCryptoKeyVersion', f'projects/{P}/locations/us/keyRings/k/cryptoKeys/c/cryptoKeyVersions/1')
 
+# somebody from an outside identity provider: no address in the log, only a subject
+OUT = 'principal://iam.googleapis.com/projects/1028/locations/global/workloadIdentityPools/p/subject/outside-runner'
+for i, (s, m, r, more) in enumerate([
+        ('iamcredentials.googleapis.com', 'GenerateAccessToken', 'projects/-/serviceAccounts/4444', dict(req={'name': f'projects/-/serviceAccounts/{STRONG}'})),
+        (SEC, SMV + 'ListSecrets', f'projects/{P}', {}),
+        (SEC, SMV + 'AccessSecretVersion', f'projects/{P}/secrets/db-password/versions/3', {}),
+        ('cloudresourcemanager.googleapis.com', 'SetIamPolicy', f'projects/{P}', dict(sd=grant('roles/admin', f'user:helper@example.com'))),
+        ('cloudresourcemanager.googleapis.com', 'SetIamPolicy', f'projects/{P}', dict(sd=grant('roles/writer', f'user:helper@example.com'))),
+        (ST, 'storage.setIamPermissions', 'projects/_/buckets/media', dict(sd=grant('roles/storage.objectViewer', 'allUsers'))),
+        (CE, 'v1.compute.instances.setMetadata', f'projects/{P}/zones/a/instances/web-2', {}),
+        (CE, 'v1.compute.instances.insert', f'projects/{P}/zones/a/instances/tmp-2', {}),
+        (ST, 'storage.objects.get', 'projects/_/buckets/tf-state/objects/prod/default.tfstate', {}),
+        ('cloudbuild.googleapis.com', 'google.devtools.cloudbuild.v1.CloudBuild.CreateBuild', f'projects/{P}/builds', {}),
+        ('serviceusage.googleapis.com', 'google.api.serviceusage.v1.ServiceUsage.EnableService', f'projects/{P}/services/aiplatform.googleapis.com', {}),
+        ('k8s.io', 'io.k8s.core.v1.secrets.list', 'core/v1/secrets', {}),
+        ('cloudsql.googleapis.com', 'cloudsql.instances.connect', f'projects/{P}/instances/customers', {}),
+        ('logging.googleapis.com', 'google.logging.v2.ConfigServiceV2.DeleteSink', f'projects/{P}/sinks/siem', {})]):
+    log(200 + i, '', s, m, r, auth={'principalSubject': OUT}, **more)
+
 
 def call(kind, csl):
     r = urllib.request.Request(f'{URL}/v1/rest/{kind}', json.dumps({'db': 'NetDefaultDB', 'csl': csl}).encode(), {'Content-Type': 'application/json'})
@@ -130,7 +153,7 @@ def call(kind, csl):
 
 
 call('mgmt', '.drop table GCPAuditLogs ifexists')
-call('mgmt', '.create table GCPAuditLogs (TimeGenerated:datetime, Timestamp:datetime, PrincipalEmail:string, ServiceName:string, MethodName:string, GCPResourceName:string, ProjectId:string, RequestMetadata:dynamic, Status:dynamic, Request:dynamic, ServiceData:dynamic, Metadata:dynamic, AuthenticationInfo:dynamic)')
+call('mgmt', '.create table GCPAuditLogs (TimeGenerated:datetime, Timestamp:datetime, PrincipalEmail:string, ServiceName:string, MethodName:string, GCPResourceName:string, ProjectId:string, RequestMetadata:dynamic, Status:dynamic, Request:dynamic, ServiceData:dynamic, Metadata:dynamic, AuthenticationInfo:dynamic, ResourceOriginalState:dynamic)')
 cols = 'TimeGenerated Timestamp PrincipalEmail ServiceName MethodName GCPResourceName ProjectId RequestMetadata Status Request ServiceData Metadata AuthenticationInfo'.split()
 call('mgmt', ".create table GCPAuditLogs ingestion json mapping 'm' '" + json.dumps([{'column': c, 'Properties': {'Path': '$.' + c}} for c in cols]) + "'")
 for i in range(0, len(rows), 400):
@@ -148,7 +171,7 @@ def check(name, want, clean=lambda r: True):
     global bad
     res = call('query', WINDOW + Q[name])
     text = json.dumps(res)
-    missing = [w for w in want if w not in text]
+    missing = [w for w in want + [OUT] * (name in NAMED) if w not in text]
     dirty = [r for r in res if not clean(r)]
     ok = res and not missing and not dirty
     bad += not ok
@@ -158,21 +181,22 @@ def check(name, want, clean=lambda r: True):
 
 
 done = set()
+NAMED = 'gcp-act-as gcp-secrets gcp-way-back gcp-public gcp-machine-access gcp-new-machine gcp-buckets gcp-deploy gcp-ai gcp-cluster gcp-database gcp-destroy'.split()      # these have to name the outside identity
 by_attacker = lambda r: BAD in json.dumps(r)
 check('gcp-burst', [SA, 'ListSecrets'], by_attacker)
 check('gcp-new-address', [SA, VM, 'c71e040f', "a token, or a service"], by_attacker)
 check('gcp-new-login', [DEV, 'aggregatedList'], by_attacker)
 check('gcp-act-as', [STRONG, f'admin@{P}', 'made a token', 'acted as it'], by_attacker)
 check('gcp-secrets', ['"DifferentSecrets": 37'], by_attacker)
-check('gcp-way-back', ['new service account key', '"new service account"', 'roles/editor', 'outside owner invited', EVIL, 'HMAC', 'new API key', 'outside sign-in trusted'], by_attacker)
+check('gcp-way-back', ['roles/admin', 'roles/writer', 'new service account key', '"new service account"', 'roles/editor', 'outside owner invited', EVIL, 'HMAC', 'new API key', 'outside sign-in trusted'], by_attacker)
 check('gcp-public', ['Cloud Run service', 'bucket', 'network, to the whole internet'], by_attacker)
 check('gcp-machine-access', ['every machine in the project', 'one machine', 'ssh-keys', 'startup-script', 'Identity-Aware Proxy'], by_attacker)
 check('gcp-new-machine', ['"Copies": 17', 'tmp-1', 'e2-micro', STRONG], by_attacker)
 check('gcp-buckets', ['probe-83121.txt', 'default.tfstate', '121'], by_attacker)
 check('gcp-deploy', ['Cloud Run', 'Cloud Build', 'Artifact Registry', 'litellm', STRONG], by_attacker)
 check('gcp-ai', ['aiplatform', 'asked for more quota', 'many calls to models', 'gemini-pro', '600'], by_attacker)
-check('gcp-cluster', ['command in a pod', 'secrets read', 'downloads at start', 'reaches the machine', 'rights given'], lambda r: r['PrincipalEmail'] == CI)
-check('gcp-database', ['connected to Cloud SQL', 'password changed', 'copied to a bucket', 'searched for tables'], by_attacker)
+check('gcp-cluster', ['command in a pod', 'secrets read', 'downloads at start', 'reaches the machine', 'rights given'], lambda r: r['PrincipalEmail'] in (CI, OUT))
+check('gcp-database', ['connected to Cloud SQL', 'password changed', 'copied to a bucket', 'searched for columns or tables with passwords'], by_attacker)
 check('gcp-destroy', ['logging changed', 'deletions', 'DestroyCryptoKeyVersion', 'buckets/b7'], by_attacker)
 if set(Q) - done: bad += 1; print('FAIL not tested:', *sorted(set(Q) - done))
 print('all good' if not bad else f'{bad} failed')

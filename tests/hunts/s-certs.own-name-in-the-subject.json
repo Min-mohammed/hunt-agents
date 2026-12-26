@@ -1,0 +1,111 @@
+{
+ "about": "A request whose subject is the requester's own name is no longer dropped, one that asks for another sign-in name stands out, and an honest one isn't marked",
+ "query": "s-certs",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "SecurityEvent": [
+   {
+    "TimeGenerated": "2026-12-20T10:00:00Z",
+    "EventID": 4886,
+    "Computer": "ca01",
+    "Requester": "CORP\\agent1",
+    "Subject": "",
+    "Attributes": "CertificateTemplate:WebUser"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:00:01Z",
+    "EventID": 4887,
+    "Computer": "ca01",
+    "Requester": "CORP\\agent1",
+    "Subject": "CN=Agent1",
+    "Attributes": "CertificateTemplate:WebUser"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:00Z",
+    "EventID": 4886,
+    "Computer": "ca01",
+    "Requester": "CORP\\svc_x",
+    "Subject": "",
+    "Attributes": "CertificateTemplate:User\nSAN:upn=administrator@corp.example"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:01:01Z",
+    "EventID": 4887,
+    "Computer": "ca01",
+    "Requester": "CORP\\svc_x",
+    "Subject": "CN=svc_x",
+    "Attributes": "CertificateTemplate:User\nSAN:upn=administrator@corp.example"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:00Z",
+    "EventID": 4886,
+    "Computer": "ca01",
+    "Requester": "CORP\\bob2",
+    "Subject": "",
+    "Attributes": "CertificateTemplate:User"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:02:01Z",
+    "EventID": 4887,
+    "Computer": "ca01",
+    "Requester": "CORP\\bob2",
+    "Subject": "CN=Bob Jones, CN=Users, DC=corp, DC=example",
+    "Attributes": "CertificateTemplate:User"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:03:00Z",
+    "EventID": 4887,
+    "Computer": "ca01",
+    "Requester": "CORP\\WEB01$",
+    "Subject": "CN=web01.corp.example",
+    "Attributes": "CertificateTemplate:Machine\nSAN:dns=web01.corp.example"
+   },
+   {
+    "TimeGenerated": "2026-12-20T10:04:01Z",
+    "EventID": 4887,
+    "Computer": "ca01",
+    "Requester": "CORP\\agent2",
+    "Subject": "CN=Agent2",
+    "Attributes": "CertificateTemplate:WebUser",
+    "EventData": "<EventData><Data Name=\"Requester\">CORP\\agent2</Data><Data Name=\"SubjectAlternativeName\">Other Name:\n     Principal Name=administrator@corp.example\n</Data></EventData>"
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "Requester": "CORP\\agent2",
+    "AskedForOther": 1,
+    "NamesAsked": [
+     "administrator@corp.example"
+    ]
+   },
+   {
+    "Requester": "CORP\\agent1",
+    "AskedForOther": 0,
+    "OtherSubject": 0
+   },
+   {
+    "Requester": "CORP\\svc_x",
+    "AskedForOther": 2,
+    "NamesAsked": [
+     "administrator@corp.example"
+    ]
+   },
+   {
+    "Requester": "CORP\\bob2",
+    "AskedForOther": 0,
+    "OtherSubject": 1
+   },
+   {
+    "Requester": "CORP\\WEB01$",
+    "AskedForOther": 0,
+    "OtherSubject": 0
+   }
+  ]
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "about": "The 10 seconds are counted from the nearest compile, not from the first one of the day",
+ "query": "iis-compile",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-22"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "TimeGenerated": "2026-12-20T08:00:00Z",
+    "DeviceName": "web01",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "vbc.exe",
+    "ProcessCommandLine": "vbc.exe /t:library",
+    "AccountName": "defaultapppool",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessId": 4000
+   },
+   {
+    "TimeGenerated": "2026-12-20T15:00:00Z",
+    "DeviceName": "web01",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "vbc.exe",
+    "ProcessCommandLine": "vbc.exe /t:library",
+    "AccountName": "defaultapppool",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessId": 4000
+   },
+   {
+    "TimeGenerated": "2026-12-20T15:00:02Z",
+    "DeviceName": "web01",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c whoami",
+    "AccountName": "defaultapppool",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessId": 4000
+   },
+   {
+    "TimeGenerated": "2026-12-20T08:00:00Z",
+    "DeviceName": "web02",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "vbc.exe",
+    "ProcessCommandLine": "vbc.exe /t:library",
+    "AccountName": "defaultapppool",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessId": 50
+   },
+   {
+    "TimeGenerated": "2026-12-20T12:00:00Z",
+    "DeviceName": "web02",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "convert.exe",
+    "ProcessCommandLine": "convert.exe a.png",
+    "AccountName": "defaultapppool",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessId": 50
+   },
+   {
+    "TimeGenerated": "2026-12-20T08:00:00Z",
+    "DeviceName": "web03",
+    "InitiatingProcessFileName": "w3wp.exe",
+    "FileName": "vbc.exe",
+    "ProcessCommandLine": "vbc.exe /t:library",
+    "AccountName": "defaultapppool",
+    "ActionType": "ProcessCreated",
+    "InitiatingProcessId": 60
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Host": "web01",
+    "RightAfterCompiling": true,
+    "CompiledAt": "2026-12-20T15:00:00Z",
+    "ProgramAt": "2026-12-20T15:00:02Z"
+   },
+   {
+    "Host": "web02",
+    "RightAfterCompiling": false
+   }
+  ],
+  "absent": [
+   {
+    "Host": "web03"
+   }
+  ]
+ }
+}

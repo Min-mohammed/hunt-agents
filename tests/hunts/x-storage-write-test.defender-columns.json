@@ -1,0 +1,57 @@
+{
+ "about": "Runs with the columns of the Defender XDR reference (IpAddress, no country, no event times) and finds a write test. Reads are not listed.",
+ "platform": "xdr",
+ "query": "x-storage-write-test",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "CloudStorageAggregatedEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DataAggregationStartTime": "2026-12-20T09:00:00Z",
+    "DataAggregationEndTime": "2026-12-20T09:00:00Z",
+    "StorageAccount": "sta",
+    "StorageContainer": "c",
+    "IpAddress": "198.51.100.23",
+    "UserAgentHeader": "python-requests/2.32",
+    "OperationNamesList": [
+     "PutBlob",
+     "DeleteBlob"
+    ],
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "OperationsCount": 2,
+    "SuccessfulOperationsCount": 2,
+    "FailedOperationsCount": 0,
+    "SuccessfulReadOperations": 2
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "DataAggregationStartTime": "2026-12-20T09:00:00Z",
+    "DataAggregationEndTime": "2026-12-20T09:00:00Z",
+    "StorageAccount": "stb",
+    "StorageContainer": "c",
+    "IpAddress": "203.0.113.10",
+    "UserAgentHeader": "python-requests/2.32",
+    "OperationNamesList": [
+     "GetBlob"
+    ],
+    "AccountObjectId": "aaaaaaaa-0000-0000-0000-000000000001",
+    "OperationsCount": 1,
+    "SuccessfulOperationsCount": 1,
+    "FailedOperationsCount": 0,
+    "SuccessfulReadOperations": 1
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "IPAddress": "198.51.100.23",
+    "Accounts": 1
+   }
+  ]
+ }
+}

@@ -46,12 +46,20 @@ def test_models_only(org):
     s = dict(role="App", issued="2026-12-26T00:00:00Z", scps=scps(org))
     assert org.can("bedrock:InvokeModel", "arn:aws:bedrock:us-east-1::foundation-model/x", **s) == "ExplicitlyDenied"
     assert org.can("sagemaker:InvokeEndpoint", "arn:aws:sagemaker:us-east-1:123456789012:endpoint/x", **s) == "ExplicitlyDenied"
+    # Claude Platform on AWS has rights of its own. One for each way to call a model, and one for its API keys
+    for a in ("CreateInference", "CreateBatchInference", "CallWithBearerToken"):
+        r = "*" if a == "CallWithBearerToken" else "arn:aws:aws-external-anthropic:us-east-1:123456789012:workspace/x"
+        assert org.can("aws-external-anthropic:" + a, r, **{**s, "scps": []}) == "Allowed"
+        assert org.can("aws-external-anthropic:" + a, r, **s) == "ExplicitlyDenied"
+    for a in ("InvokeGlobalInferenceGateway", "InvokeGlobalInferenceGatewayWithResponseStream", "InvokeEndpointAsync"):
+        assert "sagemaker:Invoke*" in json.dumps(scps(org)) and org.can("sagemaker:" + a, "*", **s) != "Allowed"
     assert org.can(**s) == "Allowed"
 
 
 def test_twice_then_undo(org):
     org.run("aws-freeze-account", RUN="yes")
     out = org.run("aws-freeze-account", RUN="yes")
+    assert "about 11 minutes. Run this once more after 15" in out, out
     assert out.code == 0 and len(scps(org)) == 1, out
     out = org.run("aws-freeze-account", RUN="undo")
     assert out.code == 0 and scps(org) == [], out

@@ -1,0 +1,183 @@
+{
+ "about": "A right password that stopped at MFA registration or at the MFA prompt is proof. An expired password and a disabled account are leads only. A wrong password is not listed.",
+ "platform": "xdr",
+ "query": "x-spray-success",
+ "fill": {
+  "HUNT_START": "2026-12-19",
+  "HUNT_END": "2026-12-21",
+  "KNOWN_EGRESS_IP": "203.0.113.10"
+ },
+ "rows": {
+  "EntraIdSignInEvents": [
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u0@contoso.com",
+    "AccountObjectId": "u0",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u1@contoso.com",
+    "AccountObjectId": "u1",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u2@contoso.com",
+    "AccountObjectId": "u2",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u3@contoso.com",
+    "AccountObjectId": "u3",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u4@contoso.com",
+    "AccountObjectId": "u4",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u5@contoso.com",
+    "AccountObjectId": "u5",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u6@contoso.com",
+    "AccountObjectId": "u6",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u7@contoso.com",
+    "AccountObjectId": "u7",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u8@contoso.com",
+    "AccountObjectId": "u8",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u9@contoso.com",
+    "AccountObjectId": "u9",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u10@contoso.com",
+    "AccountObjectId": "u10",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "u11@contoso.com",
+    "AccountObjectId": "u11",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50126,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "ok@contoso.com",
+    "AccountObjectId": "ok",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "enrol@contoso.com",
+    "AccountObjectId": "enrol",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50072,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "mfa@contoso.com",
+    "AccountObjectId": "mfa",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 500121,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "expired@contoso.com",
+    "AccountObjectId": "expired",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50055,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "disabled@contoso.com",
+    "AccountObjectId": "disabled",
+    "IPAddress": "198.51.100.23",
+    "ErrorCode": 50057,
+    "Application": "Azure CLI"
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "AccountUpn": "elsewhere@contoso.com",
+    "AccountObjectId": "elsewhere",
+    "IPAddress": "203.0.113.10",
+    "ErrorCode": 0,
+    "Application": "Azure CLI"
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "AccountObjectId": "ok",
+    "PasswordWasRight": "Yes"
+   },
+   {
+    "AccountObjectId": "enrol",
+    "PasswordWasRight": "Yes"
+   },
+   {
+    "AccountObjectId": "mfa",
+    "PasswordWasRight": "Yes"
+   },
+   {
+    "AccountObjectId": "expired",
+    "PasswordWasRight": "Check: expired or disabled account"
+   },
+   {
+    "AccountObjectId": "disabled",
+    "PasswordWasRight": "Check: expired or disabled account"
+   }
+  ]
+ }
+}

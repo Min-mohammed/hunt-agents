@@ -1,13 +1,15 @@
-import { getCase, log, mergeCase, setCase } from './case';
+import { fullIds, getCase, log, mergeCase, setCase } from './case';
 import { isKnown } from './safety';
-import type { Case, Cut } from './types';
+import type { Call, Case, Cut } from './types';
 
-/** The case as a file. It holds names, results, changes and the timeline. It never holds a token or a secret, because the case doesn't. */
+/** The case as a file. It holds names, results, changes and the timeline. It never holds the console's own tokens, or a secret that was pasted. The script of a deleted run command is in it, and that can hold a password. */
 export const caseFile = (c: Case) => JSON.stringify(c, null, 1);
 
 const arr = (x: unknown) => Array.isArray(x);
-/** A file can come from anywhere. Cuts that were only planned are dropped, and requests that this console would never make are taken out. */
-const clean = (k: Cut): Cut => ({ ...k, file: true, changes: k.changes.map((x) => ({ ...x, undo: x.undo?.every(isKnown) ? x.undo : undefined })) });
+/** An undo can name something that Microsoft made during the cut, such as the policy of K1. Its ID goes in before the check, so the gate and the screen both see the request that undo sends. */
+const named = (made: unknown) => (u: Call): Call => (typeof made === 'string' && typeof u?.u === 'string' ? { ...u, u: u.u.replaceAll('{id}', () => made) } : u);
+/** A file can come from anywhere. Cuts that were only planned are dropped, and requests that this console would never make are taken out. The checks read a change back at its address, so one whose address isn't a path at Microsoft is dropped as well. */
+const clean = (k: Cut): Cut => ({ ...k, file: true, changes: k.changes.filter((x) => typeof x.call?.u === 'string' && x.call.u.startsWith('/')).map((x) => { const undo = x.undo?.map(named(k.results?.[x.id]?.made)); return { ...x, undo: undo?.every(isKnown) ? undo : undefined }; }) });
 export function openFile(text: string, name: string): string {
   const mine = getCase();
   let c: Case;
@@ -17,7 +19,9 @@ export function openFile(text: string, name: string): string {
   if (c.tenant !== mine.tenant) return `This case belongs to another tenant (${String(c.tenantName).slice(0, 80)}), so it wasn’t merged.`;
   const known = new Set(mine.log.map((e) => e.id)), more = c.log.filter((e) => !known.has(e.id)).length;
   // emergency accounts protect people, so only the person at the keyboard names them
-  setCase({ ...mergeCase(mine, { ...c, emergency: [], cuts: c.cuts.filter((k) => k.ran).map(clean) }) });
+  let all: Case;
+  try { all = mergeCase(mine, fullIds({ ...c, emergency: [], cuts: c.cuts.filter((k) => k.ran).map(clean) })); } catch { return `${name} is damaged, so nothing was merged.`; }
+  setCase(all);
   log('case', `Merged the case file ${name}`, { d: `${more} new event${more === 1 ? '' : 's'}` });
   return more ? `Merged. ${more} new event${more === 1 ? '' : 's'}.` : 'Merged. There was nothing new in it.';
 }

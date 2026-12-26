@@ -1,4 +1,5 @@
 ### onprem-roast | One account collecting tickets for service accounts | Sentinel (SecurityEvent) | Credential Access > Steal or Forge Kerberos Tickets: Kerberoasting (T1558.003)
+// 4769 isn't in Sentinel's event set "Common". Collect all events or add it to a custom rule, or the first part stays empty.
 // Looks at how many different service accounts, not at the encryption. In the public lab run the tickets were AES, so a search for RC4 alone finds nothing.
 let few = 5;                 // in the lab only two were asked for: go down to 2 if you have few service accounts
 let field = (name: string, data: string) { extract(strcat('Name="', name, '">([^<]*)<'), 1, data) };
@@ -30,9 +31,11 @@ IdentityQueryEvents
 | where Timestamp between (hunt_window_start .. hunt_window_end)
 | where ActionType == "LDAP query"
 | extend Asked = tolower(Query)
+// "!(objectcategory=computer)" leaves computers out, which is what a search for people's accounts does. Only a search for computers is normal.
+| extend WantsComputers = Asked matches regex @"(^|[^!(])\(?objectcategory=computer"
 | extend Looking = case(
     Asked has "serviceprincipalname" and Asked has "samaccounttype=805306368", "users with a service name",
-    Asked has "serviceprincipalname=*" and Asked !has "objectcategory=computer", "accounts with a service name",
+    Asked has "serviceprincipalname=*" and not(WantsComputers), "accounts with a service name",
     Asked has "4194304", "accounts without pre-authentication",
     Asked has "msds-allowedtoactonbehalfofotheridentity" or Asked has "msds-allowedtodelegateto", "delegation",
     Asked has "pkicertificatetemplate", "certificate templates",
@@ -46,6 +49,7 @@ IdentityQueryEvents
 
 ### x-onprem-laps | Somebody asked the directory for local administrator passwords | Defender XDR (IdentityQueryEvents) | Credential Access > Credentials from Password Stores (T1555)
 // Shows who asked, not whether the directory answered. Needs Defender for Identity on the domain controllers.
+// A program can search for all computers and name the password only in the list of fields it wants back. We haven't tested whether Defender records that list, so an empty answer proves nothing.
 IdentityQueryEvents
 | where Timestamp between (hunt_window_start .. hunt_window_end)
 | where ActionType == "LDAP query"
@@ -54,8 +58,8 @@ IdentityQueryEvents
 | sort by Questions desc
 | take 100
 
-### onprem-delegation | A computer was told to trust another account | Sentinel (SecurityEvent) | Privilege Escalation > Access Token Manipulation (T1134.001)
-// 5136 needs auditing of "Directory Service Changes" on the domain controllers and an audit entry on the computer accounts. 4741 needs "Computer Account Management".
+### onprem-delegation | A computer was told to trust another account | Sentinel (SecurityEvent) | Privilege Escalation > Access Token Manipulation (T1134)
+// 5136 needs auditing of "Directory Service Changes" on the domain controllers and an audit entry on the computer accounts. 4741 needs "Computer Account Management", and isn't in Sentinel's event set "Common": collect all events or add it to a custom rule.
 let field = (name: string, data: string) { extract(strcat('Name="', name, '">([^<]*)<'), 1, data) };
 SecurityEvent
 | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID in (4741, 5136)
@@ -71,7 +75,8 @@ SecurityEvent
 | sort by TimeGenerated desc
 | take 200
 
-### x-onprem-delegation | Delegation changed, or a user made a computer account | Defender XDR (IdentityDirectoryEvents) | Privilege Escalation > Access Token Manipulation (T1134.001)
+### x-onprem-delegation | Delegation changed, or a user made a computer account | Defender XDR (IdentityDirectoryEvents) | Privilege Escalation > Access Token Manipulation (T1134)
+// Microsoft's list of what Defender for Identity records names constrained delegation, and not msDS-AllowedToActOnBehalfOfOtherIdentity, the entry on the server itself. We haven't tested whether that shows here. The Sentinel version looks for it by name.
 IdentityDirectoryEvents
 | where Timestamp between (hunt_window_start .. hunt_window_end)
 | where ActionType contains "delegation" or ActionType =~ "Computer Account Created"
@@ -116,13 +121,13 @@ DeviceProcessEvents
 | take 100
 
 ### x-onprem-app | A business application on Linux made itself at home | Defender XDR (DeviceProcessEvents) | Persistence > Create or Modify System Process: Systemd Service (T1543.002)
-// Needs Defender for Endpoint on the Linux server. The first list holds programs that serve applications. Add yours.
-let apps = dynamic(["ruby", "puma", "java", "node", "php-fpm", "python3", "gunicorn", "nginx", "apache2", "httpd", "postgres"]);
+// Needs Defender for Endpoint on the Linux server. The first list holds programs that serve applications, without a version: php-fpm8.2 counts as php-fpm. Add yours.
+let apps = @"(?i)^(ruby|puma|java|node|php-fpm|python|gunicorn|nginx|apache2|httpd|postgres)[\d.]*$";
 DeviceProcessEvents
 | where Timestamp between (hunt_window_start .. hunt_window_end)
 | extend Line = ProcessCommandLine
 | extend What = case(
-    FileName in~ ("sh", "bash", "dash") and InitiatingProcessFileName in~ (apps), "shell started by the application",
+    FileName in~ ("sh", "bash", "dash") and InitiatingProcessFileName matches regex apps, "shell started by the application",
     FileName =~ "chmod" and (Line has "u+s" or Line matches regex @"\b[4-7][0-7]{3}\b"), "program that runs as its owner made",
     FileName =~ "systemctl" and Line has_any ("enable", "daemon-reload"), "service switched on",
     FileName =~ "crontab" and Line !has "-l", "timed job changed",
@@ -136,35 +141,69 @@ DeviceProcessEvents
 
 ### other-github | Runners, workflows and rules changed on GitHub | Sentinel (GitHubAuditLogsV2_CL) | Credential Access > Unsecured Credentials (T1552)
 // Needs the GitHub Enterprise connector. Each account gets one row for each hour.
-let telling = dynamic(["org.register_self_hosted_runner", "repo.register_self_hosted_runner", "protected_branch.destroy", "protected_branch.policy_override", "repository_ruleset.destroy",
+// NewSecretJobs counts jobs that were given a secret that the same workflow file didn't get in the 14 days before. A changed file that gets the same secrets as always doesn't show.
+// GitHub doesn't log a runner's name when it is registered. Take it from the list of runners.
+let telling = dynamic(["org.register_self_hosted_runner", "repo.register_self_hosted_runner", "enterprise.register_self_hosted_runner", "org.configure_self_hosted_jit_runner", "repo.configure_self_hosted_jit_runner", "enterprise.configure_self_hosted_jit_runner", "protected_branch.destroy", "protected_branch.policy_override", "repository_ruleset.destroy",
     "repository_ruleset.update", "public_key.create", "personal_access_token.access_granted", "org.update_repo_self_hosted_runners_policy"]);
-GitHubAuditLogsV2_CL
+let events = GitHubAuditLogsV2_CL
+    | extend Secrets = tostring(column_ifexists("SecretsPassed", "")), File = tostring(split(tostring(column_ifexists("JobWorkflowRef", "")), "@")[0])
+    | extend SecretJob = Action == "workflows.prepared_workflow_job" and Secrets !in ("", "[]")
+    | extend Names = iff(Secrets startswith "[", parse_json(Secrets), split(Secrets, ","));
+let usual = events
+    | where TimeGenerated between ((hunt_window_start - 14d) .. hunt_window_start) and SecretJob
+    | mv-expand Name = Names
+    | summarize Known = make_set(Name) by File;
+events
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
-| where Action in (telling) or Action in ("workflows.created_workflow_run", "git.clone")
+| join kind=leftouter usual on File
+| extend NewSecretJob = SecretJob and (isnull(Known) or array_length(set_difference(Names, Known)) > 0)
+| where Action in (telling) or Action in ("workflows.created_workflow_run", "git.clone") or NewSecretJob
 | extend Repository = coalesce(Repo, Repository)
-| summarize Telling = countif(Action in (telling)), Runners = countif(Action endswith "register_self_hosted_runner"), Runs = countif(Action == "workflows.created_workflow_run"),
+| summarize Telling = countif(Action in (telling)), Runners = countif(Action endswith "register_self_hosted_runner" or Action endswith "configure_self_hosted_jit_runner"), NewSecretJobs = countif(NewSecretJob), Files = make_set_if(File, NewSecretJob, 20), Runs = countif(Action == "workflows.created_workflow_run"),
             Cloned = dcountif(Repository, Action == "git.clone"), Actions = make_set(Action, 20), RunnerNames = make_set_if(RunnerName, isnotempty(RunnerName), 20), Repositories = make_set(Repository, 30),
             Addresses = make_set(ActorIp, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
     by Actor, bin(TimeGenerated, 1h)
-| where Telling > 0 or Cloned >= 20
-| project FirstSeen, LastSeen, Actor, Telling, Runners, RunnerNames, Runs, Cloned, Actions, Repositories, Addresses
-| sort by Runners desc, Telling desc
+| where Telling > 0 or Cloned >= 20 or NewSecretJobs > 0
+| project FirstSeen, LastSeen, Actor, Telling, Runners, RunnerNames, NewSecretJobs, Files, Runs, Cloned, Actions, Repositories, Addresses
+| sort by Runners desc, Telling desc, NewSecretJobs desc
 
 ### other-okta | One Okta account changing people, passwords and factors | Sentinel (OktaSystemLogs) | Persistence > Account Manipulation (T1098)
 // Needs the Okta connector. An application that is tried but not assigned also leaves an event.
+// One client secret read, API token made or administrator right given is enough for a row. So is a user made by an account that made none in the 14 days before, or a password and all factors of the same person reset in the same hour.
 let changes = dynamic(["user.lifecycle.create", "user.account.reset_password", "user.account.update_password", "user.mfa.factor.deactivate", "user.mfa.factor.reset_all", "user.account.privilege.grant",
     "group.privilege.grant", "system.api_token.create", "app.oauth2.client.read_client_secret", "app.oauth2.client.lifecycle.create", "application.user_membership.add"]);
+let makers = OktaSystemLogs
+    | where TimeGenerated between ((hunt_window_start - 14d) .. hunt_window_start) and EventOriginalType == "user.lifecycle.create"
+    | distinct Who = coalesce(ActorUsername, OriginalActorAlternateId);
+let took_over = OktaSystemLogs
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where EventOriginalType in ("user.account.reset_password", "user.account.update_password", "user.mfa.factor.reset_all")
+    // Events that name no person are taken together as one, so that they don't drop out.
+    | extend Targets = parse_json(tostring(OriginalTarget))
+    | extend Targets = iff(array_length(Targets) > 0, Targets, dynamic([{}]))
+    | mv-apply T = Targets on (summarize People = make_set_if(tolower(tostring(T.alternateId)), tostring(T.type) =~ "User"))
+    | extend Person = tostring(People[0])
+    | summarize Passwords = countif(EventOriginalType startswith "user.account."), Factors = countif(EventOriginalType == "user.mfa.factor.reset_all")
+        by Who = coalesce(ActorUsername, OriginalActorAlternateId), SrcIpAddr, TimeGenerated = bin(TimeGenerated, 1h), Person
+    | where Passwords > 0 and Factors > 0
+    | distinct Who, SrcIpAddr, TimeGenerated
+    | extend TookOver = true;
 OktaSystemLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
 | where EventOriginalType in (changes) or EventOriginalType == "app.generic.unauth_app_access_attempt"
 | extend Who = coalesce(ActorUsername, OriginalActorAlternateId)
 | summarize Changes = countif(EventOriginalType in (changes)), Kinds = dcountif(EventOriginalType, EventOriginalType in (changes)), Refused = countif(EventOriginalType == "app.generic.unauth_app_access_attempt"),
-            SecretsRead = countif(EventOriginalType == "app.oauth2.client.read_client_secret"), Events = make_set(EventOriginalType, 20), Agents = make_set(HttpUserAgent, 5), Networks = make_set(SecurityContextAsOrg, 5),
+            SecretsRead = countif(EventOriginalType == "app.oauth2.client.read_client_secret"), UsersMade = countif(EventOriginalType == "user.lifecycle.create"),
+            Strong = countif(EventOriginalType in ("app.oauth2.client.read_client_secret", "system.api_token.create", "user.account.privilege.grant", "group.privilege.grant")),
+            Events = make_set(EventOriginalType, 20), Agents = make_set(HttpUserAgent, 5), Networks = make_set(SecurityContextAsOrg, 5),
             FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
     by Who, SrcIpAddr, bin(TimeGenerated, 1h)
-| where Kinds >= 3 or SecretsRead >= 3 or Refused >= 5
-| project FirstSeen, LastSeen, Who, SrcIpAddr, Changes, Kinds, SecretsRead, Refused, Events, Agents, Networks
-| sort by Kinds desc, Changes desc
+| join kind=leftouter makers on Who
+| join kind=leftouter took_over on Who, SrcIpAddr, TimeGenerated
+| extend NewMaker = UsersMade > 0 and isempty(Who1)
+| where Kinds >= 3 or Strong > 0 or NewMaker or TookOver == true or Refused >= 5
+| project FirstSeen, LastSeen, Who, SrcIpAddr, Changes, Kinds, UsersMade, NewMaker, SecretsRead, Refused, Events, Agents, Networks
+| sort by SecretsRead desc, Kinds desc, Changes desc
 
 ### other-esxi | Remote access switched on at a hypervisor, or many machines switched off | Sentinel (Syslog) | Lateral Movement > Remote Services: SSH (T1021.004)
 // Needs the hypervisors and vCenter to send their logs to a collector. They lose them at a restart otherwise.
@@ -173,8 +212,9 @@ Syslog
 | extend What = case(
     SyslogMessage has "SSH session was opened for", "SSH session opened",
     SyslogMessage has "TSM-SSH" and SyslogMessage has_any ("start", "started", "enabled", "running"), "SSH switched on",
-    SyslogMessage has "HostServiceStartedEvent", "a host service was started",
-    SyslogMessage has "vmsvc/power.off", "machine switched off by command",
+    SyslogMessage has "SSH access has been enabled" or SyslogMessage has_any ("hostsvc/enable_ssh", "hostsvc/start_ssh"), "SSH switched on",
+    SyslogMessage has_any ("vm process kill", "vmsvc/power.off") and SyslogMessage has_any ("vm process list", "vmsvc/getallvms"), "machines listed and switched off by one command",
+    SyslogMessage has_any ("vm process kill", "vmsvc/power.off"), "machine switched off by command",
     SyslogMessage has "VmPoweredOffEvent", "machine switched off",
     SyslogMessage has "execInstalledOnly" and SyslogMessage has "FALSE", "protection against foreign programs switched off",
     SyslogMessage has "VmReconfiguredEvent" and SyslogMessage has ".vmdk", "disk attached or removed",

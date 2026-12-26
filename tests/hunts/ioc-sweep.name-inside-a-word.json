@@ -1,0 +1,35 @@
+{
+ "about": "A tool that calls itself artexbot is found by its name. An ordinary browser is not.",
+ "query": "ioc-sweep",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21",
+  "ATTACKER_IP": "192.0.2.255"
+ },
+ "rows": {
+  "SigninLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "UserPrincipalName": "a",
+    "UserAgent": "artexbot/1",
+    "IPAddress": "198.51.100.9",
+    "ResultType": "0"
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:01Z",
+    "UserPrincipalName": "b",
+    "UserAgent": "Mozilla/5.0",
+    "IPAddress": "203.0.113.5",
+    "ResultType": "0"
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "Identity": "a"
+   }
+  ]
+ }
+}

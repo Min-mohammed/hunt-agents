@@ -53,8 +53,8 @@ Only behavior described in public reporting is listed. ARTEX's own code contains
 | Added credentials to other apps | For persistence, alongside changes to identities, groups and roles[^ms-storm0940] | [App persistence](#/s9) |
 | Read Key Vault in bulk | Across multiple vaults[^ms-storm0940] | [Run Command to Key Vault](#/s1), [Vendor app](#/s3) |
 | Ran commands on VMs and through Kudu | Scripts staged, run, and removed[^gtig][^ms-artex] | [Run Command](#/s1), [Kudu](#/s4) |
-| Asked a metadata service for credentials | Through an XML external entity flaw[^ms-artex] | [Web flaw to token](#/s5) |
-| Collected keys from Azure resources | Storage keys, app settings, connection strings, AKS credentials, AI and ML datastores[^ms-secrets] | [AKS](#/s6), [AI services](#/s13) |
+| Asked a metadata service for credentials | Through an XML external entity flaw, for the credentials of a role. Microsoft doesn't say in which cloud[^ms-artex] | [Web flaw to token](#/s5) |
+| Went after keys of Azure resources | Used operations that return storage keys, app settings, connection strings, AKS credentials, and AI and ML datastores. Microsoft doesn't say which of them it got[^ms-secrets] | [AKS](#/s6), [AI services](#/s13) |
 | Sprayed passwords | 151,000 failures against 327 accounts, peaking at 2,900 a minute, with no success seen in that campaign[^ms-storm0940] | [Password spray](#/s10) |
 | Reached domain controllers | DCSync took the krbtgt key and cloud directory-sync credentials[^gtig] | [Hybrid pivot](#/s15) |
 

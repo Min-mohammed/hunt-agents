@@ -28,7 +28,7 @@ for b in $BUCKETS; do
   [ "$was" != enforced ] || continue
   n=$((n + 1)); echo "could be public: $b"
   [ "$RUN" = yes ] || continue
-  grep -qsx -- "$b" "$file" || echo "$b" >> "$file"
+  grep -qsxF -- "$b" "$file" || echo "$b" >> "$file"
   gcloud storage buckets update "gs://$b" --public-access-prevention > /dev/null || true
   again shut || { echo "STILL OPEN: $b" >&2; failed=1; }
 done
