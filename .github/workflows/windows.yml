@@ -39,3 +39,6 @@ jobs:
       - name: Scripts that need no domain, for real
         if: always()
         run: .\check\real.ps1 -Root "$PWD\check"
+      - name: Web sites whose folder is on another computer
+        if: always()
+        run: .\check\far.ps1 -Root "$PWD\check"

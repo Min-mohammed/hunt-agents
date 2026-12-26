@@ -7,6 +7,8 @@ Every push to it starts a run.
   Microsoft's own test text has to be blocked first. Otherwise the run says nothing. (`check/on.ps1`, `check/defender.ps1`)
 - **Scripts that need no domain really run**, with Defender on: the ones for IIS, the one that closes a machine, the list for a Hyper-V host and the
   list of scenario 20. Defender may not write down anything. (`check/real.ps1`)
+- **Web sites whose folder is on another computer**: the scripts for IIS leave it alone, because opening it would sign the administrator in over there.
+  They read it only when the file server is named at the top. The security log of the "other" computer says who opened what. (`check/far.ps1`)
 - **Services that link servers to the cloud**: they stop and come back, also when Excel changed the saved list, and when a service hangs. An
   attacker's program that calls itself lsass.exe has to be found. (`check/services.ps1`)
 
@@ -22,3 +24,5 @@ An untested script never stands here as a finished file. Only the difference doe
 3. `git diff -- check/text > /tmp/new.diff && git checkout -- check/text && cp /tmp/new.diff new.diff`
 4. Commit and push. Both runs have to be green, without a word from Defender.
 5. When the change is on the site, run step 2 again and empty `new.diff`.
+
+For one question, write it into `check/quick.ps1` and put `[quick]` into the text of the commit. Then only that file runs, on Windows Server 2022.
