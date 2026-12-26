@@ -61,7 +61,10 @@ ok(!/\?\?|\?\.|\s\?\s[^{]*\s:\s|-AsHashtable|ForEach-Object -Parallel|&&|\|\|/.t
 ok(L.pasteScript([], L.DEFAULTS, S, true) === '' && L.pasteScript(L.readList('dana@contoso.com').items, { ...L.DEFAULTS, user: [] }, S, true) === '', 'nothing to do, no script');
 
 // ---------- on a pretend tenant ----------
-const pwsh = [process.env.PWSH, 'pwsh', os.homedir() + '/work/tools/ps/pwsh'].filter(Boolean).find((p) => { try { execFileSync(p, ['-NoProfile', '-c', '1'], { stdio: 'pipe', env: { ...process.env, DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1' } }); return true; } catch { return false; } });
+// A computer without the ICU library starts PowerShell only in the invariant mode. Newer versions can't load every module in that mode, so it is the second choice
+const starts = (p, env) => { try { execFileSync(p, ['-NoProfile', '-c', '1'], { stdio: 'pipe', env }); return true; } catch { return false; } };
+const modes = [process.env, { ...process.env, DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1' }];
+const [pwsh, env] = [process.env.PWSH, 'pwsh', os.homedir() + '/work/tools/ps/pwsh'].filter(Boolean).flatMap((p) => modes.map((m) => [p, m])).find(([p, m]) => starts(p, m)) ?? [];
 if (!pwsh) console.log('\nSKIPPED: PowerShell isn’t here, so the scripts themselves were not run. Set PWSH to its path.');
 else {
   console.log('\nrunning them on a pretend tenant');
@@ -71,7 +74,7 @@ else {
     for (const [k, t] of Object.entries({ 'contain.ps1': L.fileScript(every, S), 'default.ps1': L.fileScript(L.DEFAULTS, S), 'undo.ps1': L.undoFile(S), ...files })) fs.writeFileSync(path.join(dir, k), t);
     const body = `$ErrorActionPreference = 'Stop'\n. '${root}/tests/tenant.ps1'\nSet-Location '${dir}'\n$out = @()\nfunction Do-It([string] $Name, [scriptblock] $What) { $Calls.Clear(); $err = ''; $text = try { (& $What *>&1 | ForEach-Object { "$_" }) -join "\`n" } catch { $err = "$_" }; $script:out += [pscustomobject]@{ name = $Name; text = "$text"; error = $err; calls = @($Calls | ForEach-Object { $_ }); world = (Get-World); ad = @($Ad); scopes = @($Scopes) } }\nDo-It start { }\n${steps}\nConvertTo-Json -InputObject $out -Depth 30 | Set-Content out.json\n`;
     fs.writeFileSync(path.join(dir, 'run-test.ps1'), body);
-    await new Promise((done, no) => execFile(pwsh, ['-NoProfile', '-File', path.join(dir, 'run-test.ps1')], { env: { ...process.env, DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1' }, timeout: 90_000 }, (e, so, se) => (e ? no(new Error(so + se)) : done())));
+    await new Promise((done, no) => execFile(pwsh, ['-NoProfile', '-File', path.join(dir, 'run-test.ps1')], { env, timeout: 90_000 }, (e, so, se) => (e ? no(new Error(so + se)) : done())));
     const out = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(dir, 'out.json'), 'utf8')).map((o) => [o.name, { ...o, w: JSON.parse(o.world), writes: o.calls.filter((c) => !(c.method === 'GET' || /resourcegraph|getMemberGroups/i.test(c.uri))) }]));
     for (const o of Object.values(out)) dump.push(...o.calls);
     out.files = Object.fromEntries(fs.readdirSync(dir).filter((f) => /^contain-\d/.test(f)).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
@@ -94,7 +97,7 @@ else {
   ]);
   const zipped = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-'));
   fs.writeFileSync(zipped + '/kit.zip', L.kit(L.readList("sam.o'neil@contoso.com\nvault,kv-app-prod").items, L.DEFAULTS, S)); fs.writeFileSync(zipped + '/empty.zip', L.kit([], L.DEFAULTS, S));
-  const kit = await new Promise((done) => execFile(pwsh, ['-NoProfile', '-c', `$ErrorActionPreference = 'Stop'; . '${root}/tests/tenant.ps1'; Set-Location '${zipped}'; Expand-Archive kit.zip .; Expand-Archive empty.zip empty; ./contain-from-list.ps1 -Path ./list.csv -Run; ./undo-containment.ps1 -File (Get-ChildItem contain-*-undo.jsonl); (Get-ChildItem empty).Name; try { ./contain-from-list.ps1 -Path ./empty/list-template.csv -Run } catch { "stopped: $_" }`], { env: { ...process.env, DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1' }, timeout: 60_000 }, (e, so, se) => done(so + se)));
+  const kit = await new Promise((done) => execFile(pwsh, ['-NoProfile', '-c', `$ErrorActionPreference = 'Stop'; . '${root}/tests/tenant.ps1'; Set-Location '${zipped}'; Expand-Archive kit.zip .; Expand-Archive empty.zip empty; ./contain-from-list.ps1 -Path ./list.csv -Run; ./undo-containment.ps1 -File (Get-ChildItem contain-*-undo.jsonl); (Get-ChildItem empty).Name; try { ./contain-from-list.ps1 -Path ./empty/list-template.csv -Run } catch { "stopped: $_" }`], { env, timeout: 60_000 }, (e, so, se) => done(so + se)));
   fs.rmSync(zipped, { recursive: true, force: true });
   ok(/sam\.o'neil@contoso\.com: disable the account: done/.test(kit) && /kv-app-prod: close it to the internet: done/.test(kit) && /2 changes to put back|3 changes to put back/.test(kit) && /list-template\.csv/.test(kit), 'the .zip extracts, and its script, list and undo run as they are', kit);
   ok(/0 changes made/.test(kit), 'the template, run as it is, touches nothing', kit.slice(-900));
