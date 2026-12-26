@@ -2,7 +2,22 @@ name: Scripts on Windows
 on: { push: { branches: [windows-check] } }
 permissions: { contents: read }
 jobs:
+  # One question, in a short run of its own: a commit whose text says [quick] runs only check/quick.ps1
+  quick:
+    if: contains(github.event.head_commit.message, '[quick]')
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: What is about to change
+        shell: bash
+        run: git apply --allow-empty --stat --apply new.diff
+      - name: The question
+        run: .\check\quick.ps1 -Root "$PWD\check"
   scripts:
+    if: ${{ !contains(github.event.head_commit.message, '[quick]') }}
     strategy: { fail-fast: false, matrix: { os: [windows-2022, windows-2025] } }
     runs-on: '${{ matrix.os }}'
     timeout-minutes: 60
