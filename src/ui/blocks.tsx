@@ -2,7 +2,7 @@ import { useMemo, useState, type ComponentProps, type ComponentType, type MouseE
 import { CodeBlock, CodeBlockTab, CodeBlockTabs, CodeBlockTabsList, CodeBlockTabsTrigger, Pre } from 'fumadocs-ui/components/codeblock';
 import { Callout } from 'fumadocs-ui/components/callout';
 import { Tabs as BaseTabs, TabsContent, TabsList, TabsTrigger } from 'fumadocs-ui/components/tabs';
-import { Check, Clock, FileCode2, Link2, ShieldBan, SquareTerminal, TableProperties } from 'lucide-react';
+import { Check, Clock, Download, FileCode2, Link2, ShieldBan, SquareTerminal, TableProperties } from 'lucide-react';
 import type { Block, CodeData, Hunt, PageData, Tokens } from '../data';
 import { copyText } from '../copy';
 import { toHref } from '../router';
@@ -11,9 +11,10 @@ import { RiskBadge } from './icons';
 import { HuntCard, HuntMeta } from './hunt';
 import { Scene } from './scene';
 import { Run } from './run';
-import { Board, Matrix } from './board';
+import { Areas, Board, Matrix } from './board';
 import { KvStrip, SpeedChart } from './charts';
 import { FromList } from './lists';
+import { saveScript, ScriptKit } from './scripts';
 import { HoldCalc, HuntIndex, KillTable, Planner, Products, RefList, ScenarioTable, Services, StartBox, Targets } from './tools';
 
 /** The component takes a value from outside, although its published type leaves that out. */
@@ -61,20 +62,27 @@ const onParam = (e: MouseEvent) => {
 };
 const LANG_NAME: Record<string, string> = { kql: 'KQL', azurecli: 'Azure CLI', powershell: 'PowerShell', bash: 'Bash', json: 'JSON', yaml: 'YAML', sql: 'SQL', xml: 'XML', text: 'Text' };
 export function Code({ b }: { b: CodeData }) {
+  const [open, setOpen] = useState(false);
   const I = b.l === 'kql' ? TableProperties : ['json', 'yaml', 'xml'].includes(b.l) ? FileCode2 : SquareTerminal;
+  // A script file holds its settings in the first lines. The rest stays folded, so that the steps around it can be read
+  const folded = !!b.f && b.c.length > 24 && !open;
+  const save = (e: MouseEvent) => { const pre = (e.currentTarget as HTMLElement).closest('figure')?.querySelector('pre'); if (pre) saveScript(b.f!, `${pre.textContent}\n`); };
   return (
     <CodeBlock
       title={b.t || LANG_NAME[b.l] || b.l}
       icon={<I aria-label={LANG_NAME[b.l]} className="size-3.5 shrink-0" />}
       onClick={onParam}
+      viewportProps={b.f ? { className: folded ? 'max-h-80 overflow-hidden sm:max-h-60 print:max-h-none' : 'max-h-none' } : undefined}
       Actions={({ className, children }) => (
         <div className={`flex items-center gap-1.5 ${className ?? ''}`}>
           <RiskBadge risk={b.r} compact />
+          {b.f && <button type="button" title={`Save as ${b.f}`} onClick={save} className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md hover:bg-fd-accent hover:text-fd-accent-foreground"><Download aria-hidden className="size-4" /><span className="sr-only">Save as {b.f}</span></button>}
           {children}
         </div>
       )}
     >
       <CodeLines c={b.c} />
+      {folded && <button type="button" aria-expanded={false} onClick={() => setOpen(true)} className="absolute inset-x-0 bottom-0 flex h-24 cursor-pointer items-end justify-center bg-linear-to-t from-fd-card from-40% to-transparent pb-3 text-[0.8125rem] font-medium text-signal-ink hover:underline print:hidden">Show all {b.c.length} lines</button>}
     </CodeBlock>
   );
 }
@@ -187,8 +195,8 @@ function Heading({ d, id, h, path }: { d: number; id: string; h: string; path: s
   );
 }
 
-const COMPONENTS: Record<string, ComponentType> = {
-  startbox: StartBox, speedchart: SpeedChart, scenariotable: ScenarioTable, killtable: KillTable, planner: Planner, holdcalc: HoldCalc, kvstrip: KvStrip, board: Board, matrix: Matrix, huntindex: HuntIndex, reflist: RefList, fromlist: FromList,
+const COMPONENTS: Record<string, ComponentType<{ a?: never }>> = {
+  startbox: StartBox, speedchart: SpeedChart, scenariotable: ScenarioTable, killtable: KillTable, planner: Planner, holdcalc: HoldCalc, kvstrip: KvStrip, board: Board, matrix: Matrix, areas: Areas, huntindex: HuntIndex, reflist: RefList, fromlist: FromList, scriptkit: ScriptKit,
 };
 
 export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {
@@ -213,7 +221,7 @@ export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {
       case 'products': return <Products key={i} d={b.d} />;
       case 'comp': {
         const C = COMPONENTS[b.n];
-        return C ? <C key={i} /> : null;
+        return C ? <C key={i} a={b.a as never | undefined} /> : null;
       }
     }
   });

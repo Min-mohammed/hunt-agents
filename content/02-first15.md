@@ -77,6 +77,7 @@ Move from scoped cuts to a [kill switch](#/kill) when any of these is true:
 - You can't list what the stolen identity can reach within your cut window.
 - Data is leaving now and you can't name the path.
 - Resources, backups or logs are being deleted.
+- A domain controller or a domain administrator is lost. The steps for that are in [scenario 15](#/s15/krbtgt).
 
 ## Things that look like containment but aren't
 

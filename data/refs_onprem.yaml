@@ -1,0 +1,24 @@
+# Sources of the pages on attacks on-premises and on other platforms. Same fields as data/refs.yaml.
+divd-report: {g: ARTEX reporting, o: "DIVD and Merlon Security", t: "DIVD-2026-00014: forensic report on the intrusion at DIVD (November 2026)", u: "https://www.divd.nl/documents/DIVD-2026-00014-forensics-report.pdf"}
+divd-case: {g: ARTEX reporting, o: DIVD CSIRT, t: "Case DIVD-2026-00014: timeline and measurements", u: "https://csirt.divd.nl/cases/DIVD-2026-00014"}
+okta-artex: {g: ARTEX reporting, o: Okta Threat Intelligence, t: "State-aligned ARTEX operator targets chipmakers and newsmakers (17 December 2026)", u: "https://www.okta.com/blog/threat-intelligence/state-aligned-artex-operator-targets-chipmakers-and-newsmakers/"}
+safedep: {g: ARTEX reporting, o: SafeDep, t: "ARTEX in the wild: AI pentest agents are now running supply chain attacks (December 2026)", u: "https://safedep.io/blog/artex-in-the-wild"}
+rapid7-artex: {g: ARTEX reporting, o: Rapid7, t: "Inside an ARTEX operator workflow (21 December 2026, updated)", u: "https://www.rapid7.com/blog/post/inside-an-artex-operator-workflow-how-automation-scales-credential-theft-and-follow-on-access/"}
+u42-artex: {g: ARTEX reporting, o: Palo Alto Networks Unit 42, t: "ARTEX and AI-powered red teaming tools", u: "https://unit42.paloaltonetworks.com/artex-and-ai-powered-red-teaming-tools/"}
+pan-divd: {g: ARTEX reporting, o: Palo Alto Networks, t: "ARTEX at DIVD, a government case in Southeast Asia, and a lab test of its own product (vendor blog)", u: "https://www.paloaltonetworks.com/blog/security-operations/artex-breached-divd-in-1-3-seconds-cortex-stopped-the-same-ai-swarm-at-stage-1/"}
+infratrust: {g: ARTEX reporting, o: BleepingComputer, t: "InfraTrust warns of exploited network device flaws, AI-powered attacks (December 2026)", u: "https://www.bleepingcomputer.com/news/security/infratrust-warns-of-exploited-network-device-flaws-ai-powered-attacks/"}
+securelist-esxi: {g: Hypervisors and backups, o: Kaspersky, t: "ESXi ransomware: why it is dangerous and how to defend against it (13 November 2026)", u: "https://securelist.com/esxi-ransomware/121959/"}
+
+kerberoast: {g: On-premises Active Directory, o: Microsoft Security Blog, t: "Microsoft's guidance to help mitigate Kerberoasting (11 October 2024)", u: "https://www.microsoft.com/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting"}
+asrep: {g: On-premises Active Directory, o: MITRE ATT&CK, t: "T1558.004: AS-REP Roasting", u: "https://attack.mitre.org/techniques/T1558/004"}
+esc1: {g: On-premises Active Directory, o: Microsoft Learn, t: "Certificate templates that let users ask for a certificate in any name (ESC1)", u: "https://learn.microsoft.com/en-us/defender-for-identity/security-assessment-prevent-users-request-certificate"}
+rbcd: {g: On-premises Active Directory, o: Microsoft Learn, t: "Kerberos constrained delegation overview, with resource-based delegation", u: "https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-constrained-delegation-overview"}
+mdi-activities: {g: Hunting tables, o: Microsoft Learn, t: "What Defender for Identity monitors", u: "https://learn.microsoft.com/en-us/defender-for-identity/monitored-activities"}
+xdr-idquery: {g: Hunting tables, o: Microsoft Learn, t: "IdentityQueryEvents", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-identityqueryevents-table"}
+okta-table: {g: Hunting tables, o: Microsoft Learn, t: "OktaSystemLogs", u: "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/oktasystemlogs"}
+
+gh-audit: {g: Applications and workload identities, o: GitHub documentation, t: "Audit log events for your organization", u: "https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization"}
+okta-tokens: {g: Applications and workload identities, o: Okta documentation, t: "Manage Okta API tokens", u: "https://help.okta.com/oie/en-us/Content/topics/security/api.htm"}
+okta-sessions: {g: Applications and workload identities, o: Okta documentation, t: "Revoke all user sessions", u: "https://help.okta.com/oie/en-us/Content/topics/security/slo/session-revoke.htm"}
+okta-events: {g: Hunting tables, o: Okta documentation, t: "System Log event types", u: "https://developer.okta.com/docs/reference/api/event-types/"}
+k8s-rbac: {g: Hosts and databases, o: Kubernetes documentation, t: "Role based access control good practices", u: "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"}

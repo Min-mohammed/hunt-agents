@@ -41,7 +41,7 @@ export function fill(q: string, c: Case, api: Api): string {
     .replace(/\{\{(\w+)\}\}/g, (_, k: string) => v[k]?.[0] ?? none[k] ?? ZERO);
 }
 /** Every table that any of the hunts reads, taken from the header each query carries */
-const header = (q: string) => (/^\/\/ PLATFORM: [^(\n]*\(([^)]*)\)/m.exec(q)?.[1] ?? '').split(/,\s*/).map((x) => x.trim()).filter((x) => /^[A-Z][A-Za-z0-9]{4,}$/.test(x) && x !== 'preview');
+const header = (q: string) => (/^\/\/ PLATFORM: [^(\n]*\(([^)]*)\)/m.exec(q)?.[1] ?? '').split(/,\s*/).map((x) => x.trim()).filter((x) => /^[A-Z][A-Za-z0-9_]{4,}$/.test(x) && x !== 'preview');
 const TABLES = [...new Set(Object.values(HUNTS).flatMap((h) => [h.s, h.x].flatMap((q) => (q ? header(q) : []))))].filter((t) => !['Graph', 'Azure', 'Event'].includes(t));
 export const tablesOf = (q: string) => { const body = q.replace(/^\s*\/\/.*$/gm, ''); return [...TABLES.filter((t) => new RegExp(`\\b${t}\\b`).test(body)), ...(/(?:^|\()\s*Event\s*(?:$|\|)/m.test(body) ? ['Event'] : [])]; };
 

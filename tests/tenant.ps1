@@ -65,6 +65,8 @@ function Connect-MgGraph {
     foreach ($s in $Scopes) { if ($s -notin $global:Delegated) { throw "AADSTS70011: the scope $s is not valid." } }
     $global:Scopes = $Scopes; $global:SignedOut = $false
 }
+# The real modules bring these other names along, and a name like that wins over a function in a script
+Set-Alias Connect-Graph Connect-MgGraph -Scope Global; Set-Alias Disconnect-Graph Disconnect-MgGraph -Scope Global; Set-Alias Login-AzAccount Connect-AzAccount -Scope Global; Set-Alias Add-AzAccount Connect-AzAccount -Scope Global
 function Get-AzContext { [pscustomobject]@{ Tenant = [pscustomobject]@{ Id = $global:AzureTenant } } }
 $global:GraphTenant = $global:AzureTenant = 'cccccccc-0000-4000-8000-000000000001'
 $global:SignedOut = $true

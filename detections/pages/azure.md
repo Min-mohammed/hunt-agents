@@ -1,0 +1,99 @@
+---
+id: detections
+path: /detections
+title: Detections for Azure
+nav: Detections
+group: "Hunt"
+env: azure
+slot: detections
+desc: Nine rules for Azure that run every hour and raise an alert, for Defender XDR and for Microsoft Sentinel. Start here to see what each portal knows about AWS and Google Cloud too.
+---
+
+A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule and calls you. Start with these rules in quiet times, because a rule only sees what happens after you switch it on.
+
+There are rules for [AWS](#/aws-detections) and [Google Cloud](#/gcp-detections) too.
+
+> [!IMPORTANT]
+> These rules were tested on query engines with made-up logs, not in a live tenant. Run each query by hand over 30 days before you put it on a schedule, and set the numbers to fit what you see.
+
+## Where each cloud can be watched
+
+Advanced hunting in the Defender portal covers Azure well. For AWS and Google Cloud it depends on what you connected.
+
+| Route | Azure | AWS | Google Cloud |
+| --- | --- | --- | --- |
+| **Defender XDR alone**, with Defender for Cloud | Yes. `CloudAuditEvents` and `CloudKeyVaultEvents`[^xdr-audit][^xdr-kv] | Partly. The table has a value for AWS, and the import of CloudTrail is a preview[^det-audit-aws] | Partly, in the same way[^det-audit-gcp] |
+| **Microsoft Sentinel**, also from advanced hunting | Yes. `AzureActivity` and `AZKVAuditLogs` | **Yes, our choice.** `AWSCloudTrail`[^det-connect-aws] | **Yes, our choice.** `GCPAuditLogs`[^det-connect-gcp] |
+| **The cloud's own tools** | Not needed here | Amazon Athena over the CloudTrail files | Logs Explorer alerts, and SQL in Observability Analytics |
+
+**Why Sentinel for AWS and Google Cloud.** Its tables have documented columns for who called. `CloudAuditEvents` has none for the caller, and Microsoft doesn't say whether the imported AWS and Google Cloud logs show up in it. Once a Sentinel workspace is connected to the Defender portal, you query its tables in advanced hunting, next to your Defender data.[^xdr-sentinel]
+
+**No Sentinel?** The AWS and Google Cloud pages have every rule in the cloud's own language as well.
+
+See what your own tenant holds with this query in advanced hunting. A cloud that is missing from the answer isn't covered by the Defender table.
+
+```kql title="Which clouds does Defender XDR see?" risk=readonly
+CloudAuditEvents
+| where Timestamp > ago(7d)
+| summarize Events = count(), Latest = max(Timestamp), Examples = make_set(OperationName, 5) by DataSource
+```
+
+If AWS or GCP is in the answer, this one rule works there too.
+
+```kql title="ARTEX by name in the AWS and Google Cloud logs of Defender XDR" risk=readonly
+CloudAuditEvents
+| where DataSource in ("AWS", "GCP")
+| where UserAgent matches regex @"(?i)(^|[\s/(;\[])art(e)?x([-_/ \d]|$)"
+| summarize arg_max(Timestamp, ReportId, UserAgent, ResourceId), Operations = make_set(OperationName, 25), Calls = count() by DataSource, IPAddress
+| project Timestamp, ReportId, DataSource, IPAddress, UserAgent, ResourceId, Calls, Operations
+```
+
+## Put a rule on a schedule
+
+#### [Defender XDR](#tab/xdr)
+
+1. In the Defender portal, open **Investigation & response**, **Hunting**, **Advanced hunting**. Paste the **Defender XDR** version and run it.
+2. Select **Create detection rule**. Give it the name and the severity from this page.
+3. Set the frequency to **Every hour**. Each run then looks back four hours.[^det-custom]
+4. Map the entities. For most rules here that is the address and the Azure resource, because the table has no column for the caller.
+5. Leave the automatic actions empty at first. Save.
+
+The queries have no time filter on purpose, because Defender adds one. You need Security Administrator or Security Operator.[^det-custom]
+
+The **Microsoft Sentinel** version can be saved the same way if your workspace is connected.
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+1. Download [sentinel-azure.json](@raw@/detections/sentinel-azure.json). It holds all nine rules.
+2. In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
+3. Every rule arrives **switched off**. Open one, run its query over 30 days, set the number, and exclude what you know.
+4. Switch it on. It runs every hour over the last two hours, because the logs can be late. Alerts for the same account join one incident for 24 hours.
+
+If the import complains about a table, connect that log first: **Azure Activity**, and the Key Vault diagnostic setting that writes to its own table.
+
+You need Microsoft Sentinel Contributor. You can also [open the file in the Azure portal](@deploy@/detections/sentinel-azure.json) and enter the name of the workspace.
+
+---
+
+## The rules
+
+@rules@
+
+## After an alert
+
+1. Go to [the first 15 minutes](#/first15). Keep the row, because it has the names you need.
+2. Run the [hunts](#/hunts) for the same caller over 30 days. A detection shows the loud step, not the first one.
+3. Cut, then [prove it](#/prove).
+
+## What these rules miss
+
+- **Reads.** The Azure Activity Log doesn't record most of them, so quiet looking around stays quiet.
+- **Slow attackers.** Each rule counts within a few hours. One secret a day never reaches ten.
+- **Microsoft Entra ID sign-ins.** The [hunt library](#/hunts) covers those, and the [workbook](#/sentinel-workbook) shows them together.
+- **Other names.** The name rule is easy to escape. The rest look at what is done, not at what it's called.
+
+## How they were tested
+
+Every query ran on Microsoft's Kusto emulator with made-up logs. Each had to find the planted attacker and nobody else, with ordinary work and near misses in the same table. The vault rule also ran over ThreatDefence's published sample of a real intrusion, and found that attacker and nothing else.[^det-td]
+
+None of them ran in a real tenant. The import file was compared with Microsoft's published format, and not imported.

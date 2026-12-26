@@ -5,3 +5,4 @@ src/gen/
 .DS_Store
 # case files hold real names and addresses
 *-case.json
+__pycache__/

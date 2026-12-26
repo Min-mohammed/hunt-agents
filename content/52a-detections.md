@@ -1,0 +1,388 @@
+---
+# Written by scripts/detections.mjs. Change detections/azure.yaml or detections/pages/azure.md instead
+id: detections
+path: /detections
+title: Detections for Azure
+nav: Detections
+group: "Hunt"
+env: azure
+slot: detections
+desc: Nine rules for Azure that run every hour and raise an alert, for Defender XDR and for Microsoft Sentinel. Start here to see what each portal knows about AWS and Google Cloud too.
+---
+
+A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule and calls you. Start with these rules in quiet times, because a rule only sees what happens after you switch it on.
+
+There are rules for [AWS](#/aws-detections) and [Google Cloud](#/gcp-detections) too.
+
+> [!IMPORTANT]
+> These rules were tested on query engines with made-up logs, not in a live tenant. Run each query by hand over 30 days before you put it on a schedule, and set the numbers to fit what you see.
+
+## Where each cloud can be watched
+
+Advanced hunting in the Defender portal covers Azure well. For AWS and Google Cloud it depends on what you connected.
+
+| Route | Azure | AWS | Google Cloud |
+| --- | --- | --- | --- |
+| **Defender XDR alone**, with Defender for Cloud | Yes. `CloudAuditEvents` and `CloudKeyVaultEvents`[^xdr-audit][^xdr-kv] | Partly. The table has a value for AWS, and the import of CloudTrail is a preview[^det-audit-aws] | Partly, in the same way[^det-audit-gcp] |
+| **Microsoft Sentinel**, also from advanced hunting | Yes. `AzureActivity` and `AZKVAuditLogs` | **Yes, our choice.** `AWSCloudTrail`[^det-connect-aws] | **Yes, our choice.** `GCPAuditLogs`[^det-connect-gcp] |
+| **The cloud's own tools** | Not needed here | Amazon Athena over the CloudTrail files | Logs Explorer alerts, and SQL in Observability Analytics |
+
+**Why Sentinel for AWS and Google Cloud.** Its tables have documented columns for who called. `CloudAuditEvents` has none for the caller, and Microsoft doesn't say whether the imported AWS and Google Cloud logs show up in it. Once a Sentinel workspace is connected to the Defender portal, you query its tables in advanced hunting, next to your Defender data.[^xdr-sentinel]
+
+**No Sentinel?** The AWS and Google Cloud pages have every rule in the cloud's own language as well.
+
+See what your own tenant holds with this query in advanced hunting. A cloud that is missing from the answer isn't covered by the Defender table.
+
+```kql title="Which clouds does Defender XDR see?" risk=readonly
+CloudAuditEvents
+| where Timestamp > ago(7d)
+| summarize Events = count(), Latest = max(Timestamp), Examples = make_set(OperationName, 5) by DataSource
+```
+
+If AWS or GCP is in the answer, this one rule works there too.
+
+```kql title="ARTEX by name in the AWS and Google Cloud logs of Defender XDR" risk=readonly
+CloudAuditEvents
+| where DataSource in ("AWS", "GCP")
+| where UserAgent matches regex @"(?i)(^|[\s/(;\[])art(e)?x([-_/ \d]|$)"
+| summarize arg_max(Timestamp, ReportId, UserAgent, ResourceId), Operations = make_set(OperationName, 25), Calls = count() by DataSource, IPAddress
+| project Timestamp, ReportId, DataSource, IPAddress, UserAgent, ResourceId, Calls, Operations
+```
+
+## Put a rule on a schedule
+
+#### [Defender XDR](#tab/xdr)
+
+1. In the Defender portal, open **Investigation & response**, **Hunting**, **Advanced hunting**. Paste the **Defender XDR** version and run it.
+2. Select **Create detection rule**. Give it the name and the severity from this page.
+3. Set the frequency to **Every hour**. Each run then looks back four hours.[^det-custom]
+4. Map the entities. For most rules here that is the address and the Azure resource, because the table has no column for the caller.
+5. Leave the automatic actions empty at first. Save.
+
+The queries have no time filter on purpose, because Defender adds one. You need Security Administrator or Security Operator.[^det-custom]
+
+The **Microsoft Sentinel** version can be saved the same way if your workspace is connected.
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+1. Download [sentinel-azure.json](https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/detections/sentinel-azure.json). It holds all nine rules.
+2. In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
+3. Every rule arrives **switched off**. Open one, run its query over 30 days, set the number, and exclude what you know.
+4. Switch it on. It runs every hour over the last two hours, because the logs can be late. Alerts for the same account join one incident for 24 hours.
+
+If the import complains about a table, connect that log first: **Azure Activity**, and the Key Vault diagnostic setting that writes to its own table.
+
+You need Microsoft Sentinel Contributor. You can also [open the file in the Azure portal](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FMin-mohammed%2Fhunt-agents%2Fmain%2Fdetections%2Fsentinel-azure.json) and enter the name of the workspace.
+
+---
+
+## The rules
+
+### ARTEX by name in Azure
+
+The tool names its files, machines and requests after itself, and many operators leave that on.[^ms-artex]
+
+- **Severity:** High. **MITRE ATT&CK:** T1059.
+- **A real hit:** A user agent or a resource whose name starts with `artex` or `artx`.
+- **Often harmless:** Your own tests of these rules. Anyone can use the name, so a hit says which tool, and not who.
+- **Next:** Go to [the first 15 minutes](#/first15) with the address and the caller.
+
+#### [Defender XDR](#tab/xdr)
+
+```kql title="ARTEX by name in Azure" risk=readonly
+CloudAuditEvents
+| where DataSource == "Azure"
+| where UserAgent matches regex @"(?i)(^|[\s/(;])art(e)?x([-_/ \d]|$)"
+    or ResourceId matches regex @"(?i)/art(e)?x[-_\d][^/]*(/|$)"
+| summarize arg_max(Timestamp, ReportId, ResourceId, UserAgent), Operations = make_set(OperationName, 25), Resources = make_set(ResourceId, 50), Calls = count() by IPAddress
+| project Timestamp, ReportId, IPAddress, UserAgent, ResourceId, Calls, Operations, Resources
+```
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="ARTEX by name in Azure" risk=readonly
+AzureActivity
+| where _ResourceId matches regex @"(?i)/art(e)?x[-_\d][^/]*(/|$)"
+| summarize TimeGenerated = max(TimeGenerated), ResourceId = take_any(_ResourceId), Operations = make_set(OperationNameValue, 25), Resources = make_set(_ResourceId, 50), Calls = count() by Caller, CallerIpAddress
+```
+
+---
+
+### Commands sent to several machines
+
+Run Command turns one stolen Azure identity into code on every machine it can manage.[^storm2949]
+
+- **Severity:** High. **MITRE ATT&CK:** T1651.
+- **A real hit:** Three or more machines within the window, from one caller.
+- **Often harmless:** Patch and monitoring tools. They use the same identity and addresses every day. Exclude them by identity, never by address alone.
+- **Next:** [Scenario 1](#/s1) shows what to cut. The hunt [One identity running commands on many machines](#/s8/hunt-run-fanout) looks back 30 days.
+
+#### [Defender XDR](#tab/xdr)
+
+```kql title="Commands sent to several machines" risk=readonly
+CloudAuditEvents
+| where DataSource == "Azure"
+| where OperationName has_any ("virtualMachines/runCommand/action", "virtualMachines/runCommands/write", "machines/runCommands/write", "virtualMachines/extensions/write")
+| extend Machine = tolower(extract(@"(?i)(.*/(?:virtualMachines|machines)/[^/]+)", 1, ResourceId))
+| summarize arg_max(Timestamp, ReportId, ResourceId), Machines = dcount(Machine), Names = make_set(Machine, 100), Agents = make_set(UserAgent, 5) by IPAddress
+| where Machines >= 3
+| project Timestamp, ReportId, IPAddress, ResourceId, Machines, Names, Agents
+```
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="Commands sent to several machines" risk=readonly
+AzureActivity
+| where OperationNameValue has_any ("virtualMachines/runCommand/action", "virtualMachines/runCommands/write", "machines/runCommands/write", "virtualMachines/extensions/write")
+| extend Machine = tolower(extract(@"(?i)(.*/(?:virtualMachines|machines)/[^/]+)", 1, _ResourceId))
+| summarize TimeGenerated = max(TimeGenerated), Machines = dcount(Machine), Names = make_set(Machine, 100), Addresses = make_set(CallerIpAddress, 10), CallerIpAddress = take_any(CallerIpAddress) by Caller
+| where Machines >= 3
+```
+
+---
+
+### Keys and passwords pulled from several services
+
+A key from Resource Manager works without the identity that fetched it, so it outlives your first cut.
+
+- **Severity:** High. **MITRE ATT&CK:** T1552.
+- **A real hit:** One caller that lists keys, connection strings or publishing passwords of three or more resources.
+- **Often harmless:** The Azure portal lists keys when somebody opens certain pages. Deployment pipelines do it for the same few resources each time.
+- **Next:** Everything under `Names` needs new keys. [Scenario 7](#/s7) has the order.
+
+#### [Defender XDR](#tab/xdr)
+
+```kql title="Keys and passwords pulled from several services" risk=readonly
+CloudAuditEvents
+| where DataSource == "Azure"
+| where OperationName matches regex @"(?i)/(listKeys|listAdminKeys|listCredentials|listConnectionStrings|listAccountSas|listServiceSas|publishxml|config/list)/action$"
+| extend Target = tolower(ResourceId)
+| summarize arg_max(Timestamp, ReportId, ResourceId), Targets = dcount(Target), Names = make_set(Target, 100), Operations = make_set(OperationName, 20), Agents = make_set(UserAgent, 5) by IPAddress
+| where Targets >= 3
+| project Timestamp, ReportId, IPAddress, ResourceId, Targets, Names, Operations, Agents
+```
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="Keys and passwords pulled from several services" risk=readonly
+AzureActivity
+| where OperationNameValue matches regex @"(?i)/(listKeys|listAdminKeys|listCredentials|listConnectionStrings|listAccountSas|listServiceSas|publishxml|config/list)/action$"
+| where ActivityStatusValue !in~ ("Failure", "Failed")
+| extend Target = tolower(_ResourceId)
+| summarize TimeGenerated = max(TimeGenerated), Targets = dcount(Target), Names = make_set(Target, 100), Operations = make_set(OperationNameValue, 20), Addresses = make_set(CallerIpAddress, 10), CallerIpAddress = take_any(CallerIpAddress) by Caller
+| where Targets >= 3
+```
+
+---
+
+### A strong Azure role handed out
+
+Owner, User Access Administrator and Role Based Access Control Administrator can give every other right.
+
+- **Severity:** High. **MITRE ATT&CK:** T1098.
+- **A real hit:** Any of the three roles, given to anyone, at any scope.
+- **Often harmless:** Planned changes and new subscriptions. This should be rare enough to ask about each one.
+- **Next:** Remove it with [K6](#/k6), then look for the other changes of the same caller in [New Azure role assignments](#/s8/hunt-rbac-changes).
+
+#### [Defender XDR](#tab/xdr)
+
+```kql title="A strong Azure role handed out" risk=readonly
+// Owner, User Access Administrator, Role Based Access Control Administrator
+CloudAuditEvents
+| where DataSource == "Azure" and OperationName =~ "Microsoft.Authorization/roleAssignments/write"
+| extend Raw = tostring(RawEventData)
+| where Raw has_any ("8e3af657-a8ff-443c-a75c-2fe8c4bcb635", "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9", "f58310d9-a9f6-439a-9e8d-f62e7b41a168")
+| summarize arg_max(Timestamp, ReportId, IPAddress, UserAgent, Raw) by ResourceId
+| project Timestamp, ReportId, ResourceId, IPAddress, UserAgent, Raw
+```
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="A strong Azure role handed out" risk=readonly
+// Owner, User Access Administrator, Role Based Access Control Administrator.
+// The role is in the first event of an operation, and the result in the last one, so both are put together
+AzureActivity
+| where OperationNameValue =~ "Microsoft.Authorization/roleAssignments/write"
+| extend Body = tostring(Properties)
+| summarize TimeGenerated = max(TimeGenerated), Strong = countif(Body has_any ("8e3af657-a8ff-443c-a75c-2fe8c4bcb635", "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9", "f58310d9-a9f6-439a-9e8d-f62e7b41a168")), Worked = countif(ActivityStatusValue in~ ("Success", "Succeeded")), Request = take_anyif(Body, Body has "roleDefinitionId"), ResourceId = take_any(_ResourceId) by CorrelationId, Caller, CallerIpAddress
+| where Strong > 0 and Worked > 0
+```
+
+---
+
+### A managed identity that trusts somebody outside
+
+A federated credential lets an outside account sign in as the identity, without a secret that you could rotate.
+
+- **Severity:** Medium. **MITRE ATT&CK:** T1098.
+- **A real hit:** Any new or changed federated credential on a managed identity.
+- **Often harmless:** New pipelines and Kubernetes workloads. Check the issuer and the subject against your own repositories and clusters.
+- **Next:** [Scenario 16](#/s16) covers pipelines and federation.
+
+#### [Defender XDR](#tab/xdr)
+
+```kql title="A managed identity that trusts somebody outside" risk=readonly
+CloudAuditEvents
+| where DataSource == "Azure" and OperationName =~ "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write"
+| summarize arg_max(Timestamp, ReportId, IPAddress, UserAgent, RawEventData) by ResourceId
+| project Timestamp, ReportId, ResourceId, IPAddress, UserAgent, RawEventData
+```
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="A managed identity that trusts somebody outside" risk=readonly
+AzureActivity
+| where OperationNameValue =~ "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write"
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| summarize TimeGenerated = max(TimeGenerated), Changes = count() by Caller, CallerIpAddress, ResourceId = _ResourceId
+```
+
+---
+
+### Logs, workspaces or detections removed
+
+Without the log, every later step is invisible, and so is the proof that your cut worked.
+
+- **Severity:** High. **MITRE ATT&CK:** T1562.
+- **A real hit:** A deleted diagnostic setting, workspace, flow log, data connector or analytics rule.
+- **Often harmless:** Clean-up of retired resources. Ask the caller.
+- **Next:** Put the setting back first. Then find the gap with [Hours when the Activity Log went quiet](#/s8/hunt-log-gap).
+
+#### [Defender XDR](#tab/xdr)
+
+```kql title="Logs, workspaces or detections removed" risk=readonly
+CloudAuditEvents
+| where DataSource == "Azure"
+| where OperationName matches regex @"(?i)(diagnosticSettings|OperationalInsights/workspaces|networkWatchers/flowLogs|SecurityInsights/(alertRules|dataConnectors|onboardingStates))/delete$"
+| summarize arg_max(Timestamp, ReportId, ResourceId, UserAgent), Removed = make_set(ResourceId, 50) by IPAddress, OperationName
+| project Timestamp, ReportId, IPAddress, OperationName, ResourceId, UserAgent, Removed
+```
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="Logs, workspaces or detections removed" risk=readonly
+AzureActivity
+| where OperationNameValue matches regex @"(?i)(diagnosticSettings|OperationalInsights/workspaces|networkWatchers/flowLogs|SecurityInsights/(alertRules|dataConnectors|onboardingStates))/delete$"
+| summarize TimeGenerated = max(TimeGenerated), Results = make_set(ActivityStatusValue, 5), Removed = make_set(_ResourceId, 50), ResourceId = take_any(_ResourceId) by Caller, CallerIpAddress, OperationNameValue
+```
+
+---
+
+### Data or backups deleted in a row
+
+In the Storm-3168 cases, deletion took minutes, and the attacker tried to remove the locks on backups.[^storm3168]
+
+- **Severity:** High. **MITRE ATT&CK:** T1485.
+- **A real hit:** Five or more storage accounts, disks, snapshots, vaults, databases or backups, or any lock.
+- **Often harmless:** Test environments that are torn down by a pipeline.
+- **Next:** Freeze first, ask later: [K6](#/k6), then [scenario 17](#/s17).
+
+#### [Defender XDR](#tab/xdr)
+
+```kql title="Data or backups deleted in a row" risk=readonly
+CloudAuditEvents
+| where DataSource == "Azure"
+| where OperationName matches regex @"(?i)(storageAccounts|disks|snapshots|vaults|servers|servers/databases|databaseAccounts|managedClusters|virtualMachines|protectedItems|restorePointCollections|locks)/delete$"
+| extend Target = tolower(ResourceId), Lock = OperationName has "locks"
+| summarize arg_max(Timestamp, ReportId, ResourceId), Deleted = dcountif(Target, not(Lock)), Locks = dcountif(Target, Lock), Names = make_set(Target, 100), Agents = make_set(UserAgent, 5) by IPAddress
+| where Deleted >= 5 or Locks > 0
+| project Timestamp, ReportId, IPAddress, ResourceId, Deleted, Locks, Names, Agents
+```
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="Data or backups deleted in a row" risk=readonly
+AzureActivity
+| where OperationNameValue matches regex @"(?i)(storageAccounts|disks|snapshots|vaults|servers|servers/databases|databaseAccounts|managedClusters|virtualMachines|protectedItems|restorePointCollections|locks)/delete$"
+| extend Target = tolower(_ResourceId), Lock = OperationNameValue has "locks"
+| summarize TimeGenerated = max(TimeGenerated), Deleted = dcountif(Target, not(Lock)), Locks = dcountif(Target, Lock), Names = make_set(Target, 100), Results = make_set(ActivityStatusValue, 5), CallerIpAddress = take_any(CallerIpAddress) by Caller
+| where Deleted >= 5 or Locks > 0
+```
+
+---
+
+### Many secrets read by one identity
+
+In a real case, one stolen service principal read 53 secrets in 25 minutes.[^real-sp]
+
+- **Severity:** High. **MITRE ATT&CK:** T1555.
+- **A real hit:** Ten or more different secrets, keys or certificates.
+- **Often harmless:** Backup and rotation jobs. An application that starts reads the same few.
+- **Next:** What it read is your list for new secrets. [Scenario 2](#/s2) starts with a stolen client secret.
+
+#### [Defender XDR](#tab/xdr)
+
+```kql title="Many secrets read by one identity" risk=readonly
+CloudKeyVaultEvents
+| where HttpStatusCode between (200 .. 299)
+| extend Item = tolower(extract(@"(?i)^https?://([^/]+/(?:secrets|keys|certificates)/[^/?]+)", 1, RequestUri))
+| where isnotempty(Item)
+| summarize arg_max(Timestamp, ReportId, IPAddress, AzureResourceId), Items = dcount(Item), Names = make_set(Item, 200), Vaults = make_set(VaultName, 25), Agents = make_set(UserAgentHeader, 5) by AccountObjectId, AccountApplicationId
+| where Items >= 10
+| project Timestamp, ReportId, AccountObjectId, AccountApplicationId, IPAddress, AzureResourceId, Items, Names, Vaults, Agents
+```
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="Many secrets read by one identity" risk=readonly
+AZKVAuditLogs
+| where HttpStatusCode between (200 .. 299)
+| extend Item = tolower(extract(@"(?i)^https?://([^/]+/(?:secrets|keys|certificates)/[^/?]+)", 1, coalesce(RequestUri, Id)))
+| where isnotempty(Item)
+| extend Claims = todynamic(Identity).claim
+| extend AppId = tostring(Claims.appid), ObjectId = tostring(Claims["http://schemas.microsoft.com/identity/claims/objectidentifier"])
+| summarize TimeGenerated = max(TimeGenerated), Items = dcount(Item), Names = make_set(Item, 200), Vaults = make_set(_ResourceId, 25), Agents = make_set(ClientInfo, 5), Addresses = make_set(CallerIpAddress, 10), CallerIpAddress = take_any(CallerIpAddress) by AppId, ObjectId
+| where Items >= 10
+| extend Who = coalesce(ObjectId, AppId)
+```
+
+---
+
+### Dry runs that map what an identity may create
+
+A validation tells the attacker what would work, and creates nothing that you would notice.
+
+- **Severity:** Medium. **MITRE ATT&CK:** T1580.
+- **A real hit:** Fifteen or more validations or what-if runs from one caller.
+- **Often harmless:** Pipelines validate every template before they deploy it, and then they do deploy.
+- **Next:** [Dry-run deployment sweeps](#/s8/hunt-validate-sweep) shows what was tried.
+
+#### [Defender XDR](#tab/xdr)
+
+```kql title="Dry runs that map what an identity may create" risk=readonly
+CloudAuditEvents
+| where DataSource == "Azure" and OperationName matches regex @"(?i)deployments/(validate|whatIf)/action$"
+| summarize arg_max(Timestamp, ReportId, ResourceId), Runs = count(), Scopes = dcount(ResourceId), Agents = make_set(UserAgent, 5) by IPAddress
+| where Runs >= 15
+| project Timestamp, ReportId, IPAddress, ResourceId, Runs, Scopes, Agents
+```
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="Dry runs that map what an identity may create" risk=readonly
+AzureActivity
+| where OperationNameValue matches regex @"(?i)deployments/(validate|whatIf)/action$"
+| summarize TimeGenerated = max(TimeGenerated), Runs = dcount(CorrelationId), Scopes = dcount(_ResourceId), Results = make_set(ActivityStatusValue, 5), CallerIpAddress = take_any(CallerIpAddress) by Caller
+| where Runs >= 15
+```
+
+---
+
+## After an alert
+
+1. Go to [the first 15 minutes](#/first15). Keep the row, because it has the names you need.
+2. Run the [hunts](#/hunts) for the same caller over 30 days. A detection shows the loud step, not the first one.
+3. Cut, then [prove it](#/prove).
+
+## What these rules miss
+
+- **Reads.** The Azure Activity Log doesn't record most of them, so quiet looking around stays quiet.
+- **Slow attackers.** Each rule counts within a few hours. One secret a day never reaches ten.
+- **Microsoft Entra ID sign-ins.** The [hunt library](#/hunts) covers those, and the [workbook](#/sentinel-workbook) shows them together.
+- **Other names.** The name rule is easy to escape. The rest look at what is done, not at what it's called.
+
+## How they were tested
+
+Every query ran on Microsoft's Kusto emulator with made-up logs. Each had to find the planted attacker and nobody else, with ordinary work and near misses in the same table. The vault rule also ran over ThreatDefence's published sample of a real intrusion, and found that attacker and nothing else.[^det-td]
+
+None of them ran in a real tenant. The import file was compared with Microsoft's published format, and not imported.

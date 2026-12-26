@@ -92,7 +92,8 @@ function Invoke-Cut([string] $Kind, [string] $Target, [string] $Action, [string]
     try { Invoke-Api $Plane $Method $Uri $Body | Out-Null; Write-Step $Kind $Target $Action 'done' }
     catch { Write-Step $Kind $Target $Action "FAILED: $(Get-Reason $_)" }
 }
-function Connect-Graph([string[]] $Scopes) {
+# Not named Connect-Graph: Microsoft's module has a command with that name, and it would run instead of this
+function Open-Graph([string[]] $Scopes) {
     if (-not (Get-Command Invoke-MgGraphRequest -ErrorAction SilentlyContinue)) { throw 'A module is missing. Run: Install-Module Microsoft.Graph.Authentication -Scope CurrentUser' }
     $me = Get-MgContext
     if (-not $me -or ($me.AuthType -ne 'AppOnly' -and @($Scopes | Where-Object { $_ -notin $me.Scopes }).Count)) {
@@ -104,7 +105,7 @@ function Connect-Graph([string[]] $Scopes) {
     if ($Tenant -and $me.TenantId -ne $Tenant) { throw "Microsoft Graph is signed in to tenant $($me.TenantId), and this script is for $Tenant. Run Disconnect-MgGraph first." }
 }
 #@if azure
-function Connect-Azure {
+function Open-Azure {
     if (-not (Get-Command Invoke-AzRestMethod -ErrorAction SilentlyContinue)) { throw 'A module is missing. Run: Install-Module Az.Accounts -Scope CurrentUser' }
     if (-not (Get-AzContext)) {
         $how = @{}
@@ -234,9 +235,9 @@ $inAzure = @($List.Keys | Where-Object { $_ -in 'vault', 'storage', 'vm', 'webap
 $inRoles = @($List.Keys | Where-Object { $List[$_] -and ($Do[$_] -contains 'roles') }).Count -gt 0
 if ($inRoles) { $scopes += 'Directory.Read.All' }
 #@end
-if ($scopes) { Connect-Graph (@('User.Read') + $scopes | Select-Object -Unique); Write-Host "Microsoft Graph: tenant $((Get-MgContext).TenantId)" }
+if ($scopes) { Open-Graph (@('User.Read') + $scopes | Select-Object -Unique); Write-Host "Microsoft Graph: tenant $((Get-MgContext).TenantId)" }
 #@if azure
-if ($inAzure -or $inRoles -or @($List.identity | Where-Object { $_ -like '/*' }).Count) { Connect-Azure; Write-Host "Azure: tenant $((Get-AzContext).Tenant.Id)" }
+if ($inAzure -or $inRoles -or @($List.identity | Where-Object { $_ -like '/*' }).Count) { Open-Azure; Write-Host "Azure: tenant $((Get-AzContext).Tenant.Id)" }
 #@end
 if ($scopes -and (Get-MgContext).AuthType -ne 'AppOnly') { try { $Keep += (Invoke-Api graph GET '/v1.0/me?$select=id').id } catch { Write-Host "Couldn't look up your own account, so make sure it isn't in the list." -ForegroundColor Magenta } }
 $Keep = @($Keep | Where-Object { $_ })

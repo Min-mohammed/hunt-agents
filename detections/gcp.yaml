@@ -1,0 +1,287 @@
+# The scheduled detections for Google Cloud. sentinel: GCPAuditLogs, in Sentinel or in Defender advanced hunting.
+# native: SQL for Observability Analytics where something is counted, and a Logs Explorer filter where one entry is enough.
+# data: true means that Google writes these entries only with data access logs switched on.
+- id: gcp-named
+  title: ARTEX by name in Google Cloud
+  severity: High
+  tactics: [Execution]
+  techniques: [T1059]
+  why: "The names come from AWS and Azure.[^aws-artex] No public report shows them in Google Cloud yet."
+  look: Any hit in a user agent, or a resource whose name starts that way.
+  noise: Your own tests of these rules.
+  next: "[Attack 1](#/gs1), then [G1](#/g1)."
+  sentinel: |
+    GCPAuditLogs
+    | extend Agent = tostring(RequestMetadata.callerSuppliedUserAgent), CallerIp = tostring(RequestMetadata.callerIp)
+    | where Agent matches regex @"(?i)(^|[\s/(;])art(e)?x([-_/ \d]|$)" or GCPResourceName matches regex @"(?i)/art(e)?x[-_\d][^/]*"
+    | summarize TimeGenerated = max(TimeGenerated), Calls = count(), Methods = make_set(MethodName, 50), Resources = make_set(GCPResourceName, 25), Agents = make_set(Agent, 10) by ProjectId, PrincipalEmail, CallerIp
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  filter: |
+    log_id("cloudaudit.googleapis.com/activity") OR log_id("cloudaudit.googleapis.com/data_access")
+    protoPayload.requestMetadata.callerSuppliedUserAgent=~"(?i)(^|[ /(;])art(e)?x([-_/ 0-9]|$)" OR protoPayload.resourceName=~"(?i)/art(e)?x[-_0-9]"
+
+- id: gcp-refused
+  title: One account, refused all over your projects
+  severity: High
+  tactics: [Discovery]
+  techniques: [T1580]
+  data: true
+  why: An agent with a new key asks for everything, and most of it is refused.[^gtig]
+  look: Refusals from five or more services.
+  noise: Inventory tools with too few rights. They come from the same address every day.
+  next: "[Attack 1](#/gs1) for a key, [attack 2](#/gs2) for a machine's account."
+  sentinel: |
+    GCPAuditLogs
+    | where tostring(Status.code) == "7" and isnotempty(PrincipalEmail)
+    | extend CallerIp = tostring(RequestMetadata.callerIp)
+    | summarize TimeGenerated = max(TimeGenerated), Refused = count(), Services = dcount(ServiceName), Methods = make_set(MethodName, 50), Projects = make_set(ProjectId, 25), Addresses = make_set(CallerIp, 10), CallerIp = take_any(CallerIp) by PrincipalEmail
+    | where Services >= 5
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  sql: |
+    SELECT proto_payload.audit_log.authentication_info.principal_email AS who, MAX(timestamp) AS last_seen, COUNT(*) AS refused,
+           COUNT(DISTINCT proto_payload.audit_log.service_name) AS services, ARRAY_AGG(DISTINCT proto_payload.audit_log.method_name) AS methods
+    FROM `YOUR_PROJECT.YOUR_LINKED_DATASET._AllLogs`
+    WHERE proto_payload.audit_log.status.code = 7
+      AND proto_payload.audit_log.authentication_info.principal_email != ''
+    GROUP BY who
+    HAVING COUNT(DISTINCT proto_payload.audit_log.service_name) >= 5
+
+- id: gcp-new-key
+  title: A new key that lives outside Google Cloud
+  severity: High
+  tactics: [Persistence]
+  techniques: [T1098]
+  why: In a real case from April 2026 the attacker made an Editor account and exported its key.[^gcp-r-tracker]
+  look: A new or uploaded service account key, storage HMAC key or API key.
+  noise: Teams that still work with key files. Each one is worth a question.
+  next: "[Attack 11](#/gs11). [G1](#/g1) switches off a service account key, [G5](#/g5) an API key."
+  sentinel: |
+    GCPAuditLogs
+    | where MethodName matches regex @"(?i)(CreateServiceAccountKey|UploadServiceAccountKey|storage\.hmacKeys\.create|ApiKeys\.CreateKey)$"
+    | where tostring(Status.code) in ("", "0")
+    | extend CallerIp = tostring(RequestMetadata.callerIp)
+    | summarize TimeGenerated = max(TimeGenerated), Keys = count(), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25) by ProjectId, PrincipalEmail, CallerIp
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  filter: |
+    log_id("cloudaudit.googleapis.com/activity")
+    protoPayload.methodName=~"(CreateServiceAccountKey|UploadServiceAccountKey|storage[.]hmacKeys[.]create|ApiKeys[.]CreateKey)$"
+    NOT protoPayload.status.code>0
+
+- id: gcp-act-as
+  title: One account that acts as several others
+  severity: High
+  tactics: [PrivilegeEscalation]
+  techniques: [T1548]
+  data: true
+  why: Mandiant saw attackers take tokens for stronger accounts, and then the secrets those could read.[^gcp-r-llmjack]
+  look: Tokens or signatures asked for in the name of three or more service accounts, granted or refused.
+  noise: Terraform and similar tools that act as one account per environment.
+  next: "[Attack 3](#/gs3), and [G2](#/g2) for the right that allows it."
+  sentinel: |
+    GCPAuditLogs
+    | where ServiceName == "iamcredentials.googleapis.com" and MethodName matches regex @"(GenerateAccessToken|GenerateIdToken|SignJwt|SignBlob)$"
+    | extend CallerIp = tostring(RequestMetadata.callerIp), Target = extract(@"serviceAccounts/([^/:]+)", 1, coalesce(tostring(Request.name), GCPResourceName))
+    | summarize TimeGenerated = max(TimeGenerated), Tries = count(), Refused = countif(tostring(Status.code) == "7"), Accounts = dcount(Target), Names = make_set(Target, 50), CallerIp = take_any(CallerIp) by PrincipalEmail
+    | where Accounts >= 3
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  sql: |
+    WITH asked AS (
+      SELECT timestamp, proto_payload.audit_log.authentication_info.principal_email AS who, proto_payload.audit_log.status.code AS code,
+             REGEXP_EXTRACT(COALESCE(JSON_VALUE(proto_payload.audit_log.request, '$.name'), proto_payload.audit_log.resource_name), r'serviceAccounts/([^/:]+)') AS target
+      FROM `YOUR_PROJECT.YOUR_LINKED_DATASET._AllLogs`
+      WHERE proto_payload.audit_log.service_name = 'iamcredentials.googleapis.com'
+        AND REGEXP_CONTAINS(proto_payload.audit_log.method_name, r'(GenerateAccessToken|GenerateIdToken|SignJwt|SignBlob)$'))
+    SELECT who, MAX(timestamp) AS last_seen, COUNT(*) AS tries, COUNTIF(code = 7) AS refused, COUNT(DISTINCT target) AS accounts, ARRAY_AGG(DISTINCT target IGNORE NULLS) AS names
+    FROM asked
+    GROUP BY who
+    HAVING COUNT(DISTINCT target) >= 3
+
+- id: gcp-strong-role
+  title: A strong role handed out
+  severity: High
+  tactics: [PrivilegeEscalation, Persistence]
+  techniques: [T1098]
+  why: These roles open a whole project, or let somebody act as other accounts.
+  look: Owner, Editor, or a role that manages accounts, tokens or rights, given to anyone.
+  noise: Setting up a new project. Google's own service agents get roles when you switch on a service.
+  next: "Take the role away with [G2](#/g2), and look for a new key of the same account."
+  sentinel: |
+    GCPAuditLogs
+    | where MethodName contains "SetIamPolicy" and tostring(Status.code) in ("", "0")
+    | mv-expand Change = coalesce(ServiceData.policyDelta.bindingDeltas, Metadata.policyDelta.bindingDeltas)
+    | extend Role = tostring(Change.role), Member = tostring(Change.member), CallerIp = tostring(RequestMetadata.callerIp)
+    | where Change.action == "ADD" and Role in ("roles/owner", "roles/editor", "roles/resourcemanager.organizationAdmin", "roles/resourcemanager.projectIamAdmin", "roles/resourcemanager.folderIamAdmin", "roles/iam.securityAdmin", "roles/iam.serviceAccountAdmin", "roles/iam.serviceAccountKeyAdmin", "roles/iam.serviceAccountTokenCreator")
+    | where not(Member matches regex @"@(gcp-sa-[a-z0-9-]+|[a-z0-9.-]*system)\.(iam\.)?gserviceaccount\.com$")
+    | summarize TimeGenerated = max(TimeGenerated), Roles = make_set(Role), Members = make_set(Member, 25), Resources = make_set(GCPResourceName, 25) by ProjectId, PrincipalEmail, CallerIp
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  sql: |
+    SELECT timestamp, proto_payload.audit_log.authentication_info.principal_email AS who, JSON_VALUE(change, '$.member') AS member, JSON_VALUE(change, '$.role') AS role, proto_payload.audit_log.resource_name AS resource
+    FROM `YOUR_PROJECT.YOUR_LINKED_DATASET._AllLogs`,
+         UNNEST(JSON_QUERY_ARRAY(proto_payload.audit_log.service_data, '$.policyDelta.bindingDeltas')) AS change
+    WHERE JSON_VALUE(change, '$.action') = 'ADD'
+      AND JSON_VALUE(change, '$.role') IN ('roles/owner', 'roles/editor', 'roles/resourcemanager.organizationAdmin', 'roles/resourcemanager.projectIamAdmin', 'roles/resourcemanager.folderIamAdmin', 'roles/iam.securityAdmin', 'roles/iam.serviceAccountAdmin', 'roles/iam.serviceAccountKeyAdmin', 'roles/iam.serviceAccountTokenCreator')
+      AND NOT REGEXP_CONTAINS(JSON_VALUE(change, '$.member'), r'@(gcp-sa-[a-z0-9-]+|[a-z0-9.-]*system)\.(iam\.)?gserviceaccount\.com$')
+
+- id: gcp-everyone
+  title: Something opened to everyone
+  severity: High
+  tactics: [Persistence, Exfiltration]
+  techniques: [T1098]
+  why: The attacker in the April 2026 case opened a service to everyone, so that it needed no account afterwards.[^gcp-r-tracker]
+  look: A right for `allUsers` or `allAuthenticatedUsers`. The second one is everybody with a Google account.
+  noise: Public websites and public downloads. List those by name.
+  next: "[Attack 8](#/gs8) for Cloud Run, [attack 9](#/gs9) for buckets, and [G4](#/g4) to close it."
+  sentinel: |
+    GCPAuditLogs
+    | where MethodName matches regex @"(?i)setIam(Policy|Permissions)$" and tostring(Status.code) in ("", "0")
+    | extend Added = tostring(coalesce(ServiceData.policyDelta.bindingDeltas, Metadata.policyDelta.bindingDeltas)), Asked = tostring(Request.policy)
+    | where Added matches regex @"""ADD""[^}]*""all(Authenticated)?Users""|""all(Authenticated)?Users""[^}]*""ADD""" or (isempty(Added) and Asked matches regex @"""all(Authenticated)?Users""")
+    | extend CallerIp = tostring(RequestMetadata.callerIp)
+    | summarize TimeGenerated = max(TimeGenerated), Resources = make_set(GCPResourceName, 50), Services = make_set(ServiceName) by ProjectId, PrincipalEmail, CallerIp
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  filter: |
+    log_id("cloudaudit.googleapis.com/activity")
+    protoPayload.methodName=~"(?i)setIam(Policy|Permissions)$"
+    NOT protoPayload.status.code>0
+    (protoPayload.serviceData.policyDelta.bindingDeltas.member=("allUsers" OR "allAuthenticatedUsers") AND protoPayload.serviceData.policyDelta.bindingDeltas.action="ADD") OR protoPayload.request.policy.bindings.members=("allUsers" OR "allAuthenticatedUsers")
+
+- id: gcp-blind
+  title: Logs switched off or sent elsewhere
+  severity: High
+  tactics: [DefenseEvasion]
+  techniques: [T1562]
+  why: A deleted sink cuts Sentinel off at once. Google keeps the admin log for 400 days, so you can still read it there.[^gcp-r-retention]
+  look: A sink, exclusion or log bucket that was changed or deleted, or audit logging taken away from a service.
+  noise: Changes by the team that runs your logging.
+  next: "Put it back, then read the gap in the project itself. [Attack 12](#/gs12)."
+  sentinel: |
+    GCPAuditLogs
+    | extend AuditOff = tostring(ServiceData.policyDelta.auditConfigDeltas) has "REMOVE"
+    | where (ServiceName == "logging.googleapis.com" and MethodName matches regex @"(DeleteSink|UpdateSink|CreateExclusion|UpdateExclusion|DeleteBucket|UpdateBucket|DeleteLog)$") or AuditOff
+    | extend CallerIp = tostring(RequestMetadata.callerIp)
+    | summarize TimeGenerated = max(TimeGenerated), Tries = count(), Refused = countif(tostring(Status.code) == "7"), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25) by ProjectId, PrincipalEmail, CallerIp
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  filter: |
+    log_id("cloudaudit.googleapis.com/activity")
+    (protoPayload.serviceName="logging.googleapis.com" AND protoPayload.methodName=~"(DeleteSink|UpdateSink|CreateExclusion|UpdateExclusion|DeleteBucket|UpdateBucket|DeleteLog)$") OR protoPayload.serviceData.policyDelta.auditConfigDeltas.action="REMOVE"
+
+- id: gcp-harvest
+  title: Many secrets read by one account
+  severity: High
+  tactics: [CredentialAccess]
+  techniques: [T1555]
+  data: true
+  why: Mandiant names secrets as the step after the first token.[^gcp-r-llmjack]
+  look: Ten or more different secrets.
+  noise: Deployment and backup jobs. They read the same list every time.
+  next: "What it read is your list for new secrets. [Attack 3](#/gs3)."
+  sentinel: |
+    GCPAuditLogs
+    | where ServiceName == "secretmanager.googleapis.com" and MethodName endswith "AccessSecretVersion" and tostring(Status.code) in ("", "0")
+    | extend Secret = extract(@"(projects/[^/]+/secrets/[^/]+)", 1, GCPResourceName), CallerIp = tostring(RequestMetadata.callerIp)
+    | summarize TimeGenerated = max(TimeGenerated), Reads = count(), Secrets = dcount(Secret), Names = make_set(Secret, 200), CallerIp = take_any(CallerIp) by PrincipalEmail
+    | where Secrets >= 10
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  sql: |
+    WITH reads AS (
+      SELECT timestamp, proto_payload.audit_log.authentication_info.principal_email AS who, REGEXP_EXTRACT(proto_payload.audit_log.resource_name, r'(projects/[^/]+/secrets/[^/]+)') AS secret
+      FROM `YOUR_PROJECT.YOUR_LINKED_DATASET._AllLogs`
+      WHERE proto_payload.audit_log.service_name = 'secretmanager.googleapis.com'
+        AND ENDS_WITH(proto_payload.audit_log.method_name, 'AccessSecretVersion')
+        AND COALESCE(proto_payload.audit_log.status.code, 0) = 0)
+    SELECT who, MAX(timestamp) AS last_seen, COUNT(*) AS reads, COUNT(DISTINCT secret) AS secrets, ARRAY_AGG(DISTINCT secret IGNORE NULLS) AS names
+    FROM reads
+    GROUP BY who
+    HAVING COUNT(DISTINCT secret) >= 10
+
+- id: gcp-metadata
+  title: An SSH key or start script put on machines
+  severity: High
+  tactics: [Persistence, LateralMovement]
+  techniques: [T1098]
+  why: One change to the project's metadata opens every machine in it that takes project keys.[^gcp-r-ssh]
+  look: The words `ssh-keys` or `startup-script` among the changed names. The log leaves out the values.[^gcp-r-compute-log]
+  noise: "`gcloud compute ssh` adds a key each time somebody connects from a new computer."
+  next: "[Attack 4](#/gs4), and [G3](#/g3) for the machines."
+  sentinel: |
+    GCPAuditLogs
+    | where ServiceName == "compute.googleapis.com" and MethodName matches regex @"(setCommonInstanceMetadata|instances\.setMetadata)$" and tostring(Status.code) in ("", "0")
+    | extend Changed = strcat(tostring(Metadata.projectMetadataDelta), tostring(Metadata.instanceMetadataDelta)), CallerIp = tostring(RequestMetadata.callerIp)
+    | where Changed has_any ("ssh-keys", "sshKeys", "startup-script", "startup-script-url", "windows-startup-script-ps1", "windows-startup-script-url")
+    | summarize TimeGenerated = max(TimeGenerated), Changes = count(), Resources = make_set(GCPResourceName, 50), Changed = make_set(Changed, 10) by ProjectId, PrincipalEmail, CallerIp
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  filter: |
+    log_id("cloudaudit.googleapis.com/activity")
+    protoPayload.methodName=~"(setCommonInstanceMetadata|instances[.]setMetadata)$"
+    protoPayload.metadata.projectMetadataDelta.addedMetadataKeys=~"(ssh-?keys|startup-script)" OR protoPayload.metadata.projectMetadataDelta.modifiedMetadataKeys=~"(ssh-?keys|startup-script)" OR protoPayload.metadata.instanceMetadataDelta.addedMetadataKeys=~"(ssh-?keys|startup-script)" OR protoPayload.metadata.instanceMetadataDelta.modifiedMetadataKeys=~"(ssh-?keys|startup-script)"
+
+- id: gcp-outside-trust
+  title: Google Cloud told to trust somebody outside
+  severity: High
+  tactics: [Persistence]
+  techniques: [T1098]
+  why: A new identity provider lets an outside account in without a key that you could switch off.[^gcp-r-wif]
+  look: A new or changed provider in a workload or workforce identity pool.
+  noise: New pipelines. Check the issuer against your own.
+  next: "[Attack 11](#/gs11)."
+  sentinel: |
+    GCPAuditLogs
+    | where MethodName matches regex @"(Create|Update|Undelete)(WorkloadIdentityPoolProvider|WorkforcePoolProvider)$" and tostring(Status.code) in ("", "0")
+    | extend CallerIp = tostring(RequestMetadata.callerIp)
+    | summarize TimeGenerated = max(TimeGenerated), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25), Request = take_any(tostring(Request)) by ProjectId, PrincipalEmail, CallerIp
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  filter: |
+    log_id("cloudaudit.googleapis.com/activity")
+    protoPayload.methodName=~"(Create|Update|Undelete)(WorkloadIdentityPoolProvider|WorkforcePoolProvider)$"
+    NOT protoPayload.status.code>0
+
+- id: gcp-guard-off
+  title: A guard rail of the organization taken down
+  severity: Medium
+  tactics: [DefenseEvasion]
+  techniques: [T1562]
+  why: Organization policies forbid new keys and public buckets. The attacker has to lift them first.[^gcp-r-defaults]
+  look: A changed or deleted organization policy, above all one with `serviceAccountKey`, `publicAccessPrevention` or `allowedPolicyMemberDomains` in its name.
+  noise: Planned exceptions for one project.
+  next: "Look for what the same account did in the next hour."
+  sentinel: |
+    GCPAuditLogs
+    | where MethodName matches regex @"(OrgPolicy\.(DeletePolicy|UpdatePolicy|CreatePolicy)|(Set|Clear)OrgPolicy(V1)?)$" and tostring(Status.code) in ("", "0")
+    | extend CallerIp = tostring(RequestMetadata.callerIp)
+    | summarize TimeGenerated = max(TimeGenerated), Methods = make_set(MethodName), Policies = make_set(GCPResourceName, 25), Request = take_any(tostring(Request)) by ProjectId, PrincipalEmail, CallerIp
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  filter: |
+    log_id("cloudaudit.googleapis.com/activity")
+    protoPayload.methodName=~"(OrgPolicy[.](DeletePolicy|UpdatePolicy|CreatePolicy)|(Set|Clear)OrgPolicy(V1)?)$"
+    NOT protoPayload.status.code>0
+
+- id: gcp-mass-delete
+  title: Data deleted in a row
+  severity: High
+  tactics: [Impact]
+  techniques: [T1485]
+  why: "Mass deletion in minutes is reported in Azure.[^storm3168] In Google Cloud it's our inference."
+  look: Five or more buckets, disks, snapshots, databases or clusters, or a single project or encryption key.
+  noise: Test projects that a pipeline tears down.
+  next: "A deleted project can be brought back for 30 days.[^gcp-r-projects] [Attack 12](#/gs12)."
+  sentinel: |
+    GCPAuditLogs
+    | where tostring(Status.code) in ("", "0") and isnotempty(PrincipalEmail)
+    | extend Final = MethodName matches regex @"(DeleteProject|DestroyCryptoKeyVersion)$"
+    | where Final or MethodName matches regex @"(?i)(storage\.buckets\.delete|compute\.(disks|snapshots|instances|images)\.delete|cloudsql\.(instances|backupRuns)\.delete|DatasetService\.DeleteDataset|ClusterManager\.DeleteCluster|DeleteSecret|DeleteDatabase)$"
+    | extend CallerIp = tostring(RequestMetadata.callerIp)
+    | summarize TimeGenerated = max(TimeGenerated), Deleted = dcount(GCPResourceName), Finals = countif(Final), Methods = make_set(MethodName), Names = make_set(GCPResourceName, 100), CallerIp = take_any(CallerIp) by PrincipalEmail
+    | where Deleted >= 5 or Finals > 0
+  entities: {Account: PrincipalEmail, IP: CallerIp}
+  sql: |
+    WITH gone AS (
+      SELECT timestamp, proto_payload.audit_log.authentication_info.principal_email AS who, proto_payload.audit_log.resource_name AS name,
+             REGEXP_CONTAINS(proto_payload.audit_log.method_name, r'(DeleteProject|DestroyCryptoKeyVersion)$') AS final
+      FROM `YOUR_PROJECT.YOUR_LINKED_DATASET._AllLogs`
+      WHERE COALESCE(proto_payload.audit_log.status.code, 0) = 0
+        AND REGEXP_CONTAINS(proto_payload.audit_log.method_name, r'(?i)(DeleteProject|DestroyCryptoKeyVersion|storage\.buckets\.delete|compute\.(disks|snapshots|instances|images)\.delete|cloudsql\.(instances|backupRuns)\.delete|DatasetService\.DeleteDataset|ClusterManager\.DeleteCluster|DeleteSecret|DeleteDatabase)$'))
+    SELECT who, MAX(timestamp) AS last_seen, COUNT(DISTINCT name) AS deleted, COUNTIF(final) AS finals, ARRAY_AGG(DISTINCT name IGNORE NULLS) AS names
+    FROM gone
+    WHERE who IS NOT NULL
+    GROUP BY who
+    HAVING COUNT(DISTINCT name) >= 5 OR COUNTIF(final) > 0

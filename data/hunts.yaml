@@ -575,3 +575,104 @@ still-signing-in:
   look: Any name that isn't on your exclusion list.
   noise: Your emergency accounts and the response team. Rows in the first minutes can be sign-ins that finished before the policy landed.
   next: Find out how they got past. The usual reasons are a group exclusion, another tenant's guest, or a second policy that grants access by itself.
+gpo-change:
+  cat: Domain and directory sync
+  s: gpo-change
+  x: x-gpo-change
+  lib: [T4-12]
+  look: A policy that changed outside a planned change, above all one with `ScheduledTasks.xml`, `Services.xml` or a script among its files.
+  noise: Administrators edit policies during the day. Software that manages policies writes many files at once.
+  next: "[List what every policy starts](#/d5/find), then stop the delivery before you clean up."
+ad-admin-added:
+  cat: Domain and directory sync
+  s: ad-admin-added
+  x: x-ad-admin-added
+  lib: [T4-12, AH-T4-08]
+  look: A new member that nobody asked for, or somebody who was added and removed again within minutes.
+  noise: Tools that grant administrator rights for an hour do exactly that. Know the account they use.
+  next: "Take the member and the account that added it to [D1](#/d1). Removing the member alone leaves the other one free to do it again."
+dc-remote-exec:
+  cat: Domain and directory sync
+  s: dc-remote-exec
+  x: x-dc-remote-exec
+  look: A service with a random name, a task that runs once, or a shell under remote control, by an account that isn't one of yours.
+  noise: Backup, monitoring and patching tools install services on domain controllers. They use the same names each time.
+  next: "[Close remote control](#/d4), and treat that domain controller as taken."
+forged-ticket:
+  cat: Domain and directory sync
+  s: forged-ticket
+  x: "Defender XDR's tables don't show single Kerberos tickets. Defender for Identity watches for forged ones by itself and raises alerts named \"Suspected Golden Ticket usage\". Look for those, and run the Sentinel version."
+  look: An account that asks for services all day but never signed in, from one address. Names of people who are on holiday, or who don't exist.
+  noise: A domain controller whose log doesn't reach Sentinel makes honest tickets look forged. So do computers behind one shared address. Check that first.
+  next: "[Change the key behind every ticket](#/d3), twice."
+remote-tools:
+  cat: Scope and prove
+  s: remote-tools
+  x: x-remote-tools
+  look: A tool that your company doesn't use, a tool on one or two machines only, or one that runs from a user's folder or under another name.
+  noise: Your help desk's own tool is on every machine. Developers use tunnels on their laptops.
+  next: "[Block the ones you don't use](#/x1/support), and isolate the machines that have one."
+iis-compile:
+  cat: Web shells and servers
+  s: iis-compile
+  x: x-iis-compile
+  lib: [T2-01, AH-T2-01]
+  look: "`whoami`, `hostname`, `ipconfig` or `cmd.exe` within seconds after the site compiled a page."
+  noise: Every ASP.NET site compiles pages after a restart or a release. It doesn't start other programs when it does.
+  next: "Commands ran on that server. Start [scenario 21](#/s21/offline), and patch afterwards."
+iis-bypass:
+  cat: Web shells and servers
+  s: iis-bypass
+  x: x-iis-detections
+  look: "Answers with status 200 to addresses that hold `(X(` together with `..` or `WebResource.axd`."
+  noise: Old applications keep the session in the address, which looks like `/(S(...))/`. Scanners try these shapes everywhere and get errors.
+  next: "The site may have given away its machine keys. [Replace them](#/s21/keys) after the patch."
+iis-worm:
+  cat: Web shells and servers
+  s: iis-worm
+  x: x-iis-worm
+  look: Any row. A server that calls these names, or was called by the worm's own client.
+  noise: Security tools and researchers look these names up too.
+  next: "Isolate the server now, because it attacks others. Then [scenario 21](#/s21)."
+iis-exposed:
+  cat: Web shells and servers
+  s: "Sentinel doesn't hold the list of missing updates. Run the Defender version. In a connected workspace it is on the same page."
+  x: iis-exposed
+  look: Servers that the internet can reach. Those come first, today.
+  noise: A server that has the update but hasn't been restarted can still be listed, and that is correct. The old code runs until the restart.
+  next: "[Patch, restart and check](#/s21/patch). Anything you can't patch today goes offline."
+machinekey-read:
+  cat: Web shells and servers
+  s: machinekey-read
+  x: x-machinekey-read
+  look: The web server's own account reading the keys. After you have replaced them, a page state with the wrong signature means that somebody still uses the old ones.
+  noise: Deployment tools write the keys. Browsers that were open during the change send the old page state for an hour or so.
+  next: "[Replace the keys](#/s21/keys) if you haven't. If you have, the address in the last column is your attacker or an open browser."
+aws-artex:
+  cat: AWS
+  s: aws-artex
+  x: "Run it in Sentinel, or in Defender with that workspace connected."
+  look: Any row. AWS says that the agents give what they create a name that starts with `artex` or `artx`.
+  noise: Your own security team, if it tests with the same tool. Changing the name takes an attacker one line, so no rows proves nothing.
+  next: "[Cut the key](#/a1/cut) in that row, or [the role](#/a2/cut), and trace it."
+aws-burst:
+  cat: AWS
+  s: aws-burst
+  x: "Run it in Sentinel, or in Defender with that workspace connected."
+  look: Dry runs in a row, or a key that is refused by one service after the other. Google saw 27 calls in 23 seconds.
+  noise: Security scanners, inventory tools and Terraform touch many services too. They come from addresses you know, every day.
+  next: "Ask the owner of the key. If they can't explain it, [cut it](#/a1/cut)."
+aws-after:
+  cat: AWS
+  s: aws-after
+  x: "Run it in Sentinel, or in Defender with that workspace connected."
+  look: Anything under Worked with a time more than 10 minutes after the cut.
+  noise: Your own calls, if you share an address with the attacker, and services that act for the role.
+  next: "A new key or role from the same address means there was a second way in. [Trace it](#/a1/trace) and cut that too."
+gcp-after:
+  cat: Google Cloud
+  s: gcp-after
+  x: "Run it in Sentinel, or in Defender with that workspace connected."
+  look: Anything under Worked with a time more than 10 minutes after the cut.
+  noise: Reads of data are only in the log if someone turned that on, so an empty answer proves less here than in AWS.
+  next: "Another account from the same address is the next one to cut. Use [G1](#/g1/cut) for a service account and [G2](#/g2/one) for anyone else."

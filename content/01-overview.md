@@ -7,7 +7,9 @@ group: Get started
 desc: See how each attack works, hunt it, cut it, prove the cut held, and close the door behind it.
 ---
 
-This playbook is for responders who need to stop an AI-driven intrusion in an Azure and Entra ID tenant. It covers 20 attack scenarios and 10 kill switches, with a hunt for Microsoft Sentinel and for Defender XDR in each. Every scenario follows the same order: how the attack works, how to hunt it, how to contain it, how to prove the cut held, and how to prevent the next one.
+This playbook is for responders who need to stop an AI-driven intrusion. The tabs at the top choose where: Azure and Entra ID, AWS, Google Cloud, on-premises, or other platforms. Each has its own attack scenarios, hunts for Microsoft Sentinel and Defender XDR, and kill switches. This page is about Azure and Entra ID. [AWS](#/aws-works), [Google Cloud](#/gcp-works) and [on-premises](#/onprem-works) each begin with a page like it.
+
+Every scenario follows the same order: how the attack works, how to hunt it, how to contain it, how to prove the cut held, and how to prevent the next one.
 
 It is one offline file. Values you enter stay in this browser.
 
@@ -41,15 +43,16 @@ Know the product but not the scenario? [Attacks by product](#/products) lists ev
 
 ## Kill switches
 
-Use these when you can't tell what the attacker holds, or when scoped cuts keep failing. [Choose a kill switch](#/kill) compares blast radius, time to effect and what survives.
+Use these when you can't tell what the attacker holds, or when scoped cuts keep failing. First choose where to cut, because a cut in one place doesn't reach the others. [Choose a kill switch](#/kill) helps if you aren't sure.
 
-:::killtable
+:::areas
 :::
 
 ## What this playbook has and hasn't been tested against
 
-- Every query ran against made-up logs and had to find the attack. Every script ran too: against a simulated Azure and Entra ID tenant, or on real Linux, Docker, database and Kubernetes software. SQL Server statements are the exception. They were only compared with the documentation.
-- **Nothing here has run against a live tenant.** Rehearse in a lab before you use a script in production.
+- Every query ran against made-up logs and had to find the attack. Scripts ran against a simulated Azure and Entra ID tenant, on a simulated AWS and Google Cloud, or on real Linux, Docker, database and Kubernetes software.
+- Commands for SQL Server, Exchange, Teams, SharePoint, AD FS, VMware, Cisco and a few others are the exception. They were only checked on paper.
+- **Nothing here has run against a live tenant, in a real AWS account or Google Cloud project, or in a real company's network.** Rehearse in a lab before you use a script in production.
 - Where Microsoft's documentation is silent, the page says so. [Limits and open points](#/limits) lists every one of those, with a way to test it.
 
 > [!NOTE]

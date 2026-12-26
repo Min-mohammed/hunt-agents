@@ -1,0 +1,84 @@
+---
+id: before
+path: /playbook/before-an-attack
+title: Before an attack
+nav: Before an attack
+group: Get started
+desc: What to agree on, set up and practice while nobody is in your network. A list you can finish.
+---
+
+Is it quiet today? Then an hour here is worth more than a day during an attack.
+
+In December 2026 Microsoft published a plan of ten steps for attacks run by AI agents,[^saf-prep] and 41 basic controls to go with it.[^saf-basics] This page is our short version, with the place on this site that helps. The numbers in brackets are Microsoft's. The full text is worth reading once.
+
+Your ticks stay in this browser.
+
+## The plan in ten steps
+
+| Step | You're done when | Help on this site |
+| --- | --- | --- |
+| 1. One team | IT, security, business, legal and communications know who decides what, and have met | [Before you pull one](#/kill) |
+| 2. Rules for your own AI agents | It's written down what they may do alone, who approves the rest, and how to stop one | [AI agents](#/k4/agents) |
+| 3. The smallest company that still works | The business has named the few things that must go on, and how they run without computers | |
+| 4. The systems behind it | You know what those things need, down to sign-in, name lookups, hypervisors and backup | [Which device is it?](#/tier0/which-device-is-it) |
+| 5. Those first | They have the strictest access, their own network, and somebody who watches them | [Tier 0 devices](#/tier0) |
+| 6. Backups that hold | A copy exists that no administrator can delete, and you've restored a whole system from it, the directory included | [X4](#/x4), [backups in Azure](#/s17/backups) |
+| 7. Help on call | A contract with an incident response company is signed, and your own people have roles and accounts for a long week | [Call for help early](#/first15) |
+| 8. Practice | Management took part in an exercise this year, and the gaps it found are closed | |
+| 9. Sign-in that can't be phished | Everybody has it, administrators first, and the help desk checks who is calling | [Emergency policies](#/policies) |
+| 10. Money for repairs | Finding and closing holes is somebody's daily job, not a project | |
+
+## Agree on it now
+
+- [ ] One person may order each cut without asking anybody, and so may a deputy. Both can be reached at three in the morning. (1, 2)
+- [ ] The business has said yes in advance to the outages that a cut causes, and to the order in which things come back. (4)
+- [ ] Updates for flaws that are being attacked can go in the same day, restart included. (37, 41) [Scenario 21](#/s21) shows what a week's delay costs.
+- [ ] You know which authority to tell, how fast, and who does it. (8)
+- [ ] Nobody counts on moving to a new, empty tenant. (6)
+- [ ] There is a way to talk that needs neither your tenant nor your domain, and people have tried it.
+
+## Administrators
+
+- [ ] Fewer than five Global Administrators, with accounts that live only in the cloud and a sign-in that can't be phished. (9, 10, 12)
+- [ ] Two emergency accounts with passkeys, an alarm on every use, and a test every 90 days. (11) [How to check them](#/prepare/check-your-way-back-in)
+- [ ] The same for the domain: an emergency administrator that nobody uses, with its password on paper in a safe. [D1](#/d1) needs it.
+- [ ] It's written down who owns the tenant and who pays for it. (14) [Billing roles](#/sweep/billing)
+- [ ] Administrators of identity systems work from machines that do nothing else. (35)
+- [ ] There is a page that says what to do when an administrator is taken over. (17) You can start from [scenario 12](#/s12).
+
+## Everybody else
+
+- [ ] Everyone has a second factor, and codes by text message, call or mail are gone. (18, 19)
+- [ ] Old sign-in methods and device codes are blocked. (22) [Emergency policies](#/policies/flows) has both.
+- [ ] New policies run in report-only mode first, so that they don't lock out your own people. (20)
+
+## Applications and AI agents
+
+- [ ] Every important application has an owner with a name. (25)
+- [ ] Ordinary users can't register applications, create tenants or approve applications they don't know. (29, 30) [K4](#/k4/freeze) has the setting.
+- [ ] No passwords in code, pipelines or settings files. (32)
+- [ ] The tokens of people who leave are cancelled the same day. (33)
+- [ ] No account can read every key vault. (34)
+- [ ] Each AI agent has an identity of its own kind, a person who answers for it, and somebody who can [switch it off](#/k4/agents). (31)
+- [ ] You know what to do when one application is taken over, and can do it in 90 minutes. (5) [Scenario 2](#/s2)
+
+## Logs
+
+- [ ] All important systems send their logs to one place that their own administrators can't change. (7, 40)
+- [ ] They stay for at least 90 days. A year is better. Entra ID alone keeps 30. (16) [Which ones to turn on](#/prepare/turn-on-the-logs-you-will-need)
+- [ ] On domain controllers, changes to the directory and new processes are logged. Without that, [three hunts](#/hunts) find nothing.
+
+## Machines
+
+- [ ] Within an hour you can list everything that the internet reaches. (36)
+- [ ] Web application firewalls block, instead of only writing down. (38)
+- [ ] What the internet reaches can't reach the rest of your network freely. (39)
+- [ ] Every machine has its own local administrator password. [D9](#/d9/local) shows how to check.
+- [ ] Domain controllers, sync servers, hypervisors and backup servers accept administrators from a few named machines only.
+
+## To read, watch and listen
+
+- [The whole plan](https://learn.microsoft.com/en-us/security/saf/scenarios/minimize-damage/ai-enabled-attacks-overview), from Microsoft's Security Adoption Framework. The ten steps and the 41 controls are two of its pages.
+- [Cybersecurity Reference Architectures](https://learn.microsoft.com/en-us/security/zero-trust/microsoft-reference-architecture): Microsoft's diagrams, and common mistakes to compare yourself with.
+- [Ask Microsoft Security](https://techcommunity.microsoft.com/event/microsoft-security-events/ask-microsoft-security-defending-against-artex-and-ai-powered-attacks/4581536): a recorded hour of questions about ARTEX, December 2026.
+- [Azure Security Podcast, episode 136](https://azuresecuritypodcast.azurewebsites.net/episodes/Episode0136.html): what is going on right now, for the drive home.

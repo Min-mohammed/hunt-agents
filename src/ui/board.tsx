@@ -1,23 +1,19 @@
-import { useState } from 'react';
-import { Check, Minus, RotateCcw } from 'lucide-react';
-import { pageById, site, type Effect } from '../data';
+import { useState, type CSSProperties } from 'react';
+import { ArrowRight, Building2, Check, Cloud, Minus, Network, RotateCcw } from 'lucide-react';
+import { AREAS, CLOUDS, TOP, pageById, site, type Area, type Effect, type MatrixRow } from '../data';
 import { toHref } from '../router';
 import { Icon } from './icons';
 
-const { cols, rows } = site.matrix;
 const RANK: Effect[] = ['no', 'new', 'part', 'stop'];
 const WORD: Record<Effect, string> = { no: 'live', new: 'no new ones', part: 'partly cut', stop: 'cut' };
-const best = (id: string, pulled: Set<string>): Effect => {
-  const r = rows.find((x) => x.id === id)!;
-  return [...pulled].filter((c) => r.v[c]).reduce<Effect>((a, c) => (RANK.indexOf(r.v[c][0]) > RANK.indexOf(a) ? r.v[c][0] : a), 'no');
-};
+const best = (r: MatrixRow, pulled: Set<string>) => [...pulled].filter((c) => r.v[c]).reduce<Effect>((a, c) => (RANK.indexOf(r.v[c][0]) > RANK.indexOf(a) ? r.v[c][0] : a), 'no');
 
-function Breaker({ k, label, off, onFlip, className = 'flex' }: { k: string; label: string; off: boolean; onFlip: () => void; className?: string }) {
+function Breaker({ k, label, off, onFlip, all, className = 'flex' }: { k: string; label: string; off: boolean; onFlip: () => void; all?: boolean; className?: string }) {
   return (
     <button type="button" aria-pressed={off} aria-label={`${k.toUpperCase()}, ${label}: ${off ? 'pulled' : 'not pulled'}`} onClick={onFlip} className={`group cursor-pointer flex-col items-center gap-2 rounded-lg pb-1 text-center outline-offset-4 ${className}`}>
-      <span className={`relative block h-19 w-11 rounded-[9px] bg-(--slot) p-1 shadow-[0_2px_5px_rgb(0_0_0/0.5)_inset,0_1px_0_rgb(255_255_255/0.12)] ${k === 'k10' ? 'ring-2 ring-signal' : ''}`}>
+      <span className={`relative block h-19 w-11 rounded-[9px] bg-(--slot) p-1 shadow-[0_2px_5px_rgb(0_0_0/0.5)_inset,0_1px_0_rgb(255_255_255/0.12)] ${all ? 'ring-2 ring-signal' : ''}`}>
         <span aria-hidden className={`hazard absolute inset-x-1 top-1 h-8 rounded-[6px] transition-opacity duration-150 ${off ? 'opacity-100' : 'opacity-0'}`} />
-        <span aria-hidden className={`absolute inset-x-1 top-1 grid h-9 place-items-center rounded-[6px] bg-linear-to-b shadow-[0_3px_5px_rgb(0_0_0/0.45),0_1px_0_#fff_inset] transition-transform duration-200 ease-[cubic-bezier(.3,1.5,.5,1)] group-active:scale-95 motion-reduce:transition-none ${k === 'k10' ? 'from-[#fff6a8] to-[#f0d94a]' : 'from-[#f7f6f1] to-[#c9c7bf]'} ${off ? 'translate-y-8' : ''}`}>
+        <span aria-hidden className={`absolute inset-x-1 top-1 grid h-9 place-items-center rounded-[6px] bg-linear-to-b shadow-[0_3px_5px_rgb(0_0_0/0.45),0_1px_0_#fff_inset] transition-transform duration-200 ease-[cubic-bezier(.3,1.5,.5,1)] group-active:scale-95 motion-reduce:transition-none ${all ? 'from-[#fff6a8] to-[#f0d94a]' : 'from-[#f7f6f1] to-[#c9c7bf]'} ${off ? 'translate-y-8' : ''}`}>
           <span className="flex flex-col gap-[3px]"><i className="block h-px w-5 bg-black/35" /><i className="block h-px w-5 bg-black/35" /><i className="block h-px w-5 bg-black/35" /></span>
         </span>
       </span>
@@ -25,10 +21,11 @@ function Breaker({ k, label, off, onFlip, className = 'flex' }: { k: string; lab
     </button>
   );
 }
-/** Ten breakers and a readout. Pull one to see what it takes away from the attacker, and what it doesn't. */
-export function Board({ start = [] }: { start?: string[] }) {
-  const [pulled, setPulled] = useState(new Set(start));
-  const [last, setLast] = useState<string | undefined>(start.at(-1));
+/** One area's breakers and a readout. Pull one to see what it takes away from the attacker, and what it doesn't. */
+export function Board({ a = 'cloud' }: { a?: Area }) {
+  const { cols, rows } = site.boards[a], every = AREAS[a].all;
+  const [pulled, setPulled] = useState(new Set<string>());
+  const [last, setLast] = useState<string | undefined>();
   const all = cols.every((c) => pulled.has(c));
   const flip = (k: string) => {
     const n = new Set(pulled);
@@ -36,9 +33,9 @@ export function Board({ start = [] }: { start?: string[] }) {
     setPulled(n);
     setLast(n.has(k) ? k : [...n].at(-1));
   };
-  const pullAll = () => (setPulled(new Set(all ? [] : cols)), setLast(all ? undefined : 'k10'));
-  const state = rows.map((r) => ({ ...r, e: best(r.id, pulled) }));
-  const live = state.filter((r) => r.e !== 'stop').length, info = pageById[all ? 'k10' : (last ?? 'kill')];
+  const pullAll = () => (setPulled(new Set(all ? [] : cols)), setLast(all ? undefined : (every ?? cols.at(-1))));
+  const state = rows.map((r) => ({ ...r, e: best(r, pulled) }));
+  const live = state.filter((r) => r.e !== 'stop').length, info = pageById[all && every ? every : (last ?? AREAS[a].page)];
   return (
     <div className="not-prose my-7 rounded-[22px] border border-black/25 bg-linear-to-b from-(--body-top) to-(--body-bot) p-3 shadow-[0_1px_0_0_rgb(255_255_255/0.14)_inset,0_18px_40px_-18px_rgb(0_0_0/0.55)] sm:p-4">
       <div className="grid gap-4 @container lg:gap-5">
@@ -57,18 +54,18 @@ export function Board({ start = [] }: { start?: string[] }) {
             ))}
           </ul>
         </div>
-        <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 min-[420px]:grid-cols-5 @2xl:grid-cols-9 @2xl:gap-x-1.5">
+        <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 min-[420px]:grid-cols-5 @2xl:grid-cols-(--breakers) @2xl:gap-x-1.5" style={{ '--breakers': `repeat(${Math.max(cols.length, 7)}, minmax(0, 1fr))` } as CSSProperties}>
           {cols.map((k) => <Breaker key={k} k={k} label={pageById[k].short!} off={pulled.has(k)} onFlip={() => flip(k)} />)}
-          <Breaker k="k10" label="Everything" off={all} onFlip={pullAll} className="hidden min-[420px]:flex @2xl:hidden" />
+          {every && <Breaker k={every} label="Everything" off={all} onFlip={pullAll} all className="hidden min-[420px]:flex @2xl:hidden" />}
         </div>
         <div className="flex flex-wrap items-center gap-2 border-t border-black/20 px-1 pt-3.5 dark:border-white/8">
-          <button type="button" aria-pressed={all} onClick={pullAll} className={`h-11 inline-flex min-[420px]:hidden @2xl:inline-flex cursor-pointer items-center gap-2.5 rounded-[10px] px-4 text-sm font-semibold transition-transform active:scale-97 ${all ? 'bg-fd-foreground text-fd-background' : 'bg-signal text-on-signal shadow-[0_2px_0_rgb(0_0_0/0.35)]'}`}>
-            <span aria-hidden className="hazard size-4 rounded-[4px] ring-1 ring-black/30" />{all ? 'Everything is pulled' : 'Pull everything (K10)'}
+          <button type="button" aria-pressed={all} onClick={pullAll} className={`h-11 inline-flex ${every ? 'min-[420px]:hidden @2xl:inline-flex' : ''} cursor-pointer items-center gap-2.5 rounded-[10px] px-4 text-sm font-semibold transition-transform active:scale-97 ${all ? 'bg-fd-foreground text-fd-background' : 'bg-signal text-on-signal shadow-[0_2px_0_rgb(0_0_0/0.35)]'}`}>
+            <span aria-hidden className="hazard size-4 rounded-[4px] ring-1 ring-black/30" />{all ? 'Everything is pulled' : every ? `Pull everything (${every.toUpperCase()})` : 'Pull all of these'}
           </button>
           {pulled.size > 0 && <button type="button" onClick={() => (setPulled(new Set()), setLast(undefined))} className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-(--engrave) hover:text-fd-foreground"><RotateCcw aria-hidden className="size-3.5" />Reset</button>}
           <p className="min-w-0 basis-full text-sm leading-relaxed text-(--engrave) sm:basis-0 sm:grow sm:ps-2">
-            {all ? <>Copied secrets are still live. No switch reaches them. Rotate them at the source.</> : last ? info.desc : <>Pull a switch to see what it cuts. This is a model. Nothing here touches a tenant.</>}{' '}
-            {(last || all) && <a className="font-medium whitespace-nowrap text-signal-ink underline underline-offset-4" href={toHref(info.path)}>Open {info.id.toUpperCase()}</a>}
+            {all ? <>{AREAS[a].left}</> : last ? info.desc : <>Pull a switch to see what it cuts. This is a model. Nothing here touches {a === 'cloud' ? 'a tenant' : CLOUDS.includes(a) ? 'an account' : 'your network'}.</>}{' '}
+            {(last || (all && every)) && <a className="font-medium whitespace-nowrap text-signal-ink underline underline-offset-4" href={toHref(info.path)}>Open {info.id.toUpperCase()}</a>}
           </p>
         </div>
       </div>
@@ -76,6 +73,29 @@ export function Board({ start = [] }: { start?: string[] }) {
   );
 }
 
+const ABOUT: Partial<Record<Area, { icon: typeof Cloud; what: string; not: string }>> = {
+  cloud: { icon: Cloud, what: 'Azure, Entra ID and Microsoft 365, AWS, or Google Cloud. Sessions, keys, roles, apps, whole subscriptions and accounts.', not: 'your own servers and domain' },
+  onprem: { icon: Building2, what: 'Active Directory and the machines that trust it. Domain controllers, policies, certificates, tier 0 devices.', not: 'a session in the cloud' },
+  other: { icon: Network, what: 'What stands beside both. Remote access, single machines, web sites, backups, hypervisors, pipelines.', not: 'accounts and passwords' },
+};
+/** The first choice: where to cut. */
+export function Areas() {
+  return (
+    <div className="not-prose my-6 grid gap-3 lg:grid-cols-3">
+      {TOP.map((k) => {
+        const { icon: I, what, not } = ABOUT[k]!, n = (k === 'cloud' ? CLOUDS : [k]).reduce((sum, x) => sum + site.boards[x].cols.length + (AREAS[x].all ? 1 : 0), 0);
+        return (
+          <a key={k} href={toHref(pageById[AREAS[k].page].path)} className="group flex flex-col rounded-2xl border bg-fd-card p-4 transition-colors hover:border-signal-ink/60 hover:bg-fd-accent sm:p-5">
+            <span className="flex items-center gap-3"><I aria-hidden className="size-6 shrink-0 text-signal-ink" /><span className="text-lg font-semibold">{AREAS[k].t}</span></span>
+            <span className="mt-2.5 block text-[0.9375rem] leading-relaxed">{what}</span>
+            <span className="mt-1.5 mb-4 block text-sm leading-relaxed text-fd-muted-foreground">Doesn’t reach {not}.</span>
+            <span className="mt-auto inline-flex items-center gap-1.5 font-medium text-signal-ink">Show {n} switches<ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" /></span>
+          </a>
+        );
+      })}
+    </div>
+  );
+}
 const CELL: Record<Effect, { t: string; d: string }> = {
   stop: { t: 'Stops it', d: 'Ends what the attacker already has' },
   part: { t: 'Partly', d: 'Works in some places, or from some places' },
@@ -88,9 +108,11 @@ function Dot({ e }: { e: Effect }) {
   if (e === 'new') return <span className="block size-6 rounded-md border-2 border-dashed border-signal-ink" />;
   return <span className="grid size-6 place-items-center text-fd-muted-foreground/70"><Minus aria-hidden className="size-4" /></span>;
 }
-export function Matrix() {
+export function Matrix({ a = 'cloud' }: { a?: Area }) {
+  const { cols, rows } = site.boards[a];
   const [picked, setPicked] = useState(new Set<string>());
-  const [cell, setCell] = useState<{ r: string; c: string }>({ r: 'mi', c: 'k5' });
+  // opens on the first thing that a switch really stops, as an example of how to read it
+  const [cell, setCell] = useState(() => { const r = rows.find((x) => cols.some((c) => x.v[c][0] === 'stop')) ?? rows[0]; return { r: r.id, c: cols.find((c) => r.v[c][0] === 'stop') ?? cols[0] }; });
   const flip = (k: string) => {
     const n = new Set(picked);
     n.has(k) ? n.delete(k) : n.add(k);

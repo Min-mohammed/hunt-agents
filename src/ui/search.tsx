@@ -19,10 +19,11 @@ async function getIndex() {
 const ALSO: Record<string, string> = {
   cookies: 'cookie', msi: 'managed identity', mi: 'managed identity', spn: 'service principal', sp: 'service principal', mfa: 'multifactor', ga: 'global administrator', aks: 'kubernetes', k8s: 'kubernetes',
   webshell: 'web shell', webshells: 'web shell', shutdown: 'lockdown', dcsync: 'domain controller', prt: 'primary refresh', imds: 'metadata', keyvault: 'key vault', runcommand: 'run command', pim: 'eligible',
+  ad: 'active directory', dc: 'domain controller', dcs: 'domain controller', gpo: 'group policy', gpos: 'group policy', adcs: 'certificate', pki: 'certificate', laps: 'local administrator', onprem: 'on-premises', premises: 'on-premises', tier0: 'tier 0', t0: 'tier 0', rmm: 'remote support', vpn: 'vpn', viewstate: 'machine key', machinekey: 'machine key', machinekeys: 'machine key',
 };
 /** Pages that should come first for a word, whatever their text says. Somebody who types “contain” wants the ways to contain. */
 const START: Record<string, string[]> = {};
-for (const [words, ids] of [['contain containment containing stop cut block isolate', ['first15', 'kill', 'lists']], ['list lists csv upload bulk script scripts powershell', ['lists']], ['kill switch switches', ['kill']], ['lockdown lock', ['k10', 'kill']], ['code source github repo repository trust open', ['source']]] as const)
+for (const [words, ids] of [['contain containment containing stop cut block isolate', ['first15', 'kill', 'lists']], ['list lists csv upload bulk script scripts powershell', ['lists']], ['kill switch switches', ['kill']], ['lockdown lock', ['k10', 'd10', 'kill']], ['onprem on-prem premises domain active directory', ['onprem', 'd10']], ['krbtgt golden kerberos', ['d3']], ['tier tier0 t0', ['tier0', 'onprem']], ['agents agentic copilot', ['k4']], ['iis nemesiis nemesis', ['s21']], ['prevent prevention harden hardening baseline', ['before']], ['vpn firewall vcenter hypervisor linux', ['other']], ['code source github repo repository trust open', ['source']]] as const)
   for (const w of words.split(' ')) START[w] = ids.map((id) => pathOf(id));
 const wordStart = (text: string, w: string) => {
   for (let i = text.indexOf(w); i >= 0; i = text.indexOf(w, i + 1)) if (i === 0 || /[^a-z0-9]/.test(text[i - 1])) return i;
@@ -80,7 +81,7 @@ export function Search(props: SharedProps) {
     const page = (id: string, t: string, a?: string): SearchItemType => ({ id: 'go-' + id + (a ?? ''), url: pathOf(id, a), type: 'page', content: t });
     const act = (id: string, t: string, icon: React.ReactNode, onSelect: () => void): SearchItemType => ({ id, type: 'action', node: <span className="inline-flex items-center gap-2 text-fd-muted-foreground [&_svg]:size-4">{icon}{t}</span>, onSelect });
     return [
-      page('first15', 'The first 15 minutes'), page('first15', 'Build a cut list from what was stolen', 'build-your-cut-list'), page('kill', 'Choose a kill switch'), page('k10', 'Full lockdown'), page('hunts', 'Hunt library'), page('tokens', 'How long a stolen token lives'),
+      page('first15', 'The first 15 minutes'), page('first15', 'Build a cut list from what was stolen', 'build-your-cut-list'), page('kill', 'Choose a kill switch'), page('k10', 'Full lockdown of the cloud'), page('d10', 'Full lockdown on-premises'), page('before', 'Before an attack'), page('hunts', 'Hunt library'), page('tokens', 'How long a stolen token lives'),
       act('a-params', 'Enter incident parameters', <SlidersHorizontal />, () => setTimeout(() => openPanel('params'), 120)),
       act('a-log', 'Open the containment log', <ClipboardList />, () => setTimeout(() => openPanel('log'), 120)),
       act('a-theme', resolvedTheme === 'dark' ? 'Use the light theme' : 'Use the dark theme', <SunMoon />, () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')),

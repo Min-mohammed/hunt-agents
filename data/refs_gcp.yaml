@@ -1,0 +1,28 @@
+gcp-r-tracker: {g: Google Cloud attack reporting, o: Google Threat Intelligence, t: "AI Threat Tracker: From Prompting to Autonomy. Table 11 is an intrusion in a Google Cloud project (8 September 2026)", u: "https://cloud.google.com/blog/topics/threat-intelligence/from-prompting-to-autonomy-the-evolution-of-adversarial-ai"}
+gcp-r-llmjack: {g: Google Cloud attack reporting, o: Google Threat Intelligence and Mandiant, t: "The Rise of LLMJacking (2 November 2026)", u: "https://cloud.google.com/blog/topics/threat-intelligence/llmjacking-monetizing-compromised-cloud-models"}
+gcp-r-horizons: {g: Google Cloud attack reporting, o: Google Cloud, t: "Cloud Threat Horizons Report H1 2026", u: "https://cloud.google.com/security/report/resources/cloud-threat-horizons-report-h1-2026"}
+gcp-r-november: {g: Google Cloud attack reporting, o: Google Threat Intelligence, t: "AI Threat Tracker: Agentic Threat Activity Crosses a Significant Threshold (16 November 2026)", u: "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold"}
+gcp-r-audit: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Audit Logs overview: what is always on, and what is off by default", u: "https://docs.cloud.google.com/logging/docs/audit"}
+gcp-r-retention: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Logging quotas and retention periods", u: "https://docs.cloud.google.com/logging/quotas"}
+gcp-r-actas: {g: Google Cloud, o: Google Cloud documentation, t: "Example logs for service accounts: keys, tokens and impersonation", u: "https://docs.cloud.google.com/iam/docs/audit-logging/examples-service-accounts"}
+gcp-r-sabest: {g: Google Cloud, o: Google Cloud documentation, t: "Best practices for using service accounts securely", u: "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts"}
+gcp-r-defaultsa: {g: Google Cloud, o: Google Cloud documentation, t: "Service accounts on Compute Engine: the default account and its Editor role", u: "https://docs.cloud.google.com/compute/docs/access/service-accounts"}
+gcp-r-defaults: {g: Google Cloud, o: Google Cloud documentation, t: "Secure by default organizations: what new organizations enforce", u: "https://docs.cloud.google.com/resource-manager/docs/secure-by-default-organizations"}
+gcp-r-metadata: {g: Google Cloud, o: Google Cloud documentation, t: "View and query VM metadata: the required header", u: "https://docs.cloud.google.com/compute/docs/metadata/querying-metadata"}
+gcp-r-ssh: {g: Google Cloud, o: Google Cloud documentation, t: "Add SSH keys to VMs, for one machine or a whole project", u: "https://docs.cloud.google.com/compute/docs/connect/add-ssh-keys"}
+gcp-r-startup: {g: Google Cloud, o: Google Cloud documentation, t: "Use startup scripts on Linux VMs", u: "https://docs.cloud.google.com/compute/docs/instances/startup-scripts/linux"}
+gcp-r-compute-log: {g: Google Cloud, o: Google Cloud documentation, t: "Compute Engine audit logging: metadata values are left out", u: "https://docs.cloud.google.com/compute/docs/logging/audit-logging"}
+gcp-r-run: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Run service identity", u: "https://docs.cloud.google.com/run/docs/securing/service-identity"}
+gcp-r-build: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Build default service account", u: "https://docs.cloud.google.com/build/docs/cloud-build-service-account"}
+gcp-r-gke: {g: Google Cloud, o: Google Cloud documentation, t: "Workload Identity Federation for GKE", u: "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"}
+gcp-r-gke-log: {g: Google Cloud, o: Google Cloud documentation, t: "GKE audit logging", u: "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/audit-logging"}
+gcp-r-secret-log: {g: Google Cloud, o: Google Cloud documentation, t: "Secret Manager audit logging", u: "https://docs.cloud.google.com/secret-manager/docs/audit-logging"}
+gcp-r-storage-log: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud Audit Logs with Cloud Storage: public reads are never logged", u: "https://docs.cloud.google.com/storage/docs/audit-logging"}
+gcp-r-sql-log: {g: Google Cloud, o: Google Cloud documentation, t: "Cloud SQL audit logging", u: "https://docs.cloud.google.com/sql/docs/mysql/audit-logging"}
+gcp-r-signed: {g: Google Cloud, o: Google Cloud documentation, t: "Signed URLs", u: "https://docs.cloud.google.com/storage/docs/access-control/signed-urls"}
+gcp-r-hmac: {g: Google Cloud, o: Google Cloud documentation, t: "HMAC keys for Cloud Storage", u: "https://docs.cloud.google.com/storage/docs/authentication/hmackeys"}
+gcp-r-soft: {g: Google Cloud, o: Google Cloud documentation, t: "Soft delete in Cloud Storage", u: "https://docs.cloud.google.com/storage/docs/soft-delete"}
+gcp-r-projects: {g: Google Cloud, o: Google Cloud documentation, t: "Create and manage projects: deletion after 30 days", u: "https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects"}
+gcp-r-wif: {g: Google Cloud, o: Google Cloud documentation, t: "Best practices for Workload Identity Federation", u: "https://docs.cloud.google.com/iam/docs/best-practices-for-using-workload-identity-federation"}
+gcp-r-apikeys: {g: Google Cloud, o: Google Cloud documentation, t: "Manage API keys", u: "https://docs.cloud.google.com/docs/authentication/api-keys"}
+gcp-r-samples: {g: Google Cloud, o: Panther, t: "Detection rules with sample Google Cloud audit logs", u: "https://github.com/panther-labs/panther-analysis"}

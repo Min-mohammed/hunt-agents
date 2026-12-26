@@ -1,0 +1,196 @@
+### aws-log-search | Someone searches your logs for passwords and keys | Sentinel (AWSCloudTrail) | Credential Access > Unsecured Credentials (T1552)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventSource == "logs.amazonaws.com" and EventName in ("FilterLogEvents", "StartQuery")
+| extend Pattern = coalesce(tostring(parse_json(RequestParameters).filterPattern), tostring(parse_json(RequestParameters).queryString))
+| extend Suspect = RequestParameters matches regex @"(?i)(password|passwd|secret|token|AKIA|ASIA|mongo|jdbc|private key|presigned)"
+| summarize Searches = count(), SuspectSearches = countif(Suspect), LogGroups = dcount(tostring(parse_json(RequestParameters).logGroupName)), Patterns = make_set(Pattern, 25), Addresses = make_set(SourceIpAddress, 10), Agents = make_set(UserAgent, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId
+| where SuspectSearches > 0 or Searches >= 50
+| sort by SuspectSearches desc, Searches desc
+
+### aws-machine-creds | A machine's role used from somewhere else | Sentinel (AWSCloudTrail) | Credential Access > Cloud Instance Metadata API (T1552.005)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where UserIdentityType == "AssumedRole" and isempty(UserIdentityInvokedBy)
+| extend Machine = extract(@"/(i-[0-9a-f]{8,17})$", 1, UserIdentityArn)
+| where isnotempty(Machine) and SourceIpAddress matches regex @"^[0-9a-fA-F.:]+$"
+| summarize Calls = count(), Refused = countif(isnotempty(ErrorCode)), Services = make_set(EventSource, 20), Events = make_set(EventName, 30), Agents = make_set(UserAgent, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, SessionIssuerUserName, Machine, SourceIpAddress
+| join kind=inner (
+    AWSCloudTrail
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where UserIdentityType == "AssumedRole" and isempty(UserIdentityInvokedBy)
+    | extend Machine = extract(@"/(i-[0-9a-f]{8,17})$", 1, UserIdentityArn)
+    | where isnotempty(Machine) and SourceIpAddress matches regex @"^[0-9a-fA-F.:]+$"
+    | summarize AddressesOfMachine = dcount(SourceIpAddress) by Machine
+    ) on Machine
+| where AddressesOfMachine > 1
+| project-away Machine1
+| sort by Machine asc, FirstSeen asc
+
+### aws-jump-host | A key pair, a public address and a new machine, by one identity | Sentinel (AWSCloudTrail) | Persistence > Create Cloud Instance (T1578.002)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventSource == "ec2.amazonaws.com" and EventName in ("CreateKeyPair", "ImportKeyPair", "AllocateAddress", "AssociateAddress", "CreateSecurityGroup", "AuthorizeSecurityGroupIngress", "RunInstances")
+| extend Type = tostring(parse_json(RequestParameters).instanceType), KeyName = tostring(parse_json(RequestParameters).keyName)
+| extend Started = iff(EventName == "RunInstances" and isempty(ErrorCode), extract_all(@"""instanceId"":\s*""(i-[0-9a-f]+)""", ResponseElements), dynamic([]))
+| summarize Steps = make_set(EventName), Refused = make_set_if(EventName, isnotempty(ErrorCode)), Types = make_set_if(Type, isnotempty(Type)), KeyNames = make_set_if(KeyName, isnotempty(KeyName)), Machines = make_set_if(tostring(Started), array_length(Started) > 0), Regions = make_set(AWSRegion), Addresses = make_set(SourceIpAddress, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),
+    NewKey = countif(EventName in ("CreateKeyPair", "ImportKeyPair")), NewAddress = countif(EventName == "AllocateAddress"), NewMachine = countif(EventName == "RunInstances")
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, bin(TimeGenerated, 6h)
+| where iff(NewKey > 0, 1, 0) + iff(NewAddress > 0, 1, 0) + iff(NewMachine > 0, 1, 0) >= 2
+| project-away TimeGenerated, NewKey, NewAddress, NewMachine
+| sort by FirstSeen asc
+
+### aws-disk-copies | Disks copied, mounted on a new machine or shared | Sentinel (AWSCloudTrail) | Exfiltration > Transfer Data to Cloud Account (T1537)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventSource == "ec2.amazonaws.com" and EventName in ("CreateSnapshot", "CreateSnapshots", "CopySnapshot", "CreateVolume", "AttachVolume", "RunInstances", "ModifySnapshotAttribute", "ModifyImageAttribute", "CreateImage")
+| where isempty(UserIdentityInvokedBy)
+| extend FromSnapshots = array_length(extract_all(@"""snapshotId"":\s*""(snap-[0-9a-f]+)""", RequestParameters))
+| extend SharedWith = iff(EventName in ("ModifySnapshotAttribute", "ModifyImageAttribute") and RequestParameters has "add", extract_all(@"""(?:userId|group)"":\s*""([^""]+)""", RequestParameters), dynamic([]))
+| extend What = case(array_length(SharedWith) > 0, "shared with another account",
+    EventName == "RunInstances" and FromSnapshots >= 2, "machine started with copies of disks",
+    EventName == "CreateVolume" and FromSnapshots >= 1, "disk made from a copy",
+    EventName in ("CreateSnapshot", "CreateSnapshots", "CopySnapshot", "CreateImage"), "copy made", "")
+| where What != ""
+| summarize Calls = count(), Refused = countif(isnotempty(ErrorCode)), MostDisksAtOnce = max(FromSnapshots), Shared = make_set_if(tostring(SharedWith), array_length(SharedWith) > 0), Regions = make_set(AWSRegion), Addresses = make_set(SourceIpAddress, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, What
+| where What != "copy made" or Calls >= 5
+| sort by FirstSeen asc
+
+### aws-pass-role | A machine or function given a role | Sentinel (AWSCloudTrail) | Privilege Escalation > Additional Cloud Roles (T1098.003)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventName in ("RunInstances", "AssociateIamInstanceProfile", "ReplaceIamInstanceProfileAssociation") or EventName startswith "CreateFunction2" or EventName startswith "UpdateFunctionConfiguration"
+| extend P = parse_json(RequestParameters)
+| extend Role = coalesce(tostring(P.iamInstanceProfile.arn), tostring(P.iamInstanceProfile.name), tostring(P.AssociateIamInstanceProfileRequest.IamInstanceProfile.Arn), tostring(P.AssociateIamInstanceProfileRequest.IamInstanceProfile.Name), tostring(P.ReplaceIamInstanceProfileAssociationRequest.IamInstanceProfile.Arn), tostring(P.ReplaceIamInstanceProfileAssociationRequest.IamInstanceProfile.Name), tostring(P.role))
+| where isnotempty(Role)
+| summarize Tries = count(), Worked = countif(isempty(ErrorCode)), Errors = make_set_if(ErrorCode, isnotempty(ErrorCode)), Roles = make_set(Role, 25), Events = make_set(EventName), Addresses = make_set(SourceIpAddress, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId
+| extend DifferentRoles = array_length(Roles)
+| sort by DifferentRoles desc, Tries desc
+
+### aws-secrets | Secrets listed, read and changed | Sentinel (AWSCloudTrail) | Credential Access > Cloud Secrets Management Stores (T1555.006)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where (EventSource == "secretsmanager.amazonaws.com" and EventName in ("ListSecrets", "GetSecretValue", "BatchGetSecretValue", "PutSecretValue", "UpdateSecret"))
+    or (EventSource == "ssm.amazonaws.com" and EventName in ("DescribeParameters", "GetParameter", "GetParameters", "GetParametersByPath"))
+| where isempty(UserIdentityInvokedBy)
+| extend P = parse_json(RequestParameters)
+| extend Name = coalesce(tostring(P.secretId), tostring(P.name), tostring(P.path))
+| extend Read = EventName startswith "Get" or EventName startswith "BatchGet", Changed = EventName in ("PutSecretValue", "UpdateSecret")
+| summarize Listed = countif(not(Read) and not(Changed)), Reads = countif(Read and isempty(ErrorCode)), Changes = countif(Changed and isempty(ErrorCode)), Refused = countif(isnotempty(ErrorCode)), Names = make_set_if(Name, isnotempty(Name) and isempty(ErrorCode), 50), Agents = make_set(UserAgent, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+| extend DifferentSecrets = array_length(Names)
+| where DifferentSecrets >= 5 or Changes >= 3 or (Listed > 0 and Reads > 0) or (Refused >= 5 and Reads > 0)
+| sort by Changes desc, DifferentSecrets desc
+
+### aws-user-data | Start scripts of many machines read at once | Sentinel (AWSCloudTrail) | Credential Access > Unsecured Credentials (T1552)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventName == "DescribeInstanceAttribute" and RequestParameters has "userData"
+| extend Machine = tostring(parse_json(RequestParameters).instanceId)
+| summarize Machines = dcount(Machine), Names = make_set(Machine, 100), Refused = countif(isnotempty(ErrorCode)), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress, bin(TimeGenerated, 5m)
+| where Machines >= 5
+| project-away TimeGenerated
+| sort by Machines desc
+
+### aws-objects | Objects copied, overwritten or deleted in S3 | Sentinel (AWSCloudTrail) | Collection > Data from Cloud Storage (T1530)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventSource == "s3.amazonaws.com" and EventName in ("GetObject", "PutObject", "CopyObject", "DeleteObject", "DeleteObjects", "ListObjects", "ListObjectVersions")
+| extend P = parse_json(RequestParameters)
+| extend Bucket = tostring(P.bucketName), Object = tostring(P.key), Who = iff(UserIdentityAccountId == "anonymous", "anyone, without a key", UserIdentityArn)
+| summarize Reads = countif(EventName == "GetObject" and isempty(ErrorCode)), Writes = countif(EventName in ("PutObject", "CopyObject") and isempty(ErrorCode)), Deletes = countif(EventName startswith "DeleteObject" and isempty(ErrorCode)), Refused = countif(isnotempty(ErrorCode)), Pages = make_set_if(Object, EventName in ("PutObject", "CopyObject") and Object matches regex @"(?i)\.(html?|js|plist)$", 25), Guesses = make_set_if(Object, Object matches regex @"(?i)(nonexistent|notexist)", 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, Who, UserIdentityAccessKeyId, SourceIpAddress, Bucket
+| where Reads >= 500 or Deletes >= 20 or array_length(Pages) > 0 or array_length(Guesses) > 0 or (Refused >= 20 and Reads > 0)
+| sort by Deletes desc, Writes desc, Reads desc
+
+### aws-sign-up | Strangers who register, and what they do with it | Sentinel (AWSCloudTrail) | Persistence > Create Account: Cloud Account (T1136.003)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where (EventSource == "cognito-idp.amazonaws.com" and EventName in ("SignUp", "ConfirmSignUp", "InitiateAuth", "RespondToAuthChallenge", "ForgotPassword", "ResendConfirmationCode", "GetTokensFromRefreshToken"))
+    or UserIdentityArn endswith "/CognitoIdentityCredentials"
+| extend AsRole = UserIdentityArn endswith "/CognitoIdentityCredentials"
+| summarize SignUps = countif(EventName == "SignUp"), SignUpsRefused = countif(EventName == "SignUp" and isnotempty(ErrorCode)), SignIns = countif(EventName == "InitiateAuth"), Resets = countif(EventName in ("ForgotPassword", "ResendConfirmationCode")), AwsCalls = countif(AsRole), AwsActions = dcountif(EventName, AsRole), AwsRefused = countif(AsRole and isnotempty(ErrorCode)), Named = countif(UserAgent contains "artex"), Roles = make_set_if(SessionIssuerUserName, AsRole), Agents = make_set(UserAgent, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, SourceIpAddress
+| where SignUps >= 5 or Resets >= 10 or AwsActions >= 8 or Named > 0
+| sort by AwsActions desc, SignUps desc
+
+### aws-web-tokens | A token of a pipeline or a pod, used from an unusual address | Sentinel (AWSCloudTrail) | Credential Access > Steal Application Access Token (T1528)
+let usual = AWSCloudTrail
+    | where TimeGenerated between ((hunt_window_start - 14d) .. hunt_window_start)
+    | where EventName == "AssumeRoleWithWebIdentity" and isempty(ErrorCode)
+    | extend Role = tostring(parse_json(RequestParameters).roleArn)
+    | distinct Role, SourceIpAddress;
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventName == "AssumeRoleWithWebIdentity"
+| extend P = parse_json(RequestParameters)
+| extend Role = tostring(P.roleArn), Session = tostring(P.roleSessionName)
+| join kind=leftanti usual on Role, SourceIpAddress
+| summarize Tries = count(), Worked = countif(isempty(ErrorCode)), Errors = make_set_if(ErrorCode, isnotempty(ErrorCode)), Subjects = make_set(UserIdentityUserName, 10), Sessions = make_set(Session, 20), Agents = make_set(UserAgent, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, Role, SourceIpAddress
+| extend CounterName = tostring(Sessions) matches regex @"""[a-z]\d{3}[a-z0-9-]*"""
+| sort by CounterName desc, FirstSeen asc
+
+### aws-cluster | Secrets, shells and powerful pods in EKS | Sentinel (AWSCloudWatch) | Execution > Deploy Container (T1610)
+AWSCloudWatch
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where Message has "audit.k8s.io"
+| extend E = parse_json(Message)
+| where tostring(E.stage) == "ResponseComplete"
+| extend Who = tostring(E.user.username), Verb = tostring(E.verb), Kind = tostring(E.objectRef.resource), Sub = tostring(E.objectRef.subresource), Space = tostring(E.objectRef.namespace), Name = tostring(E.objectRef.name), Code = toint(E.responseStatus.code), Address = tostring(E.sourceIPs[0]), Body = tostring(E.requestObject)
+| where Who !startswith "system:node:" and Who !startswith "system:kube-" and Who !startswith "system:serviceaccount:kube-system:" and Who != "system:apiserver"
+| extend What = case(Kind == "pods" and Verb == "create" and Sub == "" and Body matches regex @"""(hostPID|hostNetwork|privileged)"":\s*true|""hostPath""", "pod with rights on the node",
+    Kind == "pods" and Sub in ("exec", "attach"), "shell in a pod",
+    Kind == "clusterrolebindings" and Verb in ("create", "patch", "update"), "cluster rights given",
+    Kind == "secrets" and Verb in ("get", "list"), "secrets read", "")
+| where What != ""
+| summarize Times = count(), Refused = countif(Code >= 400), Names = make_set(strcat(Space, "/", Name), 30), Addresses = make_set(Address, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by Who, What
+| where What != "secrets read" or Times >= 10
+| sort by Who asc, FirstSeen asc
+
+### aws-new-identities | New users, keys, roles and trust | Sentinel (AWSCloudTrail) | Persistence > Account Manipulation (T1098)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventSource in ("iam.amazonaws.com", "rolesanywhere.amazonaws.com") and EventName in ("CreateUser", "CreateAccessKey", "CreateLoginProfile", "UpdateLoginProfile", "CreateRole", "UpdateAssumeRolePolicy", "AttachUserPolicy", "AttachRolePolicy", "PutUserPolicy", "PutRolePolicy", "AddUserToGroup", "CreateServiceSpecificCredential", "CreateOpenIDConnectProvider", "CreateSAMLProvider", "CreateTrustAnchor")
+| where isempty(UserIdentityInvokedBy)
+| extend P = parse_json(RequestParameters)
+| extend Target = coalesce(tostring(P.userName), tostring(P.roleName), tostring(P.name), tostring(P.url))
+| extend Trust = url_decode(coalesce(tostring(P.assumeRolePolicyDocument), tostring(P.policyDocument)))
+| extend Outside = set_difference(extract_all(@"arn:aws[a-z-]*:(?:iam|sts)::(\d{12}):", iff(EventName in ("CreateRole", "UpdateAssumeRolePolicy"), Trust, "")), parse_json(strcat('["', RecipientAccountId, '"]')))
+| extend Admin = RequestParameters has "AdministratorAccess" or RequestParameters has "IAMFullAccess"
+| summarize Changes = countif(isempty(ErrorCode)), Refused = countif(isnotempty(ErrorCode)), Events = make_set(EventName), Targets = make_set(Target, 30), AdminGiven = countif(Admin and isempty(ErrorCode)), TrustsAccounts = make_set_if(tostring(Outside), array_length(Outside) > 0), Addresses = make_set(SourceIpAddress, 10), Agents = make_set(UserAgent, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId
+| sort by AdminGiven desc, Refused desc, FirstSeen asc
+
+### aws-run-code | Commands sent to machines, and functions with new code | Sentinel (AWSCloudTrail) | Execution > Cloud Administration Command (T1651)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where (EventSource == "ssm.amazonaws.com" and EventName in ("SendCommand", "StartSession", "ResumeSession", "StartAutomationExecution"))
+    or (EventSource == "lambda.amazonaws.com" and (EventName startswith "UpdateFunctionCode" or EventName startswith "CreateFunction2" or EventName startswith "UpdateFunctionConfiguration"))
+    or (EventSource == "ec2.amazonaws.com" and EventName == "ModifyInstanceAttribute" and RequestParameters has "userData")
+    or EventName in ("SendSSHPublicKey", "SendSerialConsoleSSHPublicKey")
+| where isempty(UserIdentityInvokedBy)
+| extend P = parse_json(RequestParameters)
+| extend Target = coalesce(tostring(P.functionName), tostring(P.target), tostring(P.instanceId), tostring(P.instanceIds), tostring(P.targets))
+| summarize Calls = count(), Refused = countif(isnotempty(ErrorCode)), Events = make_set(EventName), Targets = make_set(Target, 50), Documents = make_set_if(tostring(P.documentName), isnotempty(tostring(P.documentName))), Addresses = make_set(SourceIpAddress, 10), Agents = make_set(UserAgent, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId
+| sort by Calls desc
+
+### aws-models | Someone new uses your AI models | Sentinel (AWSCloudTrail) | Impact > Resource Hijacking: Cloud Service Hijacking (T1496.004)
+let before = AWSCloudTrail
+    | where TimeGenerated between ((hunt_window_start - 14d) .. hunt_window_start)
+    | where EventSource == "bedrock.amazonaws.com" and isempty(ErrorCode)
+    | distinct UserIdentityArn;
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventSource == "bedrock.amazonaws.com" or (EventName == "CreateServiceSpecificCredential" and RequestParameters has "bedrock")
+| join kind=leftanti before on UserIdentityArn
+| summarize Looked = countif(EventName startswith "List" or EventName startswith "Get"), Used = countif(EventName startswith "InvokeModel" or EventName startswith "Converse"), KeysMade = countif(EventName == "CreateServiceSpecificCredential" and isempty(ErrorCode)), LoggingOff = countif(EventName == "DeleteModelInvocationLoggingConfiguration" and isempty(ErrorCode)), Refused = countif(isnotempty(ErrorCode)), Models = make_set_if(tostring(parse_json(RequestParameters).modelId), isnotempty(tostring(parse_json(RequestParameters).modelId)), 15), Regions = make_set(AWSRegion), Addresses = make_set(SourceIpAddress, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId
+| sort by LoggingOff desc, KeysMade desc, Used desc
+

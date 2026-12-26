@@ -1,6 +1,6 @@
 # Hunt Agents
 
-Hunt, contain and prove it, when an AI agent is loose in your Azure and Entra ID tenant.
+Hunt, contain and prove it, when an AI agent is loose in your Azure and Entra ID tenant, in AWS, in Google Cloud or in your own Windows domain.
 
 ![The containment screen, with one switch for every cut](images/contain.png)
 
@@ -8,7 +8,7 @@ There are three builds, each a single HTML file.
 
 | File | What it is |
 | --- | --- |
-| `built/hunt-agents-docs.html` | **The playbook.** Twenty attack scenarios, 72 hunts for Sentinel and Defender XDR, step-by-step containment, ten kill switches. It changes nothing and needs no sign-in |
+| `built/hunt-agents-docs.html` | **The playbook.** Tabs for Azure and Entra ID, AWS, Google Cloud, on-premises and other platforms. Each has attack scenarios, hunts for Sentinel and Defender XDR, detections to import for the three clouds, step-by-step containment, and kill switches. It changes nothing and needs no sign-in |
 | `built/hunt-agents-console.html` | **The console.** Everything above, plus a console that signs in to your tenant, runs the hunts, shows what would be cut, cuts it when you approve, checks that it held and writes the report |
 | `built/hunt-agents-ai.html` | **The console with an AI guide.** The same console, plus an optional AI that you bring yourself. It reads the results with you, says where to look, fills in indicators and drafts what to cut. It can't change anything |
 
@@ -52,7 +52,7 @@ Nobody independent has audited it yet. The page **Read the code and check it** i
 
 ## What it does
 
-1. **Hunt.** 24 hunts for things that are rare in a healthy tenant, across Sentinel and Defender XDR. All 72 are there.
+1. **Hunt.** 24 hunts for things that are rare in a healthy tenant, across Sentinel and Defender XDR. The rest of the playbook's hunts are there too.
 2. **Decide.** Names come out of the results. A page of its own lists every managed identity in the tenant, what a stolen token of it would open, and which ones the hunts saw. Confirm a machine, and the console finds the identities it can ask tokens for. Confirm a person, and it finds the apps they own.
 3. **Cut.** It reads what each name can reach and shows every change, the exact request, who will notice, how long it takes and what can't be undone. You approve once. It goes out in the right order.
 4. **Prove.** Every cut is read back. A watch repeats that once a minute, and notices new roles, permissions, credentials and attachments.
@@ -122,7 +122,13 @@ All of them are delegated. The console can do only what the signed-in person may
 
 ## What was tested, and what wasn't
 
-**None of this has run against a live tenant.** The finished file ran in Chrome and in WebKit against a simulated Microsoft cloud. Every request was compared with Microsoft's published API definitions, and every Microsoft Graph call with the permissions that Microsoft documents for it. The playbook's **Limits and open points** page says how each part was checked and where that stops. Rehearse in a test tenant first.
+**None of this has run against a live tenant.** The finished file ran in Chrome and in WebKit against a simulated Microsoft cloud. Every request was compared with Microsoft's published API definitions, and every Microsoft Graph call with the permissions that Microsoft documents for it.
+
+**The scripts for on-premises Active Directory and Windows servers aren't in here yet.** They're still being tested, and their pages say so.
+
+**The scripts for AWS and Google Cloud ran on simulated clouds only**, with Amazon's and Google's own command lines. No real account was used. [`tests/cloud/tested.json`](tests/cloud/tested.json) holds the fingerprints of the versions that passed.
+
+The playbook's **Limits and open points** page says how each part was checked and where that stops. Rehearse in a test tenant first.
 
 It works with Microsoft's global cloud. Azure Government and Azure operated by 21Vianet use other addresses and aren't supported.
 
@@ -133,7 +139,7 @@ You need Node.js 22 or later.
 ```
 npm ci
 npm run build      # dist-docs, dist-console and dist-ai, each with one index.html
-npm test           # type check, the console's engine on the practice tenant, and the AI guide against made-up AIs, the DART coverage, and the list scripts on a pretend tenant (set PWSH to run those)
+npm test           # type check, the console's engine on the practice tenant, and the AI guide against made-up AIs, the DART coverage, the list scripts on a pretend tenant (set PWSH to run those), and the AWS and Google Cloud scripts against the record of their tests
 npm run release    # build, then put the three files and their checksums in built/
 npm run dev        # live reload at http://localhost:8400/
 ```
@@ -141,6 +147,7 @@ npm run dev        # live reload at http://localhost:8400/
 | Folder | Holds |
 | --- | --- |
 | `content/`, `data/` | The playbook's pages, queries and sources |
+| `shell/` | The scripts for AWS and Google Cloud, one file each. How to test them is in [`tests/cloud/README.md`](tests/cloud/README.md) |
 | `src/console/` | The console. Start with `safety.ts`, `actions.ts` and `engine.ts` |
 | `src/console/ui/` | Its screens |
 | `src/ai/` | The optional AI guide. Start with `tools.ts`, `desk.ts` and `rules.ts` |

@@ -1,0 +1,773 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "workspace": {
+      "type": "String",
+      "metadata": {
+        "description": "The name of the Log Analytics workspace that has Microsoft Sentinel"
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/60431fcc-c016-5b4e-8308-fcc9633b3a36')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/60431fcc-c016-5b4e-8308-fcc9633b3a36')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: ARTEX by name in Google Cloud",
+        "description": "The names come from AWS and Azure. No public report shows them in Google Cloud yet.\n\nA real hit: Any hit in a user agent, or a resource whose name starts that way.\n\nOften harmless: Your own tests of these rules.\n\nNext: Attack 1, then G1.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| extend Agent = tostring(RequestMetadata.callerSuppliedUserAgent), CallerIp = tostring(RequestMetadata.callerIp)\n| where Agent matches regex @\"(?i)(^|[\\s/(;])art(e)?x([-_/ \\d]|$)\" or GCPResourceName matches regex @\"(?i)/art(e)?x[-_\\d][^/]*\"\n| summarize TimeGenerated = max(TimeGenerated), Calls = count(), Methods = make_set(MethodName, 50), Resources = make_set(GCPResourceName, 25), Agents = make_set(Agent, 10) by ProjectId, PrincipalEmail, CallerIp",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Execution"
+        ],
+        "techniques": [
+          "T1059"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/ed6d22c3-bfed-5710-8512-802fc8e099e4')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/ed6d22c3-bfed-5710-8512-802fc8e099e4')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: One account, refused all over your projects",
+        "description": "An agent with a new key asks for everything, and most of it is refused.\n\nA real hit: Refusals from five or more services.\n\nOften harmless: Inventory tools with too few rights. They come from the same address every day.\n\nNext: Attack 1 for a key, attack 2 for a machine's account.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where tostring(Status.code) == \"7\" and isnotempty(PrincipalEmail)\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Refused = count(), Services = dcount(ServiceName), Methods = make_set(MethodName, 50), Projects = make_set(ProjectId, 25), Addresses = make_set(CallerIp, 10), CallerIp = take_any(CallerIp) by PrincipalEmail\n| where Services >= 5",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Discovery"
+        ],
+        "techniques": [
+          "T1580"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/8d974c17-8db2-50b3-8013-26acd4c8f146')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/8d974c17-8db2-50b3-8013-26acd4c8f146')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: A new key that lives outside Google Cloud",
+        "description": "In a real case from April 2026 the attacker made an Editor account and exported its key.\n\nA real hit: A new or uploaded service account key, storage HMAC key or API key.\n\nOften harmless: Teams that still work with key files. Each one is worth a question.\n\nNext: Attack 11. G1 switches off a service account key, G5 an API key.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(?i)(CreateServiceAccountKey|UploadServiceAccountKey|storage\\.hmacKeys\\.create|ApiKeys\\.CreateKey)$\"\n| where tostring(Status.code) in (\"\", \"0\")\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Keys = count(), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25) by ProjectId, PrincipalEmail, CallerIp",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Persistence"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/5f22a562-3618-52a0-803f-d8462d66262e')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/5f22a562-3618-52a0-803f-d8462d66262e')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: One account that acts as several others",
+        "description": "Mandiant saw attackers take tokens for stronger accounts, and then the secrets those could read.\n\nA real hit: Tokens or signatures asked for in the name of three or more service accounts, granted or refused.\n\nOften harmless: Terraform and similar tools that act as one account per environment.\n\nNext: Attack 3, and G2 for the right that allows it.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where ServiceName == \"iamcredentials.googleapis.com\" and MethodName matches regex @\"(GenerateAccessToken|GenerateIdToken|SignJwt|SignBlob)$\"\n| extend CallerIp = tostring(RequestMetadata.callerIp), Target = extract(@\"serviceAccounts/([^/:]+)\", 1, coalesce(tostring(Request.name), GCPResourceName))\n| summarize TimeGenerated = max(TimeGenerated), Tries = count(), Refused = countif(tostring(Status.code) == \"7\"), Accounts = dcount(Target), Names = make_set(Target, 50), CallerIp = take_any(CallerIp) by PrincipalEmail\n| where Accounts >= 3",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "PrivilegeEscalation"
+        ],
+        "techniques": [
+          "T1548"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/1879221a-5d1b-5f0f-82de-8db4f82506e6')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/1879221a-5d1b-5f0f-82de-8db4f82506e6')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: A strong role handed out",
+        "description": "These roles open a whole project, or let somebody act as other accounts.\n\nA real hit: Owner, Editor, or a role that manages accounts, tokens or rights, given to anyone.\n\nOften harmless: Setting up a new project. Google's own service agents get roles when you switch on a service.\n\nNext: Take the role away with G2, and look for a new key of the same account.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where MethodName contains \"SetIamPolicy\" and tostring(Status.code) in (\"\", \"0\")\n| mv-expand Change = coalesce(ServiceData.policyDelta.bindingDeltas, Metadata.policyDelta.bindingDeltas)\n| extend Role = tostring(Change.role), Member = tostring(Change.member), CallerIp = tostring(RequestMetadata.callerIp)\n| where Change.action == \"ADD\" and Role in (\"roles/owner\", \"roles/editor\", \"roles/resourcemanager.organizationAdmin\", \"roles/resourcemanager.projectIamAdmin\", \"roles/resourcemanager.folderIamAdmin\", \"roles/iam.securityAdmin\", \"roles/iam.serviceAccountAdmin\", \"roles/iam.serviceAccountKeyAdmin\", \"roles/iam.serviceAccountTokenCreator\")\n| where not(Member matches regex @\"@(gcp-sa-[a-z0-9-]+|[a-z0-9.-]*system)\\.(iam\\.)?gserviceaccount\\.com$\")\n| summarize TimeGenerated = max(TimeGenerated), Roles = make_set(Role), Members = make_set(Member, 25), Resources = make_set(GCPResourceName, 25) by ProjectId, PrincipalEmail, CallerIp",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "PrivilegeEscalation",
+          "Persistence"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/310e204f-6e81-511f-8fcc-da558ad6ce86')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/310e204f-6e81-511f-8fcc-da558ad6ce86')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: Something opened to everyone",
+        "description": "The attacker in the April 2026 case opened a service to everyone, so that it needed no account afterwards.\n\nA real hit: A right for allUsers or allAuthenticatedUsers. The second one is everybody with a Google account.\n\nOften harmless: Public websites and public downloads. List those by name.\n\nNext: Attack 8 for Cloud Run, attack 9 for buckets, and G4 to close it.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(?i)setIam(Policy|Permissions)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend Added = tostring(coalesce(ServiceData.policyDelta.bindingDeltas, Metadata.policyDelta.bindingDeltas)), Asked = tostring(Request.policy)\n| where Added matches regex @\"\"\"ADD\"\"[^}]*\"\"all(Authenticated)?Users\"\"|\"\"all(Authenticated)?Users\"\"[^}]*\"\"ADD\"\"\" or (isempty(Added) and Asked matches regex @\"\"\"all(Authenticated)?Users\"\"\")\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Resources = make_set(GCPResourceName, 50), Services = make_set(ServiceName) by ProjectId, PrincipalEmail, CallerIp",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Persistence",
+          "Exfiltration"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/85d1634f-f930-5dc1-8298-739b2ce8c177')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/85d1634f-f930-5dc1-8298-739b2ce8c177')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: Logs switched off or sent elsewhere",
+        "description": "A deleted sink cuts Sentinel off at once. Google keeps the admin log for 400 days, so you can still read it there.\n\nA real hit: A sink, exclusion or log bucket that was changed or deleted, or audit logging taken away from a service.\n\nOften harmless: Changes by the team that runs your logging.\n\nNext: Put it back, then read the gap in the project itself. Attack 12.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| extend AuditOff = tostring(ServiceData.policyDelta.auditConfigDeltas) has \"REMOVE\"\n| where (ServiceName == \"logging.googleapis.com\" and MethodName matches regex @\"(DeleteSink|UpdateSink|CreateExclusion|UpdateExclusion|DeleteBucket|UpdateBucket|DeleteLog)$\") or AuditOff\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Tries = count(), Refused = countif(tostring(Status.code) == \"7\"), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25) by ProjectId, PrincipalEmail, CallerIp",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1562"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/242f0c16-2b4e-541a-8d03-ec6e2a1dd5e4')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/242f0c16-2b4e-541a-8d03-ec6e2a1dd5e4')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: Many secrets read by one account",
+        "description": "Mandiant names secrets as the step after the first token.\n\nA real hit: Ten or more different secrets.\n\nOften harmless: Deployment and backup jobs. They read the same list every time.\n\nNext: What it read is your list for new secrets. Attack 3.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where ServiceName == \"secretmanager.googleapis.com\" and MethodName endswith \"AccessSecretVersion\" and tostring(Status.code) in (\"\", \"0\")\n| extend Secret = extract(@\"(projects/[^/]+/secrets/[^/]+)\", 1, GCPResourceName), CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Reads = count(), Secrets = dcount(Secret), Names = make_set(Secret, 200), CallerIp = take_any(CallerIp) by PrincipalEmail\n| where Secrets >= 10",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1555"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/73662e7b-0fec-5ff0-8a50-ed1e62b9560d')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/73662e7b-0fec-5ff0-8a50-ed1e62b9560d')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: An SSH key or start script put on machines",
+        "description": "One change to the project's metadata opens every machine in it that takes project keys.\n\nA real hit: The words ssh-keys or startup-script among the changed names. The log leaves out the values.\n\nOften harmless: gcloud compute ssh adds a key each time somebody connects from a new computer.\n\nNext: Attack 4, and G3 for the machines.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where ServiceName == \"compute.googleapis.com\" and MethodName matches regex @\"(setCommonInstanceMetadata|instances\\.setMetadata)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend Changed = strcat(tostring(Metadata.projectMetadataDelta), tostring(Metadata.instanceMetadataDelta)), CallerIp = tostring(RequestMetadata.callerIp)\n| where Changed has_any (\"ssh-keys\", \"sshKeys\", \"startup-script\", \"startup-script-url\", \"windows-startup-script-ps1\", \"windows-startup-script-url\")\n| summarize TimeGenerated = max(TimeGenerated), Changes = count(), Resources = make_set(GCPResourceName, 50), Changed = make_set(Changed, 10) by ProjectId, PrincipalEmail, CallerIp",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Persistence",
+          "LateralMovement"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/9e8268d1-998e-5e21-8c6c-7ed4d8cdb9f5')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/9e8268d1-998e-5e21-8c6c-7ed4d8cdb9f5')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: Google Cloud told to trust somebody outside",
+        "description": "A new identity provider lets an outside account in without a key that you could switch off.\n\nA real hit: A new or changed provider in a workload or workforce identity pool.\n\nOften harmless: New pipelines. Check the issuer against your own.\n\nNext: Attack 11.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(Create|Update|Undelete)(WorkloadIdentityPoolProvider|WorkforcePoolProvider)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Methods = make_set(MethodName), Resources = make_set(GCPResourceName, 25), Request = take_any(tostring(Request)) by ProjectId, PrincipalEmail, CallerIp",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Persistence"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/f3bf9691-92b4-5d8f-86c2-fdb15be6f32b')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/f3bf9691-92b4-5d8f-86c2-fdb15be6f32b')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: A guard rail of the organization taken down",
+        "description": "Organization policies forbid new keys and public buckets. The attacker has to lift them first.\n\nA real hit: A changed or deleted organization policy, above all one with serviceAccountKey, publicAccessPrevention or allowedPolicyMemberDomains in its name.\n\nOften harmless: Planned exceptions for one project.\n\nNext: Look for what the same account did in the next hour.",
+        "severity": "Medium",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where MethodName matches regex @\"(OrgPolicy\\.(DeletePolicy|UpdatePolicy|CreatePolicy)|(Set|Clear)OrgPolicy(V1)?)$\" and tostring(Status.code) in (\"\", \"0\")\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Methods = make_set(MethodName), Policies = make_set(GCPResourceName, 25), Request = take_any(tostring(Request)) by ProjectId, PrincipalEmail, CallerIp",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "DefenseEvasion"
+        ],
+        "techniques": [
+          "T1562"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/87593022-195a-54d6-868a-cc78bf366b29')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/87593022-195a-54d6-868a-cc78bf366b29')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt Agents: Data deleted in a row",
+        "description": "Mass deletion in minutes is reported in Azure. In Google Cloud it's our inference.\n\nA real hit: Five or more buckets, disks, snapshots, databases or clusters, or a single project or encryption key.\n\nOften harmless: Test projects that a pipeline tears down.\n\nNext: A deleted project can be brought back for 30 days. Attack 12.",
+        "severity": "High",
+        "enabled": false,
+        "query": "GCPAuditLogs\n| where tostring(Status.code) in (\"\", \"0\") and isnotempty(PrincipalEmail)\n| extend Final = MethodName matches regex @\"(DeleteProject|DestroyCryptoKeyVersion)$\"\n| where Final or MethodName matches regex @\"(?i)(storage\\.buckets\\.delete|compute\\.(disks|snapshots|instances|images)\\.delete|cloudsql\\.(instances|backupRuns)\\.delete|DatasetService\\.DeleteDataset|ClusterManager\\.DeleteCluster|DeleteSecret|DeleteDatabase)$\"\n| extend CallerIp = tostring(RequestMetadata.callerIp)\n| summarize TimeGenerated = max(TimeGenerated), Deleted = dcount(GCPResourceName), Finals = countif(Final), Methods = make_set(MethodName), Names = make_set(GCPResourceName, 100), CallerIp = take_any(CallerIp) by PrincipalEmail\n| where Deleted >= 5 or Finals > 0",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Impact"
+        ],
+        "techniques": [
+          "T1485"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "Account"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "PrincipalEmail"
+              }
+            ]
+          },
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "CallerIp"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

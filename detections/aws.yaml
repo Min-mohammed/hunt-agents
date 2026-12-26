@@ -1,0 +1,377 @@
+# The scheduled detections for AWS. sentinel: AWSCloudTrail, in Sentinel or in Defender advanced hunting. native: Amazon Athena.
+- id: aws-named
+  title: ARTEX by name in AWS
+  severity: High
+  tactics: [Execution]
+  techniques: [T1059]
+  why: AWS lists the tool's names on key pairs, machines, roles and role sessions, and in user agents.[^aws-artex]
+  look: Any hit. Look at what the same key did before and after.
+  noise: Your own tests, and a workload whose name happens to start the same way. Most calls of the agent carry an ordinary user agent, so no hit proves nothing.
+  next: "[Attack 1](#/as1), then [A1](#/a1) for a key or [A2](#/a2) for a role."
+  sentinel: |
+    AWSCloudTrail
+    | where UserAgent matches regex @"(?i)(^|[\s/(\[])art(e)?x([-_/ \d]|$)"
+        or UserIdentityArn matches regex @"(?i)/art(e)?x[^/]*$"
+        or RequestParameters matches regex @"(?i)"":\s*""art(e)?x[-_\d]"
+    | summarize TimeGenerated = max(TimeGenerated), Calls = count(), Refused = countif(isnotempty(ErrorCode)), Events = make_set(EventName, 50), Agents = make_set(UserAgent, 10), Sample = take_any(RequestParameters) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, sourceipaddress,
+           max(eventtime) AS last_seen, count(*) AS calls, array_agg(DISTINCT eventname) AS events, array_agg(DISTINCT useragent) AS agents
+    FROM cloudtrail_logs_pp
+    WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+      AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+      AND (regexp_like(useragent, '(?i)(^|[\s/(\[])art(e)?x([-_/ \d]|$)')
+        OR regexp_like(useridentity.arn, '(?i)/art(e)?x[^/]*$')
+        OR regexp_like(requestparameters, '(?i)":\s*"art(e)?x[-_\d]'))
+    GROUP BY 1, 2, 3, 4
+
+- id: aws-refused
+  title: One identity, refused all over your account
+  severity: High
+  tactics: [Discovery]
+  techniques: [T1580]
+  why: An agent with a new key asks for everything. Google counted 27 events in 23 seconds.[^gtig]
+  look: Refusals in five or more services and for ten or more kinds of call.
+  noise: A person who clicks through the console with a narrow role, and inventory tools with too few rights. Exclude those by role.
+  next: "[Attack 1](#/as1). If it's a machine's role, go to [attack 2](#/as2)."
+  sentinel: |
+    AWSCloudTrail
+    | where ErrorCode has_any ("AccessDenied", "AccessDeniedException", "UnauthorizedOperation", "Client.UnauthorizedOperation", "DryRunOperation", "Client.DryRunOperation")
+    | where UserIdentityType != "AWSService" and isempty(UserIdentityInvokedBy)
+    | summarize TimeGenerated = max(TimeGenerated), Refused = count(), Services = dcount(EventSource), Kinds = dcount(EventName), Events = make_set(EventName, 50), Agents = make_set(UserAgent, 5), SourceIpAddress = take_any(SourceIpAddress), Addresses = make_set(SourceIpAddress, 10) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId
+    | where Services >= 5 and Kinds >= 10
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, max(eventtime) AS last_seen, count(*) AS refused,
+           count(DISTINCT eventsource) AS services, count(DISTINCT eventname) AS kinds, array_agg(DISTINCT sourceipaddress) AS addresses
+    FROM cloudtrail_logs_pp
+    WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+      AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+      AND regexp_like(errorcode, 'AccessDenied|UnauthorizedOperation|DryRunOperation')
+      AND useridentity.type <> 'AWSService' AND useridentity.invokedby IS NULL
+    GROUP BY 1, 2, 3
+    HAVING count(DISTINCT eventsource) >= 5 AND count(DISTINCT eventname) >= 10
+
+- id: aws-roles-tried
+  title: One role name after another
+  severity: High
+  tactics: [PrivilegeEscalation]
+  techniques: [T1078]
+  why: AWS lists tries on many role names as typical of the tool.[^aws-artex]
+  look: Five or more different roles refused to one identity.
+  noise: Security scanners that go through all your accounts. They ask for the same role name in each account.
+  next: "Check if one of them said yes, in the hunt [One key, many services](#/as1/hunt-aws-burst)."
+  sentinel: |
+    AWSCloudTrail
+    | where EventSource == "sts.amazonaws.com" and EventName == "AssumeRole" and isnotempty(ErrorCode)
+    | extend Role = coalesce(tostring(parse_json(RequestParameters).roleArn), extract(@"on resource: (\S+)", 1, ErrorMessage))
+    | extend RoleName = extract(@"([^/]+)$", 1, Role)
+    | where isnotempty(RoleName)
+    | summarize TimeGenerated = max(TimeGenerated), Tries = count(), Roles = dcount(RoleName), Names = make_set(RoleName, 100), SourceIpAddress = take_any(SourceIpAddress), Addresses = make_set(SourceIpAddress, 10) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId
+    | where Roles >= 5
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    WITH tried AS (
+      SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, eventtime, sourceipaddress,
+             regexp_extract(coalesce(json_extract_scalar(requestparameters, '$.roleArn'), regexp_extract(errormessage, 'on resource: (\S+)', 1)), '([^/]+)$', 1) AS role_name
+      FROM cloudtrail_logs_pp
+      WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+        AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+        AND eventsource = 'sts.amazonaws.com' AND eventname = 'AssumeRole' AND errorcode IS NOT NULL)
+    SELECT recipientaccountid, who, key_id, max(eventtime) AS last_seen, count(*) AS tries, count(DISTINCT role_name) AS roles,
+           array_agg(DISTINCT role_name) AS names, array_agg(DISTINCT sourceipaddress) AS addresses
+    FROM tried
+    GROUP BY 1, 2, 3
+    HAVING count(DISTINCT role_name) >= 5
+
+- id: aws-machine-outside
+  title: One machine's role, two public addresses
+  severity: High
+  tactics: [CredentialAccess]
+  techniques: [T1552]
+  why: The role of a machine belongs on that machine. Two public addresses mean that a copy is in use.
+  look: One machine's session from two or more public addresses.
+  noise: A machine that got a new public address, or that leaves through several NAT gateways. Those are your own addresses.
+  next: "[Attack 2](#/as2), and [A2](#/a2) to end the sessions."
+  sentinel: |
+    AWSCloudTrail
+    | where UserIdentityType == "AssumedRole" and isempty(UserIdentityInvokedBy)
+    | where UserIdentityArn matches regex @"/i-[0-9a-f]{8,17}$"
+    | where SourceIpAddress matches regex @"^[0-9a-fA-F.:]+$" and not(SourceIpAddress matches regex @"^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)")
+    | summarize TimeGenerated = max(TimeGenerated), Calls = count(), PublicAddresses = dcount(SourceIpAddress), Addresses = make_set(SourceIpAddress, 25), Events = make_set(EventName, 50), Agents = make_set(UserAgent, 5), SourceIpAddress = take_any(SourceIpAddress) by RecipientAccountId, UserIdentityArn
+    | where PublicAddresses >= 2
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    SELECT recipientaccountid, useridentity.arn AS who, max(eventtime) AS last_seen, count(*) AS calls,
+           count(DISTINCT sourceipaddress) AS public_addresses, array_agg(DISTINCT sourceipaddress) AS addresses
+    FROM cloudtrail_logs_pp
+    WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+      AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+      AND useridentity.type = 'AssumedRole' AND useridentity.invokedby IS NULL
+      AND regexp_like(useridentity.arn, '/i-[0-9a-f]{8,17}$')
+      AND regexp_like(sourceipaddress, '^[0-9a-fA-F.:]+$')
+      AND NOT regexp_like(sourceipaddress, '^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)')
+    GROUP BY 1, 2
+    HAVING count(DISTINCT sourceipaddress) >= 2
+
+- id: aws-harvest
+  title: Many secrets read by one identity
+  severity: High
+  tactics: [CredentialAccess]
+  techniques: [T1555]
+  why: AWS lists many reads of secrets in a short time as something to look for.[^aws-artex]
+  look: Ten or more different secrets or parameters.
+  noise: Rotation, backup and deployment jobs. They read the same list every time.
+  next: "What it read is your list for new secrets. [Attack 6](#/as6)."
+  sentinel: |
+    AWSCloudTrail
+    | where (EventSource == "secretsmanager.amazonaws.com" and EventName in ("GetSecretValue", "BatchGetSecretValue"))
+        or (EventSource == "ssm.amazonaws.com" and EventName in ("GetParameter", "GetParameters", "GetParametersByPath"))
+    | where isempty(ErrorCode) and isempty(UserIdentityInvokedBy)
+    | extend P = parse_json(RequestParameters)
+    | extend Name = coalesce(tostring(P.secretId), tostring(P.name), tostring(P.path), tostring(P.names), tostring(P.secretIdList))
+    | where isnotempty(Name)
+    | summarize TimeGenerated = max(TimeGenerated), Reads = count(), Secrets = dcount(Name), Names = make_set(Name, 200), Agents = make_set(UserAgent, 5), SourceIpAddress = take_any(SourceIpAddress), Addresses = make_set(SourceIpAddress, 10) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId
+    | where Secrets >= 10
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    WITH reads AS (
+      SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, eventtime, sourceipaddress,
+             coalesce(json_extract_scalar(requestparameters, '$.secretId'), json_extract_scalar(requestparameters, '$.name'), json_extract_scalar(requestparameters, '$.path'),
+                      json_format(json_extract(requestparameters, '$.names')), json_format(json_extract(requestparameters, '$.secretIdList'))) AS name
+      FROM cloudtrail_logs_pp
+      WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+        AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+        AND ((eventsource = 'secretsmanager.amazonaws.com' AND eventname IN ('GetSecretValue', 'BatchGetSecretValue'))
+          OR (eventsource = 'ssm.amazonaws.com' AND eventname IN ('GetParameter', 'GetParameters', 'GetParametersByPath')))
+        AND errorcode IS NULL AND useridentity.invokedby IS NULL)
+    SELECT recipientaccountid, who, key_id, max(eventtime) AS last_seen, count(*) AS reads, count(DISTINCT name) AS secrets,
+           array_agg(DISTINCT name) AS names, array_agg(DISTINCT sourceipaddress) AS addresses
+    FROM reads
+    GROUP BY 1, 2, 3
+    HAVING count(DISTINCT name) >= 10
+
+- id: aws-log-search
+  title: Logs searched for passwords and keys
+  severity: High
+  tactics: [CredentialAccess]
+  techniques: [T1552]
+  why: Datadog saw this with one stolen key, always with words such as password and AKIA.[^dd-artex]
+  look: A search pattern with password, secret, token or the start of a key.
+  noise: Developers who debug a sign-in. They search one log group, from the console.
+  next: "[Someone searches your logs](#/as1/hunt-aws-log-search) shows every pattern. What the logs held needs changing."
+  sentinel: |
+    AWSCloudTrail
+    | where EventSource == "logs.amazonaws.com" and EventName in ("FilterLogEvents", "StartQuery")
+    | extend P = parse_json(RequestParameters)
+    | extend Pattern = coalesce(tostring(P.filterPattern), tostring(P.queryString))
+    | where Pattern matches regex @"(?i)(passw|secret|token|AKIA|ASIA|private.?key|mongo|jdbc)"
+    | summarize TimeGenerated = max(TimeGenerated), Searches = count(), LogGroups = dcount(tostring(P.logGroupName)), Patterns = make_set(Pattern, 25), Agents = make_set(UserAgent, 5) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    WITH searches AS (
+      SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, sourceipaddress, eventtime,
+             json_extract_scalar(requestparameters, '$.logGroupName') AS log_group,
+             coalesce(json_extract_scalar(requestparameters, '$.filterPattern'), json_extract_scalar(requestparameters, '$.queryString')) AS pattern
+      FROM cloudtrail_logs_pp
+      WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+        AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+        AND eventsource = 'logs.amazonaws.com' AND eventname IN ('FilterLogEvents', 'StartQuery'))
+    SELECT recipientaccountid, who, key_id, sourceipaddress, max(eventtime) AS last_seen, count(*) AS searches,
+           count(DISTINCT log_group) AS log_groups, array_agg(DISTINCT pattern) AS patterns
+    FROM searches
+    WHERE regexp_like(pattern, '(?i)(passw|secret|token|AKIA|ASIA|private.?key|mongo|jdbc)')
+    GROUP BY 1, 2, 3, 4
+
+- id: aws-way-back
+  title: A new way in, made with a key or a machine's role
+  severity: High
+  tactics: [Persistence]
+  techniques: [T1098, T1136]
+  why: New users, keys and trust outlive the key that made them. AWS saw users and roles made by the tool.[^aws-artex]
+  look: Any hit. People should make these changes through single sign-on, not with a key.
+  noise: A pipeline that manages IAM with a user's key. Exclude it by user, and move it to a role.
+  next: "[Attack 11](#/as11), and [A3](#/a3) if there is more than one."
+  sentinel: |
+    AWSCloudTrail
+    | where EventSource == "iam.amazonaws.com" and isempty(ErrorCode)
+    | where EventName in ("CreateUser", "CreateAccessKey", "CreateLoginProfile", "UpdateLoginProfile", "AttachUserPolicy", "PutUserPolicy", "AttachRolePolicy", "PutRolePolicy", "AttachGroupPolicy", "PutGroupPolicy", "AddUserToGroup", "CreateRole", "UpdateAssumeRolePolicy", "CreatePolicyVersion", "SetDefaultPolicyVersion", "CreateServiceSpecificCredential", "DeactivateMFADevice", "CreateOpenIDConnectProvider", "CreateSAMLProvider", "UpdateSAMLProvider")
+    | where UserIdentityType == "IAMUser" or UserIdentityArn matches regex @"/i-[0-9a-f]{8,17}$"
+    | summarize TimeGenerated = max(TimeGenerated), Changes = count(), Events = make_set(EventName, 25), Details = make_set(RequestParameters, 10), Agents = make_set(UserAgent, 5) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, sourceipaddress, max(eventtime) AS last_seen,
+           count(*) AS changes, array_agg(DISTINCT eventname) AS events, array_agg(DISTINCT requestparameters) AS details
+    FROM cloudtrail_logs_pp
+    WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+      AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+      AND eventsource = 'iam.amazonaws.com' AND errorcode IS NULL
+      AND eventname IN ('CreateUser', 'CreateAccessKey', 'CreateLoginProfile', 'UpdateLoginProfile', 'AttachUserPolicy', 'PutUserPolicy', 'AttachRolePolicy', 'PutRolePolicy', 'AttachGroupPolicy', 'PutGroupPolicy', 'AddUserToGroup', 'CreateRole', 'UpdateAssumeRolePolicy', 'CreatePolicyVersion', 'SetDefaultPolicyVersion', 'CreateServiceSpecificCredential', 'DeactivateMFADevice', 'CreateOpenIDConnectProvider', 'CreateSAMLProvider', 'UpdateSAMLProvider')
+      AND (useridentity.type = 'IAMUser' OR regexp_like(useridentity.arn, '/i-[0-9a-f]{8,17}$'))
+    GROUP BY 1, 2, 3, 4
+
+- id: aws-signin-link
+  title: An access key turned into another sign-in
+  severity: Medium
+  tactics: [DefenseEvasion]
+  techniques: [T1550]
+  why: The new session goes on when you switch off the key.
+  look: A federation token, a console sign-in token or a session token, made with a user's key.
+  noise: People who use their key with a second factor on the command line ask for session tokens every day. Exclude those users.
+  next: "Deny the user, not only the key. [A1](#/a1) does it in that order."
+  sentinel: |
+    AWSCloudTrail
+    | where (EventSource == "sts.amazonaws.com" and EventName in ("GetFederationToken", "GetSessionToken")) or (EventSource == "signin.amazonaws.com" and EventName == "GetSigninToken")
+    | where isempty(ErrorCode) and (UserIdentityType in ("IAMUser", "FederatedUser") or UserIdentityArn matches regex @"/i-[0-9a-f]{8,17}$")
+    | summarize TimeGenerated = max(TimeGenerated), Tokens = count(), Events = make_set(EventName), Agents = make_set(UserAgent, 5) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, sourceipaddress, max(eventtime) AS last_seen,
+           count(*) AS tokens, array_agg(DISTINCT eventname) AS events
+    FROM cloudtrail_logs_pp
+    WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+      AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+      AND ((eventsource = 'sts.amazonaws.com' AND eventname IN ('GetFederationToken', 'GetSessionToken')) OR (eventsource = 'signin.amazonaws.com' AND eventname = 'GetSigninToken'))
+      AND errorcode IS NULL
+      AND (useridentity.type IN ('IAMUser', 'FederatedUser') OR regexp_like(useridentity.arn, '/i-[0-9a-f]{8,17}$'))
+    GROUP BY 1, 2, 3, 4
+
+- id: aws-remote-code
+  title: Commands to machines, sent with a key or a machine's role
+  severity: High
+  tactics: [Execution, LateralMovement]
+  techniques: [T1651, T1021]
+  why: Systems Manager runs commands with root rights on Linux, unless you restrict it.[^aws-ssm-root] Elastic saw a command right after start scripts were read.[^aws-elastic]
+  look: Any command, session or pushed SSH key by a user's key or a machine's role.
+  noise: Deployment tools with a user's key. Exclude them by user.
+  next: "[Attack 12](#/as12). Each machine in `Details` counts as entered."
+  sentinel: |
+    AWSCloudTrail
+    | where (EventSource == "ssm.amazonaws.com" and EventName in ("SendCommand", "StartSession", "ResumeSession", "StartAutomationExecution"))
+        or (EventSource == "ec2-instance-connect.amazonaws.com" and EventName in ("SendSSHPublicKey", "SendSerialConsoleSSHPublicKey"))
+    | where UserIdentityType == "IAMUser" or UserIdentityArn matches regex @"/i-[0-9a-f]{8,17}$"
+    | summarize TimeGenerated = max(TimeGenerated), Tries = count(), Worked = countif(isempty(ErrorCode)), Events = make_set(EventName), Details = make_set(RequestParameters, 25), Agents = make_set(UserAgent, 5) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, sourceipaddress, max(eventtime) AS last_seen,
+           count(*) AS tries, count_if(errorcode IS NULL) AS worked, array_agg(DISTINCT eventname) AS events, array_agg(DISTINCT requestparameters) AS details
+    FROM cloudtrail_logs_pp
+    WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+      AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+      AND ((eventsource = 'ssm.amazonaws.com' AND eventname IN ('SendCommand', 'StartSession', 'ResumeSession', 'StartAutomationExecution'))
+        OR (eventsource = 'ec2-instance-connect.amazonaws.com' AND eventname IN ('SendSSHPublicKey', 'SendSerialConsoleSSHPublicKey')))
+      AND (useridentity.type = 'IAMUser' OR regexp_like(useridentity.arn, '/i-[0-9a-f]{8,17}$'))
+    GROUP BY 1, 2, 3, 4
+
+- id: aws-copies-shared
+  title: A copy of a disk or database shared outside
+  severity: High
+  tactics: [Exfiltration]
+  techniques: [T1537]
+  why: Sharing moves all the data in one call, and nothing passes through your network.
+  look: Any account number that isn't yours, or `all`, which means everyone.
+  noise: Backup services and your own accounts. Exclude those account numbers.
+  next: "[Attack 4](#/as4), and [A5](#/a5) to close it."
+  sentinel: |
+    AWSCloudTrail
+    | where EventName in ("ModifySnapshotAttribute", "ModifyImageAttribute", "ModifyDBSnapshotAttribute", "ModifyDBClusterSnapshotAttribute") and isempty(ErrorCode)
+    | extend P = parse_json(RequestParameters)
+    | extend Added = coalesce(tostring(P.createVolumePermission.add), tostring(P.launchPermission.add), tostring(P.valuesToAdd))
+    | extend SharedWith = set_union(extract_all(@"(\d{12})", Added), extract_all(@"""(all)""", Added))
+    | where array_length(SharedWith) > 0
+    | summarize TimeGenerated = max(TimeGenerated), Copies = count(), SharedWith = make_set(SharedWith, 25), Details = make_set(RequestParameters, 25) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    WITH shared AS (
+      SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, sourceipaddress, eventtime, requestparameters,
+             coalesce(json_format(json_extract(requestparameters, '$.createVolumePermission.add')), json_format(json_extract(requestparameters, '$.launchPermission.add')),
+                      json_format(json_extract(requestparameters, '$.valuesToAdd'))) AS added
+      FROM cloudtrail_logs_pp
+      WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+        AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+        AND eventname IN ('ModifySnapshotAttribute', 'ModifyImageAttribute', 'ModifyDBSnapshotAttribute', 'ModifyDBClusterSnapshotAttribute') AND errorcode IS NULL)
+    SELECT recipientaccountid, who, key_id, sourceipaddress, max(eventtime) AS last_seen, count(*) AS copies, array_agg(DISTINCT added) AS shared_with, array_agg(DISTINCT requestparameters) AS details
+    FROM shared
+    WHERE regexp_like(added, '\d{12}|"all"')
+    GROUP BY 1, 2, 3, 4
+
+- id: aws-blind
+  title: Logs or detection switched off
+  severity: High
+  tactics: [DefenseEvasion]
+  techniques: [T1562]
+  why: AWS lists a stopped trail and deleted flow or DNS logs as things to look for after this tool.[^aws-artex]
+  look: Any hit, and also the refused ones. A refused try is still a try.
+  noise: Accounts being closed, and changes to the logging setup itself.
+  next: "Switch it on again, then look at the same key in [One key, many services](#/as1/hunt-aws-burst)."
+  sentinel: |
+    AWSCloudTrail
+    | where (EventSource == "cloudtrail.amazonaws.com" and EventName in ("StopLogging", "DeleteTrail", "PutEventSelectors", "DeleteEventDataStore", "StopEventDataStoreIngestion"))
+        or (EventSource == "guardduty.amazonaws.com" and EventName in ("DeleteDetector", "DisassociateFromMasterAccount", "DisassociateFromAdministratorAccount", "DisassociateMembers", "DeleteMembers", "StopMonitoringMembers", "DeletePublishingDestination"))
+        or (EventSource == "guardduty.amazonaws.com" and EventName == "UpdateDetector" and RequestParameters matches regex @"""enable"":\s*""?false")
+        or (EventSource == "config.amazonaws.com" and EventName in ("StopConfigurationRecorder", "DeleteConfigurationRecorder", "DeleteDeliveryChannel"))
+        or EventName in ("DeleteFlowLogs", "DisableSecurityHub", "DeleteResolverQueryLogConfig", "DisassociateResolverQueryLogConfig", "DeleteModelInvocationLoggingConfiguration", "LeaveOrganization")
+    | summarize TimeGenerated = max(TimeGenerated), Tries = count(), Worked = countif(isempty(ErrorCode)), Events = make_set(EventName), Details = make_set(RequestParameters, 10) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, sourceipaddress, max(eventtime) AS last_seen,
+           count(*) AS tries, count_if(errorcode IS NULL) AS worked, array_agg(DISTINCT eventname) AS events, array_agg(DISTINCT requestparameters) AS details
+    FROM cloudtrail_logs_pp
+    WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+      AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+      AND ((eventsource = 'cloudtrail.amazonaws.com' AND eventname IN ('StopLogging', 'DeleteTrail', 'PutEventSelectors', 'DeleteEventDataStore', 'StopEventDataStoreIngestion'))
+        OR (eventsource = 'guardduty.amazonaws.com' AND eventname IN ('DeleteDetector', 'DisassociateFromMasterAccount', 'DisassociateFromAdministratorAccount', 'DisassociateMembers', 'DeleteMembers', 'StopMonitoringMembers', 'DeletePublishingDestination'))
+        OR (eventsource = 'guardduty.amazonaws.com' AND eventname = 'UpdateDetector' AND regexp_like(requestparameters, '"enable":\s*"?false'))
+        OR (eventsource = 'config.amazonaws.com' AND eventname IN ('StopConfigurationRecorder', 'DeleteConfigurationRecorder', 'DeleteDeliveryChannel'))
+        OR eventname IN ('DeleteFlowLogs', 'DisableSecurityHub', 'DeleteResolverQueryLogConfig', 'DisassociateResolverQueryLogConfig', 'DeleteModelInvocationLoggingConfiguration', 'LeaveOrganization'))
+    GROUP BY 1, 2, 3, 4
+
+- id: aws-root
+  title: The root user did something
+  severity: High
+  tactics: [PrivilegeEscalation]
+  techniques: [T1078]
+  why: No policy in the account holds the root user back, and nobody needs it for daily work.
+  look: Any hit.
+  noise: The few tasks that only root can do. They should be in a ticket.
+  next: "Call the owner of the account. If nobody knows of it, go to [A8](#/a8)."
+  sentinel: |
+    AWSCloudTrail
+    | where UserIdentityType == "Root" and isempty(UserIdentityInvokedBy) and EventTypeName != "AwsServiceEvent"
+    | summarize TimeGenerated = max(TimeGenerated), Calls = count(), Refused = countif(isnotempty(ErrorCode)), Events = make_set(EventName, 50), Agents = make_set(UserAgent, 5) by RecipientAccountId, UserIdentityArn, SourceIpAddress
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    SELECT recipientaccountid, useridentity.arn AS who, sourceipaddress, max(eventtime) AS last_seen, count(*) AS calls, array_agg(DISTINCT eventname) AS events
+    FROM cloudtrail_logs_pp
+    WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+      AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+      AND useridentity.type = 'Root' AND useridentity.invokedby IS NULL AND eventtype <> 'AwsServiceEvent'
+    GROUP BY 1, 2, 3
+
+- id: aws-ai-access
+  title: AI models opened with a key
+  severity: Medium
+  tactics: [Impact]
+  techniques: [T1496]
+  why: Stolen AI capacity is resold, or runs the next attack at your cost.[^aws-ti-artex]
+  look: Model access requested, or a Bedrock key made, by a user's key or a machine's role.
+  noise: A team that starts with Bedrock. It happens once.
+  next: "[Attack 13](#/as13), and [A7](#/a7) to stop the bill."
+  sentinel: |
+    AWSCloudTrail
+    | where (EventSource == "bedrock.amazonaws.com" and EventName in ("PutUseCaseForModelAccess", "PutFoundationModelEntitlement", "CreateFoundationModelAgreement"))
+        or (EventSource == "iam.amazonaws.com" and EventName == "CreateServiceSpecificCredential" and RequestParameters has "bedrock.amazonaws.com")
+    | where UserIdentityType == "IAMUser" or UserIdentityArn matches regex @"/i-[0-9a-f]{8,17}$"
+    | summarize TimeGenerated = max(TimeGenerated), Tries = count(), Worked = countif(isempty(ErrorCode)), Events = make_set(EventName), Details = make_set(RequestParameters, 10) by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+  entities: {Account: UserIdentityArn, IP: SourceIpAddress}
+  native: |
+    SELECT recipientaccountid, useridentity.arn AS who, useridentity.accesskeyid AS key_id, sourceipaddress, max(eventtime) AS last_seen,
+           count(*) AS tries, count_if(errorcode IS NULL) AS worked, array_agg(DISTINCT eventname) AS events, array_agg(DISTINCT requestparameters) AS details
+    FROM cloudtrail_logs_pp
+    WHERE "timestamp" >= date_format(current_timestamp - INTERVAL '2' HOUR, '%Y/%m/%d')
+      AND from_iso8601_timestamp(eventtime) > current_timestamp - INTERVAL '2' HOUR
+      AND ((eventsource = 'bedrock.amazonaws.com' AND eventname IN ('PutUseCaseForModelAccess', 'PutFoundationModelEntitlement', 'CreateFoundationModelAgreement'))
+        OR (eventsource = 'iam.amazonaws.com' AND eventname = 'CreateServiceSpecificCredential' AND requestparameters LIKE '%bedrock.amazonaws.com%'))
+      AND (useridentity.type = 'IAMUser' OR regexp_like(useridentity.arn, '/i-[0-9a-f]{8,17}$'))
+    GROUP BY 1, 2, 3, 4

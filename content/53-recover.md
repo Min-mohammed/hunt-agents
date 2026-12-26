@@ -21,7 +21,8 @@ A secret protects the ones below it. Rotate from the top, or the attacker reads 
 | 4 | Deployment identities, pipeline secrets and access tokens | They write to production | [Scenario 16](#/s16/rotate) |
 | 5 | Secrets in Key Vault, at the system that issued them | A new version in the vault changes nothing on its own | [Scenario 1](#/s1/rotate) |
 | 6 | Storage keys, database passwords and service keys | Ask the [service page](#/services) for each command | [Contain by service](#/services) |
-| 7 | User passwords and sign-in methods | After the systems that check them are clean | [Scenario 11](#/s11/reset) |
+| 7 | Machine keys of web servers | Whoever has them can run commands on the server again | [Scenario 21](#/s21/keys) |
+| 8 | User passwords and sign-in methods | After the systems that check them are clean | [Scenario 11](#/s11/reset) |
 
 ## Rebuild, don't clean
 
@@ -29,6 +30,17 @@ A secret protects the ones below it. Rotate from the top, or the attacker reads 
 - **Managed identities.** Create new user-assigned identities with the smallest roles that work. Don't give the old ones their roles back until the hold is over.
 - **Applications.** Redeploy from reviewed source, on a clean build agent. Compare the result with what was running.
 - **Containers.** Rebuild images and check digests before you turn deployment automation back on.
+
+## If no domain controller can be trusted
+
+When the attacker ruled every controller, or destroyed them, the domain has to come from a backup. Microsoft's guide has all the steps.[^forest-recovery] Read it before you need it, because these points can't be repaired on the day:
+
+- **The backup.** You need one for each domain, made with a tool that knows Active Directory, of a controller that can write. Take one from before the first bad event. It brings back the accounts of that day, also the ones that the attacker already had.
+- **The passwords of that day.** You need the one for a domain administrator and the one for restore mode (DSRM). Keep old ones for as long as you keep the backup.
+- **A network that leads nowhere.** Restore one controller there and look at it before anything else can reach it.
+- **The old controllers stay off for good.** One that comes back brings the old data with it.
+
+Then change every administrator password, reset krbtgt twice, replace the passwords of group managed service accounts, and install all other controllers new.
 
 ## Bring directory sync and federation back
 
@@ -46,7 +58,7 @@ Use the rings on the [full lockdown page](#/k10). For each person:
 
 ## Open the doors in this order
 
-1. Lift the lockdown: turn off the policies that start with **IR-01**, then the one that starts with **IR-05**. Watch sign-ins for an hour after each.
+1. Lift the lockdown: turn off the policies that start with **IR-01**, then the ones for AI agents that start with **IR-04**, then the one that starts with **IR-05**. Watch sign-ins for an hour after each. The ones for agents need [their own script](#/k4/undo).
 2. Keep the [emergency policies](#/policies). Update the named locations, so that branch offices and people at home aren't refused.
 3. Let people at high risk help themselves again, once their sign-in methods are clean. This replaces the block with a password change:
 
@@ -87,7 +99,7 @@ A deleted app, service principal or user can be restored for 30 days.[^restore30
 
 ## Close the doors
 
-These five changes break the most steps across all twenty scenarios:
+These five changes break the most steps across the scenarios:
 
 1. **No long-lived app secrets.** Use managed identities or federation, and block new secrets with an app management policy.[^app-policy]
 2. **Public access off** on vaults, storage and databases.
@@ -105,5 +117,7 @@ Before you call it finished, go through these too. They come from DART's hardeni
 - [ ] Domain controllers, certificate servers, AD FS and Entra Connect servers in Azure sit in a **resource group of their own**. Nobody who runs ordinary servers has a role on it, or above it.
 - [ ] Those servers have **immutable** backups, in a vault that [their own administrators can't change](#/s17/backups).
 - [ ] [Billing roles](#/sweep/billing) are down to the people who need them.
+
+For servers and the domain, go through [Before an attack](#/before). It has Microsoft's own list, with the setting behind each line.
 
 Then rehearse. Pick one scenario, run its attack steps with a test identity, and time your team from the first alert to the last refused token.

@@ -468,3 +468,170 @@ EntraIdSignInEvents
     by AccountUpn, AccountObjectId
 | sort by LastSeen desc
 | take 100
+
+### x-gpo-change | Files of a Group Policy were written | Defender XDR (DeviceFileEvents) | Defense Evasion > Domain or Tenant Policy Modification: Group Policy Modification (T1484.001)
+// Reads the domain controllers' own disks, so Defender for Endpoint has to run on them.
+DeviceFileEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where FolderPath has "SYSVOL" and FolderPath has "Policies"
+| where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+| extend Policy = extract(@"(\{[0-9A-Fa-f-]{36}\})", 1, FolderPath)
+| where isnotempty(Policy)
+| extend RunsCode = FileName in~ ("ScheduledTasks.xml", "Services.xml", "Files.xml", "scripts.ini", "psscripts.ini", "Groups.xml", "GptTmpl.inf") or FileName matches regex @"(?i)\.(exe|dll|msi|ps1|cmd|bat|vbs|js)$"
+| summarize RunsCode = countif(RunsCode) > 0, Files = make_set(FileName, 50), Accounts = make_set(coalesce(RequestAccountName, InitiatingProcessAccountName), 10),
+            FromAddresses = make_set_if(RequestSourceIP, isnotempty(RequestSourceIP), 10), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by DeviceName, Policy
+| sort by RunsCode desc, FirstSeen desc
+| take 100
+
+### x-ad-admin-added | Somebody joined a group that can take over the domain | Defender XDR (IdentityDirectoryEvents) | Persistence > Account Manipulation: Additional Local or Domain Groups (T1098.007)
+let powerful = dynamic(["Domain Admins", "Enterprise Admins", "Schema Admins", "Administrators", "Account Operators", "Server Operators", "Backup Operators", "Print Operators",
+    "Group Policy Creator Owners", "Key Admins", "Enterprise Key Admins", "DnsAdmins", "ESX Admins"]);
+IdentityDirectoryEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActionType =~ "Group Membership changed"
+| extend Added = tostring(AdditionalFields["TO.GROUP"]), Removed = tostring(AdditionalFields["FROM.GROUP"])
+| where Added in~ (powerful) or Removed in~ (powerful)
+| project Timestamp, Change = iff(isnotempty(Added), "added", "removed"), Group = coalesce(Added, Removed), Member = coalesce(TargetAccountUpn, TargetAccountDisplayName),
+          Actor = coalesce(AccountUpn, AccountName, tostring(AdditionalFields["ACTOR.ACCOUNT"])), IPAddress, DestinationDeviceName
+| sort by Timestamp desc
+| take 100
+
+### x-dc-remote-exec | Commands started on a domain controller from another machine | Defender XDR (IdentityDirectoryEvents) | Lateral Movement > Remote Services (T1021)
+IdentityDirectoryEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActionType in~ ("PowerShell execution", "Service creation", "Task scheduling", "Wmi execution", "SMB file copy")
+| project Timestamp, ActionType, Actor = coalesce(AccountUpn, AccountName, tostring(AdditionalFields["ACTOR.ACCOUNT"])), FromDevice = DeviceName, IPAddress,
+          Controller = coalesce(DestinationDeviceName, TargetDeviceName), Detail = substring(tostring(AdditionalFields), 0, 600)
+| sort by Timestamp desc
+| take 200
+
+### x-remote-tools | Remote support tools, and where they run | Defender XDR (DeviceProcessEvents) | Command and Control > Remote Access Tools: Remote Access Software (T1219)
+let names = dynamic(["AnyDesk", "TeamViewer", "ScreenConnect", "Splashtop", "SRManager", "AteraAgent", "NinjaRMMAgent", "RustDesk", "MeshAgent", "SimpleHelp",
+    "Supremo", "UltraViewer", "RemotePC", "LogMeIn", "LMIGuardianSvc", "GoToAssist", "ZohoMeeting", "ZA_Access", "Kaseya", "AgentMon", "Syncro", "PCMonitorSrv",
+    "dwagsvc", "NetSupport", "client32", "tacticalrmm", "fleetdeck", "Action1", "QuickAssist", "tailscaled", "cloudflared", "ngrok"]);
+DeviceProcessEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where FileName has_any (names) or ProcessVersionInfoProductName has_any (names) or ProcessVersionInfoOriginalFileName has_any (names)
+| extend Tool = coalesce(ProcessVersionInfoProductName, FileName), Renamed = not(FileName has_any (names))
+| summarize Machines = dcount(DeviceId), Hosts = make_set(DeviceName, 50), Files = make_set(FileName, 10), Folders = make_set(FolderPath, 10), StartedBy = make_set(InitiatingProcessFileName, 10),
+            Accounts = make_set(AccountName, 20), Renamed = countif(Renamed) > 0, FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by Tool
+| sort by Renamed desc, Machines asc
+| take 100
+
+### isolate-list | Your machines, ready to isolate | Defender XDR (DeviceInfo) | -
+// Put the names in the first list, and what must stay on in the second. Then select all rows and choose Take actions.
+let machines = dynamic(["<computer-1>", "<computer-2>"]);
+let never = dynamic(["<domain-controller>", "<hypervisor>", "<backup-server>"]);
+DeviceInfo
+| where Timestamp > ago(30d)
+| summarize arg_max(Timestamp, DeviceName, OSPlatform, DeviceType, PublicIP, LoggedOnUsers, OnboardingStatus, SensorHealthState, MitigationStatus) by DeviceId
+| extend Name = tolower(tostring(split(DeviceName, ".")[0]))
+| where (Name in~ (machines) or DeviceId in (machines)) and Name !in~ (never) and DeviceId !in (never)
+| project DeviceId, DeviceName, OSPlatform, DeviceType, OnboardingStatus, SensorHealthState, MitigationStatus, LoggedOnUsers, PublicIP, Timestamp
+| sort by DeviceName asc
+
+### isolate-check | Is it isolated, and is it quiet? | Defender XDR (DeviceInfo, DeviceNetworkEvents) | -
+let machines = dynamic(["<computer-1>", "<computer-2>"]);
+let cut_time = datetime({{CUT_TIME}});
+let state = DeviceInfo
+    | where Timestamp > ago(30d)
+    | summarize arg_max(Timestamp, DeviceName, MitigationStatus, SensorHealthState) by DeviceId
+    | where tolower(tostring(split(DeviceName, ".")[0])) in~ (machines) or DeviceId in (machines);
+let talks = DeviceNetworkEvents
+    | where Timestamp > cut_time and DeviceId in ((state | project DeviceId))
+    | where ActionType in ("ConnectionSuccess", "InboundConnectionAccepted") and RemoteIPType != "Loopback"
+    | where InitiatingProcessFileName !startswith "Sense" and InitiatingProcessFileName !in~ ("MsSense.exe", "MsMpEng.exe")
+    | summarize Connections = count(), To = make_set(strcat(RemoteIP, ":", RemotePort), 20), Programs = make_set(InitiatingProcessFileName, 10), LastConnection = max(Timestamp) by DeviceId;
+state
+| join kind=leftouter talks on DeviceId
+| project DeviceName, MitigationStatus, SensorHealthState, LastReport = Timestamp, Connections = coalesce(Connections, 0), To, Programs, LastConnection
+| sort by Connections desc
+
+### x-iis-compile | A web site compiled a page, then started a program | Defender XDR (DeviceProcessEvents, DeviceImageLoadEvents) | Initial Access > Exploit Public-Facing Application (T1190)
+// The trace that Microsoft described for CVE-2026-142748: the worker compiles a page, and within seconds the same worker starts something else.
+let workers = dynamic(["w3wp.exe", "iisexpress.exe"]);
+let quiet = dynamic(["vbc.exe", "csc.exe", "cvtres.exe", "conhost.exe", "werfault.exe", "wermgr.exe"]);
+let compiled = union
+    (DeviceImageLoadEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where InitiatingProcessFileName in~ (workers) and FileName startswith "App_Web_" and FileName endswith ".dll"
+    | project DeviceId, Worker = InitiatingProcessId, WorkerStart = InitiatingProcessCreationTime, CompiledAt = Timestamp, Trace = FileName),
+    (DeviceProcessEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where InitiatingProcessFileName in~ (workers) and FileName =~ "vbc.exe"
+    | project DeviceId, Worker = InitiatingProcessId, WorkerStart = InitiatingProcessCreationTime, CompiledAt = Timestamp, Trace = FileName);
+DeviceProcessEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where InitiatingProcessFileName in~ (workers) and FileName !in~ (quiet)
+| project DeviceId, DeviceName, Worker = InitiatingProcessId, WorkerStart = InitiatingProcessCreationTime, ProgramAt = Timestamp, FileName, ProcessCommandLine, AccountName
+| join kind=inner compiled on DeviceId, Worker, WorkerStart
+| where ProgramAt between (CompiledAt .. (CompiledAt + 10s))
+| summarize Programs = make_set(FileName, 20), Commands = make_set(ProcessCommandLine, 20), Traces = make_set(Trace, 10), FirstSeen = min(ProgramAt), LastSeen = max(ProgramAt) by DeviceName, Worker, AccountName
+| sort by FirstSeen asc
+| take 100
+
+### x-iis-detections | Defender's own finds for the December web server attacks | Defender XDR (DeviceEvents) | Initial Access > Exploit Public-Facing Application (T1190)
+// Defender XDR holds no web logs. Its antivirus has names for these attacks, listed by Microsoft on 11 December 2026.
+DeviceEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActionType == "AntivirusDetection"
+| extend Threat = tostring(parse_json(tostring(AdditionalFields)).ThreatName)
+| where Threat has_any ("IISNemes", "IISMemLeak", "IISAuthBypass", "IISLeak", "SuspSharePointInstance", "SharePointLoadShell")
+| summarize Finds = count(), Threats = make_set(Threat, 10), Files = make_set(strcat(FolderPath, @"\", FileName), 20), Programs = make_set(InitiatingProcessFileName, 10), FirstSeen = min(Timestamp), LastSeen = max(Timestamp) by DeviceName
+| sort by LastSeen desc
+| take 100
+
+### x-iis-worm | The worm that spreads through unpatched web servers | Defender XDR (DeviceNetworkEvents, DeviceFileEvents, DeviceProcessEvents, DeviceEvents) | Command and Control > Ingress Tool Transfer (T1105)
+// Indicators from Microsoft, 15 December 2026. They change quickly, so an empty result proves nothing.
+let domains = dynamic(["jiancai008.com", "zhzy999.net", "trustx.cc", "vietnam852.com"]);
+let addresses = dynamic(["103.169.206.73", "177.104.169.18"]);
+let hashes = dynamic(["3915ffe2f8f9bf922b3c2932bc36567d3502eb3d4ea39c6227ebb178715e5647", "9a58148e4e1c76300bfb963558d0c8a66bee0a7f8a724ec91b6b3b05c0081b83",
+    "02c28d2dc4913434607a15947b93dc7c6185f7009f190bac8fc648e2d681fd41", "31ded54b265bfca16fcf092de87066e39c57c492a80ad967b5d4cc21998c7ac3"]);
+let tasks = dynamic(["WinDefUpd", "WinDefUpdBoot"]);
+union
+    (DeviceNetworkEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where RemoteIP in (addresses) or RemoteUrl has_any (domains)
+    | project Timestamp, DeviceName, Sign = "talks to its servers", Detail = strcat(InitiatingProcessFileName, " > ", RemoteUrl, " ", RemoteIP, ":", RemotePort)),
+    (DeviceFileEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and SHA256 in (hashes)
+    | project Timestamp, DeviceName, Sign = "has its file", Detail = FolderPath),
+    (DeviceProcessEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where SHA256 in (hashes) or ProcessCommandLine has_any (tasks)
+    | project Timestamp, DeviceName, Sign = iff(SHA256 in (hashes), "runs its file", "has its task"), Detail = ProcessCommandLine),
+    (DeviceEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where ActionType startswith "ScheduledTask" and tostring(AdditionalFields) has_any (tasks)
+    | project Timestamp, DeviceName, Sign = "has its task", Detail = substring(tostring(AdditionalFields), 0, 300))
+| summarize Events = count(), Signs = make_set(Sign), Details = make_set(Detail, 20), FirstSeen = min(Timestamp), LastSeen = max(Timestamp) by DeviceName
+| sort by array_length(Signs) desc, FirstSeen asc
+| take 100
+
+### iis-exposed | Web servers that still miss the December updates | Defender XDR (DeviceTvmSoftwareVulnerabilities, DeviceInfo) | Initial Access > Exploit Public-Facing Application (T1190)
+let outside = DeviceInfo
+    | where Timestamp > ago(7d)
+    | summarize arg_max(Timestamp, IsInternetFacing, PublicIP) by DeviceId;
+DeviceTvmSoftwareVulnerabilities
+| where CveId in ("CVE-2026-142748", "CVE-2026-105519")
+| summarize Missing = make_set(CveId), Updates = make_set(RecommendedSecurityUpdate, 5) by DeviceId, DeviceName, OSPlatform, OSVersion
+| join kind=leftouter outside on DeviceId
+| project DeviceName, OSPlatform, OSVersion, InternetFacing = coalesce(tobool(IsInternetFacing), false), PublicIP, Missing, Updates
+| sort by InternetFacing desc, DeviceName asc
+
+### x-machinekey-read | A command that names the machine keys | Defender XDR (DeviceProcessEvents, DeviceEvents) | Credential Access > Unsecured Credentials: Credentials In Files (T1552.001)
+let words = dynamic(["machineKey", "validationKey", "decryptionKey"]);
+union
+    (DeviceProcessEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where ProcessCommandLine has_any (words) or (FileName =~ "aspnet_regiis.exe" and ProcessCommandLine has_any ("-pd", "-pdf"))
+    | project Timestamp, DeviceName, Account = AccountName, Parent = InitiatingProcessFileName, Detail = ProcessCommandLine),
+    (DeviceEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end)
+    | where ActionType == "PowerShellCommand" and tostring(AdditionalFields) has_any (words)
+    | project Timestamp, DeviceName, Account = InitiatingProcessAccountName, Parent = InitiatingProcessFileName, Detail = tostring(parse_json(tostring(AdditionalFields)).Command))
+| extend FromWebServer = Parent in~ ("w3wp.exe", "iisexpress.exe") or Account has "apppool"
+| sort by FromWebServer desc, Timestamp desc
+| take 100

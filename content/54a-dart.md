@@ -49,7 +49,7 @@ This is our reading of their guidance. DART hasn't reviewed it.
 | CAP 4. Block legacy authentication | [Scenario 10, step 3](#/s10/legacy) |
 | CAP 5 and 6. MFA at sign-in risk, block at high user risk | **New.** [Emergency policies, step 4](#/policies/risk) |
 | CAP 7. Block device code flow | **New** as a script. [Emergency policies, step 5](#/policies/flows) |
-| CAP 8. Block Graph command-line tools and Graph Explorer | [K4, step 4](#/k4/tools). **New:** Graph Explorer |
+| CAP 8. Block Graph command-line tools and Graph Explorer | [K4, step 5](#/k4/tools). **New:** Graph Explorer |
 | CAP 9. Security info only from trusted places | **New.** [Emergency policies, step 6](#/policies/methods) |
 | CAP A. Teams and Exchange for critical staff only | **New.** [K1, step 2, third tab](#/k1/block) |
 | CAP B. Block everyone else | [K1, step 2](#/k1/block) |

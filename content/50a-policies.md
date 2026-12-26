@@ -20,7 +20,7 @@ Microsoft's DART lists nine baseline policies for an active attack.[^dart] This 
 | Fresh MFA at medium or high sign-in risk | [Step 4](#/policies/risk) |
 | No access at high user risk | [Step 4](#/policies/risk) |
 | No device code sign-in | [Step 5](#/policies/flows) |
-| No Graph command-line tools | [K4, step 4](#/k4/tools). A policy can't do this one |
+| No Graph command-line tools | [K4, step 5](#/k4/tools). A policy can't do this one |
 | Security info only from your own network | [Step 6](#/policies/methods) |
 
 > [!IMPORTANT]

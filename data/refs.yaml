@@ -197,3 +197,81 @@ conf-analyzer: {g: Microsoft 365, o: Microsoft Learn, t: "Configuration analyzer
 efc: {g: Microsoft 365, o: Microsoft Learn, t: "Enhanced filtering for connectors in Exchange Online", u: "https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/use-connectors-to-configure-mail-flow/enhanced-filtering-for-connectors"}
 spo-tenant: {g: Microsoft 365, o: Microsoft Learn, t: "Set-SPOTenant", u: "https://learn.microsoft.com/en-us/powershell/module/sharepoint-online/set-spotenant"}
 teams-fed: {g: Microsoft 365, o: Microsoft Learn, t: "Set-CsTenantFederationConfiguration", u: "https://learn.microsoft.com/en-us/powershell/module/teams/set-cstenantfederationconfiguration"}
+
+forest-recovery: {g: On-premises Active Directory, o: Microsoft Learn, t: "Active Directory forest recovery guide", u: "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-guide"}
+krbtgt-reset: {g: On-premises Active Directory, o: Microsoft Learn, t: "Forest recovery: reset the krbtgt password", u: "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password"}
+kile-20: {g: On-premises Active Directory, o: Microsoft Open Specifications, t: "Kerberos Protocol Extensions, product behavior: 20 minutes before the account behind a ticket is checked again (note 73)", u: "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-kile/1163bb03-7035-433e-b5a4-802247262d18"}
+krb-cloud: {g: On-premises Active Directory, o: Microsoft Learn, t: "Passwordless sign-in to on-premises resources: rotate the Kerberos server key", p: "entra:identity/authentication/howto-authentication-passwordless-security-key-on-premises.md"}
+rpc-filter: {g: On-premises Active Directory, o: Microsoft Learn, t: "netsh rpc", u: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-rpc"}
+dc-internet: {g: On-premises Active Directory, o: Microsoft Learn, t: "Securing domain controllers against attack", u: "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack"}
+ntauth: {g: On-premises Active Directory, o: Microsoft Learn, t: "Import CA certificates into the Enterprise NTAuth store", u: "https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/import-third-party-ca-to-enterprise-ntauth-store"}
+selective-auth: {g: On-premises Active Directory, o: Microsoft Learn, t: "netdom trust: selective authentication", u: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netdom-trust"}
+laps: {g: On-premises Active Directory, o: Microsoft Learn, t: "Windows LAPS overview", u: "https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview"}
+laps-hour: {g: On-premises Active Directory, o: Microsoft Learn, t: "Key concepts in Windows LAPS", u: "https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-concepts-overview"}
+dc-own-password: {g: On-premises Active Directory, o: Microsoft Learn, t: "Reset a domain controller's own password", u: "https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/use-netdom-reset-domain-controller-password"}
+dc-metadata: {g: On-premises Active Directory, o: Microsoft Learn, t: "Clean up the data of a removed domain controller", u: "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/ad-ds-metadata-cleanup"}
+golden-gmsa: {g: On-premises Active Directory, o: Microsoft Learn, t: "How to recover from a golden gMSA attack", u: "https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/recover-from-golden-gmsa-attack"}
+exchange-hybrid: {g: Microsoft 365, o: Microsoft Learn, t: "Deploy the dedicated Exchange hybrid app, and clean up the shared service principal", u: "https://learn.microsoft.com/en-us/exchange/hybrid-deployment/deploy-dedicated-hybrid-app"}
+
+mde-isolate: {g: Machines and remote access, o: Microsoft Learn, t: "Take response actions on a device in Defender for Endpoint", u: "https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts"}
+isolate-api: {g: Machines and remote access, o: Microsoft Learn, t: "Isolate machine API", u: "https://learn.microsoft.com/en-us/defender-endpoint/api/isolate-machine"}
+xdr-act: {g: Machines and remote access, o: Microsoft Learn, t: "Take action on advanced hunting query results", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-take-action"}
+mde-urls: {g: Machines and remote access, o: Microsoft Learn, t: "Configure network connectivity to Defender for Endpoint", u: "https://learn.microsoft.com/en-us/defender-endpoint/configure-environment"}
+cisa-rmm: {g: Machines and remote access, o: CISA, t: "Guide to securing remote access software", u: "https://www.cisa.gov/resources-tools/resources/guide-securing-remote-access-software"}
+p2s: {g: Machines and remote access, o: Microsoft Learn, t: "Manage point-to-site VPN sessions", u: "https://learn.microsoft.com/en-us/azure/vpn-gateway/p2s-session-management"}
+cisco-logoff: {g: Machines and remote access, o: Cisco, t: "ASA command reference: vpn-sessiondb logoff", u: "https://www3-realm.cisco.com/en/US/docs/security/asa/command-reference/v.html"}
+forti-ssl: {g: Machines and remote access, o: Fortinet Community, t: "How to disable SSL VPN on FortiGate", u: "https://community.fortinet.com/fortigate-3/technical-tip-how-to-disable-ssl-vpn-functionality-on-fortigate-118657"}
+gp-logout: {g: Machines and remote access, o: Palo Alto Networks, t: "Show and manage GlobalProtect users with the API", u: "https://docs.paloaltonetworks.com/ngfw/api/pan-os-xml-api-use-cases/show-and-manage-globalprotect-users-api"}
+
+vsphere-attack: {g: Hypervisors and backups, o: Google Threat Intelligence, t: "Defending your VMware vSphere estate from UNC3944", u: "https://cloud.google.com/blog/topics/threat-intelligence/defending-vsphere-from-unc3944/"}
+vsphere-ad: {g: Hypervisors and backups, o: Google Threat Intelligence, t: "The risks of joining vSphere to Active Directory", u: "https://cloud.google.com/blog/topics/threat-intelligence/vsphere-active-directory-integration-risks"}
+esx-admins: {g: Hypervisors and backups, o: Microsoft Security Blog, t: "Ransomware operators exploit an ESXi flaw for mass encryption (29 July 2024)", u: "https://www.microsoft.com/en-us/security/blog/2024/07/29/ransomware-operators-exploit-esxi-hypervisor-vulnerability-for-mass-encryption/"}
+hyperv-plan: {g: Hypervisors and backups, o: Microsoft Learn, t: "Plan for Hyper-V security in Windows Server", u: "https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/plan/plan-hyper-v-security-in-windows-server"}
+veeam-domain: {g: Hypervisors and backups, o: Veeam, t: "Best practice guide: workgroup or domain", u: "https://bp.veeam.com/vb365/guide/design/hardening/Workgroup_or_Domain.html"}
+
+ado-pause: {g: Azure resources, o: Microsoft Learn, t: "Customize your pipeline: pause or disable it", u: "https://learn.microsoft.com/en-us/azure/devops/pipelines/customize-pipeline?view=azure-devops"}
+gh-revoke: {g: Applications and workload identities, o: GitHub documentation, t: "Revoke authorizations or tokens in an incident", u: "https://docs.github.com/en/enterprise-cloud@latest/admin/managing-iam/respond-to-incidents/revoke-authorizations-or-tokens"}
+
+ms-iis: {g: Web servers, o: Microsoft Security Blog, t: "Critical ASP.NET and IIS vulnerabilities: exploitation, mitigation and Defender guidance (11 December 2026, updated)", u: "https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/"}
+net-dec: {g: Web servers, o: Microsoft Learn, t: "December 2026 cumulative update for .NET Framework", u: "https://learn.microsoft.com/en-us/dotnet/framework/release-notes/2026/12-08-december-cumulative-update"}
+iis-kb: {g: Web servers, o: watchTowr, t: "CVE-2026-105519: updates and fixed builds for each version of Windows", u: "https://watchtowr.com/intelligence/microsoft-iis-cve-2026-105519-faq/"}
+nemesiis: {g: Web servers, o: nemesiis.org, t: "NemesIIS (CVE-2026-142748): fixed builds and detection", u: "https://nemesiis.org/"}
+iis2bleed: {g: Web servers, o: iis2bleed.com, t: "IIS2Bleed (CVE-2026-145705): how it works and how to stop it", u: "https://iis2bleed.com/"}
+sp-keys: {g: Web servers, o: Microsoft Learn, t: "SharePoint Server: view state security and key management", u: "https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/improved-asp-net-view-state-security-key-management"}
+exch-dec: {g: Web servers, o: Exchange Team Blog, t: "December 2026 Exchange Server security updates", u: "https://techcommunity.microsoft.com/blog/Exchange/released-december-2026-exchange-server-security-updates/4579442"}
+
+saf-prep: {g: Microsoft response guidance, o: Microsoft Learn, t: "Minimize damage from AI-enabled attacks: prepare your organization, ten steps", u: "https://learn.microsoft.com/en-us/security/saf/scenarios/minimize-damage/ai-enabled-attacks-prepare"}
+saf-basics: {g: Microsoft response guidance, o: Microsoft Learn, t: "Minimize damage from AI-enabled attacks: 41 tactical controls", u: "https://learn.microsoft.com/en-us/security/saf/scenarios/minimize-damage/ai-enabled-attacks-tactical"}
+agent-ids: {g: Applications and workload identities, o: Microsoft Learn, t: "Agent identities in Microsoft Entra Agent ID", u: "https://learn.microsoft.com/en-us/entra/agent-id/agent-identities"}
+agent-off: {g: Applications and workload identities, o: Microsoft Learn, t: "Disable agent identities in your tenant", u: "https://learn.microsoft.com/en-us/entra/agent-id/disable-agent-identities"}
+agent-del: {g: Applications and workload identities, o: Microsoft Learn, t: "Agent identity deletion: disable versus delete", u: "https://learn.microsoft.com/en-us/entra/agent-id/concept-agent-identity-deletion"}
+agent-ca: {g: Tenant controls, o: Microsoft Learn, t: "Conditional Access for agents, and the licences it needs", u: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id"}
+agent-found: {g: Applications and workload identities, o: Microsoft Learn, t: "Agent ID for discovered agents (preview)", u: "https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents"}
+agent-logs: {g: Applications and workload identities, o: Microsoft Learn, t: "Sign-in and audit logs for agents", u: "https://learn.microsoft.com/en-us/entra/agent-id/sign-in-audit-logs-agents"}
+
+dd-artex: {g: ARTEX reporting, o: Datadog Security Labs, t: "ARTEX agentic attacks in AWS environments (9 November 2026)", u: "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/"}
+aws-artex: {g: ARTEX reporting, o: AWS Security Blog, t: "How to detect and defend against ARTEX AI agent activity in your AWS environment (18 December 2026, updated)", u: "https://aws.amazon.com/blogs/security/how-to-detect-and-defend-against-artex-ai-agent-activity-in-your-aws-environment/"}
+aws-ti-artex: {g: ARTEX reporting, o: Amazon Threat Intelligence, t: "Threat actors running cybercrime campaigns with ARTEX AI agents (13 November 2026)", u: "https://aws.amazon.com/blogs/security/amazon-threat-intelligence-observes-threat-actors-running-cybercrime-campaigns-with-artex-ai-agents/"}
+wiz-artex: {g: ARTEX reporting, o: Wiz, t: "Agentic attacks: ARTEX and offensive AI frameworks", u: "https://www.wiz.io/blog/agentic-attacks-artex-offensive-ai-frameworks"}
+aws-410: {g: AWS, o: AWS Builder Center, t: "We revoked AWS credentials 410 times. Here's how long they kept working", u: "https://builder.aws.com/content/3Mhl4zqSzLG7sl4tWLCBsgZ5Ryp/we-revoked-aws-credentials-410-times-heres-how-long-they-kept-working"}
+aws-window: {g: AWS, o: Hacking the Cloud, t: "IAM persistence through eventual consistency", u: "https://hackingthe.cloud/aws/post_exploitation/iam_persistence_eventual_consistency/"}
+aws-revoke: {g: AWS, o: AWS documentation, t: "Revoke IAM role temporary security credentials", u: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html"}
+aws-scp: {g: AWS, o: AWS documentation, t: "Service control policies", u: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"}
+aws-track: {g: AWS, o: AWS documentation, t: "Security group connection tracking", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html"}
+aws-snap: {g: AWS, o: AWS documentation, t: "Block public access for snapshots", u: "https://docs.aws.amazon.com/ebs/latest/userguide/block-public-access-snapshots.html"}
+aws-bedrock: {g: AWS, o: AWS documentation, t: "Handle compromised Amazon Bedrock API keys", u: "https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-revoke.html"}
+gcp-creds: {g: Google Cloud, o: Google Cloud documentation, t: "Respond to compromised Google Cloud credentials", u: "https://docs.cloud.google.com/security/compromised-credentials"}
+gcp-keys: {g: Google Cloud, o: Google Cloud documentation, t: "Disable and enable service account keys", u: "https://docs.cloud.google.com/iam/docs/keys-disable-enable"}
+gcp-prop: {g: Google Cloud, o: Google Cloud documentation, t: "Access change propagation", u: "https://docs.cloud.google.com/iam/docs/access-change-propagation"}
+gcp-fw: {g: Google Cloud, o: Google Cloud documentation, t: "VPC firewall rules", u: "https://docs.cloud.google.com/firewall/docs/firewalls"}
+gcp-pap: {g: Google Cloud, o: Google Cloud documentation, t: "Public access prevention", u: "https://docs.cloud.google.com/storage/docs/public-access-prevention"}
+gcp-suspend: {g: Google Cloud, o: Google Cloud documentation, t: "Suspend or resume a Compute Engine instance", u: "https://cloud.google.com/compute/docs/instances/suspend-resume-instance"}
+gcp-apikey: {g: Google Cloud, o: Aikido Security, t: "Google API keys keep working after deletion", u: "https://www.aikido.dev/blog/google-api-keys-deletion"}
+antifox-fork: {g: ARTEX reporting, o: OrcaRouter, t: "AntiFox: an ARTEX fork, from IIS to AWS secrets (sums up Arctic Wolf, BleepingComputer and Ostorlab)", u: "https://www.orcarouter.ai/blog/2026-11-10-antifox-artex-fork-iis-to-aws-secrets"}
+aws-ami: {g: AWS, o: AWS documentation, t: "Block public access to your AMIs", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-block-public-access-for-amis.html"}
+aws-imds: {g: AWS, o: AWS documentation, t: "Access instance metadata, and the hop limit for containers", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html"}
+gcp-protect: {g: Google Cloud, o: Google Cloud documentation, t: "Prevent accidental VM deletion", u: "https://docs.cloud.google.com/compute/docs/instances/preventing-accidental-vm-deletion"}
+gcp-secret-time: {g: Google Cloud, o: Google Cloud documentation, t: "Secret Manager resource consistency", u: "https://docs.cloud.google.com/secret-manager/docs/reference/consistency"}
+aws-mfa: {g: AWS, o: AWS documentation, t: "SetUserPoolMfaConfig", u: "https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SetUserPoolMfaConfig.html"}
+aws-scp-limits: {g: AWS, o: AWS documentation, t: "Quotas for AWS Organizations", u: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_reference_limits.html"}
+aws-managed-secret: {g: AWS, o: AWS documentation, t: "PutResourcePolicy, and secrets that another service manages", u: "https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_PutResourcePolicy.html"}

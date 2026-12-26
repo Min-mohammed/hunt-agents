@@ -1,13 +1,13 @@
 import {
   AppWindow, Ban, Bot, Box, Boxes, BrainCircuit, Building2, Clock, Cloud, CreditCard, Crown, Database, Eye, FileText, Fingerprint, GitBranch, Globe, IdCard, KeyRound,
-  Laptop, Mail, Monitor, Network, OctagonX, Route, Server, Settings2, ShieldCheck, SquareTerminal, Tag, TriangleAlert, Undo2, UserRound, Vault, VenetianMask, Workflow, type LucideIcon,
+  Laptop, Mail, Monitor, Network, OctagonX, Route, Server, Settings2, ShieldCheck, SquareTerminal, Tag, Ticket, TriangleAlert, Undo2, UserRound, Vault, VenetianMask, Workflow, type LucideIcon,
 } from 'lucide-react';
 import type { Risk } from '../data';
 
 export const ICONS: Record<string, LucideIcon> = {
   actor: VenetianMask, gear: Settings2, vm: Monitor, tag: Tag, vault: Vault, db: Database, branch: GitBranch, id: IdCard, graph: Workflow, file: FileText, building: Building2,
   crown: Crown, app: AppWindow, brain: BrainCircuit, worker: Bot, cloud: Cloud, web: Globe, shield: ShieldCheck, k8s: Boxes, box: Box, server: Server, user: UserRound,
-  laptop: Laptop, mail: Mail, key: KeyRound, bill: CreditCard, terminal: SquareTerminal, clock: Clock, tunnel: Route, finger: Fingerprint, net: Network, ban: Ban,
+  laptop: Laptop, mail: Mail, key: KeyRound, bill: CreditCard, terminal: SquareTerminal, clock: Clock, tunnel: Route, finger: Fingerprint, net: Network, ban: Ban, ticket: Ticket,
 };
 export function Icon({ name, ...props }: { name: string; className?: string; size?: number; strokeWidth?: number; x?: number; y?: number }) {
   const I = ICONS[name] ?? Box;

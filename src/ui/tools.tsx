@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import { CodeBlock } from 'fumadocs-ui/components/codeblock';
-import { ArrowRight, Check, Clipboard, Crosshair, Eye, FileUp, Power, Search, ShieldBan, Siren, Swords, Target, X } from 'lucide-react';
-import { pageById, pathOf, site, type ProductData, type Ref, type ServiceData, type TargetData } from '../data';
+import { ArrowRight, Check, Clipboard, Crosshair, Eye, FileUp, Power, Search, Server, ShieldBan, ShieldCheck, Siren, Swords, Target, X } from 'lucide-react';
+import { AREAS, ENVS, pageById, pathOf, placeOf, site, type Area, type Env, type ProductData, type Ref, type ServiceData, type TargetData } from '../data';
 import { toHref } from '../router';
 import { copyText } from '../copy';
-import { openPanel, setParam, setStolen, useHydrated, useParamInput, useStolen } from '../state';
+import { openPanel, setParam, setStolen, useHydrated, useParamInput, useStolen, useEnvChoice } from '../state';
 import { CodeLines, Html } from './blocks';
 import { mitre } from './hunt';
 import { Icon } from './icons';
@@ -33,15 +33,18 @@ const matches = (q: string, ...text: (string | undefined)[]) => {
 };
 
 // ---------- entry points ----------
-export function StartBox() {
+export const scenariosOf = (e: Env) => site.pages.filter((p) => ENVS[e].scenarios.includes(p.group) && p.env.includes(e));
+export function StartBox({ a: e = 'azure' }: { a?: Env }) {
+  const { area, long, t } = ENVS[e], first = placeOf(e, 'first15'), known = placeOf(e, 'products'), every = AREAS[area].all, azure = e === 'azure', n = scenariosOf(e).length;
   const items = [
-    { icon: Target, t: 'I know what was stolen', d: 'Tick it and get an ordered cut list', u: pathOf('first15', 'build-your-cut-list') },
-    { icon: Crosshair, t: 'I have an address, an app or an alert', d: 'Run three hunts and see everything it touched', u: pathOf('hunts', 'start-here') },
-    { icon: Swords, t: 'I want to match an attack', d: 'Twenty scenarios, each with hunts and cuts', u: pathOf('overview', 'attack-scenarios') },
-    { icon: Power, t: 'I can’t tell what they hold', d: 'Choose a kill switch: ten wide cuts, and what each one stops', u: pathOf('kill') },
-    { icon: FileUp, t: 'I have a list of users, apps or resources', d: 'Turn it into a PowerShell script that contains all of them', u: pathOf('lists') },
-    { icon: Siren, t: 'We have lost control', d: 'Full lockdown, minute by minute', u: pathOf('k10') },
-  ];
+    first && { icon: Target, t: 'I know what was stolen', d: azure ? 'Tick it and get an ordered cut list' : 'Find it in the table, and cut it in the right order', u: azure ? pathOf('first15', 'build-your-cut-list') : `${first.path}#start-from-what-you-know` },
+    { icon: Crosshair, t: azure ? 'I have an address, an app or an alert' : 'I have an address or an alert', d: 'Run the hunts and see everything it touched', u: pathOf('hunts', 'start-here') },
+    n ? { icon: Swords, t: 'I want to match an attack', d: `${n} scenario${n === 1 ? '' : 's'}, each with hunts and cuts`, u: azure ? pathOf('overview', 'attack-scenarios') : scenariosOf(e)[0].path } : known && { icon: Swords, t: 'I want to match an attack', d: 'Every way in, product by product', u: known.path },
+    { icon: Power, t: 'I can’t tell what they hold', d: `Choose a kill switch: ${long}`, u: pageById[AREAS[area].page].path },
+    (azure || e === 'onprem') && { icon: FileUp, t: azure ? 'I have a list of users, apps or resources' : 'I have a list of users', d: 'Turn it into a PowerShell script that contains all of them', u: pathOf('lists') },
+    every && { icon: e === 'onprem' ? Server : Siren, t: e === 'onprem' ? 'They control our domain' : 'They control our cloud', d: `Full lockdown of ${azure ? 'Entra ID and Azure' : e === 'onprem' ? 'Active Directory' : t}, minute by minute`, u: pathOf(every) },
+    { icon: ShieldCheck, t: 'Nothing has happened yet', d: 'What to have ready before an attack, and how to practice', u: pathOf('before') },
+  ].filter((x) => !!x);
   return (
     <div className="not-prose my-7 grid gap-3 sm:grid-cols-2">
       {items.map((i) => (
@@ -55,13 +58,13 @@ export function StartBox() {
 }
 
 // ---------- scenario and switch lists ----------
-const KIND: Record<string, string> = { 'Azure attack scenarios': 'Azure', 'Entra ID attack scenarios': 'Entra ID', 'Web shells and footholds': 'Web shells' };
-export function ScenarioTable() {
+const kindOf = (group: string) => (group === 'Web shells and footholds' ? 'Web shells' : group.replace(/ attack scenarios$/, ''));
+export function ScenarioTable({ a: e = 'azure' }: { a?: Env }) {
   const [kind, setKind] = useState('All');
-  const list = site.pages.filter((p) => KIND[p.group] && (kind === 'All' || KIND[p.group] === kind));
+  const all = scenariosOf(e), kinds = [...new Set(all.map((p) => kindOf(p.group)))], list = all.filter((p) => kind === 'All' || kindOf(p.group) === kind);
   return (
     <div className="not-prose my-6">
-      <Chips label="Show" items={['All', 'Azure', 'Entra ID', 'Web shells']} value={kind} onChange={setKind} />
+      {kinds.length > 1 && <Chips label="Show" items={['All', ...kinds]} value={kind} onChange={setKind} />}
       <ul className="mt-3 divide-y overflow-hidden rounded-2xl border bg-fd-card">
         {list.map((p) => {
           const [n, ...rest] = p.nav.split('. ');
@@ -79,13 +82,14 @@ export function ScenarioTable() {
     </div>
   );
 }
-export function KillTable() {
+export function KillTable({ a = 'cloud' }: { a?: Area }) {
+  const { cols } = site.boards[a], ids = [...cols, ...(AREAS[a].all ? [AREAS[a].all] : [])];
   return (
     <ul className="not-prose my-6 divide-y overflow-hidden rounded-2xl border bg-fd-card">
-      {site.pages.filter((p) => /^k\d/.test(p.id)).map((p) => (
+      {ids.map((id) => pageById[id]).map((p) => (
         <li key={p.id}>
           <a href={toHref(p.path)} className="group grid gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-fd-accent sm:grid-cols-[1fr_1.2fr]">
-            <span className="flex gap-3"><span className="w-8 shrink-0 pt-px font-mono text-sm font-semibold text-signal-ink">{p.id.toUpperCase()}</span><span><span className="font-semibold group-hover:underline group-hover:underline-offset-4">{p.nav.replace(/^K\d+\. /, '')}</span><span className="mt-0.5 block text-sm leading-snug text-fd-muted-foreground">Lands in: {p.time?.toLowerCase()}</span></span></span>
+            <span className="flex gap-3"><span className="w-8 shrink-0 pt-px font-mono text-sm font-semibold text-signal-ink">{p.id.toUpperCase()}</span><span><span className="font-semibold group-hover:underline group-hover:underline-offset-4">{p.nav.replace(/^[A-Z]\d+\. /, '')}</span><span className="mt-0.5 block text-sm leading-snug text-fd-muted-foreground">Lands in: {p.time?.toLowerCase()}</span></span></span>
             <span className="text-sm leading-snug max-sm:ps-11"><span className="block"><span className="font-medium">Who feels it: </span>{p.blast}</span><span className="mt-1 block text-fd-muted-foreground"><span className="font-medium text-fd-foreground">What survives: </span>{p.survives}</span></span>
           </a>
         </li>
@@ -97,13 +101,15 @@ export function KillTable() {
 // ---------- hunt library ----------
 export function HuntIndex() {
   const [q, setQ] = useState(''), [cat, setCat] = useState('All');
-  const cats = [...new Set(site.hunts.map((h) => h.cat))];
-  const list = site.hunts.filter((h) => (cat === 'All' || h.cat === cat) && (!q || matches(q, h.t, h.m, h.tables, h.look, h.cat, h.id)));
+  const chosen = useEnvChoice() as Env, e: Env = chosen in ENVS ? chosen : 'azure', here = site.hunts.filter((h) => h.env.includes(e));
+  const cats = [...new Set(here.map((h) => h.cat))];
+  useEffect(() => setCat('All'), [e]);
+  const list = here.filter((h) => (cat === 'All' || h.cat === cat) && (!q || matches(q, h.t, h.m, h.tables, h.look, h.cat, h.id)));
   return (
     <div className="not-prose my-6">
       <Filter value={q} onChange={setQ} label="Filter by name, table or technique" />
       <div className="mt-3"><Chips label="Show" items={['All', ...cats]} value={cat} onChange={setCat} /></div>
-      <p aria-live="polite" className="num mt-3 text-sm text-fd-muted-foreground">{list.length} of {site.hunts.length} hunts</p>
+      <p aria-live="polite" className="num mt-3 text-sm text-fd-muted-foreground">{list.length} of {here.length} hunts for {ENVS[e].t}. The tabs at the top show the others, {site.hunts.length} in all.</p>
       {cats.filter((c) => list.some((h) => h.cat === c)).map((c) => (
         <section key={c} className="mt-5">
           <h3 className="mb-2 font-semibold">{c}</h3>
@@ -203,8 +209,14 @@ const ASSETS: { g: string; items: { id: string; t: string; hold: number; cuts: C
   { g: 'Machines and control', items: [
     { id: 'shell', t: 'A web shell or a shell on a server', hold: 1500, cuts: [c(2, 'Isolate the server', 's18', 'isolate', 'Minutes'), c(1, 'Save memory and disk', 's18', 'evidence', '30 min'), c(3, 'Strip the server’s managed identity', 's18', 'identity', 'Up to 10 min'), c(5, 'Remove every copy of the page', 's18', 'remove', 'Hours'), c(5, 'Remove tasks, services and accounts', 's20', 'hosts', 'Minutes per host'), c(7, 'Rotate what the server could read', 's18', 'rotate', 'Hours')] },
     { id: 'owner', t: 'Owner or Contributor in Azure', hold: 90, cuts: [c(2, 'Evict the identity and strip its roles', 's8', 'evict', 'Up to 10 min'), c(3, 'Remove roles granted during the window', 's8', 'roles', 'Up to 10 min'), c(4, 'Remove network rules they added', 's8', 'net', 'Minutes'), c(5, 'Clean the machines they touched', 's8', 'machines', 'Hours')] },
-    { id: 'dc', t: 'A domain controller or the sync server', hold: 90, cuts: [c(3, 'Cut Azure’s path to domain controllers', 's15', 'path', 'Up to 10 min'), c(3, 'Remove cloud roles from synced accounts', 's15', 'admins', 'Minutes'), c(5, 'Pause sync and rotate its identity', 's15', 'sync', 'Minutes'), c(5, 'Replace the signing certificate', 's15', 'adfs', 'An hour'), c(7, 'Reset krbtgt twice', 's15', 'krbtgt', 'Days')] },
+    { id: 'iis', t: 'An IIS server, without an upload', hold: 1500, cuts: [c(2, 'Take the site offline', 's21', 'offline', 'Minutes'), c(1, 'Save the evidence', 's21', 'evidence', '30 min'), c(3, 'Strip the server’s managed identity', 's18', 'identity', 'Up to 10 min'), c(5, 'Patch, restart and check', 's21', 'patch', 'An hour'), c(5, 'Look for what stayed behind', 's21', 'stayed', 'Hours'), c(7, 'Replace the machine keys', 's21', 'keys', '30 min'), c(7, 'Replace what the server could read', 's21', 'rotate', 'Hours')] },
     { id: 'delete', t: 'Resources are being deleted', hold: 90, cuts: [c(2, 'Strip every identity involved', 's17', 'evict', 'Up to 10 min'), c(4, 'Lock what is left', 's17', 'lock', 'Seconds each'), c(4, 'Refuse deletes by policy', 's17', 'deny', 'About 5 min'), c(4, 'Protect the backups', 's17', 'backups', 'Minutes'), c(7, 'Recover in order', 's17', 'recover', 'Hours to days')] },
+  ] },
+  { g: 'Your own network', items: [
+    { id: 'domadmin', t: 'A domain administrator', hold: 600, cuts: [c(1, 'Make two accounts of your own', 'd1', 'way-in', '10 min'), c(4, 'Close remote control of domain controllers', 'd4', 'close', '1 min each'), c(2, 'Switch off every domain administrator', 'd1', 'cut', 'Minutes'), c(5, 'Close the policy share', 'd5', 'stop', 'Under a minute'), c(7, 'Reset krbtgt twice', 'd3', 'first', '10 hours apart')] },
+    { id: 'dc', t: 'A domain controller or the sync server', hold: 600, cuts: [c(1, 'Save its memory', 'tier0', 'evidence', '10 min'), c(4, 'Cut its network', 'tier0', 'isolate', '5 min'), c(3, 'Cut Azure’s path to domain controllers', 's15', 'path', 'Up to 10 min'), c(3, 'Remove cloud roles from synced accounts', 's15', 'admins', 'Minutes'), c(5, 'Pause sync and rotate its identity', 's15', 'sync', 'Minutes'), c(5, 'Replace the signing certificate', 's15', 'adfs', 'An hour'), c(7, 'Reset krbtgt twice', 'd3', 'first', '10 hours apart'), c(7, 'Build the controller new', 'tier0', 'rebuild', 'Days')] },
+    { id: 'spread', t: 'Many workstations at once', hold: 600, cuts: [c(4, 'Block machine to machine', 'd9', 'close', 'Minutes to 2 hours'), c(5, 'Close the policy share', 'd5', 'stop', 'Under a minute'), c(4, 'Isolate the machines you know', 'x2', 'isolate', '5 min'), c(2, 'Switch off who was signed in there', 'x2', 'accounts', '15 min')] },
+    { id: 'vpn', t: 'A VPN or remote support account', hold: 0, cuts: [c(4, 'Refuse new sessions and end open ones', 'x1', 'close', '10 min'), c(5, 'Switch off remote support', 'x1', 'support', '15 min')] },
   ] },
 ];
 export const plannerUrls = ASSETS.flatMap((g) => g.items.flatMap((i) => i.cuts.map((x) => x.u)));
@@ -213,15 +225,18 @@ export function Planner() {
   const picked = useStolen(), on = useMemo(() => new Set(picked), [picked]);
   const [copied, setCopied] = useState(false);
   const items = ASSETS.flatMap((g) => g.items).filter((i) => on.has(i.id));
+  const home = ASSETS.find((g) => g.g === 'Your own network')!.items.some((i) => on.has(i.id)), cloud = items.length > ASSETS.find((g) => g.g === 'Your own network')!.items.filter((i) => on.has(i.id)).length;
   const cuts = useMemo(() => {
     const m = new Map<string, Cut>();
-    if (items.length) m.set('save', c(1, 'Export policies, roles and network rules', 'prepare', 'save-the-state-before-you-change-it', '10 min'));
+    if (cloud) m.set('save', c(1, 'Export policies, roles and network rules', 'prepare', 'save-the-state-before-you-change-it', '10 min'));
+    if (home) m.set('copy', c(1, 'Keep one copy of the domain out of reach', 'd10', 'copy', '20 min'));
     items.flatMap((i) => i.cuts).forEach((x) => m.set(x.u, x));
-    if (items.length) m.set('prove', c(6, 'Replay an old token on every service', 'prove', undefined, '1 hour or more'));
+    if (cloud) m.set('prove', c(6, 'Replay an old token on every service', 'prove', undefined, '1 hour or more'));
+    if (home) m.set('try', c(6, 'Try an old administrator password, and compare the krbtgt versions', 'd10', 'prove-it', '15 min'));
     return [...m.values()].sort((a, b) => a.m - b.m);
   }, [on]);
-  const hold = Math.max(0, ...items.map((i) => i.hold));
-  const text = () => cuts.map((x, i) => `${i + 1}. [ ] ${MOVES[x.m]}: ${x.t} (${x.time})`).join('\n') + (hold ? `\nHold: ${hold >= 1500 ? '25 hours' : '90 minutes'} after the last token was issued` : '');
+  const hold = Math.max(0, ...items.map((i) => i.hold)), long = hold >= 1500 ? '25 hours' : hold >= 600 ? '10 hours' : '90 minutes';
+  const text = () => cuts.map((x, i) => `${i + 1}. [ ] ${MOVES[x.m]}: ${x.t} (${x.time})`).join('\n') + (hold ? `\nHold: ${long} after the last token was issued` : '');
   return (
     <div className="not-prose my-7 overflow-hidden rounded-2xl border bg-fd-card">
       <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-5">
@@ -253,8 +268,9 @@ export function Planner() {
             </li>
           ))}
         </ol>
-        {hold > 0 && <p className="mt-5 rounded-xl border border-signal-ink/40 bg-signal/10 px-4 py-3 text-[0.9375rem] leading-relaxed"><strong className="font-semibold">Hold for {hold >= 1500 ? '25 hours' : '90 minutes'}</strong> after the last token was issued, before anything gets its rights back. {hold >= 1500 ? 'A managed identity could be involved, and its tokens last about a day.' : ''}</p>}
+        {hold > 0 && <p className="mt-5 rounded-xl border border-signal-ink/40 bg-signal/10 px-4 py-3 text-[0.9375rem] leading-relaxed"><strong className="font-semibold">Hold for {long}</strong> after the last {cloud ? 'token' : 'ticket'} was issued, before anything gets its rights back. {hold >= 1500 ? 'A managed identity could be involved, and its tokens last about a day.' : hold >= 600 ? 'A Kerberos ticket lasts ten hours, unless your company changed that.' : ''}</p>}
         {on.has('admin') && <p className="mt-3 flex flex-wrap items-center gap-x-2 text-[0.9375rem]">If the attacker is active right now, use <a href={toHref(pathOf('k10'))} className="font-medium text-signal-ink underline underline-offset-4">full lockdown</a> instead.</p>}
+        {on.has('domadmin') && <p className="mt-3 text-[0.9375rem]">If they undo what you do, use the <a href={toHref(pathOf('d10'))} className="font-medium text-signal-ink underline underline-offset-4">full on-premises lockdown</a> instead.</p>}
       </div>
     </div>
   );

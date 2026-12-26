@@ -4,226 +4,50 @@ path: /kill-switches
 title: Choose a kill switch
 nav: Choose a kill switch
 group: "Kill switches"
-desc: Ten tenant-wide and subscription-wide cuts, what each one really stops, and what it leaves alive.
+desc: First choose where to cut. The cloud, your own network and everything else each have their own switches, because a cut in one place doesn't reach the others.
 ---
 
-A kill switch trades service for certainty. Use one when you can't list what the attacker holds, or when scoped cuts keep failing. Each page below has the script, the damage it does to the business, and the way back.
+A kill switch trades service for certainty. Use one when you can't list what the attacker holds, or when scoped cuts keep failing. Each page has the steps, the damage it does to the business, and the way back.
 
-:::board
+## Where is the attacker?
+
+:::areas
 :::
 
 > [!IMPORTANT]
-> No switch, and no combination of switches, takes back a secret that was already copied. Keys, connection strings and passwords die only when you change them at the system that issued them.
+> No switch, and no combination of switches, takes back a secret that was already copied. Keys, tickets and passwords die only when you change them at the system that issued them.
 
-## What each switch stops
+## Not sure?
 
-Select the things the attacker holds. The column totals show which switch covers most of them. Select a cell to see why.
+| What you see | Start with |
+| --- | --- |
+| Sign-ins, apps, roles or resources in Azure or Microsoft 365 that nobody recognizes | [Cloud, Microsoft](#/cloud) |
+| An access key, a role or a machine in AWS that does things its owner can't explain | [Cloud, AWS](#/aws) |
+| The same for a service account, a key or a machine in Google Cloud | [Cloud, Google](#/gcp) |
+| A new domain administrator, a password copy from a machine that isn't a controller, or a policy that nobody made | [On-premises](#/onprem) |
+| File servers being encrypted, or the same program starting on many machines | [On-premises](#/onprem), with [D5](#/d5) and [D9](#/d9) first |
+| A shell, a tunnel or a strange service on one or two machines | [Isolate those machines](#/x2). It's quicker than any switch |
+| A web server that runs their commands | [Take the site offline](#/x3), then [scenario 21](#/s21) |
+| They came in through a VPN, a remote support tool, a backup console or a pipeline | [Other](#/other) |
+| Something that isn't in this table, or you can name everything they hold | [Your own list](#/lists) for the cloud, or the [scenario](#/overview/attack-scenarios) that fits |
 
-```matrix
-cols: [k1, k2, k3, k4, k5, k6, k7, k8, k9]
-rows:
-  - id: ck
-    t: Browser cookie or refresh token
-    s: From a person in your tenant
-    icon: user
-    v:
-      k1: [stop, Refused the next time it is used to get a token.]
-      k2: [stop, Reset within a few minutes.]
-      k3: [stop, Refused as soon as the account is off.]
-      k4: ["no", User sign-ins don't need a third-party app.]
-      k5: ["no", Users aren't workload identities.]
-      k6: [part, "The cookie works, but Azure refuses the user because the roles are gone."]
-      k7: ["no", The session doesn't depend on your network.]
-      k8: ["no", "The user can still sign in to everything outside that subscription."]
-      k9: ["no", This person belongs to your own tenant.]
-  - id: ut
-    t: User access token
-    s: Already issued
-    icon: key
-    v:
-      k1: ["no", "It runs until it expires, 60 to 90 minutes, or longer with continuous access evaluation."]
-      k2: [part, "Up to 15 minutes for Exchange, SharePoint, Teams and Graph. Elsewhere it runs until it expires."]
-      k3: [part, "Up to 15 minutes for Exchange, SharePoint, Teams and Graph. Elsewhere it runs until it expires."]
-      k4: ["no", The token belongs to a user.]
-      k5: ["no", The token belongs to a user.]
-      k6: [part, "Dead for Azure within 10 minutes. Microsoft 365 isn't affected."]
-      k7: [part, Data services refuse it from outside.]
-      k8: [part, "Changes are refused. Reads and deletes still work if the role is there."]
-      k9: ["no", This person belongs to your own tenant.]
-  - id: sec
-    t: App secret or certificate
-    s: "Or a federated credential"
-    icon: app
-    v:
-      k1: ["no", Policies for users don't apply to apps.]
-      k2: ["no", Apps have no sessions to revoke.]
-      k3: ["no", An app isn't a user.]
-      k4: [stop, "Refused in your tenant. The secret still works in other tenants unless you deactivate the app."]
-      k5: [part, "It still gets tokens, but Azure refuses them. The policy step also blocks apps registered in your tenant."]
-      k6: [part, Azure refuses it in that subscription.]
-      k7: ["no", It signs in to Entra ID from anywhere.]
-      k8: ["no", The app lives in the tenant and not in the subscription.]
-      k9: ["no", Cross-tenant settings cover people and not app credentials.]
-  - id: at
-    t: App-only token
-    s: Already issued
-    icon: key
-    v:
-      k1: ["no", Policies for users don't apply to apps.]
-      k2: ["no", Apps have no sessions to revoke.]
-      k3: ["no", An app isn't a user.]
-      k4: [part, "One lab saw Graph refuse it in one to two minutes. Azure accepts it until it expires."]
-      k5: [stop, Azure refuses it within 10 minutes. Graph needs K4.]
-      k6: [part, Azure refuses it in that subscription.]
-      k7: [part, Data services refuse it from outside.]
-      k8: [part, "Changes are refused. Reads and deletes still work if the role is there."]
-      k9: ["no", Cross-tenant settings cover people and not app tokens.]
-  - id: mi
-    t: Managed identity token
-    s: "Lives about 24 hours"
-    icon: tag
-    v:
-      k1: ["no", Conditional Access doesn't cover managed identities.]
-      k2: ["no", There is no session to revoke.]
-      k3: ["no", A managed identity isn't a user.]
-      k4: ["no", The script leaves managed identities alone on purpose.]
-      k5: [stop, "Its roles are gone within 10 minutes, so the token opens nothing."]
-      k6: [part, Azure refuses it in that subscription. Roles in other subscriptions remain.]
-      k7: [part, "Replay from outside is refused. Use from inside your network isn't."]
-      k8: [part, "Changes are refused. Reads and deletes still work if the role is there."]
-      k9: ["no", It belongs to your own tenant.]
-  - id: sas
-    t: Storage key or SAS token
-    s: Works without any sign-in
-    icon: db
-    v:
-      k1: ["no", A key isn't a sign-in.]
-      k2: ["no", A key isn't a sign-in.]
-      k3: ["no", A key isn't a sign-in.]
-      k4: ["no", A key isn't a sign-in.]
-      k5: ["no", A key needs no role.]
-      k6: [new, "The lock stops anyone listing keys again. Copies already taken still work."]
-      k7: [part, Refused from outside. Rotate the keys to finish the job.]
-      k8: [part, Writes stop. Reads still work.]
-      k9: ["no", A key isn't a sign-in.]
-  - id: cp
-    t: Secret copied from a vault
-    s: Or from a file or an app setting
-    icon: vault
-    v:
-      k1: ["no", Change it where it was issued.]
-      k2: ["no", Change it where it was issued.]
-      k3: ["no", Change it where it was issued.]
-      k4: ["no", Change it where it was issued.]
-      k5: ["no", Change it where it was issued.]
-      k6: ["no", Change it where it was issued.]
-      k7: ["no", Change it where it was issued.]
-      k8: ["no", Change it where it was issued.]
-      k9: ["no", Change it where it was issued.]
-  - id: pub
-    t: App Service publishing password
-    s: Opens Kudu
-    icon: gear
-    v:
-      k1: ["no", Kudu's basic sign-in skips Conditional Access.]
-      k2: ["no", It isn't a user session.]
-      k3: ["no", It belongs to the app and not to a person.]
-      k4: ["no", It isn't an Entra ID app.]
-      k5: ["no", It needs no role.]
-      k6: [new, "The lock stops anyone downloading it again. A copy still works."]
-      k7: [part, "The app is stopped. Reset the password before you start it again."]
-      k8: [part, "The app is stopped. Reset the password before you turn it back on."]
-      k9: ["no", It isn't an Entra ID sign-in.]
-  - id: kc
-    t: Kubernetes admin config
-    s: A local cluster account
-    icon: k8s
-    v:
-      k1: ["no", A local account doesn't use Entra ID.]
-      k2: ["no", A local account doesn't use Entra ID.]
-      k3: ["no", A local account doesn't use Entra ID.]
-      k4: ["no", A local account doesn't use Entra ID.]
-      k5: ["no", The certificate needs no Azure role.]
-      k6: [new, Nobody can fetch a new one. A copy still works.]
-      k7: [stop, The cluster is stopped. Rotate its certificates before you start it.]
-      k8: [stop, The cluster stops with the subscription.]
-      k9: ["no", A local account doesn't use Entra ID.]
-  - id: sh
-    t: Shell, tunnel or local account
-    s: On a machine
-    icon: terminal
-    v:
-      k1: ["no", The shell needs no sign-in.]
-      k2: ["no", The shell needs no sign-in.]
-      k3: ["no", Local accounts aren't in Entra ID.]
-      k4: ["no", The shell needs no app.]
-      k5: ["no", It loses Azure access but keeps the machine.]
-      k6: [new, "No new Run Commands. A shell that is open stays open."]
-      k7: [stop, The machine is off. Memory is lost.]
-      k8: [stop, The machine is deallocated. Memory is lost.]
-      k9: ["no", The shell needs no sign-in.]
-  - id: dbl
-    t: Database login
-    s: From a connection string
-    icon: db
-    v:
-      k1: ["no", A database password isn't an Entra ID sign-in.]
-      k2: ["no", A database password isn't an Entra ID sign-in.]
-      k3: ["no", A database password isn't an Entra ID sign-in.]
-      k4: ["no", A database password isn't an Entra ID sign-in.]
-      k5: ["no", It needs no Azure role.]
-      k6: ["no", The lock covers the control plane and not the data.]
-      k7: [part, Refused from outside. Sessions from inside stay open.]
-      k8: [part, The service is disabled with the subscription. Reset the password before you turn it back on.]
-      k9: ["no", A database password isn't an Entra ID sign-in.]
-  - id: ten
-    t: Access from another tenant
-    s: Guest, partner or delegated admin
-    icon: building
-    v:
-      k1: [stop, Guests and partner admins are users too. Refused at the next sign-in.]
-      k2: ["no", The call does nothing for external users.]
-      k3: [part, Guests are switched off. Partner admins have no account to disable.]
-      k4: ["no", Unless they come through a vendor app.]
-      k5: ["no", They are people.]
-      k6: [part, Direct roles are gone. Azure Lighthouse delegations need K9.]
-      k7: ["no", They use the control plane.]
-      k8: ["no", They still reach the tenant.]
-      k9: [stop, This is the switch for it.]
-```
+## If they hold both sides
 
-## Compare them
+Most companies copy their accounts from Active Directory to Entra ID. While that link is open, each side can hand the other one back to the attacker. Work in this order:
 
-:::killtable
-:::
+1. Cut the link with [D7](#/d7). From then on, what you do on one side stays done.
+2. Take back the side that decides about the other. For most companies that is Active Directory, with [D10](#/d10).
+3. Run the [cloud switches](#/cloud) at the same time if you have the people for it. Two teams, one person who decides.
+4. Open the link last, after both sides are [proven clean](#/prove).
 
 ## Before you pull one
 
-- [ ] Two [emergency access accounts](#/prepare) signed in successfully in the last hour, and both are excluded from the switch.
-- [ ] Your own responder account is on the exclusion list, by object ID.
-- [ ] The state export is finished and stored outside the tenant.
 - [ ] One named person owns the decision, and someone is writing down the time of every action.
+- [ ] The business owner knows what stops, and for how long.
+- [ ] You have a way back in that the switch doesn't touch, and you tested it in the last hour.
 - [ ] The response team talks somewhere the attacker can't read.
-- [ ] You know where your logs live. If the Sentinel workspace sits in a subscription you're about to freeze or cancel, take that subscription last or leave it out.
+- [ ] You know where your logs live, and the switch doesn't stop them.
 - [ ] Memory is captured on any machine you're about to stop, or you have accepted losing it.
+- [ ] You ran the practice version of the script and read what it would do.
 
-## Which combination fits
-
-| What you see | Pull | Why |
-| --- | --- | --- |
-| You can name every user, app or resource, and there are many | [Your own list](#/lists), not a switch | It contains exactly those, and everyone else keeps working |
-| Accounts keep getting taken over, and you can't tell which | [K1](#/k1), then [K2](#/k2) | The block refuses new tokens. Revocation ends the sessions the block doesn't reach |
-| Accounts are at risk, but the business has to keep running | The [emergency policies](#/policies), then [K2](#/k2) | They close the ways in that attackers like best, and most people keep working |
-| No Conditional Access licence, or its policies can't be trusted | [K3](#/k3), then [K2](#/k2) | Disabling works in any tenant |
-| An application is acting for the attacker, and you can't name it | [K4](#/k4) | It covers vendor apps, which app policies in Conditional Access don't |
-| Stolen managed identity tokens, or many service principals | [K5](#/k5) and the data part of [K7](#/k7) | Only role removal and closed networks touch those tokens |
-| New roles, rules and resources keep appearing | [K6](#/k6) | It takes write access away from everyone at once |
-| Resources are being deleted right now | [Scenario 17, steps 1 and 2](#/s17/evict), then [K6](#/k6) | A delete lock takes seconds |
-| Web shells or tunnels on more machines than you can clean | [K7](#/k7) | Stopped machines can't be used |
-| One subscription is lost, and the business can live without it | [K5](#/k5), [K7](#/k7), then [K8](#/k8) | Cancelling first would take away your own ability to rotate and close |
-| The access came through a partner or guest | [K9](#/k9) | Your session revocation doesn't reach users from other tenants[^revoke-api] |
-| The attacker holds Global Administrator or root access | [K10](#/k10) | Anything smaller can be undone by them |
-
-## Undo in the opposite order
-
-Bring services back from the bottom up: locks, then policies, then networks, then roles, then apps, then users. At each stage run the [after-the-cut hunt](#/prove) for an hour before you open the next one. If something the attacker used comes back to life, close that stage again and find out why.
+The [Microsoft](#/cloud/before-you-pull-one) and [on-premises](#/onprem/before-you-pull-one) pages each add a few checks of their own.

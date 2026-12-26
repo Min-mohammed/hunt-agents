@@ -219,3 +219,236 @@ SecurityEvent
     by Computer, Requester
 | where CrossSubject > 0 or Denied >= 3 or Issued >= 10
 | sort by CrossSubject desc, Issued desc
+
+### gpo-change | A Group Policy was made, changed or linked | Sentinel (SecurityEvent) | Defense Evasion > Domain or Tenant Policy Modification: Group Policy Modification (T1484.001)
+// Domain controllers write these only if they audit "Directory Service Changes" and "Detailed File Share". Both are off by default.
+let field = (name: string, data: string) { extract(strcat('Name="', name, '">([^<]*)<'), 1, data) };
+SecurityEvent
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventID in (5136, 5137, 5141, 5145)
+| extend Class = field("ObjectClass", EventData), Dn = field("ObjectDN", EventData), Attribute = field("AttributeLDAPDisplayName", EventData),
+         Share = coalesce(ShareName, field("ShareName", EventData)), File = coalesce(RelativeTargetName, field("RelativeTargetName", EventData)),
+         Mask = tolong(coalesce(AccessMask, field("AccessMask", EventData)))
+| extend What = case(
+    EventID == 5137 and Class =~ "groupPolicyContainer", "policy made",
+    EventID == 5141 and Class =~ "groupPolicyContainer", "policy deleted",
+    EventID == 5136 and Class =~ "groupPolicyContainer", strcat("policy changed: ", Attribute),
+    EventID == 5136 and Attribute =~ "gPLink", "link changed",
+    EventID == 5145 and Share endswith "SYSVOL" and File has "Policies" and binary_and(Mask, 6) > 0, "file written",
+    "")
+| where isnotempty(What)
+| extend Policy = extract(@"(\{[0-9A-Fa-f-]{36}\})", 1, strcat(Dn, " ", File, " ", field("AttributeValue", EventData)))
+| summarize Changes = make_set(What, 20), Files = make_set_if(File, isnotempty(File), 50), Linked = make_set_if(Dn, What == "link changed", 20),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Policy, Actor = strcat(SubjectDomainName, @"\", SubjectUserName)
+| sort by FirstSeen desc
+| take 100
+
+### ad-admin-added | Somebody joined a group that can take over the domain | Sentinel (SecurityEvent) | Persistence > Account Manipulation: Additional Local or Domain Groups (T1098.007)
+// Domain controllers are the machines that hand out Kerberos tickets. That leaves out local groups on other servers.
+let controllers = SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID in (4768, 4769)
+    | distinct Computer;
+let builtin = dynamic(["S-1-5-32-544", "S-1-5-32-548", "S-1-5-32-549", "S-1-5-32-550", "S-1-5-32-551"]);
+SecurityEvent
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventID in (4728, 4729, 4732, 4733, 4756, 4757) and Computer in (controllers)
+| where TargetSid in (builtin) or TargetSid matches regex @"^S-1-5-21-.*-(512|516|518|519|520|526|527)$" or TargetUserName in~ ("DnsAdmins", "ESX Admins")
+| extend Change = iff(EventID in (4728, 4732, 4756), "added", "removed")
+| project TimeGenerated, Change, Group = TargetUserName, Member = iff(MemberName in ("", "-"), MemberSid, MemberName),
+          Actor = strcat(SubjectDomainName, @"\", SubjectUserName), Controller = Computer, LogonId = SubjectLogonId
+| sort by TimeGenerated desc
+| take 100
+
+### dc-remote-exec | Commands started on a domain controller from another machine | Sentinel (SecurityEvent, Event) | Lateral Movement > Remote Services (T1021)
+// Domain controllers are the machines that hand out Kerberos tickets. New processes need process auditing, with the command line switched on.
+let controllers = SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID in (4768, 4769)
+    | distinct Computer;
+let field = (name: string, data: string) { extract(strcat('(?s)Name="', name, '">(.*?)</Data>'), 1, data) };
+union isfuzzy=true
+    (SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and Computer in (controllers)
+    | where EventID in (4697, 4698, 4702)
+    | project TimeGenerated, Computer, What = case(EventID == 4697, "service installed", EventID == 4698, "task made", "task changed"), Actor = SubjectUserName,
+              Name = coalesce(ServiceName, field("ServiceName", EventData), field("TaskName", EventData)),
+              Runs = coalesce(ServiceFileName, field("ServiceFileName", EventData), strcat(extract("(?s)&lt;Command&gt;(.*?)&lt;", 1, EventData), " ", extract("(?s)&lt;Arguments&gt;(.*?)&lt;/Arguments", 1, EventData)))),
+    (SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and Computer in (controllers)
+    | where EventID == 4688 and tostring(split(ParentProcessName, @"\")[-1]) in~ ("WmiPrvSE.exe", "wsmprovhost.exe", "winrshost.exe", "sshd.exe")
+    | extend Program = tostring(split(NewProcessName, @"\")[-1])
+    | where Program !in~ ("conhost.exe", "WerFault.exe")
+    | project TimeGenerated, Computer, What = "program started by remote control", Actor = iff(TargetUserName in ("", "-"), SubjectUserName, TargetUserName),
+              Name = Program, Runs = CommandLine),
+    (Event
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and Computer in (controllers)
+    | where EventLog == "System" and EventID == 7045
+    | project TimeGenerated, Computer, What = "service installed", Actor = UserName, Name = field("ServiceName", EventData), Runs = field("ImagePath", EventData))
+| where not(Actor endswith "$" and What startswith "task")      // Windows changes its own tasks all day
+| sort by TimeGenerated desc
+| take 200
+
+### forged-ticket | Kerberos tickets that no domain controller handed out | Sentinel (SecurityEvent) | Credential Access > Steal or Forge Kerberos Tickets: Golden Ticket (T1558.001)
+// Needs the logs of every domain controller. If one is missing, honest tickets look forged.
+let lifetime = 10h;
+let tickets = SecurityEvent
+    | where TimeGenerated between ((hunt_window_start - lifetime) .. hunt_window_end) and EventID in (4768, 4769, 4770)
+    | extend Who = tolower(tostring(split(TargetUserName, "@")[0])), Address = replace_string(IpAddress, "::ffff:", "")
+    | where Who !endswith "$" and Address !in ("", "-", "::1", "127.0.0.1") and Status in ("", "0x0");
+let granted = tickets
+    | where EventID in (4768, 4770)
+    | distinct Who, Address, GrantedHour = bin(TimeGenerated, 1h);
+tickets
+| where EventID == 4769 and TimeGenerated >= hunt_window_start
+| summarize Requests = count(), Services = make_set(ServiceName, 20), Controllers = make_set(Computer, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Who, Address, Hour = bin(TimeGenerated, 1h)
+| join kind=leftouter granted on Who, Address
+| summarize Covered = countif(GrantedHour between ((Hour - lifetime) .. Hour)), Requests = max(Requests), Services = take_any(Services), Controllers = take_any(Controllers),
+            FirstSeen = min(FirstSeen), LastSeen = max(LastSeen)
+    by Who, Address, Hour
+| where Covered == 0
+| project FirstSeen, LastSeen, Who, Address, Requests, Services, Controllers
+| sort by FirstSeen desc
+| take 100
+
+### remote-tools | Remote support tools, and where they run | Sentinel (DeviceProcessEvents, SecurityEvent, Event) | Command and Control > Remote Access Tools: Remote Access Software (T1219)
+let names = dynamic(["AnyDesk", "TeamViewer", "ScreenConnect", "Splashtop", "SRManager", "AteraAgent", "NinjaRMMAgent", "RustDesk", "MeshAgent", "SimpleHelp",
+    "Supremo", "UltraViewer", "RemotePC", "LogMeIn", "LMIGuardianSvc", "GoToAssist", "ZohoMeeting", "ZA_Access", "Kaseya", "AgentMon", "Syncro", "PCMonitorSrv",
+    "dwagsvc", "NetSupport", "client32", "tacticalrmm", "fleetdeck", "Action1", "QuickAssist", "tailscaled", "cloudflared", "ngrok"]);
+union isfuzzy=true
+    (DeviceProcessEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where FileName has_any (names) or ProcessVersionInfoProductName has_any (names)
+    | project TimeGenerated, Host = DeviceName, Tool = tolower(FileName), Where = FolderPath, Account = AccountName),
+    (SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID == 4688 and NewProcessName has_any (names)
+    | project TimeGenerated, Host = Computer, Tool = tolower(tostring(split(NewProcessName, @"\")[-1])), Where = NewProcessName, Account = SubjectUserName),
+    (Event
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventLog == "System" and EventID == 7045 and EventData has_any (names)
+    | extend Path = extract('Name="ImagePath">([^<]*)<', 1, EventData)
+    | project TimeGenerated, Host = Computer, Tool = tolower(extract(@"([^\\/]+\.exe)", 1, Path)), Where = Path, Account = "installed as a service")
+| summarize Machines = dcount(Host), Hosts = make_set(Host, 50), Folders = make_set(Where, 10), Accounts = make_set(Account, 20), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by Tool
+| sort by Machines asc
+| take 100
+
+### iis-compile | A web site compiled a page, then started a program | Sentinel (DeviceProcessEvents, SecurityEvent) | Initial Access > Exploit Public-Facing Application (T1190)
+// vbc.exe is the Visual Basic compiler of .NET. Microsoft saw it run inside the attack on CVE-2026-142748.
+let quiet = dynamic(["conhost.exe", "werfault.exe", "wermgr.exe", "cvtres.exe", "csc.exe"]);
+union isfuzzy=true
+    (DeviceProcessEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and InitiatingProcessFileName in~ ("w3wp.exe", "iisexpress.exe")
+    | project TimeGenerated, Host = DeviceName, Worker = tostring(InitiatingProcessId), Account = AccountName, Program = tolower(FileName), Command = ProcessCommandLine),
+    (SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID == 4688 and ParentProcessName endswith @"\w3wp.exe"
+    | project TimeGenerated, Host = Computer, Worker = ProcessId, Account = SubjectUserName, Program = tolower(tostring(split(NewProcessName, @"\")[-1])), Command = CommandLine)
+| where Program !in (quiet)
+| summarize CompiledAt = minif(TimeGenerated, Program == "vbc.exe"), ProgramAt = minif(TimeGenerated, Program != "vbc.exe"),
+            Programs = make_set_if(Program, Program != "vbc.exe", 20), Commands = make_set_if(Command, Program != "vbc.exe", 20), LastSeen = max(TimeGenerated)
+    by Host, Worker, Account
+| where isnotnull(ProgramAt)
+| extend RightAfterCompiling = isnotnull(CompiledAt) and ProgramAt between (CompiledAt .. (CompiledAt + 10s))
+| project Host, RightAfterCompiling, CompiledAt, ProgramAt, LastSeen, Account, Worker, Programs, Commands
+| sort by RightAfterCompiling desc, ProgramAt asc
+| take 100
+
+### iis-bypass | Requests that try to walk around IIS access rules | Sentinel (W3CIISLog) | Initial Access > Exploit Public-Facing Application (T1190)
+// The shapes that Microsoft published for CVE-2026-105519. Old applications use (S(...)) in addresses too, so look for two signs in one request.
+W3CIISLog
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| extend Uri = tolower(strcat(csUriStem, iff(csUriQuery in ("", "-"), "", strcat("?", csUriQuery))))
+| extend Marker = Uri matches regex @"/\([a-z]\([^)]*\)\)", WayUp = Uri contains "/..?" or Uri contains @"\..\.." or Uri contains "%2e%2e" or Uri contains "%5c.." , Handler = Uri contains "webresource.axd"
+| extend Signs = iff(Marker, 1, 0) + iff(WayUp, 1, 0) + iff(Handler, 1, 0)
+| where WayUp or Signs >= 2
+| summarize Requests = count(), Answered = countif(scStatus startswith "2"), Signs = max(Signs), Samples = make_set(Uri, 20), Agents = make_set(csUserAgent, 10),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Computer, sSiteName, cIP
+| sort by Signs desc, Answered desc
+| take 100
+
+### iis-worm | The worm that spreads through unpatched web servers | Sentinel (W3CIISLog, DeviceNetworkEvents, DeviceFileEvents, DnsEvents) | Command and Control > Ingress Tool Transfer (T1105)
+// Indicators from Microsoft, 15 December 2026. They change quickly, so an empty result proves nothing.
+let domains = dynamic(["jiancai008.com", "zhzy999.net", "trustx.cc", "vietnam852.com"]);
+let addresses = dynamic(["103.169.206.73", "177.104.169.18"]);
+let hashes = dynamic(["3915ffe2f8f9bf922b3c2932bc36567d3502eb3d4ea39c6227ebb178715e5647", "9a58148e4e1c76300bfb963558d0c8a66bee0a7f8a724ec91b6b3b05c0081b83",
+    "02c28d2dc4913434607a15947b93dc7c6185f7009f190bac8fc648e2d681fd41", "31ded54b265bfca16fcf092de87066e39c57c492a80ad967b5d4cc21998c7ac3"]);
+union isfuzzy=true
+    (W3CIISLog
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where csUserAgent has "autohunt" or cIP in (addresses)
+    | project TimeGenerated, Host = Computer, Sign = "the worm calls here", Detail = strcat(cIP, " ", csMethod, " ", csUriStem, " ", scStatus)),
+    (DeviceNetworkEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where RemoteIP in (addresses) or RemoteUrl has_any (domains)
+    | project TimeGenerated, Host = DeviceName, Sign = "talks to its servers", Detail = strcat(InitiatingProcessFileName, " > ", RemoteUrl, " ", RemoteIP, ":", RemotePort)),
+    (DnsEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and Name has_any (domains)
+    | project TimeGenerated, Host = coalesce(ClientIP, Computer), Sign = "looks up its servers", Detail = Name),
+    (DeviceFileEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and SHA256 in (hashes)
+    | project TimeGenerated, Host = DeviceName, Sign = "has its file", Detail = FolderPath)
+| summarize Events = count(), Signs = make_set(Sign), Details = make_set(Detail, 20), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by Host
+| sort by array_length(Signs) desc, FirstSeen asc
+| take 100
+
+### machinekey-read | Somebody read the machine keys, or used old ones | Sentinel (DeviceProcessEvents, SecurityEvent, Event) | Credential Access > Unsecured Credentials: Credentials In Files (T1552.001)
+let words = dynamic(["machineKey", "validationKey", "decryptionKey"]);
+union isfuzzy=true
+    (DeviceProcessEvents
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | where ProcessCommandLine has_any (words) or (FileName =~ "aspnet_regiis.exe" and ProcessCommandLine has_any ("-pd", "-pdf"))
+    | project TimeGenerated, Host = DeviceName, What = "a command names the keys", Account = AccountName, Detail = strcat(InitiatingProcessFileName, " > ", ProcessCommandLine)),
+    (SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID == 4688
+    | where CommandLine has_any (words) or (NewProcessName endswith "aspnet_regiis.exe" and CommandLine has_any ("-pd", "-pdf"))
+    | project TimeGenerated, Host = Computer, What = "a command names the keys", Account = SubjectUserName, Detail = strcat(ParentProcessName, " > ", CommandLine)),
+    (Event
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and Source startswith "ASP.NET" and EventID == 1316
+    | where RenderedDescription has "Viewstate verification failed" or EventData has "Viewstate verification failed"
+    | project TimeGenerated, Host = Computer, What = "a page state with the wrong signature", Account = "", Detail = extract(@"(?i)(Client IP|User host address): *([^\s<]+)", 2, strcat(RenderedDescription, EventData)))
+| sort by TimeGenerated desc
+| take 100
+
+### aws-artex | ARTEX by name in AWS | Sentinel (AWSCloudTrail) | Discovery > Cloud Service Discovery (T1526)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| extend Sign = case(UserAgent contains "artex", "its user agent",
+    UserIdentityArn matches regex @"(?i)[:/_-](artex|artx)", "a session or user with its name",
+    RequestParameters matches regex @"(?i)""(artex|artx)[^""]*""", "something made with its name", "")
+| where Sign != ""
+| summarize Calls = count(), Failed = countif(isnotempty(ErrorCode)), Signs = make_set(Sign), Events = make_set(EventName, 30), Regions = make_set(AWSRegion), Agents = make_set(UserAgent, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+| sort by FirstSeen asc
+
+### aws-burst | One key, many services, in a few minutes | Sentinel (AWSCloudTrail) | Discovery > Cloud Infrastructure Discovery (T1580)
+AWSCloudTrail
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where isnotempty(UserIdentityAccessKeyId) and isempty(UserIdentityInvokedBy)
+| summarize Calls = count(), Services = dcount(EventSource), Actions = dcount(EventName), Refused = countif(ErrorCode has_any ("AccessDenied", "UnauthorizedOperation", "Client.UnauthorizedOperation")), DryRuns = countif(ErrorCode has "DryRunOperation"),
+    SecretsRead = countif(EventName in ("GetSecretValue", "BatchGetSecretValue") and isempty(ErrorCode)), Addresses = make_set(SourceIpAddress, 5), Agents = make_set(UserAgent, 5)
+    by RecipientAccountId, UserIdentityArn, UserIdentityAccessKeyId, bin(TimeGenerated, 5m)
+| where DryRuns >= 3 or (Services >= 6 and Refused >= 5)
+| sort by DryRuns desc, Services desc
+| take 200
+
+### aws-after | Still working after the cut in AWS | Sentinel (AWSCloudTrail) | Persistence > Valid Accounts: Cloud Accounts (T1078.004)
+let cut_time = datetime({{CUT_TIME}});
+let key = "{{AWS_KEY}}";
+let role = "{{AWS_ROLE}}";
+let addresses = toscalar(AWSCloudTrail | where TimeGenerated between (hunt_window_start .. cut_time) and UserIdentityAccessKeyId == key | summarize make_set(SourceIpAddress, 200));
+AWSCloudTrail
+| where TimeGenerated > cut_time
+| where UserIdentityAccessKeyId == key or SessionIssuerUserName == role or SourceIpAddress in (addresses)
+| summarize Worked = countif(isempty(ErrorCode)), Refused = countif(isnotempty(ErrorCode)), LastWorked = maxif(TimeGenerated, isempty(ErrorCode)), Events = make_set_if(EventName, isempty(ErrorCode), 30)
+    by UserIdentityArn, UserIdentityAccessKeyId, SourceIpAddress
+| sort by Worked desc
+
+### gcp-after | Still working after the cut in Google Cloud | Sentinel (GCPAuditLogs) | Persistence > Valid Accounts: Cloud Accounts (T1078.004)
+let cut_time = datetime({{CUT_TIME}});
+let account = "{{GCP_ACCOUNT}}";
+let addresses = toscalar(GCPAuditLogs | where TimeGenerated between (hunt_window_start .. cut_time) and PrincipalEmail =~ account | summarize make_set(tostring(RequestMetadata.callerIp), 200));
+GCPAuditLogs
+| where TimeGenerated > cut_time
+| extend CallerIp = tostring(RequestMetadata.callerIp), Code = toint(Status.code)
+| where PrincipalEmail =~ account or tostring(AuthenticationInfo) has account or CallerIp in (addresses)
+| summarize Worked = countif(isnull(Code) or Code == 0), Refused = countif(Code > 0), Methods = make_set(MethodName, 30), LastSeen = max(TimeGenerated) by PrincipalEmail, CallerIp, ProjectId
+| sort by Worked desc

@@ -148,7 +148,7 @@ $since = '2026-12-01T00:00:00Z'
 $next  = "https://graph.microsoft.com/v1.0/deviceManagement/auditEvents?`$filter=activityDateTime gt $since"
 $rows  = while ($next) { $page = Invoke-MgGraphRequest -Method GET -Uri $next -OutputType PSObject; $page.value; $next = $page.'@odata.nextLink' }
 $rows | Sort-Object activityDateTime | Select-Object activityDateTime, activityType, componentName, activityResult,
-    @{ n = 'who'; e = { $_.actor.userPrincipalName ?? $_.actor.applicationDisplayName } }, @{ n = 'what'; e = { $_.resources.displayName -join ', ' } } |
+    @{ n = 'who'; e = { if ($_.actor.userPrincipalName) { $_.actor.userPrincipalName } else { $_.actor.applicationDisplayName } } }, @{ n = 'what'; e = { $_.resources.displayName -join ', ' } } |
     Export-Csv '.\intune-changes.csv' -NoTypeInformation
 "$(@($rows).Count) changes saved"
 ```

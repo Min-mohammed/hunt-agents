@@ -1,0 +1,23 @@
+# Sources of the AWS attack pages. Same fields as refs.yaml
+aws-exaforce: {g: ARTEX reporting, o: Exaforce, t: "SILENT CLAIMANT: ARTEX-style data theft in AWS (activity from August to October 2026, link to ARTEX assessed and not proven)", u: "https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration"}
+aws-elastic: {g: ARTEX reporting, o: Elastic Security Labs, t: "CyberStrikeAI: an AWS intrusion seen in CloudTrail (13 November 2026, not ARTEX)", u: "https://www.elastic.co/security-labs/threat-command/cyberstrikeai-aws-cloudtrail-intrusion"}
+aws-arctic-blog: {g: ARTEX reporting, o: Arctic Wolf, t: "Agentic intrusions in the wild (2 December 2026, AntiFox)", u: "https://arcticwolf.com/resources/blog/agentic-intrusions-in-the-wild/"}
+aws-crowdstrike: {g: ARTEX reporting, o: CrowdStrike, t: "VAPOR PANDA uses AI-driven ARTEX to scale a global espionage campaign (29 October 2026)", u: "https://www.crowdstrike.com/en-us/blog/vapor-panda-uses-artex-to-scale-global-campaign/"}
+aws-unit42: {g: ARTEX reporting, o: Palo Alto Networks Unit 42, t: "ARTEX agent prompts and attacks (21 December 2026)", u: "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel/blob/main/2026-12-21-ARTEX-agent-prompts-and-attacks.txt"}
+aws-gst: {g: AWS, o: AWS documentation, t: "GetSessionToken", u: "https://docs.aws.amazon.com/STS/latest/APIReference/API_GetSessionToken.html"}
+aws-whoami: {g: AWS, o: AWS documentation, t: "GetCallerIdentity", u: "https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html"}
+aws-pass: {g: AWS, o: AWS documentation, t: "Grant a user permissions to pass a role to an AWS service", u: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"}
+aws-imds-role: {g: AWS, o: AWS documentation, t: "Retrieve security credentials from instance metadata", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-security-credentials.html"}
+aws-data-events: {g: AWS, o: AWS documentation, t: "Logging data events with CloudTrail", u: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html"}
+aws-container-creds: {g: AWS, o: AWS documentation, t: "Container credential provider", u: "https://docs.aws.amazon.com/sdkref/latest/guide/feature-container-credentials.html"}
+aws-lambda-env: {g: AWS, o: AWS documentation, t: "Working with Lambda environment variables", u: "https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html"}
+aws-ssm-root: {g: AWS, o: AWS documentation, t: "Restricting access to root-level commands through SSM Agent", u: "https://docs.aws.amazon.com/systems-manager/latest/userguide/ssm-agent-restrict-root-level-commands.html"}
+aws-user-data: {g: AWS, o: AWS documentation, t: "Run commands when you launch an EC2 instance with user data input", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html"}
+aws-irsa: {g: AWS, o: AWS documentation, t: "IAM roles for service accounts", u: "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html"}
+aws-eks-logs: {g: AWS, o: AWS documentation, t: "Send control plane logs to CloudWatch Logs", u: "https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html"}
+aws-cognito-flow: {g: AWS, o: AWS documentation, t: "Identity pools authentication flow", u: "https://docs.aws.amazon.com/cognito/latest/developerguide/authentication-flow.html"}
+aws-cognito-logs: {g: AWS, o: AWS documentation, t: "Amazon Cognito information in CloudTrail", u: "https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-info-in-cloudtrail.html"}
+aws-github-oidc: {g: AWS, o: GitHub documentation, t: "Configuring OpenID Connect in Amazon Web Services", u: "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws"}
+aws-sm-logs: {g: AWS, o: AWS documentation, t: "CloudTrail entries for Secrets Manager", u: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/cloudtrail_log_entries.html"}
+aws-bedrock-logs: {g: AWS, o: AWS documentation, t: "Monitor Amazon Bedrock API calls using CloudTrail", u: "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html"}
+aws-cwl-logs: {g: AWS, o: AWS documentation, t: "Logging CloudWatch Logs API calls in CloudTrail", u: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html"}

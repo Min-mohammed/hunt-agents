@@ -1,43 +1,63 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import type * as PageTree from 'fumadocs-core/page-tree';
 import { DocsLayout, useSpaciousLayout } from 'fumadocs-ui/layouts/spacious';
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/spacious/page';
 import { SidebarTrigger } from 'fumadocs-ui/components/sidebar/base';
 import { ArrowLeft, BookOpen, Crosshair, FileText, Library, Menu, Siren, Swords, X } from 'lucide-react';
 import { HeaderDoor } from '#console';
-import { pageById, pathOf, site, type PageData } from './data';
+import { AREAS, CLOUD_NAME, ENVS, ENV_IDS, envsOf, pageById, pathOf, site, type Area, type Env, type PageData } from './data';
 import { CONSOLE } from './paths';
-import { forgetBack, goBack, toHref, useLoc } from './router';
-import { useHydrated } from './state';
+import { forgetBack, goBack, toHref, useLoc, usePathname } from './router';
+import { setEnvChoice, useEnvChoice, useHydrated } from './state';
 import { Brand, Tools } from './ui/chrome';
 import { Blocks, Html } from './ui/blocks';
+import { EnvTabs } from './ui/envs';
 import { mitre } from './ui/hunt';
 import { Mark } from './ui/icons';
 
 // ---------- navigation ----------
 const item = (p: { path: string; nav: string }): PageTree.Item => ({ type: 'page', name: p.nav, url: p.path });
-const pagesIn = (group: string) => site.pages.filter((p) => p.group === group).map(item);
-const section = (name: string, group = name): PageTree.Node[] => [{ type: 'separator', name }, ...pagesIn(group)];
 // every folder needs an $id of its own: the menu of sections finds its entries by it, and takes two folders without one for the same folder
 const root = (name: string, description: string, icon: ReactNode, children: PageTree.Node[]): PageTree.Folder => ({ $id: name, type: 'folder', root: true, name, description, icon, children });
 /** A second way in to a page that lives in another section. The #top keeps the menu from taking that page for part of this section. */
 const also = (id: string): PageTree.Item => ({ type: 'page', name: pageById[id].nav, url: pathOf(id, 'top') });
-const kinds = [...new Set(site.hunts.map((h) => h.cat))];
-export const tree: PageTree.Root = {
-  $id: 'all',
-  name: site.name,
-  children: [
-    root('Playbook', 'Start here', <BookOpen />, [...section('Get started'), { type: 'separator', name: 'Contain' }, also('kill'), also('lists'), also('k10'), also('services'), also('prove'), ...section('Understand the attacker')]),
-    root('Attack scenarios', 'Twenty attacks, end to end', <Swords />, [...section('Azure', 'Azure attack scenarios'), ...section('Entra ID', 'Entra ID attack scenarios'), ...section('Web shells and footholds')]),
-    root('Hunts', 'Sentinel and Defender XDR', <Crosshair />, [
-      ...pagesIn('Hunt'),
-      { type: 'separator', name: 'By area' },
-      ...kinds.map((c): PageTree.Folder => ({ $id: `Hunts/${c}`, type: 'folder', name: c, children: site.hunts.filter((h) => h.cat === c).map((h) => item({ path: h.path, nav: h.t })) })),
-    ]),
-    root('Kill switches', 'When scoped cuts fail', <Siren />, pagesIn('Kill switches')),
-    root('Reference', 'By service, proof, sources', <Library />, pagesIn('Reference')),
-  ],
-};
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five'];
+/** Pages of one environment that the containment part of its menu leads to, besides its switches and its lockdown */
+const CONTAIN: Record<Env, string[]> = { azure: ['lists', 'services', 'prove'], aws: ['aws-prove'], gcp: ['gcp-prove'], onprem: ['tier0', 'lists', 'onprem-prove'], other: [] };
+/** The menu of one environment: what belongs to it, and what holds for all of them. */
+function treeOf(e: Env): PageTree.Root {
+  const { area: a, scenarios } = ENVS[e];
+  const pagesIn = (group: string) => site.pages.filter((p) => p.group === group && p.env.includes(e)).map(item);
+  const section = (name: string, group = name): PageTree.Node[] => { const list = pagesIn(group); return list.length ? [{ type: 'separator', name }, ...list] : []; };
+  const hunts = site.hunts.filter((h) => h.env.includes(e)), kinds = [...new Set(hunts.map((h) => h.cat))];
+  const attacks = scenarios.flatMap((g) => section(g.replace(/ attack scenarios$/, ''), g)), n = attacks.filter((x) => x.type === 'page').length;
+  /** The switches of one area, folded away until you choose it. Its first page is the overview. */
+  const area = (x: Area): PageTree.Folder => {
+    const [index, ...children] = pagesIn(AREAS[x].group);
+    return { $id: `Kill switches/${x}`, type: 'folder', name: CLOUD_NAME[x] ?? AREAS[x].t, index: { ...index, type: 'page' } as PageTree.Item, children };
+  };
+  return {
+    $id: e,
+    name: site.name,
+    children: [
+      root('Playbook', 'Start here', <BookOpen />, [...section('Get started'), { type: 'separator', name: 'Contain' }, also('kill'), also(AREAS[a].page), ...(AREAS[a].all ? [also(AREAS[a].all)] : []), ...CONTAIN[e].map(also), ...section('Understand the attacker')]),
+      ...(n ? [root('Attack scenarios', `${COUNT[n] ?? n} attack${n === 1 ? '' : 's'}, end to end`, <Swords />, attacks)] : []),
+      root('Hunts', 'Sentinel and Defender XDR', <Crosshair />, [
+        ...pagesIn('Hunt'),
+        { type: 'separator', name: 'By area' },
+        ...kinds.map((c): PageTree.Folder => ({ $id: `Hunts/${c}`, type: 'folder', name: c, children: hunts.filter((h) => h.cat === c).map((h) => item({ path: h.path, nav: h.t })) })),
+      ]),
+      root('Kill switches', 'When scoped cuts fail', <Siren />, [...pagesIn('Kill switches'), { type: 'separator', name: 'Where to cut' }, area(a)]),
+      root('Reference', 'Proof, limits, sources', <Library />, pagesIn('Reference')),
+    ],
+  };
+}
+export const trees = Object.fromEntries(ENV_IDS.map((e) => [e, treeOf(e)])) as Record<Env, PageTree.Root>;
+/** The page decides the environment. Where a page belongs to several, it's the one the reader came from. */
+export function useEnv(): Env {
+  const envs = envsOf(usePathname()), chosen = useEnvChoice() as Env;
+  return envs.includes(chosen) ? chosen : envs[0];
+}
 
 // ---------- frame ----------
 function Actions({ className }: ComponentProps<'div'>) {
@@ -62,8 +82,10 @@ function MobileHeader({ className }: ComponentProps<'header'>) {
   );
 }
 export function Docs({ children }: { children: ReactNode }) {
+  const env = useEnv();
+  useEffect(() => setEnvChoice(env), [env]);
   return (
-    <DocsLayout tree={tree} nav={{ title: <Brand />, url: '/' }} slots={{ actions: Actions, header: MobileHeader }} sidebar={{ prefetch: false }}>
+    <DocsLayout tree={trees[env]} nav={{ title: <Brand />, url: '/' }} slots={{ actions: Actions, header: MobileHeader }} sidebar={{ prefetch: false }}>
       {children}
     </DocsLayout>
   );
@@ -136,9 +158,13 @@ function WayBack() {
     </div>
   );
 }
+/** The tabs sit in the bar above the page, or, where that is too narrow, at the top of the page itself. The layout asks for both, and only gives the second one a class. */
+function Tabs({ className }: { className?: string }) {
+  return <EnvTabs on={useEnv()} className={className ? '-mt-1 mb-1 @5xl:hidden' : 'hidden @5xl:flex'} />;
+}
 export function DocPage({ page }: { page: PageData }) {
   return (
-    <DocsPage key={page.id} toc={page.toc}>
+    <DocsPage key={page.id} toc={page.toc} slots={{ breadcrumb: Tabs as never }}>
       <DocsTitle className="text-[1.75rem] leading-tight text-balance sm:text-[2rem]">{page.title}</DocsTitle>
       <DocsDescription className="mb-4 text-pretty">{<Html as="span" h={page.desc} />}</DocsDescription>
       <Glance page={page} />

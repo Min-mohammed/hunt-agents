@@ -1,0 +1,186 @@
+### onprem-roast | One account collecting tickets for service accounts | Sentinel (SecurityEvent) | Credential Access > Steal or Forge Kerberos Tickets: Kerberoasting (T1558.003)
+// Looks at how many different service accounts, not at the encryption. In the public lab run the tickets were AES, so a search for RC4 alone finds nothing.
+let few = 5;                 // in the lab only two were asked for: go down to 2 if you have few service accounts
+let field = (name: string, data: string) { extract(strcat('Name="', name, '">([^<]*)<'), 1, data) };
+let events = SecurityEvent
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID in (4768, 4769)
+    | extend Account = tolower(tostring(split(coalesce(TargetUserName, field("TargetUserName", EventData)), "@")[0])),
+             Service = coalesce(ServiceName, field("ServiceName", EventData)),
+             Address = replace_string(coalesce(IpAddress, field("IpAddress", EventData)), "::ffff:", ""),
+             Result = coalesce(Status, field("Status", EventData)), Cipher = field("TicketEncryptionType", EventData), PreAuth = field("PreAuthType", EventData)
+    | where Result == "0x0";
+union
+    (events
+    | where EventID == 4769 and Service !endswith "$" and Service !in~ ("krbtgt", "") and Account !endswith "$"
+    | summarize Services = dcount(Service), Names = make_set(Service, 50), Ciphers = make_set(Cipher, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+        by Account, Address, bin(TimeGenerated, 10m)
+    | where Services >= few
+    | extend What = "tickets for many service accounts"
+    | project FirstSeen, LastSeen, What, Account, Address, Services, Names, Ciphers),
+    (events
+    | where EventID == 4768 and PreAuth == "0" and Account !endswith "$"
+    | summarize Services = dcount(Account), Names = make_set(Account, 50), Ciphers = make_set(Cipher, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by Address
+    | extend What = "sign-in without pre-authentication", Account = ""
+    | project FirstSeen, LastSeen, What, Account, Address, Services, Names, Ciphers)
+| sort by FirstSeen desc
+
+### x-onprem-roast | Somebody listed the accounts worth cracking | Defender XDR (IdentityQueryEvents) | Discovery > Account Discovery: Domain Account (T1087.002)
+// Needs Defender for Identity on the domain controllers. 4194304 is the flag for accounts that need no pre-authentication.
+IdentityQueryEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActionType == "LDAP query"
+| extend Asked = tolower(Query)
+| extend Looking = case(
+    Asked has "serviceprincipalname" and Asked has "samaccounttype=805306368", "users with a service name",
+    Asked has "serviceprincipalname=*" and Asked !has "objectcategory=computer", "accounts with a service name",
+    Asked has "4194304", "accounts without pre-authentication",
+    Asked has "msds-allowedtoactonbehalfofotheridentity" or Asked has "msds-allowedtodelegateto", "delegation",
+    Asked has "pkicertificatetemplate", "certificate templates",
+    "")
+| where isnotempty(Looking)
+| summarize Questions = count(), About = make_set(Looking, 10), Example = take_any(Query), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by AccountName, DeviceName, IPAddress
+| extend Kinds = array_length(About)
+| sort by Kinds desc, Questions desc
+| take 100
+
+### x-onprem-laps | Somebody asked the directory for local administrator passwords | Defender XDR (IdentityQueryEvents) | Credential Access > Credentials from Password Stores (T1555)
+// Shows who asked, not whether the directory answered. Needs Defender for Identity on the domain controllers.
+IdentityQueryEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActionType == "LDAP query"
+| where Query has_any ("ms-Mcs-AdmPwd", "msLAPS-Password", "msLAPS-EncryptedPassword") or tostring(AdditionalFields) has_any ("ms-Mcs-AdmPwd", "msLAPS-Password", "msLAPS-EncryptedPassword")
+| summarize Questions = count(), Examples = make_set(Query, 5), FirstSeen = min(Timestamp), LastSeen = max(Timestamp) by AccountName, AccountDomain, DeviceName, IPAddress
+| sort by Questions desc
+| take 100
+
+### onprem-delegation | A computer was told to trust another account | Sentinel (SecurityEvent) | Privilege Escalation > Access Token Manipulation (T1134.001)
+// 5136 needs auditing of "Directory Service Changes" on the domain controllers and an audit entry on the computer accounts. 4741 needs "Computer Account Management".
+let field = (name: string, data: string) { extract(strcat('Name="', name, '">([^<]*)<'), 1, data) };
+SecurityEvent
+| where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID in (4741, 5136)
+| extend Attribute = field("AttributeLDAPDisplayName", EventData), Actor = coalesce(SubjectUserName, field("SubjectUserName", EventData))
+| extend What = case(
+    EventID == 4741 and Actor !endswith "$", "computer account made by a user",
+    Attribute =~ "msDS-AllowedToActOnBehalfOfOtherIdentity", "may be impersonated to: changed",
+    Attribute =~ "msDS-KeyCredentialLink", "sign-in key added",
+    Attribute =~ "servicePrincipalName" and field("ObjectClass", EventData) =~ "user", "service name put on a user",
+    "")
+| where isnotempty(What) and not(What == "sign-in key added" and Actor startswith "MSOL_")
+| project TimeGenerated, What, Actor, Target = coalesce(field("ObjectDN", EventData), TargetUserName, field("TargetUserName", EventData)), Computer
+| sort by TimeGenerated desc
+| take 200
+
+### x-onprem-delegation | Delegation changed, or a user made a computer account | Defender XDR (IdentityDirectoryEvents) | Privilege Escalation > Access Token Manipulation (T1134.001)
+IdentityDirectoryEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| where ActionType contains "delegation" or ActionType =~ "Computer Account Created"
+| extend Target = coalesce(TargetDeviceName, TargetAccountUpn, TargetAccountDisplayName), Actor = coalesce(AccountUpn, AccountName, tostring(AdditionalFields["ACTOR.ACCOUNT"]))
+| where not(ActionType =~ "Computer Account Created" and Actor endswith "$")
+| project Timestamp, ActionType, Actor, Target, DeviceName, IPAddress, AdditionalFields
+| sort by Timestamp desc
+| take 200
+
+### onprem-shares | One account opening shares on many servers | Sentinel (SecurityEvent) | Collection > Data from Network Shared Drive (T1039)
+// Needs auditing of "File Share" on the servers. Machine accounts are left out, except where one opens an administrative share.
+let servers = 5;
+SecurityEvent
+| where TimeGenerated between (hunt_window_start .. hunt_window_end) and EventID == 5140
+| extend Share = toupper(tostring(split(ShareName, @"\")[-1])), Address = replace_string(IpAddress, "::ffff:", "")
+| where Share !in ("IPC$", "SYSVOL", "NETLOGON") and Address !in ("", "-", "::1", "127.0.0.1")
+| extend Admin = Share in ("C$", "D$", "E$", "F$", "ADMIN$")
+| where SubjectUserName !endswith "$" or Admin
+| summarize Servers = dcount(Computer), AdminServers = dcountif(Computer, Admin), Shares = make_set(strcat(Computer, " ", Share), 50), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by SubjectUserName, Address, bin(TimeGenerated, 30m)
+| where Servers >= servers or AdminServers >= 3
+| project FirstSeen, LastSeen, SubjectUserName, Address, Servers, AdminServers, Shares
+| sort by AdminServers desc, Servers desc
+
+### x-onprem-collect | Saved passwords read, or folders copied into one place | Defender XDR (DeviceProcessEvents) | Credential Access > Credentials from Password Stores: Windows Credential Manager (T1555.004)
+DeviceProcessEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| extend Line = tolower(ProcessCommandLine)
+| extend What = case(
+    FileName =~ "reg.exe" and Line has "save" and Line has_any ("sam", "system", "security"), "registry copied",
+    FileName =~ "cmdkey.exe" and Line has "list", "saved passwords listed",
+    FileName =~ "vaultcmd.exe" and Line contains "listcreds", "saved passwords listed",
+    FileName =~ "ntdsutil.exe" and Line has_any ("ifm", "create full"), "directory database copied",
+    FileName =~ "rundll32.exe" and Line has "comsvcs", "memory of a process written to disk",
+    FileName =~ "robocopy.exe" and Line has_any (@"c:\temp", @"c:\windows\temp", @"c:\programdata", @"c:\users\public"), "folder copied to a temporary place",
+    "")
+| where isnotempty(What)
+| summarize Times = count(), Kinds = make_set(What, 10), Commands = make_set(ProcessCommandLine, 20), Parents = make_set(InitiatingProcessFileName, 10), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by DeviceName, AccountName
+| extend Different = array_length(Kinds)
+| sort by Different desc, Times desc
+| take 100
+
+### x-onprem-app | A business application on Linux made itself at home | Defender XDR (DeviceProcessEvents) | Persistence > Create or Modify System Process: Systemd Service (T1543.002)
+// Needs Defender for Endpoint on the Linux server. The first list holds programs that serve applications. Add yours.
+let apps = dynamic(["ruby", "puma", "java", "node", "php-fpm", "python3", "gunicorn", "nginx", "apache2", "httpd", "postgres"]);
+DeviceProcessEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| extend Line = ProcessCommandLine
+| extend What = case(
+    FileName in~ ("sh", "bash", "dash") and InitiatingProcessFileName in~ (apps), "shell started by the application",
+    FileName =~ "chmod" and (Line has "u+s" or Line matches regex @"\b[4-7][0-7]{3}\b"), "program that runs as its owner made",
+    FileName =~ "systemctl" and Line has_any ("enable", "daemon-reload"), "service switched on",
+    FileName =~ "crontab" and Line !has "-l", "timed job changed",
+    FileName in~ ("tcpdump", "arpspoof", "ettercap", "bettercap"), "network listened to",
+    "")
+| where isnotempty(What)
+| summarize Kinds = make_set(What, 10), Commands = make_set(Line, 20), Accounts = make_set(AccountName, 10), FirstSeen = min(Timestamp), LastSeen = max(Timestamp) by DeviceName
+| extend Different = array_length(Kinds)
+| where Different >= 2
+| sort by Different desc
+
+### other-github | Runners, workflows and rules changed on GitHub | Sentinel (GitHubAuditLogsV2_CL) | Credential Access > Unsecured Credentials (T1552)
+// Needs the GitHub Enterprise connector. Each account gets one row for each hour.
+let telling = dynamic(["org.register_self_hosted_runner", "repo.register_self_hosted_runner", "protected_branch.destroy", "protected_branch.policy_override", "repository_ruleset.destroy",
+    "repository_ruleset.update", "public_key.create", "personal_access_token.access_granted", "org.update_repo_self_hosted_runners_policy"]);
+GitHubAuditLogsV2_CL
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where Action in (telling) or Action in ("workflows.created_workflow_run", "git.clone")
+| extend Repository = coalesce(Repo, Repository)
+| summarize Telling = countif(Action in (telling)), Runners = countif(Action endswith "register_self_hosted_runner"), Runs = countif(Action == "workflows.created_workflow_run"),
+            Cloned = dcountif(Repository, Action == "git.clone"), Actions = make_set(Action, 20), RunnerNames = make_set_if(RunnerName, isnotempty(RunnerName), 20), Repositories = make_set(Repository, 30),
+            Addresses = make_set(ActorIp, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Actor, bin(TimeGenerated, 1h)
+| where Telling > 0 or Cloned >= 20
+| project FirstSeen, LastSeen, Actor, Telling, Runners, RunnerNames, Runs, Cloned, Actions, Repositories, Addresses
+| sort by Runners desc, Telling desc
+
+### other-okta | One Okta account changing people, passwords and factors | Sentinel (OktaSystemLogs) | Persistence > Account Manipulation (T1098)
+// Needs the Okta connector. An application that is tried but not assigned also leaves an event.
+let changes = dynamic(["user.lifecycle.create", "user.account.reset_password", "user.account.update_password", "user.mfa.factor.deactivate", "user.mfa.factor.reset_all", "user.account.privilege.grant",
+    "group.privilege.grant", "system.api_token.create", "app.oauth2.client.read_client_secret", "app.oauth2.client.lifecycle.create", "application.user_membership.add"]);
+OktaSystemLogs
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where EventOriginalType in (changes) or EventOriginalType == "app.generic.unauth_app_access_attempt"
+| extend Who = coalesce(ActorUsername, OriginalActorAlternateId)
+| summarize Changes = countif(EventOriginalType in (changes)), Kinds = dcountif(EventOriginalType, EventOriginalType in (changes)), Refused = countif(EventOriginalType == "app.generic.unauth_app_access_attempt"),
+            SecretsRead = countif(EventOriginalType == "app.oauth2.client.read_client_secret"), Events = make_set(EventOriginalType, 20), Agents = make_set(HttpUserAgent, 5), Networks = make_set(SecurityContextAsOrg, 5),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Who, SrcIpAddr, bin(TimeGenerated, 1h)
+| where Kinds >= 3 or SecretsRead >= 3 or Refused >= 5
+| project FirstSeen, LastSeen, Who, SrcIpAddr, Changes, Kinds, SecretsRead, Refused, Events, Agents, Networks
+| sort by Kinds desc, Changes desc
+
+### other-esxi | Remote access switched on at a hypervisor, or many machines switched off | Sentinel (Syslog) | Lateral Movement > Remote Services: SSH (T1021.004)
+// Needs the hypervisors and vCenter to send their logs to a collector. They lose them at a restart otherwise.
+Syslog
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| extend What = case(
+    SyslogMessage has "SSH session was opened for", "SSH session opened",
+    SyslogMessage has "TSM-SSH" and SyslogMessage has_any ("start", "started", "enabled", "running"), "SSH switched on",
+    SyslogMessage has "HostServiceStartedEvent", "a host service was started",
+    SyslogMessage has "vmsvc/power.off", "machine switched off by command",
+    SyslogMessage has "VmPoweredOffEvent", "machine switched off",
+    SyslogMessage has "execInstalledOnly" and SyslogMessage has "FALSE", "protection against foreign programs switched off",
+    SyslogMessage has "VmReconfiguredEvent" and SyslogMessage has ".vmdk", "disk attached or removed",
+    "")
+| where isnotempty(What)
+| summarize Times = count(), Examples = make_set(SyslogMessage, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by Computer, What, bin(TimeGenerated, 10m)
+| where What !startswith "machine switched off" or Times >= 5
+| project FirstSeen, LastSeen, Computer, What, Times, Examples
+| sort by FirstSeen desc

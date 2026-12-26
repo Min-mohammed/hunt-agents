@@ -62,6 +62,27 @@ export const PARAM_GROUPS: { title: string; items: Param[] }[] = [
     { k: 'KNOWN_EGRESS_IP', label: 'Known good address', hint: '203.0.113.20' },
     { k: 'QUARANTINE_MG', label: 'Quarantine management group', hint: 'ir-quarantine' },
   ] },
+  { title: 'On-premises', items: [
+    { k: 'AD_ADMIN', label: 'Your domain account', hint: 'The one you work with, such as ir-admin' },
+    { k: 'AD_BREAKGLASS', label: 'Emergency domain administrator', hint: 'Its account name' },
+    { k: 'RESPONDER_IP', label: 'Address you work from', hint: '10.0.0.5' },
+  ] },
+  { title: 'AWS', items: [
+    { k: 'AWS_ACCOUNT', label: 'Account number', hint: '12 digits' },
+    { k: 'AWS_REGION', label: 'Region', hint: 'us-east-1' },
+    { k: 'AWS_RESPONDER_ROLE', label: 'Your role in that account', hint: 'arn:aws:iam::…:role/…' },
+    { k: 'AWS_KEY', label: 'Stolen access key ID', hint: 'AKIA… or ASIA…. Never the secret' },
+    { k: 'AWS_ROLE', label: 'Suspect role', hint: 'Its name, without the path' },
+    { k: 'AWS_INSTANCE', label: 'Machine', hint: 'i-…' },
+    { k: 'AWS_BUCKET', label: 'Bucket', hint: 'Its name' },
+    { k: 'AWS_USER_POOL', label: 'Cognito user pool', hint: 'us-east-1_…' },
+  ] },
+  { title: 'Google Cloud', items: [
+    { k: 'GCP_PROJECT', label: 'Project ID', hint: 'shop-prod' },
+    { k: 'GCP_ACCOUNT', label: 'Suspect account', hint: 'name@project.iam.gserviceaccount.com' },
+    { k: 'GCP_ZONE', label: 'Zone', hint: 'us-central1-a' },
+    { k: 'GCP_VM', label: 'Virtual machine', hint: 'Its name' },
+  ] },
   { title: 'Time, in UTC', items: [
     { k: 'HUNT_START', label: 'Hunt from', hint: 'yyyy-mm-dd hh:mm:ss', type: 'time' },
     { k: 'HUNT_END', label: 'Hunt until', hint: 'yyyy-mm-dd hh:mm:ss', type: 'time' },
@@ -116,6 +137,11 @@ export const setStolen = stolen.set;
 const tabs = persisted<Record<string, string>>('tabs', {});
 export const useTabChoice = tabs.use;
 export const setTabChoice = (group: string, v: string) => tabs.set({ ...tabs.get(), [group]: v });
+
+// ---------- the environment last read about ----------
+const env = persisted<string>('env', 'azure');
+export const useEnvChoice = env.use;
+export const setEnvChoice = (e: string): void => { if (env.get() !== e) env.set(e); };
 
 // ---------- side panel ----------
 let panel: { open: string | null; focus?: string } = { open: null };
