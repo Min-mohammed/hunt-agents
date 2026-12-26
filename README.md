@@ -18,7 +18,9 @@ This is an independent project. It isn't published, reviewed or endorsed by Micr
 
 ## Try it in a minute
 
-Open `built/hunt-agents-console.html` in a browser and press **Practice on a made-up one**. Nothing leaves the page.
+Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/) and press **Practice on a made-up one**. Nothing leaves the page. The [playbook alone](https://red-glacier-0fb923210.3.azurestaticapps.net/playbook/) is there too, or download a file from [`built/`](built) and open it on your computer.
+
+The live site is made from this repository. After every push, GitHub checks that it serves the files in `built/`, byte for byte.
 
 ## Connect your tenant
 
