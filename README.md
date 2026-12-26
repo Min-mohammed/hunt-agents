@@ -35,10 +35,10 @@ To remove it: `az ad app delete --id <App ID>`.
 The console needs a web address of its own before people can sign in from a phone or share it with a team. This puts it on Azure Static Web Apps, on the Free plan, and updates it on every push to `main`. In [Azure Cloud Shell](https://shell.azure.com/bash), run:
 
 ```
-bash <(curl -fsSL https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/scripts/azure.sh)
+curl -fsSL https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/scripts/azure.sh -o azure.sh; bash azure.sh
 ```
 
-It shows what it will create and asks before it does. For a copy of your own, fork this repository, turn on Actions in the fork, and put `REPO=you/hunt-agents` in front. `/` is the console with everything in it, and `/playbook/` is the playbook alone. To host it anywhere else, see [SECURITY.md](SECURITY.md#if-you-host-it).
+It shows what it will create and asks before it does. For a copy of your own, fork this repository, turn on Actions in the fork, download `scripts/azure.sh` from it, and run `REPO=you/hunt-agents bash azure.sh` in Bash. `/` is the console with everything in it, and `/playbook/` is the playbook alone. To host it anywhere else, see [SECURITY.md](SECURITY.md#if-you-host-it).
 
 ## Why trust it
 
