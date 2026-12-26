@@ -11,7 +11,7 @@ Start here only when every line under [How to know you're done](#/prove/exit-cri
 
 ## Rotate in this order
 
-A secret protects the ones below it. Rotate from the top, or the attacker reads the new values with an old key.
+Whoever has one of these can read or replace the ones below it. So start at the top. If you start lower, the attacker reads your new passwords with an old key.
 
 | Order | What | Why here | Where |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ Don't reconnect the old servers. Build a **new installation** of Entra Connect o
 
 ## Bring people back in rings
 
-Use the rings on the [full lockdown page](#/k10). For each person:
+Don't let everybody in at once. The [full lockdown page](#/k10/coming-back) says which group comes first. For each person:
 
 1. Confirm who they are, by video or in person, not by email.
 2. Check or replace their device.
@@ -75,7 +75,7 @@ Update-MgIdentityConditionalAccessPolicy -ConditionalAccessPolicyId $p.Id -BodyP
 
 ## Take out what you put in
 
-Containment leaves its own mess. Each of these is a risk if it stays.
+Stopping an attack leaves things behind too. Each of these is a risk if it stays.
 
 - [ ] Conditional Access policies whose name starts with `IR-`, once their job is done. Rename the ones you keep.
 - [ ] Your elevated access at the root scope.
@@ -83,7 +83,7 @@ Containment leaves its own mess. Each of these is a risk if it stays.
 - [ ] Locks and policies named `ir-`, after the owner agrees.
 - [ ] Network groups and rules named `ir-`.
 - [ ] The quarantine management group, once it's empty.
-- [ ] The canary identity, its token files and its secrets.
+- [ ] The test identity (canary) from your [checks](#/prove), its token files and its secrets.
 - [ ] Exported state files, moved to evidence storage and deleted from laptops.
 - [ ] App management restrictions. Keep the ones on foreign service principals and custom passwords.
 
@@ -103,11 +103,11 @@ These five changes break the most steps across the scenarios:
 
 1. **No long-lived app secrets.** Use managed identities or federation, and block new secrets with an app management policy.[^app-policy]
 2. **Public access off** on vaults, storage and databases.
-3. **No standing privilege.** Activate Azure and Entra roles for hours, with approval and phishing-resistant sign-in.
+3. **No permanent administrator rights.** Activate Azure and Entra roles for hours, with approval and phishing-resistant sign-in.
 4. **One identity per workload**, with rights on the one resource it needs.
 5. **Logs on and off-site.** Key Vault, storage, Graph activity and sign-ins, sent to a workspace the workload's owners can't delete.
 
-Before you call it finished, go through these too. They come from DART's hardening list:[^dart]
+Before you call it finished, go through these too. They come from DART's own list:[^dart]
 
 - [ ] Only **administrators** can **consent** to apps. Users can ask, and someone looks. [K4](#/k4/freeze) has the setting.
 - [ ] **Guests** see as little as possible, and only named roles can invite them. [K9](#/k9) shows who is there now.

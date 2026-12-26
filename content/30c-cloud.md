@@ -7,9 +7,7 @@ group: "Cloud kill switches"
 desc: Ten switches for Microsoft's cloud. What each one really stops, and what keeps working.
 ---
 
-Which cloud is the attacker in?
-
-The switches on this page act on Entra ID, Microsoft 365 and Azure. They don't reach a domain controller or a server in your own building. For those, use the [on-premises switches](#/onprem).
+These act on Entra ID, Microsoft 365 and Azure. They don't reach a domain controller or a server in your own building. For those, use the [on-premises switches](#/onprem). [AWS](#/aws) and [Google Cloud](#/gcp) have switches of their own.
 
 :::board cloud
 :::

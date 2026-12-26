@@ -7,7 +7,7 @@ group: Stop the attacker
 desc: Pick a service. See how to close its network, change its keys and stop it, and what keeps working afterwards.
 ---
 
-Use this page when a hunt gives you a resource instead of a scenario. Type a service name to filter. Every entry assumes you have already [removed the attacker's roles](#/s1/evict), because someone who can still write to the resource will undo these commands.
+Use this page when you know which service they're in, but not how they got there. Type its name to find it. [Take the attacker's roles away](#/s1/evict) first, because someone who can still change the service will undo these commands.
 
 :::services
 :::

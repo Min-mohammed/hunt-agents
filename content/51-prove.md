@@ -7,11 +7,11 @@ group: Check and recover
 desc: Try an old token again, watch for anything that comes back, and sign off against a list. It's over when the last stolen token is dead.
 ---
 
-A command that returned no error is not proof. An attacker's token that is refused is. Do these four checks after every cut window, whichever scenario or switch you used.
+A command that ended without an error isn't proof. A stolen token that is refused is. Do these four checks every time, whichever page or switch you used.
 
 ## 1. Replay a token you took before the cut
 
-Before the window opens, take your own tokens for a test identity with the same rights as the stolen one. After the cut, use them from a network your rules still allow. If a firewall refuses the call, you learn nothing about the identity.
+You can't use the attacker's copy, so you take one of your own. Before you cut anything, take tokens for a test identity with the same rights as the stolen one. After the cut, use them from a network your rules still allow. If a firewall refuses the call, you learn nothing about the identity.
 
 #### [Bash](#tab/bash)
 
@@ -81,13 +81,13 @@ Every cut should have a row. Export the step log from this site and lay it besid
 
 ## Exit criteria
 
-Don't declare containment until every line is true. Print the list and have two people sign it.
+Don't say "contained" until every line is true. Print the list and have two people sign it.
 
 - [ ] Every replayed token has been refused, on every service, for at least one hour.
 - [ ] The after-the-cut hunt returns no row marked Allowed.
 - [ ] No change by anyone outside the response team since the cut.
-- [ ] Every identity in scope is disabled or has no roles, including roles through groups and eligible assignments.
-- [ ] Every credential that was readable is on the rotation list, with an owner.
+- [ ] Every identity that was involved is disabled or has no roles, including roles through groups and eligible assignments.
+- [ ] Every password and key that they could read is on the list for changing, with an owner.
 - [ ] The hold time has passed: [90 minutes for app tokens, 25 hours for managed identities](#/tokens).
 - [ ] No new sign-in, token, web shell, task or pod from the hunts on the scenario page for 24 hours.
 - [ ] Logs were flowing the whole time. The [log gap hunt](#/hunts) shows no hole.

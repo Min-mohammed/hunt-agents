@@ -53,7 +53,7 @@ Don't give a compromised identity its rights back until every token it could hol
 :::
 
 > [!TIP]
-> Find the last issue time in the logs. For apps, use the last successful row in `AADServicePrincipalSignInLogs`. For managed identities, run the hold query in the [flagship scenario](#/s1). If you have no logs, count from the moment you cut.
+> Find the last issue time in the logs. For apps, use the last successful row in `AADServicePrincipalSignInLogs`. For managed identities, run the query in [scenario 1, step 6](#/s1/hold). If you have no logs, count from the moment you cut.
 
 ## Who can still get a token after each control
 

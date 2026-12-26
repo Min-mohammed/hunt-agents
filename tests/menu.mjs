@@ -47,5 +47,7 @@ const ASK = {
 };
 none(Object.entries(ASK).flatMap(([e, list]) => Object.entries(list).map(([q, id]) => [e, q, id, find(rows, q, e).map((x) => idOf[x.r.u]).slice(0, 4)]).filter(([, , id, got]) => !got.includes(id))), 'the search answers everyday questions');
 none(site.pages.filter((p) => find(rows, p.nav, p.env[0])[0]?.r.u !== p.path).map((p) => [p.id, p.nav, idOf[find(rows, p.nav, p.env[0])[0]?.r.u]]), 'and finds every page by its name');
+const hunts = read('src/gen/search.json').filter((r) => r.b === 'Hunt'), envOf = Object.fromEntries(site.hunts.map((h) => [h.path, h.env[0]]));
+none(hunts.flatMap((r) => [r.t, r.k].filter(Boolean).map((name) => [name, r.u])).filter(([name, u]) => !find(rows, name, envOf[u]).slice(0, 3).some((x) => x.r.u === u)), 'and every hunt by its plain name, and by the one inside the query');
 console.log(bad ? `\n${bad} of ${n} FAILED` : `\nall ${n} passed`);
 process.exit(bad ? 1 : 0);

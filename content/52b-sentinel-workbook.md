@@ -22,7 +22,7 @@ It's free and public, under the MIT License.[^det-workbook]
 | Web, Hosts, Credentials, Identity, Azure, Data | The hunts along the path of an intrusion |
 | AWS, GCP | The same for CloudTrail (`AWSCloudTrail`) and Google's audit logs (`GCPAuditLogs`) |
 | Persistence | What was left behind, and what happened after your cut |
-| AI agents | Agent tools inside your estate, and use of your own AI services |
+| AI agents | Agent tools inside your company, and use of your own AI services |
 | Sweep and investigate | One address, account or app, across every log |
 | Visibility gaps | The known blind spots, and what to ask for |
 

@@ -3,7 +3,7 @@ import { split } from './menu';
 
 // The search. It runs in the browser, over an index that scripts/compile.mjs makes. People type a question in their own words,
 // so it leaves out the small words, knows everyday words for what the pages call by another name, and shows the pages that fit
-// most of the words when none has them all. tests/search.mjs asks it the questions of somebody who's new here.
+// most of the words when none has them all. tests/menu.mjs asks it the questions of somebody who's new here.
 
 /** One page as compile.mjs writes it. k: other names of the page, one on each line, b: its group, d: its description, s: its sections (address, title, text) */
 export interface Entry { u: string; t: string; k: string; b: string; d: string; s: string[][] }

@@ -10,7 +10,7 @@ desc: The rights you need, how to sign in safely, and how to save today's settin
 > [!CAUTION]
 > **You are responsible for what you run.** From here on the pages hold scripts that lock accounts, delete rules and stop services. Read each one, test it outside production, and get approval. The author accepts no responsibility for the result. See the [disclaimer](#/disclaimer).
 
-Do this before the cut window opens. Set your [incident details](#params) first and every command on every page fills itself in.
+Do this before you cut anything. Fill in your [incident details](#params) first. Then every command on every page has them.
 
 ## Roles you need
 
@@ -82,7 +82,7 @@ az account show --query "{user:user.name, tenant:tenantId, subscription:name}" -
 
 ## Save the state before you change it
 
-These exports are your evidence and your rollback. Store them outside the tenant.
+The copy is your evidence of what the attacker changed, and it helps you to put things back. Store it outside the tenant.
 
 #### [Entra ID (PowerShell 7)](#tab/ps)
 
@@ -131,7 +131,7 @@ Microsoft Entra Backup and Recovery also keeps a daily copy of users, groups, ap
 
 ## Turn on the logs you will need
 
-Logs are not retroactive.[^saf-app] If a source is off, turn it on now and treat everything before that moment as unknown.
+Logs don't reach back.[^saf-app] If one is off, turn it on now and treat everything before that moment as unknown.
 
 | Log | Tells you | Off by default? |
 | --- | --- | --- |

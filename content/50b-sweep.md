@@ -7,7 +7,7 @@ group: Check and recover
 desc: "The places that nobody thinks of: remote access, data copies, device management, mail, sharing and billing. Check each one before you open up again."
 ---
 
-The scenarios follow the attacker. This page goes the other way: it visits every service that can bring them back, whether or not a hunt pointed there. Start once the actor is [evicted](#/first15), and finish before you [recover](#/recover). It follows the control phase of Microsoft's DART guidance.[^dart]
+The attack pages follow the attacker. This page goes the other way: it visits every service that can bring them back, whether or not you saw them there. Start once they are [shut out](#/first15), and finish before you [go back to normal](#/recover). It follows the control phase of Microsoft's DART guidance.[^dart]
 
 If you disabled the command-line clients with [K4](#/k4/tools), turn on the ones you need for this page, or use the portals.
 

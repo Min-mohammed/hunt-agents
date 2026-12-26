@@ -72,7 +72,7 @@ Treat branded strings as a gift, not a requirement. The agents pick many of them
 | Names with numeric markers, such as `artex-probe-` | Files, accounts and email subjects[^gtig] | High while it lasts |
 | Error codes 7000215 and 7000222, then a success | Service principal sign-ins[^ms-artex] | High. Investigate at once |
 | Output sent to rotating `webhook.site` addresses | Server egress[^gtig] | High on a server |
-| Hosts running the framework itself | Endpoint telemetry. Microsoft's Sentinel repository has two community hunts for it[^sentinel-host][^sentinel-burst] | High, for insiders and staging hosts |
+| Hosts running the framework itself | The records of your endpoint protection. Microsoft's Sentinel repository has two community hunts for it[^sentinel-host][^sentinel-burst] | High, for insiders and staging hosts |
 
 ## Weaknesses you can use
 

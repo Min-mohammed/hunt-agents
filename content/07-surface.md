@@ -7,7 +7,7 @@ group: Learn how they attack
 desc: Eighteen targets. What they take from each one, who has seen it happen, and where to look and what to shut.
 ---
 
-Each entry is something an ARTEX operator, or a closely matching AI-driven actor, was reported to take or attempt. Open one to see what was taken, who reported it and which page contains it. To go the other way — from a product to the ways in, with the telemetry and the cut — see [Attacks by product](#/products).
+Each entry is something an ARTEX operator, or a closely matching AI-driven actor, was reported to take or attempt. Open one to see what was taken, who reported it and which page contains it. To go the other way, from a product to the ways in, with the logs and the cut for each, see [Attacks by product](#/products).
 
 ```targets
 groups:

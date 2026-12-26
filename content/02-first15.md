@@ -79,7 +79,7 @@ Stop picking single accounts and use a [kill switch](#/kill) when one of these i
 
 - The attacker holds Global Administrator, User Access Administrator at root scope, or Owner on a management group.
 - New identities, credentials or role assignments keep appearing after you cut.
-- You can't list what the stolen identity can reach within your cut window.
+- You can't list what the stolen identity can reach in the time you have.
 - Data is leaving now and you can't name the path.
 - Resources, backups or logs are being deleted.
 - A domain controller or a domain administrator is lost. The steps for that are in [scenario 15](#/s15/krbtgt).
@@ -90,11 +90,11 @@ Stop picking single accounts and use a [kill switch](#/kill) when one of these i
 | --- | --- | --- |
 | Reset the password only | Cookies and tokens that came from a non-password sign-in[^refresh-tokens] | Disable the account, revoke sessions, then reset |
 | Delete the leaked client secret only | Tokens already issued. In one lab they kept working on Microsoft Graph after the secret was gone[^lab] | Disable the service principal and strip its roles |
-| Delete the managed identity or the VM | The stolen token, which Azure RBAC accepts until it expires[^mi-faq] | Remove its role assignments, delete it at close-out |
+| Delete the managed identity or the VM | The stolen token, which Azure RBAC accepts until it expires[^mi-faq] | Remove its role assignments, delete it at the end |
 | Remove a managed identity from a group | Access through that group, for up to about 24 hours, because groups sit inside the token[^mi-best] | Remove the group's role assignment |
 | Remove a Microsoft Graph app role | The role inside tokens already issued[^lab] | Disable the service principal as well |
 | Turn on a blocking Conditional Access policy | Tokens and sessions that already exist. Resource providers can take up to a day to pick up policy changes[^cae] | Turn on the policy, then revoke sessions |
 | Regenerate storage keys only | User delegation SAS tokens, which key rotation doesn't touch[^st-keys] | Also revoke the user delegation keys |
 | Add a deny rule to a network security group | Connections that are already open[^nsg] | Add the rule, then restart or deallocate the VM |
-| Apply a read-only lock | Everything on the data plane: blobs, secrets, databases[^locks] | Pair it with role removal and network closure |
+| Apply a read-only lock | The data itself: blobs, secrets, databases[^locks] | Pair it with role removal and network closure |
 | Cancel the subscription | Storage stays readable, and deletes still work[^sub-states] | Rotate keys, close networks and take roles away first |

@@ -17,10 +17,10 @@ Your ticks stay in this browser.
 
 | Step | You're done when | Help on this site |
 | --- | --- | --- |
-| 1. One team | IT, security, business, legal and communications know who decides what, and have met | [Before you use one](#/kill/before-you-pull-one) |
-| 2. Rules for your own AI agents | It's written down what they may do alone, who approves the rest, and how to stop one | [AI agents](#/k4/agents) |
+| 1. One team | IT, security, business, legal and communications know who decides what, and have met | [Before you use a kill switch](#/kill/before-you-pull-one) |
+| 2. Rules for your own AI agents | It's written down what they may do alone, who approves the rest, and how to stop one | [How to stop an AI agent](#/k4/agents) |
 | 3. The smallest company that still works | The business has named the few things that must go on, and how they run without computers | |
-| 4. The systems behind it | You know what those things need, down to sign-in, name lookups, hypervisors and backup | [Which device is it?](#/tier0/which-device-is-it) |
+| 4. The systems behind it | You know what those things need, down to sign-in, name lookups, hypervisors and backup | [Machines that control the rest](#/tier0/which-device-is-it) |
 | 5. Those first | They have the strictest access, their own network, and somebody who watches them | [Cut off a tier 0 machine](#/tier0) |
 | 6. Backups that hold | A copy exists that no administrator can delete, and you've restored a whole system from it, the directory included | [X4](#/x4), [backups in Azure](#/s17/backups) |
 | 7. Help on call | A contract with an incident response company is signed, and your own people have roles and accounts for a long week | [Call for help early](#/first15) |
