@@ -81,7 +81,17 @@ $work = {
             $line = try { @(([xml] (Get-Content -LiteralPath "$env:SystemRoot\System32\Tasks$name" -Raw -ErrorAction Stop)).Task.Actions.Exec | ForEach-Object { "$($_.Command) $($_.Arguments)".Trim() }) -join '; ' } catch { "not known, because its file can't be read: $env:SystemRoot\System32\Tasks$name" }
             New-Row 'HIDDEN task' $name 'not in the usual list' '' $line ''
         }
-        foreach ($c in Get-CimInstance -Namespace root/subscription -ClassName __EventConsumer | Where-Object { $_.CimClass.CimClassName -in 'CommandLineEventConsumer', 'ActiveScriptEventConsumer' }) { New-Row 'WMI' $c.Name 'waits for an event' 'SYSTEM' (@($c.ExecutablePath, $c.CommandLineTemplate, $c.ScriptFileName, $c.ScriptText | Where-Object { $_ }) -join ' ') }
+        # Programs and scripts that wait for an event. They usually stand in root/subscription, but any other place in WMI will do
+        $spaces = @('root')
+        for ($n = 0; $n -lt $spaces.Count; $n++) { $spaces += @(Get-CimInstance -Namespace $spaces[$n] -ClassName __NAMESPACE -ErrorAction SilentlyContinue | ForEach-Object { "$($spaces[$n])/$($_.Name)" }) }
+        foreach ($space in $spaces) {
+            $no = $null
+            foreach ($c in Get-CimInstance -Namespace $space -ClassName __EventConsumer -ErrorAction SilentlyContinue -ErrorVariable no) {
+                if ($space -eq 'root/subscription' -and $c.CimClass.CimClassName -eq 'NTEventLogEventConsumer') { continue }      # this kind only writes to the event log. Windows has one itself
+                New-Row 'WMI' $c.Name "waits for an event, in $space" 'SYSTEM' (@($c.ExecutablePath, $c.CommandLineTemplate, $c.ScriptFileName, $c.ScriptText, $c.Filename, $c.Text | Where-Object { $_ }) -join ' ')
+            }
+            if ($no | Where-Object { $_.CategoryInfo.Category -eq 'PermissionDenied' }) { New-Row 'WMI' $space 'locked' '' 'not known, because you may not look into this place' }
+        }
         $lsa = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'
         foreach ($p in @('password filter', $lsa, 'Notification Packages'), @('sign-in package', $lsa, 'Security Packages'), @('sign-in package', "$lsa\OSConfig", 'Security Packages'), @('sign-in package', $lsa, 'Authentication Packages')) {
             foreach ($n in (Get-ItemProperty -LiteralPath $p[1] -ErrorAction SilentlyContinue).($p[2])) { $n = "$n".Trim('" '); if ($n) { $n = $n -replace '\.dll$'; New-Row $p[0] $n 'loaded at start' 'SYSTEM' "$n.dll" $(if ($n -like '*\*') { "$n.dll" } else { "$env:SystemRoot\system32\$n.dll" }) } }
