@@ -67,5 +67,21 @@ jobs:
           action: upload
           app_location: site
           skip_app_build: true
-          skip_api_build: true
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+      # Anybody can do the same from outside: the site serves the file in built/, byte for byte
+      - name: Compare the live site with this build
+        env: { URL: '${{ steps.send.outputs.static_web_app_url }}' }
+        run: |
+          for page in / /playbook/; do
+            for try in 1 2 3 4 5 6 7 8; do
+              curl -fsSL -D headers.txt -o page.html "${URL%/}$page" && cmp -s page.html "site${page}index.html" && break
+              echo "$page isn't this build yet, try $try"; sleep 15
+            done
+            cmp page.html "site${page}index.html"
+            sha256sum page.html
+            grep -iE '^(content-security-policy|strict-transport-security|x-content-type-options|referrer-policy|content-type):' headers.txt
+            for h in "content-security-policy:.*frame-ancestors 'none'" 'strict-transport-security: max-age=' 'x-content-type-options: nosniff' 'referrer-policy: no-referrer'; do
+              grep -iqE "^$h" headers.txt || { echo "::error::$page is missing a header: $h"; exit 1; }
+            done
+          done
+          grep -iqE "^content-security-policy:.*connect-src 'none'" headers.txt || { echo "::error::The playbook's own policy is missing"; exit 1; }
