@@ -259,4 +259,4 @@ export function Contain() {
     </>
   );
 }
-const WHY = ['', 'Stop them signing in', 'Take away what they may do', 'Close the doors from outside', 'So nothing new is issued', 'So the old ones stop working', 'Only if you must'];
+const WHY = ['', 'So they can’t sign in', 'So a stolen sign-in opens nothing', 'So nobody gets in from outside', 'So nothing new is handed out', 'So the old ones stop working', 'Only if you must'];

@@ -1,0 +1,108 @@
+# The words that this site uses, for somebody who has never heard them. Shown on the page "Words explained",
+# and under the title of every page that uses them. Say it the way you'd say it to a friend who doesn't work in IT.
+# is: how the word is recognized in a text, when that isn't simply its name. first: look for it before the others.
+# chip: false keeps it off the other pages.
+- group: Signing in
+  words:
+    - {id: account, t: Account, chip: false, d: "What a person or a program signs in with. It has a name, a proof such as a password, and rights."}
+    - {id: tenant, t: Tenant, d: "Your company's own space in Microsoft's cloud, with all its accounts, apps and settings."}
+    - {id: entra, t: Entra ID, d: "Microsoft's sign-in service for the cloud. It checks who you are when you open Microsoft 365, Azure and many other apps. It used to be called Azure AD."}
+    - {id: token, t: Token, is: "(?:access |app-only |identity |sign-in )?tokens?", d: "A digital visitor badge. You get it when you sign in. From then on, systems look at the badge and no longer ask for your password. Whoever copies it can use it until it runs out."}
+    - {id: refresh-token, t: Refresh token, is: "refresh tokens?", d: "A token that fetches new tokens. It can last for 90 days, so a stolen one is worth more than an ordinary token."}
+    - {id: prt, t: Primary Refresh Token, is: "primary refresh tokens?|PRT", d: "The sign-in that a Windows computer keeps for its user, so that they don't have to sign in to every app. A stolen one opens them all."}
+    - {id: cookie, t: Cookie, is: "(?:session )?cookies?", d: "A small note that your browser keeps, so that a website remembers that you're signed in. Whoever steals it is signed in as you, without your password."}
+    - {id: session, t: Session, is: "sessions?", d: "The time between signing in and signing out. When a session is ended, you have to sign in again."}
+    - {id: mfa, t: "Second factor, or MFA", is: "MFA|second factors?|multifactor", d: "A second proof when you sign in, such as a tap on your phone. It helps against a stolen password. It doesn't help against a stolen token, because the token is handed out after the check."}
+    - {id: passkey, t: Passkey, is: "passkeys?", d: "A sign-in that lives in your phone, your computer or a small key. It doesn't work on a fake website, so it can't be tricked out of you."}
+    - {id: conditional-access, t: Conditional Access, d: "Microsoft's rules for who may sign in, from where, and with what. One rule can shut everybody out at once."}
+    - {id: cae, t: Continuous access evaluation, is: "continuous access evaluation|CAE", d: "How some Microsoft services hear within minutes that a sign-in was ended. Services without it go on until the token runs out."}
+    - {id: device-code, t: Device code, is: "device codes?", d: "A way to sign in on a device without a keyboard, by typing a short code on another one. Attackers trick people into typing the attacker's code."}
+    - {id: password-spray, t: Password spray, is: "password spray|spray(?:ed|ing)?", d: "Trying a few common passwords on many accounts, so that no single account gets locked."}
+    - {id: role, t: Role, is: "roles?", d: "A set of rights that a person or a program is given, such as reading files or managing everything."}
+    - {id: global-administrator, t: Global Administrator, is: "global administrators?", d: "The highest role in Microsoft's cloud. Whoever has it can do anything in your company's tenant."}
+    - {id: emergency-account, t: Emergency account, is: "emergency (?:access )?accounts?|break-glass", d: "An administrator account that nobody uses in daily life. It's your way back in when everything else is locked. Also called a break-glass account."}
+    - {id: guest, t: Guest, is: "guests?", d: "Somebody from another company who may use some of your systems. They sign in at their own company, so some of your switches don't reach them."}
+    - {id: federation, t: Federation, is: "federation|federated sign-in|AD FS", d: "Trusting the sign-in of another system. If that system is taken over, whatever trusts it is open too."}
+- group: Apps and programs
+  words:
+    - {id: app-registration, t: App registration, is: "app registrations?", d: "The entry that makes an app known to Entra ID, with its name, its passwords and its rights."}
+    - {id: service-principal, t: Service principal, is: "service principals?|enterprise apps?", d: "The account of an app in your tenant. Programs sign in with it, and people don't."}
+    - {id: client-secret, t: Client secret, is: "(?:client|app) secrets?", d: "The password of an app."}
+    - {id: certificate, t: Certificate, is: "certificates?", d: "A digital ID card for a person, an app or a machine. It often works in place of a password."}
+    - {id: consent, t: Consent, is: "consents?", d: "The yes that lets an app read or change things in your tenant. One wrong yes gives an attacker's app those rights."}
+    - {id: managed-identity, t: Managed identity, is: "managed identit(?:y|ies)", d: "An account that Azure gives to a machine or an app, so that nobody has to store a password. Whoever controls the machine can use it."}
+    - {id: workload-identity, t: Workload identity, is: "workload identit(?:y|ies)", d: "Any account that belongs to a program or a machine, and not to a person."}
+    - {id: federated-credential, t: Federated credential, is: "federated (?:credentials?|(?:deployment )?identit(?:y|ies))", d: "A rule that lets an outside system, such as GitHub, sign in as one of your apps without a password."}
+    - {id: metadata-service, t: Metadata service, is: "metadata (?:service|server|endpoint)s?", d: "An address inside every cloud machine that hands out the machine's own tokens. A flaw in a web app can be enough to reach it."}
+    - {id: api-key, t: API key, is: "API keys?", d: "A long password that a program sends with each request. It often works from anywhere, until somebody changes it."}
+    - {id: pipeline, t: Pipeline, is: "pipelines?", d: "The system that builds your software and puts it live. It may change what is running, so attackers like it."}
+    - {id: runner, t: Runner, is: "runners?|build agents?", d: "The computer that does the work of a pipeline. Also called a build agent."}
+    - {id: kubernetes, t: Kubernetes, is: "kubernetes|AKS|EKS|GKE", d: "Software that runs many small packaged programs, called containers, on a group of machines. That group is called a cluster."}
+    - {id: pod, t: Pod, is: "pods?", d: "The smallest thing that Kubernetes runs. It holds one program or a few that belong together."}
+- group: Microsoft's cloud
+  words:
+    - {id: azure, t: Azure, chip: false, d: "Microsoft's cloud, where companies rent machines, databases and storage."}
+    - {id: subscription, t: Subscription, is: "subscriptions?", d: "A part of Azure with a bill and rights of its own. A company often has many."}
+    - {id: control-plane, t: Control plane, is: "control planes?|resource manager", d: "The part of a cloud where things are created, changed and deleted. Whoever rules it rules everything that runs there. In Azure it's called Resource Manager."}
+    - {id: azure-role, t: Azure role, is: "azure roles?|RBAC", d: "A right in Azure, such as Reader, Contributor or Owner. When you take it away, tokens that were already stolen lose it too, within about 10 minutes."}
+    - {id: key-vault, t: Key Vault, is: "key vaults?", d: "Azure's safe for passwords, keys and certificates. Programs fetch them from there."}
+    - {id: storage-account, t: Storage account, is: "storage accounts?", d: "Azure's place for files and backups. Its master keys open everything in it."}
+    - {id: sas, t: SAS token, is: "SAS(?: tokens?| links?)?", d: "A link that opens files in a storage account without a sign-in, until its end date."}
+    - {id: run-command, t: Run Command, d: "A function of Azure that runs a script on a machine, with the highest rights there. No door in the network has to be open for it."}
+    - {id: kudu, t: Kudu, d: "The hidden administration site that every web app in Azure has. It can run commands and show every setting."}
+    - {id: app-service, t: App Service, d: "The part of Azure that runs websites and web apps."}
+- group: Amazon's and Google's clouds
+  words:
+    - {id: iam, t: IAM, d: "The part of AWS and Google Cloud that decides who may do what. Short for identity and access management."}
+    - {id: access-key, t: Access key, is: "access keys?|AKIA", d: "A name and a password for programs in AWS. It works from anywhere, until somebody switches it off."}
+    - {id: aws-role, t: Role session, is: "role sessions?", d: "In AWS, a program or a person can take on a role for some hours and gets a temporary key for it. That key goes on working when the first one is switched off."}
+    - {id: scp, t: Organization policy, is: "organization polic(?:y|ies)|service control polic(?:y|ies)|SCPs?", d: "A rule that the organization sets above its cloud accounts and projects. Not even an administrator inside one of them can take it away."}
+    - {id: bucket, t: Bucket, is: "buckets?", d: "A place for files in AWS and Google Cloud. If it's public, anybody can read it."}
+    - {id: snapshot, t: Snapshot, is: "snapshots?", d: "A copy of a disk at one moment. An attacker can open the copy somewhere else and read everything on it."}
+    - {id: cloudtrail, t: CloudTrail, d: "The logbook of AWS. It records who did what, and when."}
+    - {id: service-account, t: Service account, is: "service accounts?", d: "An account for a program, and not for a person. Google Cloud and Windows networks both use the name."}
+- group: Your own network
+  words:
+    - {id: active-directory, t: Active Directory, d: "The system that knows every account and computer in a Windows network, and decides who gets in."}
+    - {id: domain, t: Domain, chip: false, is: "domains?", d: "A group of Windows computers and accounts that Active Directory manages together."}
+    - {id: domain-controller, t: Domain controller, is: "domain controllers?", d: "A server that runs Active Directory. It holds the secrets of every account, so attackers want it most."}
+    - {id: domain-administrator, t: Domain administrator, is: "domain admin(?:istrator)?s?", d: "The highest role in a Windows network."}
+    - {id: kerberos, t: Kerberos ticket, is: "kerberos(?: tickets?)?|tickets?", d: "The visitor badge of a Windows network. You get it when you sign in, and it opens servers for you, usually for ten hours."}
+    - {id: krbtgt, t: krbtgt, d: "The account whose password protects every sign-in ticket in a Windows network. Whoever has it can make a ticket in anybody's name."}
+    - {id: golden-ticket, t: Forged ticket, first: true, is: "(?:forged|golden) tickets?", d: "A ticket that the attacker made with the key of krbtgt. It works until that key has been changed twice. Also called a golden ticket."}
+    - {id: password-hash, t: Password hash, is: "(?:password |domain )?hash(?:es)?", d: "A scrambled copy of a password. In a Windows network the scrambled copy is often enough to sign in."}
+    - {id: group-policy, t: Group Policy, d: "Settings that Active Directory hands to every computer. With it, an attacker can start a program everywhere at once."}
+    - {id: certificate-authority, t: Certificate authority, is: "certificate authorit(?:y|ies)|AD CS", d: "The server that issues digital ID cards. Whoever controls it can make one in anybody's name."}
+    - {id: tier-0, t: Tier 0, d: "The machines and accounts that control all the others. Whoever takes one of them can take the rest."}
+    - {id: trust, t: Trust, chip: false, d: "An agreement that lets accounts of one domain use another one. An attacker can cross over it."}
+    - {id: directory-sync, t: Directory sync, is: "directory sync(?:hronization)?|sync server|entra connect", d: "The program that copies accounts from Active Directory to Entra ID. It ties your own network to the cloud."}
+    - {id: laps, t: LAPS, d: "A Microsoft tool that gives every computer a different password for its local administrator."}
+    - {id: hypervisor, t: Hypervisor, is: "hypervisors?|vcenter|ESXi|hyper-v", d: "The software that runs many virtual computers on one real one. Whoever controls it controls all of them."}
+    - {id: vpn, t: VPN, is: "VPNs?", d: "A protected way into the company network from outside."}
+- group: What attackers do
+  words:
+    - {id: ai-agent, t: AI agent, is: "AI agents?", d: "A program that uses AI to choose its next step by itself, and then takes it."}
+    - {id: artex, t: ARTEX, d: "A hacking tool in which AI agents do the work. One agent plans, and several others try the plans out at the same time."}
+    - {id: web-shell, t: Web shell, is: "web ?shells?", d: "A hidden page that an attacker puts on a web server. Through it they send commands from anywhere."}
+    - {id: tunnel, t: Tunnel, is: "tunnels?|tunnell?ing", d: "A hidden connection from inside your network to the attacker. It goes outwards, so a firewall often lets it pass."}
+    - {id: foothold, t: Foothold, is: "footholds?|persistence", d: "Something that lets the attacker come back, such as an extra account, a hidden task or a program that stays. Experts also say persistence."}
+    - {id: replay, t: Replay, is: "replay(?:s|ed|ing)?", d: "Using a copied token again from somewhere else. You do it yourself too, to check that an old token is refused."}
+    - {id: mitre, t: MITRE ATT&CK, chip: false, d: "A public list of the methods that attackers use. Each one has a number, such as T1552, so that everybody means the same thing."}
+- group: What you do
+  words:
+    - {id: containment, t: Containment, chip: false, is: "contain(?:ment|s|ed|ing)?", d: "Shutting the attacker out, so that what they stole no longer opens anything."}
+    - {id: cut, t: Cut, chip: false, is: "cuts?", d: "One step that takes something away from the attacker, such as switching off an account or closing a network."}
+    - {id: kill-switch, t: Kill switch, is: "kill switch(?:es)?", d: "A big cut that shuts a whole group out at once, such as every user or every app. Work stops too, so somebody has to decide it."}
+    - {id: hunt, t: Hunt, chip: false, is: "hunts?|hunting", d: "A search through your logs for traces of an attacker."}
+    - {id: log, t: Log, chip: false, is: "logs?", d: "A record of what happened in a system, when, and who did it."}
+    - {id: sentinel, t: Microsoft Sentinel, is: "(?:microsoft )?sentinel", d: "Microsoft's service that collects the logs of many systems in one place and searches them."}
+    - {id: defender, t: Defender XDR, is: "defender(?: XDR)?", d: "Microsoft's security service that watches computers, accounts, mail and cloud apps. You can search in it too."}
+    - {id: kql, t: KQL, d: "The language in which the hunts on this site are written. You copy them, so you don't need to know it. Short for Kusto Query Language."}
+    - {id: detection, t: Detection, is: "detections?", d: "A search that runs by itself on a schedule and warns you when it finds something."}
+    - {id: workbook, t: Workbook, is: "workbooks?", d: "A page with charts and tables in Microsoft Sentinel."}
+    - {id: revoke, t: Revoke, is: "revok(?:e|es|ed|ing)", d: "Take back something that was handed out, such as a session or a right."}
+    - {id: rotate, t: Rotate, is: "rotat(?:e|es|ed|ing|ion)", d: "Replace a password or a key with a new one, so that the stolen copy stops working."}
+    - {id: hold, t: Hold, chip: false, d: "Waiting until the last stolen token has run out, before anything gets its rights back."}
+    - {id: practice-run, t: Practice run, is: "practice runs?", d: "Running a script so that it only shows what it would do. Nothing changes."}
+    - {id: graph, t: Microsoft Graph, is: "microsoft graph", d: "The door through which programs read and change things in Microsoft 365 and Entra ID, such as users, mail and files."}
+    - {id: dart, t: DART, chip: false, d: "Microsoft's own incident response team."}

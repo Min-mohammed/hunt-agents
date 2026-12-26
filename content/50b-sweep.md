@@ -1,10 +1,10 @@
 ---
 id: sweep
 path: /reference/sweep
-title: Sweep the places nobody looks
-nav: Sweep the tenant
-group: "Reference"
-desc: Bastion, Arc, Data Factory, Intune, Defender, mail, sharing and billing. Check each one after the cut and before you recover.
+title: Look for what they left behind
+nav: Look for what they left behind
+group: Check and recover
+desc: "The places that nobody thinks of: remote access, data copies, device management, mail, sharing and billing. Check each one before you open up again."
 ---
 
 The scenarios follow the attacker. This page goes the other way: it visits every service that can bring them back, whether or not a hunt pointed there. Start once the actor is [evicted](#/first15), and finish before you [recover](#/recover). It follows the control phase of Microsoft's DART guidance.[^dart]

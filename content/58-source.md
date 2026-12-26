@@ -3,7 +3,7 @@ id: source
 path: /reference/source
 title: Read the code and check it
 nav: Read the code
-group: "Reference"
+group: About this site
 desc: Where the code is, what to read first, and how to check that the page in front of you was made from it.
 ---
 
@@ -72,6 +72,6 @@ You don't need ours. Put the file on a web address that you control, with the [f
 ## What this doesn't prove
 
 - **Open code isn't an audit.** Nobody independent has reviewed it yet.
-- **It hasn't run against a live tenant.** [Limits and open points](#/limits) says how each part was tested.
+- **It hasn't run against a live tenant.** [What was tested, and what wasn't](#/limits) says how each part was tested.
 - **Code changes.** What you read today can be different tomorrow. Note the commit that you checked, and build that one.
 - **Your computer matters too.** An extension in your browser can read the page, whatever the code says.

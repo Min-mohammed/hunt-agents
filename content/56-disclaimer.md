@@ -3,7 +3,7 @@ id: disclaimer
 path: /reference/disclaimer
 title: Disclaimer
 nav: Disclaimer
-group: "Reference"
+group: About this site
 desc: You are responsible for anything you run from this site. The author isn't.
 ---
 
@@ -53,8 +53,8 @@ Many of these scripts exist to break things. They remove access, stop services, 
 
 - [ ] You own the environment, or you have written permission from the people who do.
 - [ ] You have read the script and you understand each line.
-- [ ] You have tried it in a tenant that isn't production. [Limits and open points](#/limits) says what was tested and what wasn't.
-- [ ] You have a way back in, and you have saved the state you're about to change. See [Prepare your responder session](#/prepare).
+- [ ] You have tried it in a tenant that isn't production. [What was tested, and what wasn't](#/limits) lists every part.
+- [ ] You have a way back in, and you have saved the state you're about to change. See [Set up your access and tools](#/prepare).
 - [ ] The person who carries the risk has approved it.
 
 If you can't tick all five, don't run it.

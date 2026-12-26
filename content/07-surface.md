@@ -2,9 +2,9 @@
 id: surface
 path: /playbook/what-they-compromise
 title: Everything they go after in Azure
-nav: What they compromise
-group: Understand the attacker
-desc: Eighteen targets, what gets taken from each, who reported it, and where to hunt and cut.
+nav: What they go after
+group: Learn how they attack
+desc: Eighteen targets. What they take from each one, who has seen it happen, and where to look and what to shut.
 ---
 
 Each entry is something an ARTEX operator, or a closely matching AI-driven actor, was reported to take or attempt. Open one to see what was taken, who reported it and which page contains it. To go the other way — from a product to the ways in, with the telemetry and the cut — see [Attacks by product](#/products).
@@ -52,7 +52,7 @@ Most reported intrusions are the same loop, run several times:
 5. **Make access last.** New app secrets, directory roles, web shells, tunnels, local administrators.
 6. **Take data, or destroy it.**
 
-Containment works when it breaks step 4. That means every credential collected in step 3 has to stop working in the same window. The [cut list](#/first15) is built from that idea.
+Containment works when it breaks step 4. That means every credential collected in step 3 has to stop working in the same window. The list on the page [The first 15 minutes](#/first15) is built from that idea.
 
 ## What is not in the public record
 

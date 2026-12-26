@@ -1,10 +1,10 @@
 ---
 id: services
 path: /reference/services
-title: Contain by service
-nav: Contain by service
-group: "Reference"
-desc: For each Azure service, how to close its network, kill its keys and stop it, with what survives.
+title: Close one Azure service at a time
+nav: Close one service at a time
+group: Stop the attacker
+desc: Pick a service. See how to close its network, change its keys and stop it, and what keeps working afterwards.
 ---
 
 Use this page when a hunt gives you a resource instead of a scenario. Type a service name to filter. Every entry assumes you have already [removed the attacker's roles](#/s1/evict), because someone who can still write to the resource will undo these commands.

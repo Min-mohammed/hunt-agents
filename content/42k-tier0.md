@@ -1,10 +1,10 @@
 ---
 id: tier0
 path: /kill-switches/tier-0-devices
-title: Contain a tier 0 device
-nav: Tier 0 devices
+title: Cut off a machine that controls the rest
+nav: Cut off a tier 0 machine
 group: "On-premises kill switches"
-desc: Domain controllers, certificate authorities, sync servers, hypervisors and other machines that control the rest. How to cut each one off, and what not to do to it.
+desc: Tier 0 is the name for machines that control all the others, such as domain controllers, certificate authorities, sync servers and hypervisors. How to cut each one off, and what not to do to it.
 waiting: [accounts, dc, evidence, isolate, rebuild, which-device-is-it]
 ---
 

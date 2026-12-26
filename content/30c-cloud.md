@@ -1,10 +1,10 @@
 ---
 id: cloud
 path: /kill-switches/cloud
-title: Cloud kill switches for Microsoft
-nav: All Microsoft switches
+title: Azure and Entra ID kill switches
+nav: All Azure switches
 group: "Cloud kill switches"
-desc: Ten cuts across an Entra ID tenant or an Azure subscription, what each one really stops, and what it leaves alive.
+desc: Ten switches for Microsoft's cloud. What each one really stops, and what keeps working.
 ---
 
 Which cloud is the attacker in?
@@ -213,9 +213,9 @@ Start with the [checks that hold for every switch](#/kill/before-you-pull-one). 
 
 | What you see | Pull | Why |
 | --- | --- | --- |
-| You can name every user, app or resource, and there are many | [Your own list](#/lists), not a switch | It contains exactly those, and everyone else keeps working |
+| You can name every user, app or resource, and there are many | [Stop a whole list at once](#/lists), not a switch | It contains exactly those, and everyone else keeps working |
 | Accounts keep getting taken over, and you can't tell which | [K1](#/k1), then [K2](#/k2) | The block refuses new tokens. Revocation ends the sessions the block doesn't reach |
-| Accounts are at risk, but the business has to keep running | The [emergency policies](#/policies), then [K2](#/k2) | They close the ways in that attackers like best, and most people keep working |
+| Accounts are at risk, but the business has to keep running | The [emergency sign-in rules](#/policies), then [K2](#/k2) | They close the ways in that attackers like best, and most people keep working |
 | No Conditional Access licence, or its policies can't be trusted | [K3](#/k3), then [K2](#/k2) | Disabling works in any tenant |
 | An application is acting for the attacker, and you can't name it | [K4](#/k4) | It covers vendor apps, which app policies in Conditional Access don't |
 | Stolen managed identity tokens, or many service principals | [K5](#/k5) and the data part of [K7](#/k7) | Only role removal and closed networks touch those tokens |

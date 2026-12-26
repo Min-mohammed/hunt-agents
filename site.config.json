@@ -1,8 +1,8 @@
 {
   "name": "Hunt Agents",
   "url": "https://huntagents.dev",
-  "tagline": "Hunt and contain AI-driven intrusions in Azure and Entra ID",
-  "description": "Attack scenarios, hunts and kill switches for ARTEX-type intrusions in Microsoft Azure, Entra ID, AWS and Google Cloud. Hunts for Microsoft Sentinel and Defender XDR.",
+  "tagline": "Stop the AI agents that break into your systems",
+  "description": "How attackers who work with AI agents break in, how to find them, and how to shut them out. For Microsoft's cloud, AWS, Google Cloud and your own network, step by step and in plain words.",
   "library": "https://github.com/Min-mohammed/agent-driven-intrusion-hunting",
   "repo": "https://github.com/Min-mohammed/hunt-agents",
   "updated": "2026-12-26"

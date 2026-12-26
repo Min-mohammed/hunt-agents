@@ -1,12 +1,12 @@
 ---
 id: onprem-tokens
 path: /on-premises/credentials
-title: "On-premises: what kills each credential"
-nav: What kills each credential
-group: Get started
+title: "On-premises: what ends each stolen credential"
+nav: What ends a stolen key or token
+group: Stop the attacker
 env: onprem
 slot: tokens
-desc: How long each password, ticket, key and certificate lives, the cut that works on a copy they already have, and the cuts that don't.
+desc: How long each password, ticket, key and certificate works, what stops a copy that they already have, and what doesn't.
 ---
 
 Find the thing that was stolen. The third column is the cut that works on the copy the attacker has.

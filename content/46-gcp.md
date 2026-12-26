@@ -4,7 +4,7 @@ path: /kill-switches/google-cloud
 title: Google Cloud kill switches
 nav: All Google Cloud switches
 group: "Google Cloud kill switches"
-desc: Five cuts for a Google Cloud project, built on what ARTEX does in the other clouds, and one page that runs them in order.
+desc: Five switches for a Google Cloud project, built on what ARTEX does in the other clouds, and one page that runs them in order.
 ---
 
 These act on Google Cloud projects. For Azure and Entra ID there are [other switches](#/cloud), and [others again for AWS](#/aws).
@@ -137,10 +137,10 @@ A simulation follows the documentation. These points depend on your project, or 
 
 | Script | What we can't be sure of | What it does about it |
 | --- | --- | --- |
-| [G2](#/g2), roles | Whether Google takes every role back in the undo. It refuses the whole list if one account no longer exists, or if an owner has to be invited | Leaves out accounts that Google marks as deleted, changes nothing when Google refuses, and says which file to correct |
-| [G1](#/g1), service accounts | How many seconds or minutes a stolen token still works after the cut | Checks that the account is off. Trace it again after 10 minutes |
-| [G3](#/g3), machines | Firewall policies that are read before your project's rules | Nothing. Look at the policies of the folder, the organization and the network yourself |
-| [G4](#/g4), data | Organization rules that forbid the change or already enforce it | Names each bucket or secret that is still open |
+| [G2](#/g2) | Whether Google takes every role back in the undo. It refuses the whole list if one account no longer exists, or if an owner has to be invited | Leaves out accounts that Google marks as deleted, changes nothing when Google refuses, and says which file to correct |
+| [G1](#/g1) | How many seconds or minutes a stolen token still works after the cut | Checks that the account is off. Trace it again after 10 minutes |
+| [G3](#/g3) | Firewall policies that are read before your project's rules | Nothing. Look at the policies of the folder, the organization and the network yourself |
+| [G4](#/g4) | Organization rules that forbid the change or already enforce it | Names each bucket or secret that is still open |
 | [Trace](#/g1/trace) | Reads of data. Without the role Private Logs Viewer, Google leaves those out and doesn't say so | Nothing. Check that you have that role |
 
 ## How long a cut takes

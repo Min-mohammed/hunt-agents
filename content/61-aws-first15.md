@@ -3,13 +3,18 @@ id: aws-first15
 path: /aws/first-15-minutes
 title: "AWS: the first 15 minutes"
 nav: The first 15 minutes
-group: Get started
+group: Stop the attacker
 env: aws
 slot: first15
 desc: Start from the one thing you know, cut in the right order, and know when to stop looking and freeze the account.
 ---
 
 Work from a clean computer, with a role that the attacker never touched. Talk to each other somewhere outside the systems they may read.
+
+1. **Find the one thing you know in the table below.** The row says which cut comes first.
+2. **Follow it.** By now, a stolen key has often become something else: a role, a new user, a machine of their own.
+3. **Cut all of it within the same few minutes**, and once more after 10 minutes.
+4. **Check that they're really out.** Only then change passwords and keys.
 
 > [!IMPORTANT]
 > **Is the attacker an administrator in the account, or do new keys appear faster than you cut them?** Skip this page and [freeze the account](#/a3). For everything at once, use the [full lockdown](#/a8).
@@ -45,7 +50,7 @@ aws iam list-access-keys --user-name NAME
 | 4. Close what is public | [A5](#/a5/public) | Needs no credential, so no cut before this one touches it |
 | 5. Isolate machines | [A4](#/a4/isolate), theirs first | A shell doesn't care about IAM |
 | 6. Cut again | Moves 2 and 3, after 10 minutes | A cut takes up to 10 minutes to hold everywhere[^aws-410] |
-| 7. Prove it, then change secrets | [Prove containment](#/aws-prove) | New values are safe only when nobody can read them |
+| 7. Check, then change secrets | [Check that they're really out](#/aws-prove) | New values are safe only when nobody can read them |
 
 Moves 2 to 5 belong in the same few minutes. ARTEX takes the next identity as soon as one is refused.
 

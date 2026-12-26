@@ -15,7 +15,9 @@ import { Areas, Board, Matrix } from './board';
 import { KvStrip, SpeedChart } from './charts';
 import { FromList } from './lists';
 import { saveScript, ScriptKit } from './scripts';
+import { Steps } from './steps';
 import { HoldCalc, HuntIndex, KillTable, Planner, Products, RefList, ScenarioTable, Services, StartBox, Targets } from './tools';
+import { WordList } from './words';
 
 /** The component takes a value from outside, although its published type leaves that out. */
 const Tabs = BaseTabs as ComponentType<ComponentProps<typeof BaseTabs> & { value: string; onValueChange: (v: unknown) => void }>;
@@ -145,8 +147,8 @@ function Step({ b, page }: { b: Extract<Block, { k: 'step' }>; page: PageData })
       <div className="mb-3 flex items-start gap-3">
         <button
           type="button" onClick={toggle} aria-pressed={!!entry}
-          aria-label={entry ? `Step ${b.n} done. Remove it from the log` : `Mark step ${b.n} done and log the time`}
-          title={entry ? `Done ${entry.t.slice(0, 19).replace('T', ' ')} UTC` : 'Mark done and log the time'}
+          aria-label={entry ? `Step ${b.n} is done. Mark it as not done` : `Mark step ${b.n} as done, and note the time`}
+          title={entry ? `Done ${entry.t.slice(0, 19).replace('T', ' ')} UTC` : 'Click when this step is done. The time is noted for your report'}
           className={`num z-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-sm font-semibold transition-colors sm:absolute sm:start-0 ${entry ? 'bg-signal text-on-signal' : 'bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-muted hover:ring-2 hover:ring-fd-ring'}`}
         >
           {entry ? <Check className="size-4" /> : b.n}
@@ -196,7 +198,7 @@ function Heading({ d, id, h, path }: { d: number; id: string; h: string; path: s
 }
 
 const COMPONENTS: Record<string, ComponentType<{ a?: never }>> = {
-  startbox: StartBox, speedchart: SpeedChart, scenariotable: ScenarioTable, killtable: KillTable, planner: Planner, holdcalc: HoldCalc, kvstrip: KvStrip, board: Board, matrix: Matrix, areas: Areas, huntindex: HuntIndex, reflist: RefList, fromlist: FromList, scriptkit: ScriptKit,
+  startbox: StartBox, speedchart: SpeedChart, scenariotable: ScenarioTable, killtable: KillTable, planner: Planner, holdcalc: HoldCalc, kvstrip: KvStrip, board: Board, matrix: Matrix, areas: Areas, huntindex: HuntIndex, reflist: RefList, fromlist: FromList, scriptkit: ScriptKit, steps: Steps,
 };
 
 export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {
@@ -219,6 +221,7 @@ export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {
       case 'targets': return <Targets key={i} d={b.d} />;
       case 'services': return <Services key={i} d={b.d} />;
       case 'products': return <Products key={i} d={b.d} />;
+      case 'words': return <WordList key={i} d={b.d} />;
       case 'comp': {
         const C = COMPONENTS[b.n];
         return C ? <C key={i} a={b.a as never | undefined} /> : null;

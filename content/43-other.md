@@ -4,7 +4,7 @@ path: /kill-switches/other
 title: Other kill switches
 nav: All other switches
 group: "Other kill switches"
-desc: Five cuts for what stands beside the cloud and the domain. Remote access, single machines, web sites, backups and hypervisors, and pipelines.
+desc: Five switches for what stands beside the cloud and your domain. Remote access, single machines, web sites, backups and hypervisors, and pipelines.
 ---
 
 Not everything signs in with Entra ID or Active Directory. These switches work on the thing itself, so they still hold when the attacker owns the accounts. For the accounts, use the [cloud](#/cloud) and [on-premises](#/onprem) switches.

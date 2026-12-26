@@ -1,13 +1,13 @@
 ---
 id: recover
 path: /reference/recover
-title: Recover and close
-nav: Recover and close
-group: "Reference"
-desc: Rotate in the right order, bring people and services back in rings, and take your own temporary changes out.
+title: Get back to normal
+nav: Get back to normal
+group: Check and recover
+desc: Change passwords and keys in the right order, bring people and services back in small groups, and take your own temporary changes out.
 ---
 
-Start here only when every line of the [exit criteria](#/prove) is true. Recovery opens doors again, and each one should open onto a room you've checked.
+Start here only when every line under [How to know you're done](#/prove/exit-criteria) is true. Recovery opens doors again, and each one should open onto a room you've checked.
 
 ## Rotate in this order
 
@@ -20,7 +20,7 @@ A secret protects the ones below it. Rotate from the top, or the attacker reads 
 | 3 | krbtgt and domain administrators, if a domain controller was reached | Forged tickets outlive password changes | [Scenario 15](#/s15/krbtgt) |
 | 4 | Deployment identities, pipeline secrets and access tokens | They write to production | [Scenario 16](#/s16/rotate) |
 | 5 | Secrets in Key Vault, at the system that issued them | A new version in the vault changes nothing on its own | [Scenario 1](#/s1/rotate) |
-| 6 | Storage keys, database passwords and service keys | Ask the [service page](#/services) for each command | [Contain by service](#/services) |
+| 6 | Storage keys, database passwords and service keys | They open one service each, so they come after everything that can open several | [Close one service at a time](#/services) |
 | 7 | Machine keys of web servers | Whoever has them can run commands on the server again | [Scenario 21](#/s21/keys) |
 | 8 | User passwords and sign-in methods | After the systems that check them are clean | [Scenario 11](#/s11/reset) |
 
@@ -59,7 +59,7 @@ Use the rings on the [full lockdown page](#/k10). For each person:
 ## Open the doors in this order
 
 1. Lift the lockdown: turn off the policies that start with **IR-01**, then the ones for AI agents that start with **IR-04**, then the one that starts with **IR-05**. Watch sign-ins for an hour after each. The ones for agents need [their own script](#/k4/undo).
-2. Keep the [emergency policies](#/policies). Update the named locations, so that branch offices and people at home aren't refused.
+2. Keep the [emergency sign-in rules](#/policies). Update the named locations, so that branch offices and people at home aren't refused.
 3. Let people at high risk help themselves again, once their sign-in methods are clean. This replaces the block with a password change:
 
 ```powershell risk=reversible title="High user risk: from block to password change"

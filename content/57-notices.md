@@ -3,7 +3,7 @@ id: notices
 path: /reference/notices
 title: Open-source notices
 nav: Open-source notices
-group: "Reference"
+group: About this site
 desc: The free software inside this site, and the licences that come with it.
 ---
 

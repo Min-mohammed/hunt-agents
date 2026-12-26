@@ -11,12 +11,12 @@ export function Door() {
     : <a href={toHref('/console/connect')} className={look}><LogIn aria-hidden className="size-4.5" />Sign in to the console</a>;
 }
 /** What else there is to say about the console next to that button: a case that was left open, or a way to try it. */
-export function DoorNote() {
+export function DoorNote({ lead }: { lead?: string }) {
   const { api } = useSession(), c = useCase();
   if (api) return null;
   // practicing puts a case of its own in the browser, so it isn't offered while a real one is open
   if (c && !c.demo) return <p className="mt-4 rounded-xl border bg-fd-card px-4 py-3 leading-relaxed">The case <strong className="font-semibold">{c.name}</strong> for {c.tenantName} is still open in this browser. Sign in to carry on.</p>;
-  return <button type="button" onClick={() => (void startDemo(), void router.push('/console'))} className="cursor-pointer font-medium underline decoration-fd-border underline-offset-4 hover:decoration-current">Try the console on a made-up tenant</button>;
+  return <>{lead && <span className="text-fd-muted-foreground">{lead} </span>}<button type="button" onClick={() => (void startDemo(), void router.push('/console'))} className="cursor-pointer font-medium underline decoration-fd-border underline-offset-4 hover:decoration-current">Practice on a made-up company first</button></>;
 }
 /** The same way in, in the bar at the top of every page of the playbook. */
 export function HeaderDoor() {

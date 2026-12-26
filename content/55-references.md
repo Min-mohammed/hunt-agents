@@ -1,9 +1,9 @@
 ---
 id: references
 path: /reference/sources
-title: References
-nav: References
-group: "Reference"
+title: Sources
+nav: Sources
+group: About this site
 desc: Every source behind this site, and the pages that use it.
 ---
 

@@ -5,24 +5,25 @@ import { toHref } from '../router';
 import { Icon } from './icons';
 
 const RANK: Effect[] = ['no', 'new', 'part', 'stop'];
-const WORD: Record<Effect, string> = { no: 'live', new: 'no new ones', part: 'partly cut', stop: 'cut' };
+const WORD: Record<Effect, string> = { no: 'works', new: 'no new ones', part: 'partly stopped', stop: 'stopped' };
 const best = (r: MatrixRow, pulled: Set<string>) => [...pulled].filter((c) => r.v[c]).reduce<Effect>((a, c) => (RANK.indexOf(r.v[c][0]) > RANK.indexOf(a) ? r.v[c][0] : a), 'no');
 
 function Breaker({ k, label, off, onFlip, all, className = 'flex' }: { k: string; label: string; off: boolean; onFlip: () => void; all?: boolean; className?: string }) {
   return (
-    <button type="button" aria-pressed={off} aria-label={`${k.toUpperCase()}, ${label}: ${off ? 'pulled' : 'not pulled'}`} onClick={onFlip} className={`group cursor-pointer flex-col items-center gap-2 rounded-lg pb-1 text-center outline-offset-4 ${className}`}>
+    <button type="button" aria-pressed={off} aria-label={`${label}, ${k.toUpperCase()}`} onClick={onFlip} className={`group cursor-pointer flex-col items-center gap-2 rounded-lg pb-1 text-center outline-offset-4 ${className}`}>
+      <span className={`-mb-0.5 font-mono text-[0.6875rem] leading-none ${off ? 'text-signal-ink' : 'text-(--engrave)'}`}>{k.toUpperCase()}</span>
       <span className={`relative block h-19 w-11 rounded-[9px] bg-(--slot) p-1 shadow-[0_2px_5px_rgb(0_0_0/0.5)_inset,0_1px_0_rgb(255_255_255/0.12)] ${all ? 'ring-2 ring-signal' : ''}`}>
         <span aria-hidden className={`hazard absolute inset-x-1 top-1 h-8 rounded-[6px] transition-opacity duration-150 ${off ? 'opacity-100' : 'opacity-0'}`} />
         <span aria-hidden className={`absolute inset-x-1 top-1 grid h-9 place-items-center rounded-[6px] bg-linear-to-b shadow-[0_3px_5px_rgb(0_0_0/0.45),0_1px_0_#fff_inset] transition-transform duration-200 ease-[cubic-bezier(.3,1.5,.5,1)] group-active:scale-95 motion-reduce:transition-none ${all ? 'from-[#fff6a8] to-[#f0d94a]' : 'from-[#f7f6f1] to-[#c9c7bf]'} ${off ? 'translate-y-8' : ''}`}>
           <span className="flex flex-col gap-[3px]"><i className="block h-px w-5 bg-black/35" /><i className="block h-px w-5 bg-black/35" /><i className="block h-px w-5 bg-black/35" /></span>
         </span>
       </span>
-      <span className="leading-tight"><span className={`block font-mono text-[0.8125rem] font-semibold ${off ? 'text-signal-ink' : ''}`}>{k.toUpperCase()}</span><span className="mt-0.5 block text-[0.75rem] leading-[1.2] text-(--engrave)">{label}</span></span>
+      <span className={`text-[0.78125rem] leading-[1.2] font-medium @xl:text-[0.71875rem] @3xl:text-[0.78125rem] ${off ? 'text-signal-ink' : ''}`}>{label.replace(/-/g, '\u2011')}</span>
     </button>
   );
 }
-/** One area's breakers and a readout. Pull one to see what it takes away from the attacker, and what it doesn't. */
-export function Board({ a = 'cloud' }: { a?: Area }) {
+/** One area's breakers and a readout. Flip one to see what it takes away from the attacker, and what it doesn't. On the home page (intro) it says what it is, and uses plain names. */
+export function Board({ a = 'cloud', intro }: { a?: Area; intro?: boolean }) {
   const { cols, rows } = site.boards[a], every = AREAS[a].all;
   const [pulled, setPulled] = useState(new Set<string>());
   const [last, setLast] = useState<string | undefined>();
@@ -37,35 +38,41 @@ export function Board({ a = 'cloud' }: { a?: Area }) {
   const state = rows.map((r) => ({ ...r, e: best(r, pulled) }));
   const live = state.filter((r) => r.e !== 'stop').length, info = pageById[all && every ? every : (last ?? AREAS[a].page)];
   return (
-    <div className="not-prose my-7 rounded-[22px] border border-black/25 bg-linear-to-b from-(--body-top) to-(--body-bot) p-3 shadow-[0_1px_0_0_rgb(255_255_255/0.14)_inset,0_18px_40px_-18px_rgb(0_0_0/0.55)] sm:p-4">
+    <div className={`not-prose rounded-[22px] border border-black/25 bg-linear-to-b from-(--body-top) to-(--body-bot) p-3 shadow-[0_1px_0_0_rgb(255_255_255/0.14)_inset,0_18px_40px_-18px_rgb(0_0_0/0.55)] sm:p-4 ${intro ? '' : 'my-7'}`}>
       <div className="grid gap-4 @container lg:gap-5">
+        {intro && (
+          <div className="px-1 pt-1">
+            <h2 className="text-lg font-semibold">Kill switches</h2>
+            <p className="mt-0.5 text-sm leading-relaxed text-(--engrave)">Each one shuts out a whole group at once. Flip one to see what it takes from the attacker. This is only a model, so nothing real happens.</p>
+          </div>
+        )}
         <div className="rounded-xl border border-black bg-[#070706] p-3.5 text-[#e8e6e0] shadow-[0_0_0_3px_#0d0d0c,0_10px_24px_-10px_#000_inset] sm:p-4">
           <div className="mb-2.5 flex items-baseline justify-between gap-3 border-b border-white/12 pb-2.5">
-            <p className="text-sm font-medium">What the attacker holds</p>
-            <p aria-live="polite" className="num font-mono text-[0.8125rem] text-[#fff383]">{live === rows.length ? `${live} live` : `${live} of ${rows.length} not fully cut`}</p>
+            <p className="text-sm font-medium">What the attacker can use</p>
+            <p aria-live="polite" className="num font-mono text-[0.8125rem] text-[#fff383]">{live === rows.length ? `all ${live} work` : live ? `${live} of ${rows.length} not fully stopped` : 'all stopped'}</p>
           </div>
           <ul className="grid gap-x-6 sm:grid-cols-2">
             {state.map((r) => (
-              <li key={r.id} className="flex min-h-7.5 items-center gap-2.5 text-[0.8125rem] leading-tight">
+              <li key={r.id} title={intro ? `${r.t}. ${r.s}` : r.s} className="flex min-h-7.5 items-center gap-2.5 text-[0.8125rem] leading-tight">
                 <span aria-hidden className={`size-2 shrink-0 rounded-full transition-all duration-300 ${r.e === 'no' ? 'bg-[#ff8068] shadow-[0_0_9px_1px_#ff806888]' : r.e === 'new' ? 'bg-[#ff8068]/60' : r.e === 'part' ? 'bg-[#ffb56b]' : 'ring-1 ring-white/35 ring-inset'}`} />
-                <span className={`min-w-0 flex-1 transition-opacity duration-300 ${r.e === 'stop' ? 'line-through decoration-[#fff383] decoration-2 opacity-55' : ''}`}>{r.t}</span>
+                <span className={`min-w-0 flex-1 transition-opacity duration-300 ${r.e === 'stop' ? 'line-through decoration-[#fff383] decoration-2 opacity-55' : ''}`}>{intro ? r.p : r.t}</span>
                 <span className={`shrink-0 font-mono text-xs ${r.e === 'stop' ? 'text-[#fff383]' : r.e === 'part' ? 'text-[#ffb56b]' : 'text-[#ff9c88]'}`}>{WORD[r.e]}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 min-[420px]:grid-cols-5 @2xl:grid-cols-(--breakers) @2xl:gap-x-1.5" style={{ '--breakers': `repeat(${Math.max(cols.length, 7)}, minmax(0, 1fr))` } as CSSProperties}>
+        <div className="grid grid-cols-3 gap-x-2 gap-y-4 px-1 min-[420px]:grid-cols-5 @xl:grid-cols-(--breakers) @xl:gap-x-1" style={{ '--breakers': `repeat(${Math.max(cols.length, 7)}, minmax(0, 1fr))` } as CSSProperties}>
           {cols.map((k) => <Breaker key={k} k={k} label={pageById[k].short!} off={pulled.has(k)} onFlip={() => flip(k)} />)}
-          {every && <Breaker k={every} label="Everything" off={all} onFlip={pullAll} all className="hidden min-[420px]:flex @2xl:hidden" />}
+          {every && <Breaker k={every} label="Everything" off={all} onFlip={pullAll} all className="hidden min-[420px]:flex @xl:hidden" />}
         </div>
         <div className="flex flex-wrap items-center gap-2 border-t border-black/20 px-1 pt-3.5 dark:border-white/8">
-          <button type="button" aria-pressed={all} onClick={pullAll} className={`h-11 inline-flex ${every ? 'min-[420px]:hidden @2xl:inline-flex' : ''} cursor-pointer items-center gap-2.5 rounded-[10px] px-4 text-sm font-semibold transition-transform active:scale-97 ${all ? 'bg-fd-foreground text-fd-background' : 'bg-signal text-on-signal shadow-[0_2px_0_rgb(0_0_0/0.35)]'}`}>
-            <span aria-hidden className="hazard size-4 rounded-[4px] ring-1 ring-black/30" />{all ? 'Everything is pulled' : every ? `Pull everything (${every.toUpperCase()})` : 'Pull all of these'}
+          <button type="button" aria-pressed={all} onClick={pullAll} className={`h-11 inline-flex ${every ? 'min-[420px]:hidden @xl:inline-flex' : ''} cursor-pointer items-center gap-2.5 rounded-[10px] px-4 text-sm font-semibold transition-transform active:scale-97 ${all ? 'bg-fd-foreground text-fd-background' : 'bg-signal text-on-signal shadow-[0_2px_0_rgb(0_0_0/0.35)]'}`}>
+            <span aria-hidden className="hazard size-4 rounded-[4px] ring-1 ring-black/30" />{all ? 'All of them are flipped' : every ? `Flip all of them (${every.toUpperCase()})` : 'Flip all of them'}
           </button>
-          {pulled.size > 0 && <button type="button" onClick={() => (setPulled(new Set()), setLast(undefined))} className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-(--engrave) hover:text-fd-foreground"><RotateCcw aria-hidden className="size-3.5" />Reset</button>}
+          {pulled.size > 0 && <button type="button" onClick={() => (setPulled(new Set()), setLast(undefined))} className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-(--engrave) hover:text-fd-foreground"><RotateCcw aria-hidden className="size-3.5" />Put them back</button>}
           <p className="min-w-0 basis-full text-sm leading-relaxed text-(--engrave) sm:basis-0 sm:grow sm:ps-2">
-            {all ? <>{AREAS[a].left}</> : last ? info.desc : <>Pull a switch to see what it cuts. This is a model. Nothing here touches {a === 'cloud' ? 'a tenant' : CLOUDS.includes(a) ? 'an account' : 'your network'}.</>}{' '}
-            {(last || (all && every)) && <a className="font-medium whitespace-nowrap text-signal-ink underline underline-offset-4" href={toHref(info.path)}>Open {info.id.toUpperCase()}</a>}
+            {all ? AREAS[a].left : last ? info.desc : intro ? 'What do these names mean, and which one do you need?' : 'Flip a switch to see what it stops. This is only a model, so nothing real happens.'}{' '}
+            {last || (all && every) ? <a className="font-medium whitespace-nowrap text-signal-ink underline underline-offset-4" href={toHref(info.path)}>How to do it: {info.id.toUpperCase()}</a> : intro && <a className="font-medium whitespace-nowrap text-signal-ink underline underline-offset-4" href={toHref(pageById.kill.path)}>Choose a kill switch</a>}
           </p>
         </div>
       </div>

@@ -1,10 +1,10 @@
 ---
 id: policies
 path: /reference/emergency-policies
-title: Conditional Access for an active attack
-nav: Emergency policies
-group: "Reference"
-desc: The policies that narrow the way in while you cut. Softer than a kill switch, and faster than finding every account.
+title: Emergency sign-in rules (Conditional Access)
+nav: Emergency sign-in rules
+group: Stop the attacker
+desc: Rules that make it harder to get in while you shut the rest. Softer than a kill switch, and faster than finding every account.
 ---
 
 A [kill switch](#/kill) stops everyone. These policies stop the ways in that an attacker likes best, and most people keep working. Turn them on in the same window as your cuts. They only refuse **new** sign-ins, so [revoke sessions](#/k2) afterwards.
@@ -24,7 +24,7 @@ Microsoft's DART lists nine baseline policies for an active attack.[^dart] This 
 | Security info only from your own network | [Step 6](#/policies/methods) |
 
 > [!IMPORTANT]
-> Every script leaves out your two emergency accounts. Check the IDs in your [incident parameters](#params) first, and sign in with both accounts before you start. Policies on this page that can lock administrators out start in report-only mode.
+> Every script leaves out your two emergency accounts. Check the IDs in your [incident details](#params) first, and sign in with both accounts before you start. Policies on this page that can lock administrators out start in report-only mode.
 
 :::step places | Name the places | 5 min | Nothing yet. The next steps use them | reversible
 ```powershell risk=reversible title="Create two named locations: your network, and the attacker's addresses"
@@ -144,7 +144,7 @@ New-MgIdentityConditionalAccessPolicy -BodyParameter @{
 } | Select-Object Id, DisplayName, State
 ```
 
-In normal times a user at high risk is asked for a new password. During an attack, block instead, as DART does.[^dart] An attacker who holds the session and has added a sign-in method could pass the password change. [Recover and close](#/recover) turns it back.
+In normal times a user at high risk is asked for a new password. During an attack, block instead, as DART does.[^dart] An attacker who holds the session and has added a sign-in method could pass the password change. [Get back to normal](#/recover) turns it back.
 
 > [!NOTE]
 > A clean risk score proves nothing. Keep hunting for accounts that ID Protection didn't notice.

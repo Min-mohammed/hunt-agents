@@ -2,11 +2,11 @@
 id: aws-surface
 path: /aws/what-they-compromise
 title: Everything they go after in AWS
-nav: What they compromise
-group: Understand the attacker
+nav: What they go after
+group: Learn how they attack
 env: aws
 slot: surface
-desc: Sixteen targets, what gets taken from each, who reported it, and where to hunt and cut.
+desc: Sixteen targets. What they take from each one, who has seen it happen, and where to look and what to shut.
 ---
 
 Each entry says who saw it, and with which tool. Several good reports on AWS are about relatives of ARTEX and not about ARTEX itself, so the name of the tool is always there. To start from a product instead, see [Attacks by product](#/aws-products).

@@ -2,9 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { useTheme } from 'next-themes';
 import { Dock, OpenAi } from '#ai';
-import { BookOpen, Crosshair, FileText, Fingerprint, Lock, LockOpen, LogOut, Menu, Moon, Radio, Scissors, Sun, Users, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Crosshair, FileText, Fingerprint, Lock, LockOpen, LogOut, Menu, Moon, Radio, Scissors, Sun, Users, X, type LucideIcon } from 'lucide-react';
 import { pathOf } from '../../data';
-import { toHref } from '../../router';
+import { lastRead, toHref } from '../../router';
 import { Brand } from '../../ui/chrome';
 import { useCase } from '../case';
 import { loadSetup, signIn } from '../auth';
@@ -60,11 +60,14 @@ function CaseBox() {
     </div>
   );
 }
+/** The way out of the console, to the page of the playbook that was open before */
+function ToPlaybook({ onNav, short, className = '' }: { onNav?: () => void; short?: boolean; className?: string }) {
+  return <a href={toHref(lastRead())} onClick={onNav} className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground ${className}`}><ArrowLeft aria-hidden className="size-4" />{short ? 'Playbook' : 'Back to the playbook'}</a>;
+}
 function More({ onNav }: { onNav?: () => void }) {
   const { api } = useSession(), row = 'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-start text-sm font-medium text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground';
   return (
     <>
-      <a href={toHref(pathOf('overview'))} onClick={onNav} className={row}><BookOpen aria-hidden className="size-4.5" />Playbook</a>
       {api && <button type="button" className={row} onClick={() => (disconnect(), onNav?.())}><LogOut aria-hidden className="size-4.5" />{api.kind === 'demo' ? 'Leave practice' : 'Disconnect'}</button>}
     </>
   );
@@ -80,7 +83,10 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
     <div className="w-full flex-1 md:grid md:grid-cols-[15.5rem_minmax(0,1fr)] xl:grid-flow-col">
       <a href="#nd-page" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-signal focus:px-4 focus:py-2 focus:text-on-signal">Skip to content</a>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-4 overflow-y-auto border-e px-3 py-4 md:flex">
-        <a href={toHref('/')} className="flex items-center gap-2.5 px-2 font-semibold"><Brand /></a>
+        <div>
+          <a href={toHref('/')} className="flex items-center gap-2.5 px-2 font-semibold"><Brand /></a>
+          <ToPlaybook className="mt-2 w-full" />
+        </div>
         <CaseBox />
         {api && <nav aria-label="Console" className="flex flex-col gap-0.5">{[...TABS.slice(0, 4), MI, ...TABS.slice(4)].map(link)}</nav>}
         <div className="mt-auto flex flex-col gap-1.5">
@@ -92,6 +98,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-fd-background/95 ps-4 pe-2 backdrop-blur-sm md:hidden">
           <a href={toHref('/')} className="me-auto flex min-w-0 items-center gap-2 font-semibold"><Brand /></a>
+          {!api && <ToPlaybook short className="px-2" />}
           <OpenAi />
           <LockButton />
           <Dialog.Root open={menu} onOpenChange={setMenu}>
@@ -101,7 +108,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
               <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-t bg-fd-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-hidden transition-transform duration-250 data-ending-style:translate-y-full data-starting-style:translate-y-full">
                 <div className="mb-3 flex items-center justify-between"><Dialog.Title className="ps-1 font-semibold">Menu</Dialog.Title><Dialog.Close aria-label="Close" className="grid size-11 cursor-pointer place-items-center rounded-xl text-fd-muted-foreground hover:bg-fd-accent"><X aria-hidden className="size-5" /></Dialog.Close></div>
                 <CaseBox />
-                <div className="mt-3 flex items-start justify-between"><div className="min-w-0 flex-1"><More onNav={() => setMenu(false)} /></div><ThemeButton /></div>
+                <div className="mt-3 flex items-start justify-between"><div className="min-w-0 flex-1"><ToPlaybook className="w-full" onNav={() => setMenu(false)} /><More onNav={() => setMenu(false)} /></div><ThemeButton /></div>
               </Dialog.Popup>
             </Dialog.Portal>
           </Dialog.Root>

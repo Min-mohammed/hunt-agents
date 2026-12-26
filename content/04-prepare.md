@@ -1,16 +1,16 @@
 ---
 id: prepare
 path: /playbook/prepare
-title: Prepare your responder session
-nav: Prepare your responder session
-group: Get started
-desc: Roles, sign-in, and a state export you can restore from.
+title: "Azure: set up your access and tools"
+nav: Set up your access and tools
+group: Get ready
+desc: The rights you need, how to sign in safely, and how to save today's settings so that you can put them back.
 ---
 
 > [!CAUTION]
 > **You are responsible for what you run.** From here on the pages hold scripts that lock accounts, delete rules and stop services. Read each one, test it outside production, and get approval. The author accepts no responsibility for the result. See the [disclaimer](#/disclaimer).
 
-Do this before the cut window opens. Set your [incident parameters](#params) first and every command on every page fills itself in.
+Do this before the cut window opens. Set your [incident details](#params) first and every command on every page fills itself in.
 
 ## Roles you need
 

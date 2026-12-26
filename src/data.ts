@@ -33,13 +33,16 @@ export type Block =
   | { k: 'targets'; d: TargetData }
   | { k: 'services'; d: ServiceData[] }
   | { k: 'products'; d: ProductData }
+  | { k: 'words'; d: { id: string; t: string; w: string[] }[] }
   | { k: 'comp'; n: string; a?: string };
 export interface Ref { k: string; g: string; o: string; t: string; u: string }
 export interface PageData {
   id: string; path: string; title: string; desc: string; descText: string; tab: string; group: string;
   toc: { title: string; url: string; depth: number; _step?: number }[];
   blocks: Block[]; refs: Ref[]; hunts: Record<string, Hunt>;
-  meta: Partial<Record<'stolen' | 'cut' | 'seen' | 'mitre' | 'blast' | 'time' | 'undo' | 'who' | 'survives', string>>;
+  /** The words that this page explains under its title: ids in site.words */
+  words: string[];
+  meta: Partial<Record<'tech' | 'stolen' | 'cut' | 'seen' | 'mitre' | 'blast' | 'time' | 'undo' | 'who' | 'survives', string>>;
 }
 export interface PageInfo { id: string; path: string; title: string; nav: string; desc: string; tab: string; group: string; env: Env[]; slot?: string; short?: string; stolen?: string; cut?: string; seen?: string; mitre?: string; blast?: string; time?: string; undo?: string; who?: string; survives?: string; steps: number; hunts: number }
 export interface HuntInfo { id: string; path: string; t: string; cat: string; env: Env[]; m: string; s: boolean; x: boolean; look: string; tables: string; pages: string[] }
@@ -48,22 +51,22 @@ export type Effect = 'stop' | 'part' | 'new' | 'no';
 export type Area = 'cloud' | 'aws' | 'gcp' | 'onprem' | 'other';
 /** Where the reader works: the tabs above every page */
 export type Env = 'azure' | 'aws' | 'gcp' | 'onprem' | 'other';
-export interface MatrixRow { id: string; t: string; s: string; icon: string; v: Record<string, [Effect, string]> }
-export interface SiteData { name: string; url: string; tagline: string; description: string; library: string; repo: string; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; chart: Record<string, { o: string; t: string; u: string }> }
+/** t and s are the expert's names for what an attacker holds, p is the plain one */
+export interface MatrixRow { id: string; t: string; s: string; p: string; icon: string; v: Record<string, [Effect, string]> }
+export interface SiteData { name: string; url: string; tagline: string; description: string; library: string; repo: string; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
 
 export const site = siteJson as unknown as SiteData;
 /** The first choice: where to cut */
 export const TOP: Area[] = ['cloud', 'onprem', 'other'];
 /** The cloud area has a hub page and a series for every provider */
 export const CLOUDS: Area[] = ['cloud', 'aws', 'gcp'];
-export const CLOUD_NAME: Partial<Record<Area, string>> = { cloud: 'Microsoft', aws: 'AWS', gcp: 'Google Cloud' };
 /** Every area has its own hub page and its own series of switches. All but one have a page that pulls everything in order. */
 export const AREAS: Record<Area, { t: string; page: string; group: string; all?: string; left: string }> = {
-  cloud: { t: 'Cloud', page: 'cloud', group: 'Cloud kill switches', all: 'k10', left: 'Copied secrets are still live. No switch reaches them. Rotate them at the source.' },
-  aws: { t: 'AWS', page: 'aws', group: 'AWS kill switches', all: 'a8', left: 'Copied secrets are still live. No switch reaches them. Rotate them at the source.' },
-  gcp: { t: 'Google Cloud', page: 'gcp', group: 'Google Cloud kill switches', all: 'g6', left: 'Copied secrets are still live. No switch reaches them. Rotate them at the source.' },
-  onprem: { t: 'On-premises', page: 'onprem', group: 'On-premises kill switches', all: 'd10', left: 'Programs that already run on a machine keep running. Isolate or rebuild those machines one by one.' },
-  other: { t: 'Other', page: 'other', group: 'Other kill switches', left: 'Accounts and copied passwords are still live. The cloud and on-premises switches cut those.' },
+  cloud: { t: 'Cloud', page: 'cloud', group: 'Cloud kill switches', all: 'k10', left: 'Passwords and keys that they copied still work. No switch reaches those. Change them where they were made.' },
+  aws: { t: 'AWS', page: 'aws', group: 'AWS kill switches', all: 'a8', left: 'Passwords and keys that they copied still work. No switch reaches those. Change them where they were made.' },
+  gcp: { t: 'Google Cloud', page: 'gcp', group: 'Google Cloud kill switches', all: 'g6', left: 'Passwords and keys that they copied still work. No switch reaches those. Change them where they were made.' },
+  onprem: { t: 'On-premises', page: 'onprem', group: 'On-premises kill switches', all: 'd10', left: 'Programs that already run on a machine keep running. Take those machines off the network and set them up again, one by one.' },
+  other: { t: 'Other', page: 'other', group: 'Other kill switches', left: 'Accounts and copied passwords still work. The switches for the cloud and for your own network stop those.' },
 };
 export const pageById = Object.fromEntries(site.pages.map((p) => [p.id, p])) as Record<string, PageInfo>;
 const idByPath = new Map<string, string>([
@@ -73,19 +76,24 @@ const idByPath = new Map<string, string>([
 export const pathOf = (id: string, anchor?: string) => pageById[id].path + (anchor ? '#' + anchor : '');
 export const allPaths = () => ['/', ...idByPath.keys()];
 
-export const ENVS: Record<Env, { t: string; long: string; area: Area; scenarios: string[] }> = {
-  azure: { t: 'Azure', long: 'Azure and Entra ID', area: 'cloud', scenarios: ['Azure attack scenarios', 'Entra ID attack scenarios', 'Web shells and footholds'] },
-  aws: { t: 'AWS', long: 'AWS', area: 'aws', scenarios: ['AWS attack scenarios'] },
-  gcp: { t: 'Google Cloud', long: 'Google Cloud', area: 'gcp', scenarios: ['Google Cloud attack scenarios'] },
-  onprem: { t: 'On-premises', long: 'On-premises and Active Directory', area: 'onprem', scenarios: ['On-premises attack scenarios', 'Web shells and footholds'] },
-  other: { t: 'Other', long: 'Remote access, hypervisors, backup and pipelines', area: 'other', scenarios: ['Other attack scenarios'] },
+/** s: the name on a narrow screen. say: the name in the middle of a sentence, where it isn't t. d: what it stands for, for somebody who doesn't know the name */
+export const ENVS: Record<Env, { t: string; s?: string; say?: string; d: string; area: Area; scenarios: string[] }> = {
+  azure: { t: 'Azure', d: 'Microsoft’s cloud, Microsoft 365, and the sign-in for both (Entra ID)', area: 'cloud', scenarios: ['Azure attack scenarios', 'Entra ID attack scenarios', 'Web shells and footholds'] },
+  aws: { t: 'AWS', d: 'Amazon’s cloud', area: 'aws', scenarios: ['AWS attack scenarios'] },
+  gcp: { t: 'Google Cloud', s: 'Google', d: 'Google’s cloud', area: 'gcp', scenarios: ['Google Cloud attack scenarios'] },
+  onprem: { t: 'On-premises', s: 'On-prem', say: 'your own network', d: 'Servers and computers in your own building, with Active Directory', area: 'onprem', scenarios: ['On-premises attack scenarios', 'Entra ID attack scenarios', 'Web shells and footholds'] },
+  other: { t: 'Other', say: 'other systems', d: 'VPN, backups, hypervisors, GitHub, Okta and the rest', area: 'other', scenarios: ['Other attack scenarios'] },
 };
 export const ENV_IDS = Object.keys(ENVS) as Env[];
 const byPath = new Map<string, { env: Env[]; slot?: string }>([...site.pages, ...site.hunts].map((p) => [p.path, p]));
 export const envsOf = (path: string) => byPath.get(path)?.env ?? ENV_IDS;
 const only = (e: Env, slot?: string) => slot && site.pages.find((p) => p.slot === slot && p.env.length === 1 && p.env[0] === e);
+/** The attack scenarios of one environment, kind by kind */
+export const scenariosOf = (e: Env) => ENVS[e].scenarios.flatMap((g) => site.pages.filter((p) => p.group === g && p.env.includes(e)));
 /** The page of one environment for a given place, such as its first 15 minutes, where it has one */
 export const placeOf = (e: Env, slot: string) => only(e, slot) || undefined;
+/** Where to go first when an attack is going on: the first 15 minutes, or the switches where an environment has no such page */
+export const urgentOf = (e: Env) => only(e, 'first15') || pageById[AREAS[ENVS[e].area].page];
 /** Where the tab of an environment leads from this page: to the same place over there. A page that belongs to both stays open, and only its menu changes. Else to where that environment starts. */
 export const envPath = (e: Env, from: string) => !byPath.get(from)?.slot && byPath.get(from)?.env.includes(e) ? from : (only(e, byPath.get(from)?.slot) || only(e, 'works') || pageById[AREAS[ENVS[e].area].page]).path;
 

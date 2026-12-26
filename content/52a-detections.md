@@ -2,12 +2,12 @@
 # Written by scripts/detections.mjs. Change detections/azure.yaml or detections/pages/azure.md instead
 id: detections
 path: /detections
-title: Detections for Azure
-nav: Detections
-group: "Hunt"
+title: "Automatic alerts for Azure (detections)"
+nav: Automatic alerts
+group: Find the attacker
 env: azure
 slot: detections
-desc: Nine rules for Azure that run every hour and raise an alert, for Defender XDR and for Microsoft Sentinel. Start here to see what each portal knows about AWS and Google Cloud too.
+desc: Nine rules that search your logs every hour and warn you, for Defender XDR and Microsoft Sentinel. Start here to see what each portal knows about AWS and Google Cloud too.
 ---
 
 A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule and calls you. Start with these rules in quiet times, because a rule only sees what happens after you switch it on.
@@ -372,13 +372,13 @@ AzureActivity
 
 1. Go to [the first 15 minutes](#/first15). Keep the row, because it has the names you need.
 2. Run the [hunts](#/hunts) for the same caller over 30 days. A detection shows the loud step, not the first one.
-3. Cut, then [prove it](#/prove).
+3. Cut, then [check that they're really out](#/prove).
 
 ## What these rules miss
 
 - **Reads.** The Azure Activity Log doesn't record most of them, so quiet looking around stays quiet.
 - **Slow attackers.** Each rule counts within a few hours. One secret a day never reaches ten.
-- **Microsoft Entra ID sign-ins.** The [hunt library](#/hunts) covers those, and the [workbook](#/sentinel-workbook) shows them together.
+- **Microsoft Entra ID sign-ins.** The [hunts](#/hunts) cover those, and the [workbook](#/sentinel-workbook) shows them together.
 - **Other names.** The name rule is easy to escape. The rest look at what is done, not at what it's called.
 
 ## How they were tested

@@ -3,13 +3,18 @@ id: gcp-first15
 path: /google-cloud/first-15-minutes
 title: "Google Cloud: the first 15 minutes"
 nav: The first 15 minutes
-group: Get started
+group: Stop the attacker
 env: gcp
 slot: first15
 desc: Start from the one thing you know, cut in the right order, and know when to stop looking and take every role away.
 ---
 
 Work from a clean computer, with an account that the attacker never touched. Talk to each other somewhere outside your Google Workspace if they may read mail or chat there.
+
+1. **Find the one thing you know in the table below.** The row says which cut comes first.
+2. **Follow it.** One account can act as another, so there is often more than one to cut.
+3. **Cut all of it within the same few minutes.**
+4. **Check that they're really out.** Only then change passwords and keys.
 
 > [!IMPORTANT]
 > **Does the attacker own the project, or do new members keep appearing?** Skip this page and [take every role away](#/g2/all). For everything at once, use the [full lockdown](#/g6).
@@ -39,7 +44,7 @@ Work from a clean computer, with an account that the attacker never touched. Tal
 | 4. Follow it | [The trace](#/g1/trace), then G1 for each account it became | Those tokens live on after move 2 |
 | 5. Close what needs no account | [G5](#/g5/cut) for API keys, [G4](#/g4/buckets) for public buckets | No cut before this one touches them |
 | 6. Isolate machines | [G3](#/g3/isolate) with `AFTER=suspend`, theirs first | A shell doesn't care about roles |
-| 7. Prove it, then change secrets | [Prove containment](#/gcp-prove) | New values are safe only when nobody can read them |
+| 7. Check, then change secrets | [Check that they're really out](#/gcp-prove) | New values are safe only when nobody can read them |
 
 Moves 2 to 6 belong in the same few minutes.
 

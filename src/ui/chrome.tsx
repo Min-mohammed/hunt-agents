@@ -22,8 +22,8 @@ export function Tools({ compact }: { compact?: boolean }) {
   const params = useParamCount(), log = useLog().length;
   return (
     <>
-      <Tool name="params" label="Parameters" icon={<SlidersHorizontal aria-hidden />} count={params} compact={compact} />
-      <Tool name="log" label="Log" icon={<ClipboardList aria-hidden />} count={log} compact={compact} />
+      <Tool name="params" label="Incident details" icon={<SlidersHorizontal aria-hidden />} count={params} compact={compact} />
+      <Tool name="log" label="Steps done" icon={<ClipboardList aria-hidden />} count={log} compact={compact} />
     </>
   );
 }

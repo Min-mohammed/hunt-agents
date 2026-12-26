@@ -1,9 +1,9 @@
 ---
 id: aws-prove
 path: /aws/prove-containment
-title: "AWS: prove containment"
-nav: Prove containment
-group: Reference
+title: "AWS: check that they're really out"
+nav: Check that they're really out
+group: Check and recover
 env: aws
 slot: prove
 desc: Try an old credential again, look for whatever got through, and sign off against a list.

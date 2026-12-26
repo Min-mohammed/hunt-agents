@@ -1,12 +1,12 @@
 ---
 id: gcp-detections
 path: /google-cloud/detections
-title: "Google Cloud: detections"
-nav: Detections
-group: "Hunt"
+title: "Automatic alerts for Google Cloud (detections)"
+nav: Automatic alerts
+group: Find the attacker
 env: gcp
 slot: detections
-desc: Twelve rules for Cloud Audit Logs that run on a schedule, for Microsoft Sentinel, for advanced hunting in the Defender portal, and for Google's own logging tools.
+desc: Twelve rules that search Google's audit logs on a schedule and warn you. For Microsoft Sentinel, the Defender portal and Google's own logging tools.
 ---
 
 A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule and calls you. All twelve read Cloud Audit Logs, and each comes in two languages.
@@ -28,7 +28,7 @@ A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule 
 
 ## Switch on the logs first
 
-Three rules need **data access logs**, and Google leaves them off by default: the refusals, the acting as other accounts, and the secrets. They say so below. [Prepare](#/gcp-prepare) has the settings. Without them, those rules stay silent, and that looks the same as good news.
+Three rules need **data access logs**, and Google leaves them off by default: the refusals, the acting as other accounts, and the secrets. They say so below. [Set up your access and tools](#/gcp-prepare) has the settings. Without them, those rules stay silent, and that looks the same as good news.
 
 ## Put them on a schedule
 
@@ -74,7 +74,7 @@ You can also [open the file in the Azure portal](@deploy@/detections/sentinel-gc
 
 1. Go to [the first 15 minutes for Google Cloud](#/gcp-first15). Keep the row, because it has the account and the project.
 2. Run the hunts of [attack 1](#/gs1) for the same account over 30 days.
-3. Cut, then [prove it](#/gcp-prove).
+3. Cut, then [check that they're really out](#/gcp-prove).
 
 ## What these rules miss
 

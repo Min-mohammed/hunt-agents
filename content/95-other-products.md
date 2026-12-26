@@ -3,7 +3,7 @@ id: other-products
 path: /other/products
 title: Attacks by product, elsewhere
 nav: Attacks by product
-group: Understand the attacker
+group: Learn how they attack
 env: other
 slot: products
 desc: GitHub, Okta, Kubernetes, VPN devices, Microsoft 365 and hypervisors. How ARTEX gets in, what it leaves in the logs, and where to hunt and cut.

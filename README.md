@@ -1,6 +1,6 @@
 # Hunt Agents
 
-Hunt, contain and prove it, when an AI agent is loose in your Azure and Entra ID tenant, in AWS, in Google Cloud or in your own Windows domain.
+Stop the AI agents that break into your systems: in Azure and Entra ID, in AWS, in Google Cloud, or in your own Windows domain. In plain words, step by step.
 
 ![The containment screen, with one switch for every cut](images/contain.png)
 
@@ -8,7 +8,7 @@ There are three builds, each a single HTML file.
 
 | File | What it is |
 | --- | --- |
-| `built/hunt-agents-docs.html` | **The playbook.** Tabs for Azure and Entra ID, AWS, Google Cloud, on-premises and other platforms. Each has attack scenarios, hunts for Sentinel and Defender XDR, detections to import for the three clouds, step-by-step containment, and kill switches. It changes nothing and needs no sign-in |
+| `built/hunt-agents-docs.html` | **The playbook.** Five steps: learn how they attack, get ready, find the attacker, stop the attacker, check and recover. A row at the top chooses the place: Azure and Entra ID, AWS, Google Cloud, on-premises or other platforms. Each has attack scenarios, hunts for Sentinel and Defender XDR, detections to import for the three clouds, step-by-step containment, and kill switches. It changes nothing and needs no sign-in |
 | `built/hunt-agents-console.html` | **The console.** Everything above, plus a console that signs in to your tenant, runs the hunts, shows what would be cut, cuts it when you approve, checks that it held and writes the report |
 | `built/hunt-agents-ai.html` | **The console with an AI guide.** The same console, plus an optional AI that you bring yourself. It reads the results with you, says where to look, fills in indicators and drafts what to cut. It can't change anything |
 
@@ -18,7 +18,7 @@ This is an independent project. It isn't published, reviewed or endorsed by Micr
 
 ## Try it in a minute
 
-Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/) and press **Try the console on a made-up tenant**. Nothing leaves the page. The [playbook alone](https://red-glacier-0fb923210.3.azurestaticapps.net/playbook/) is there too, or download a file from [`built/`](built) and open it on your computer.
+Open the [live console](https://red-glacier-0fb923210.3.azurestaticapps.net/) and press **Practice on a made-up company first**. Nothing leaves the page. New to all this? The site has a page for you, **New here? Start with this**, and another one that explains the words. The [playbook alone](https://red-glacier-0fb923210.3.azurestaticapps.net/playbook/) is there too, or download a file from [`built/`](built) and open it on your computer.
 
 The live site is made from this repository. After every push, GitHub checks that it serves the files in `built/`, byte for byte.
 
@@ -128,7 +128,7 @@ All of them are delegated. The console can do only what the signed-in person may
 
 **The scripts for AWS and Google Cloud ran on simulated clouds only**, with Amazon's and Google's own command lines. No real account was used. [`tests/cloud/tested.json`](tests/cloud/tested.json) holds the fingerprints of the versions that passed.
 
-The playbook's **Limits and open points** page says how each part was checked and where that stops. Rehearse in a test tenant first.
+The playbook's page **What was tested, and what wasn't** says how each part was checked and where that stops. Rehearse in a test tenant first.
 
 It works with Microsoft's global cloud. Azure Government and Azure operated by 21Vianet use other addresses and aren't supported.
 
@@ -139,14 +139,15 @@ You need Node.js 22 or later.
 ```
 npm ci
 npm run build      # dist-docs, dist-console and dist-ai, each with one index.html
-npm test           # type check, the console's engine on the practice tenant, and the AI guide against made-up AIs, the DART coverage, the list scripts on a pretend tenant (set PWSH to run those), and the AWS and Google Cloud scripts against the record of their tests
+npm test           # type check, the console's engine on the practice tenant, and the AI guide against made-up AIs, the DART coverage, the list scripts on a pretend tenant (set PWSH to run those), the AWS and Google Cloud scripts against the record of their tests, the tabs, and the menu
 npm run release    # build, then put the three files and their checksums in built/
 npm run dev        # live reload at http://localhost:8400/
 ```
 
 | Folder | Holds |
 | --- | --- |
-| `content/`, `data/` | The playbook's pages, queries and sources |
+| `content/`, `data/` | The playbook's pages, queries and sources. `data/words.yaml` has the explained words, and `data/plain.yaml` the plain names on the kill switch boards |
+| `src/menu.ts` | The menu. A new page needs a place in it, and `npm test` says so if it has none |
 | `shell/` | The scripts for AWS and Google Cloud, one file each. How to test them is in [`tests/cloud/README.md`](tests/cloud/README.md) |
 | `src/console/` | The console. Start with `safety.ts`, `actions.ts` and `engine.ts` |
 | `src/console/ui/` | Its screens |

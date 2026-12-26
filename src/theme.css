@@ -142,6 +142,10 @@ figure.shiki figcaption { white-space: normal; overflow: visible; line-height: 1
 @media (pointer: coarse) {
   figure.shiki button { min-width: 2.25rem; min-height: 2.25rem; }
 }
+/* the layout puts a slash after the folder names in this bar. Here the tabs stand in their place, so there is nothing to separate */
+#nd-page-panel > header > div > span:first-child { display: none; }
+/* On a wide window the list of sections stands beside the page. The button for it is invisible then, but would still push the rest aside. */
+@container (width >= 64rem) { #nd-page-panel > header > .invisible { display: none; } }
 /* the link you came back to, marked for a moment */
 a[data-was] { border-radius: 4px; outline: 2px solid var(--signal-ink); outline-offset: 3px; background: color-mix(in srgb, var(--signal) 26%, transparent); animation: was 2.6s ease-out; }
 @keyframes was { 60% { outline-color: var(--signal-ink); } 100% { outline-color: transparent; background: transparent; } }

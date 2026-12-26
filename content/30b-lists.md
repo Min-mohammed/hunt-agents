@@ -1,10 +1,10 @@
 ---
 id: lists
 path: /kill-switches/from-a-list
-title: Contain from your own list
-nav: From your own list
-group: "Kill switches"
-desc: Turn a list of users, apps, key vaults and other resources into PowerShell that contains all of them.
+title: Stop everything on your own list
+nav: Stop a whole list at once
+group: Stop the attacker
+desc: Do you have a list of users, apps, key vaults or other resources? This page turns it into a script that shuts all of them out.
 ---
 
 Use this when you know which users, apps or resources to contain, and there are too many to click through. Drop in your list and copy the script, or take the script that reads a .csv file on your own server. If you can't name them, [choose a kill switch](#/kill) instead.
@@ -39,7 +39,7 @@ You can only take away what you can see. If your account doesn't see a subscript
 ## What the script does for you
 
 - It leaves alone your own account, your emergency accounts, and apps that Microsoft owns.
-- It stops before it changes anything if you're signed in to another tenant than the one in your [incident parameters](#params).
+- It stops before it changes anything if you're signed in to another tenant than the one in your [incident details](#params).
 - It works in a fixed order: users, apps, managed identities, machines and web apps, Azure roles, vaults, storage, then the rest.
 - It writes every step to a .csv log, and the way back to a second file.
 - It keeps going when one item fails, and shows the failures in red. Run the practice run again at the end to see what is still open.

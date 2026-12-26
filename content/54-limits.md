@@ -1,9 +1,9 @@
 ---
 id: limits
 path: /reference/limits
-title: Limits and open points
-nav: Limits and open points
-group: "Reference"
+title: What was tested, and what wasn't
+nav: What was tested, and what wasn't
+group: About this site
 desc: What was checked, what wasn't, and the questions Microsoft's documentation doesn't answer. Test these before you rely on them.
 ---
 
@@ -18,8 +18,8 @@ desc: What was checked, what wasn't, and the questions Microsoft's documentation
 | PowerShell scripts | Every script up to 24 December 2026 ran in PowerShell 7.4 against the same tenant, with stand-ins for the Microsoft Graph, Az and Windows commands that follow Microsoft's reference | Faults in the real modules. No Windows step ran on Windows |
 | Linux, Docker, MySQL, PostgreSQL and Kubernetes steps | Ran on the real software: Ubuntu 24.04 with systemd and OpenSSH, Docker 29, MySQL 8.0, PostgreSQL 16, Kubernetes 1.34 | Other versions. The test cluster had no network policy engine, so policies were checked against the documented rules |
 | SQL Server statements | Compared with Microsoft's documentation | That they run. No SQL Server was available |
-| Scripts added on 25 December 2026: [emergency policies](#/policies), the [tenant sweep](#/sweep), and the steps marked **New** in [Checked against DART](#/dart) | Less than the rest. The Microsoft Graph scripts ran in PowerShell 7.4 with stand-ins, and every policy they send was compared with Microsoft's published Graph definitions. The Azure scripts ran in Bash with a stand-in for the Azure CLI, and their direct API calls were compared with the published definitions | That they work in a tenant, even a simulated one. The Exchange, Purview, SharePoint, Teams, AD FS, Entra Connect and Azure Arc commands were only checked for syntax. Some of their options were looked up in Microsoft's documentation, and not all of them. Try these in a lab first. The Resource Graph queries on the sweep page weren't run |
-| The scripts that [contain your own list](#/lists), added on 25 December 2026 | Each one ran in PowerShell 7.4 on Linux against a small simulated tenant kept in memory: practice run, real run, a second run and the undo, after which the tenant was compared with how it began. Every request was compared with Microsoft's published Graph and Azure definitions. Lists with code, quotes and formulas in them were tried, and none got into a script | That they work in a real tenant or on Windows PowerShell 5.1. They keep to commands that 5.1 has, but it wasn't there to try. The stand-in for Active Directory only noted what it was asked. Do a practice run first, then try the real one on one test account |
+| Scripts added on 25 December 2026: [emergency sign-in rules](#/policies), the search for [what they left behind](#/sweep), and the steps marked **New** in [Compared with Microsoft's advice](#/dart) | Less than the rest. The Microsoft Graph scripts ran in PowerShell 7.4 with stand-ins, and every policy they send was compared with Microsoft's published Graph definitions. The Azure scripts ran in Bash with a stand-in for the Azure CLI, and their direct API calls were compared with the published definitions | That they work in a tenant, even a simulated one. The Exchange, Purview, SharePoint, Teams, AD FS, Entra Connect and Azure Arc commands were only checked for syntax. Some of their options were looked up in Microsoft's documentation, and not all of them. Try these in a lab first. The Resource Graph queries on the sweep page weren't run |
+| The scripts that [stop everything on your own list](#/lists), added on 25 December 2026 | Each one ran in PowerShell 7.4 on Linux against a small simulated tenant kept in memory: practice run, real run, a second run and the undo, after which the tenant was compared with how it began. Every request was compared with Microsoft's published Graph and Azure definitions. Lists with code, quotes and formulas in them were tried, and none got into a script | That they work in a real tenant or on Windows PowerShell 5.1. They keep to commands that 5.1 has, but it wasn't there to try. The stand-in for Active Directory only noted what it was asked. Do a practice run first, then try the real one on one test account |
 | Commands of other makers: VMware, Cisco, Fortinet, Palo Alto, SharePoint, GitHub | Compared with the maker's own pages | That they run. Each page says so |
 | The steps for AI agents in [K4](#/k4/agents), added on 26 December 2026 | They ran in PowerShell 7.4 against a small simulated tenant: practice run, real run, second run and undo. It knows only the addresses, methods and permissions in Microsoft's reference, and refuses anything else | That they work in a real tenant, or with your licence |
 | The scripts for [AWS](#/aws), added on 26 December 2026 | Every one ran with Amazon's own command line against a simulated AWS: wrong input, practice run, real run, a second run, missing rights, and the undo. The attacker's keys were tried before and after, and a separate program worked out from the policies that were left whether they still opened anything | That they work in a real account. **None was tried.** Slow answers and a wrong clock were imitated. Real delays, limits, organization rules and very large accounts weren't there. The [AWS page](#/aws/what-only-a-real-account-can-show) lists what to try first |
@@ -29,7 +29,7 @@ desc: What was checked, what wasn't, and the questions Microsoft's documentation
 | The hunts for Google Cloud | They ran on Microsoft's Kusto emulator with made-up logs. The filters for Logs Explorer weren't run at all | That they find it in the logs of a real project |
 | The 34 [detections](#/detections) for Azure, AWS and Google Cloud | The Kusto queries ran on Microsoft's emulator and the Athena SQL on Trino, with planted attacks and near misses. The AWS rules and the vault rule also ran on published samples of real intrusions. Google's SQL ran on another engine, and the filters on a small reader of our own. The import files were compared with Microsoft's schema | That they work in a real tenant, account or project, that a threshold fits yours, or that the import succeeds |
 | The hunts for GitHub, Okta, hypervisors and the new ones for on-premises | They ran on a Kusto engine against made-up rows. Microsoft's Kusto parser checked them | That they find it in a real workspace |
-| How AWS, Google Cloud and Windows treat a stolen credential, on the pages in the group **Get started** | Compared with the makers' documentation on 26 December 2026. Where it says nothing, the page says so | That your settings are the defaults |
+| How AWS, Google Cloud and Windows treat a stolen credential, on the pages about [AWS](#/aws-tokens), [Google Cloud](#/gcp-tokens) and [on-premises](#/onprem-tokens) | Compared with the makers' documentation on 26 December 2026. Where it says nothing, the page says so | That your settings are the defaults |
 | Attack descriptions | Taken from the linked reports | That your attacker does the same |
 
 Rehearse in a test tenant before you rely on any of it.
@@ -95,7 +95,7 @@ These matter during an incident, and the documentation is silent or unclear. Eac
 - Alibaba Cloud, Oracle Cloud and others. AWS, Google Cloud and on-premises have pages, hunts and kill switches here, but the console doesn't connect to them.
 - Microsoft 365 content, such as mailbox rules, Teams and SharePoint sharing, beyond a mention.
 - Azure Databricks, Machine Learning, Synapse and Data Factory commands.
-- Restoring a whole Active Directory from backup. [Recover](#/recover/if-no-domain-controller-can-be-trusted) has the points that you can't repair on the day, and a link to Microsoft's guide.
+- Restoring a whole Active Directory from backup. [Get back to normal](#/recover/if-no-domain-controller-can-be-trusted) has the points that you can't repair on the day, and a link to Microsoft's guide.
 - Domains on Samba or other directories, and Windows versions that get no more updates.
 - Legal, privacy and notification duties.
 

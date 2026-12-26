@@ -3,10 +3,10 @@ id: gcp-products
 path: /google-cloud/products
 title: Attacks by Google Cloud product
 nav: Attacks by product
-group: Understand the attacker
+group: Learn how they attack
 env: gcp
 slot: products
-desc: Pick the product a customer is asking about and see how an attacker gets into it, what it leaves in the logs, and where to hunt and cut.
+desc: Pick a product, such as Cloud Storage or Compute Engine. See how an attacker gets in, what it leaves in the logs, and how to stop it.
 ---
 
 Pick a product. You get each way in, what it leaves in the logs, and links to the full scenario, the hunts and the cut. It describes the method and the signal, so that you recognize it. It isn't a set of commands to run.

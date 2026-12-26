@@ -1,11 +1,11 @@
 ---
 id: sentinel-workbook
 path: /sentinel-workbook
-title: Import the Sentinel workbook
-nav: Sentinel workbook
-group: "Hunt"
+title: "A dashboard for Sentinel: import the workbook"
+nav: A dashboard for Sentinel
+group: Find the attacker
 env: [azure, aws, gcp]
-desc: One workbook for Microsoft Sentinel that puts the hunts for Azure, AWS, Google Cloud, web servers and identities on a single screen. Import it in about five minutes.
+desc: One screen in Microsoft Sentinel with the hunts for Azure, AWS, Google Cloud, web servers and identities. Import it in about five minutes.
 ---
 
 The workbook **Agent-Driven Intrusion Hunting** is the picture, and the [detections](#/detections) are the alarm. It only reads. Nothing runs until you open it, and it raises no alerts.

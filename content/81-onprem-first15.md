@@ -3,7 +3,7 @@ id: onprem-first15
 path: /on-premises/first-15-minutes
 title: "On-premises: the first 15 minutes"
 nav: The first 15 minutes
-group: Get started
+group: Stop the attacker
 env: onprem
 slot: first15
 desc: Start from the one thing you know, cut in an order they can't undo, and know when to stop looking and lock the domain down.
@@ -29,7 +29,7 @@ Work from a clean machine. Assume that the attacker reads mail and chat, and lis
 | The same program starts on many machines | [D5](#/d5/stop) and [D9](#/d9/close) | [Isolate](#/x2) the machines that have it |
 | A certificate nobody asked for | [D6](#/d6/authority) | [D1](#/d1), if it names an administrator |
 | One infected workstation or server | [Isolate it](#/x2) | [Switch off every account](#/tier0/accounts) that signed in there |
-| A domain controller, certificate authority or sync server | [Contain a tier 0 device](#/tier0) | [D10](#/d10), if they were on a controller |
+| A domain controller, certificate authority or sync server | [Cut off a tier 0 machine](#/tier0) | [D10](#/d10), if they were on a controller |
 | An account from another company or domain | [D8](#/d8/close) | Call the other side |
 | Only an alert, and no name | [The hunts](#/hunts) | The row above that fits what they find |
 
@@ -43,7 +43,7 @@ Work from a clean machine. Assume that the attacker reads mail and chat, and lis
 | 4. Close the controllers | [D4](#/d4/close) on each one | From now on, only you can run commands there |
 | 5. Close the ways across | [D7](#/d7) to the cloud, [D9](#/d9) between workstations, [D8](#/d8) to other domains | They use these as soon as the first account is refused |
 | 6. Cut the administrators, and end what is left alive | [D1](#/d1), then [sessions](#/d1/sessions) on servers, then [D3](#/d3) if they could have the key | Tickets outlive the account, and the new key has to be out of their reach |
-| 7. Prove it, then change passwords | [Prove containment](#/onprem-prove) | A new password is safe only when nobody can copy it |
+| 7. Check, then change passwords | [Check that they're really out](#/onprem-prove) | A new password is safe only when nobody can copy it |
 
 Don't reset passwords in the first minutes, apart from the accounts you know are stolen. Whoever can copy passwords copies the new ones too.
 
@@ -71,7 +71,7 @@ It stops the whole company, except for work that is already in the cloud. Ask th
 | Revoke a certificate | Everything until controllers fetch the new list, and any certificate made with a stolen key | [D6](#/d6) |
 | Switch off a bad policy | It makes machines drop its settings, which can include yours | [D5](#/d5/stop) first, then that one policy |
 | Reboot or reinstall the machine at once | The accounts it knew, and the evidence in its memory is gone | [Save the memory](#/tier0/evidence), isolate, then rebuild |
-| Pull a controller back from a snapshot | Old passwords come back, and copying between controllers can break | [Tier 0 devices](#/tier0/dc) |
+| Pull a controller back from a snapshot | Old passwords come back, and copying between controllers can break | [Cut off a tier 0 machine](#/tier0/dc) |
 | Scan for viruses | A stolen password isn't a virus | Cut the account |
 
 ## Call for help, and tell management

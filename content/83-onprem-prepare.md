@@ -1,9 +1,9 @@
 ---
 id: onprem-prepare
 path: /on-premises/prepare
-title: "On-premises: prepare your responder session"
-nav: Prepare your responder session
-group: Get started
+title: "On-premises: set up your access and tools"
+nav: Set up your access and tools
+group: Get ready
 env: onprem
 slot: prepare
 desc: Accounts they can't know, a clean machine, a road to every controller's screen, a copy of the settings, and the logs that Windows leaves off.
@@ -12,7 +12,7 @@ desc: Accounts they can't know, a clean machine, a road to every controller's sc
 > [!IMPORTANT]
 > **The on-premises scripts aren't available yet.** They are still being tested on real Windows servers. Until then, a link to a [switch](#/onprem) such as D1 tells you what to do, but not with which command.
 
-Fill in your [incident values](#params) first. Then every command on every page has them.
+Fill in your [incident details](#params) first. Then every command on every page has them.
 
 ## Rights you need
 

@@ -1,10 +1,10 @@
 ---
 id: run
 path: /playbook/one-run-minute-by-minute
-title: One ARTEX run through Azure, minute by minute
-nav: One run, minute by minute
-group: Understand the attacker
-desc: A public, fully logged run against a lab company in Azure. Follow it step by step, then try the cuts and see which ones would have mattered.
+title: One ARTEX attack on Azure, minute by minute
+nav: One attack, minute by minute
+group: Learn how they attack
+desc: A researcher let ARTEX loose on a made-up company and published every log. Follow it step by step, then see which defenses would have stopped it.
 ---
 
 In December 2026 the researcher Renzon Cruz pointed ARTEX at Mizan Chain, a fictional payments company he built in Azure, and published every log.[^mizan1][^mizan2][^dataset] The agents started from the internet with one prompt and no credentials. They were Global Administrator 4 hours and 14 minutes after their first request.

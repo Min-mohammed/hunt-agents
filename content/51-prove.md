@@ -1,10 +1,10 @@
 ---
 id: prove
 path: /reference/prove-containment
-title: Prove containment
-nav: Prove containment
-group: "Reference"
-desc: Replay an old token, watch for undo, and sign off against a list. Containment is done when the last stolen token is dead.
+title: "Azure: check that they're really out"
+nav: Check that they're really out
+group: Check and recover
+desc: Try an old token again, watch for anything that comes back, and sign off against a list. It's over when the last stolen token is dead.
 ---
 
 A command that returned no error is not proof. An attacker's token that is refused is. Do these four checks after every cut window, whichever scenario or switch you used.
@@ -92,7 +92,7 @@ Don't declare containment until every line is true. Print the list and have two 
 - [ ] No new sign-in, token, web shell, task or pod from the hunts on the scenario page for 24 hours.
 - [ ] Logs were flowing the whole time. The [log gap hunt](#/hunts) shows no hole.
 - [ ] The way in is closed, not only the attacker's session.
-- [ ] Every step of the [tenant sweep](#/sweep) has a result, including the services you don't use.
+- [ ] Every step of [Look for what they left behind](#/sweep) has a result, including the services you don't use.
 
 ## What to tell people
 

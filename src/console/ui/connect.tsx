@@ -8,6 +8,7 @@ import { isGuid } from '../clues';
 import { setupScript } from '../setup';
 import type { Mode } from '../types';
 import { useSession } from '../session';
+import { DoorNote } from './door';
 import { Button, Card, Choice, CopyButton, Title } from './bits';
 
 const input = 'mt-1.5 h-12 w-full rounded-xl border bg-fd-background px-3 font-mono text-base outline-hidden focus-visible:ring-2 focus-visible:ring-fd-ring aria-invalid:border-attack';
@@ -54,8 +55,9 @@ export function Connect() {
   };
   return (
     <>
-      <Title sub="About five minutes, once. You never type a password or a secret into this page. You sign in on Microsoft’s own page, and the console can do only what your account may do.">Connect your tenant</Title>
-      <p className="-mt-3 mb-6 flex items-start gap-3 leading-relaxed text-fd-muted-foreground"><Code aria-hidden className="mt-0.5 size-5 shrink-0 text-signal-ink" /><span>Want to know what it does first? <a href={site.repo} target="_blank" rel="noreferrer noopener" className="font-medium text-fd-foreground underline underline-offset-4">Read the code on GitHub</a>, or <a href={toHref(pathOf('source'))} className="font-medium text-fd-foreground underline underline-offset-4">check this page against it</a>.</span></p>
+      <Title sub="Your tenant is your company’s own space in Microsoft’s cloud. This takes about five minutes, once. You never type a password or a secret into this page. You sign in on Microsoft’s own page, and the console can do only what your account may do.">Connect your tenant</Title>
+      <div className="-mt-3 mb-5 leading-relaxed"><DoorNote lead="Only want to look around?" /></div>
+      <p className="mb-6 flex items-start gap-3 leading-relaxed text-fd-muted-foreground"><Code aria-hidden className="mt-0.5 size-5 shrink-0 text-signal-ink" /><span>Want to know what it does first? <a href={site.repo} target="_blank" rel="noreferrer noopener" className="font-medium text-fd-foreground underline underline-offset-4">Read the code on GitHub</a>, or <a href={toHref(pathOf('source'))} className="font-medium text-fd-foreground underline underline-offset-4">check this page against it</a>.</span></p>
       {!here && <Serve />}
       <ol className="space-y-4">
         <li><Card className="p-5 sm:p-6">

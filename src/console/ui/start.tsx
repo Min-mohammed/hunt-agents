@@ -108,7 +108,7 @@ export function Start() {
     return (
       <>
         <h1 className="mt-2 max-w-[14ch] text-[2.6rem] leading-[1.05] font-semibold tracking-[-0.025em] text-balance sm:mt-6 sm:text-[3.6rem]">Under attack? Start here.</h1>
-        <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-pretty text-fd-muted-foreground">Connect your tenant and see what the attacker holds. Then cut all of it in one go, and check that it stayed cut.</p>
+        <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-pretty text-fd-muted-foreground">Connect your tenant, which is your company’s space in Microsoft’s cloud, and see what the attacker holds. Then cut all of it in one go, and check that it stayed cut.</p>
         {c && !c.demo && <p className="mt-5 rounded-xl border bg-fd-card px-4 py-3 leading-relaxed">The case <strong className="font-semibold">{c.name}</strong> for {c.tenantName} is still open in this browser. Connect to carry on.</p>}
         {s.error && <p role="alert" className="mt-5 rounded-xl border border-attack/50 px-4 py-3 leading-relaxed text-attack">{s.error}</p>}
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">

@@ -1,12 +1,12 @@
 ---
 id: aws-detections
 path: /aws/detections
-title: "AWS: detections"
-nav: Detections
-group: "Hunt"
+title: "Automatic alerts for AWS (detections)"
+nav: Automatic alerts
+group: Find the attacker
 env: aws
 slot: detections
-desc: Thirteen rules for CloudTrail that run on a schedule, for Microsoft Sentinel, for advanced hunting in the Defender portal, and for Amazon Athena.
+desc: Thirteen rules that search CloudTrail, the log of AWS, on a schedule and warn you. For Microsoft Sentinel, the Defender portal and Amazon Athena.
 ---
 
 A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule and calls you. All thirteen read CloudTrail, and each comes in two languages.
@@ -63,11 +63,11 @@ Athena bills by the data it reads. The first condition in each query limits it t
 
 1. Go to [the first 15 minutes for AWS](#/aws-first15). Keep the row, because it has the key and the role.
 2. Run the hunts of [attack 1](#/as1) for the same identity over 30 days.
-3. Cut, then [prove it](#/aws-prove).
+3. Cut, then [check that they're really out](#/aws-prove).
 
 ## What these rules miss
 
-- **Data events.** Reads from S3 aren't in CloudTrail unless you switch data events on, so no rule here counts them. [Prepare](#/aws-prepare) has the settings.
+- **Data events.** Reads from S3 aren't in CloudTrail unless you switch data events on, so no rule here counts them. [Set up your access and tools](#/aws-prepare) has the settings.
 - **Single sign-on.** Four rules look only at users' keys and machines' roles, because people make the same changes every day through single sign-on. A stolen browser session passes them.
 - **Slow attackers.** Each rule counts within two hours.
 - **What happens on the machine.** CloudTrail sees that a command was sent, not what it did.

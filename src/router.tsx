@@ -48,9 +48,13 @@ function parse(prev?: Loc, left?: boolean): Loc {
   return { path: norm(p), anchor: hash, n };
 }
 let loc: Loc = typeof window === 'undefined' ? { path: '/', anchor: '', n: 0 } : { ...parse(), from: (history.state as { from?: From } | null)?.from };
+/** The page of the playbook that was open last. The console leads back to it. */
+let read = loc.path.startsWith('/console') ? '/' : loc.path;
+export const lastRead = () => read;
 const subs = new Set<() => void>();
 const set = (l: Loc) => {
   loc = l;
+  if (!l.path.startsWith('/console')) read = l.path;
   subs.forEach((f) => f());
 };
 const subscribe = (f: () => void) => (subs.add(f), () => void subs.delete(f));

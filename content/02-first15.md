@@ -1,39 +1,44 @@
 ---
 id: first15
 path: /playbook/first-15-minutes
-title: The first 15 minutes
+title: "Azure: the first 15 minutes"
 nav: The first 15 minutes
-group: Get started
-desc: Pick what was stolen, get an ordered cut list, and fire it in one window.
+group: Stop the attacker
+desc: Tick what was stolen. You get a list of what to shut, in the right order, with a link to each step.
 ---
 
-Work from a clean device and a clean admin account. Assume the attacker can read email and chat in the tenant, so coordinate somewhere else.
+Work from a clean computer and a clean administrator account. The attacker may read your email and chat, so coordinate somewhere else: by phone, or together in a room.
+
+1. **Tick below what was stolen.** You get a list of what to shut.
+2. **Shut all of it within the same few minutes.** One door at a time only teaches the agents to try the next one.
+3. **Check with an old token** that they're really out.
+4. **Then change passwords and keys.** Earlier, the attacker may read the new ones as well.
 
 > [!IMPORTANT]
-> **Can't list what they hold, or losing control?** Skip the list and [choose a kill switch](#/kill). If they hold Global Administrator, go straight to [full lockdown](#/k10). If you already have a list of users, apps or resources, [turn it into a script](#/lists).
+> **You can't tell what they have, or you're losing control?** Skip the list and [choose a kill switch](#/kill). If they have your top administrator role (Global Administrator), go straight to [full lockdown](#/k10). If you already have a list of users, apps or resources, [turn it into a script](#/lists).
 
 ## Build your cut list
 
-Select everything you know or suspect. The list below orders the work and links to the exact steps.
+Tick everything you know or suspect. The list below then puts the work in order, and every line opens the exact step.
 
 :::planner
 :::
 
 ## The order that works
 
-Seven moves, in this order, whatever the scenario. Moves 2 to 5 belong in the same window.
+Seven moves, in this order, whatever the attack. Do moves 2 to 5 within the same few minutes.
 
 | Move | What you do | Why it sits here |
 | --- | --- | --- |
-| 1. Save state | Export policies, roles, app credentials and network rules. Start from [Prepare your responder session](#/prepare) | It is your evidence and your way back |
-| 2. Evict the actor | Disable the users and apps the attacker signs in with, and revoke their sessions | They can undo everything that follows |
-| 3. Strip rights | Remove Azure roles, vault access policies and database users from every stolen identity | The only cut that also works on tokens already stolen |
-| 4. Close the network | Turn off public access on vaults, storage and databases | Stops replay from outside, even if you missed a role |
+| 1. Save how it is | Export policies, roles, app credentials and network rules. Start from [Set up your access and tools](#/prepare) | It is your evidence and your way back |
+| 2. Throw them out | Disable the users and apps the attacker signs in with, and end their sessions | Otherwise they can undo everything that follows |
+| 3. Take rights away | Remove Azure roles, vault access policies and database users from every stolen identity | The only cut that also works on tokens already stolen |
+| 4. Close the network | Turn off public access on vaults, storage and databases | Stops stolen tokens from outside, even if you missed a role |
 | 5. Stop new tokens | Remove credentials, detach identities, block metadata endpoints | Useless on its own, essential with move 3 |
-| 6. Hold and prove | Replay an old token, then wait out the longest token lifetime | See [Prove containment](#/prove) |
-| 7. Rotate | Change every secret the attacker could read, at the system that issued it | Safe only once nothing can read the new values |
+| 6. Wait and check | Try an old token, then wait until the longest-lived one has run out | See [Check that they're really out](#/prove) |
+| 7. Change secrets | Change every password and key the attacker could read, at the system that issued it | Safe only once nobody can read the new ones |
 
-Alongside moves 2 to 5, turn on the [emergency policies](#/policies). During the hold, [sweep the rest of the tenant](#/sweep).
+During moves 2 to 5, turn on the [emergency sign-in rules](#/policies). While you wait, [look for what they left behind](#/sweep).
 
 > [!IMPORTANT]
 > Do not wait for a full evidence export before urgent cuts. The FBI's ARTEX guidance says to preserve logs, and also not to delay urgent containment while exports run.[^fbi]
@@ -70,7 +75,7 @@ Next update: <time>, even if nothing has changed. Please don't reply by email or
 
 ## When to stop scoping and use a kill switch
 
-Move from scoped cuts to a [kill switch](#/kill) when any of these is true:
+Stop picking single accounts and use a [kill switch](#/kill) when one of these is true:
 
 - The attacker holds Global Administrator, User Access Administrator at root scope, or Owner on a management group.
 - New identities, credentials or role assignments keep appearing after you cut.
@@ -92,4 +97,4 @@ Move from scoped cuts to a [kill switch](#/kill) when any of these is true:
 | Regenerate storage keys only | User delegation SAS tokens, which key rotation doesn't touch[^st-keys] | Also revoke the user delegation keys |
 | Add a deny rule to a network security group | Connections that are already open[^nsg] | Add the rule, then restart or deallocate the VM |
 | Apply a read-only lock | Everything on the data plane: blobs, secrets, databases[^locks] | Pair it with role removal and network closure |
-| Cancel the subscription | Storage stays readable, and deletes still work[^sub-states] | Rotate keys, close networks and strip roles first |
+| Cancel the subscription | Storage stays readable, and deletes still work[^sub-states] | Rotate keys, close networks and take roles away first |

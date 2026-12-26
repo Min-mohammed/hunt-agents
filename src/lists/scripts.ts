@@ -33,7 +33,7 @@ Before you run one
 - Open Windows PowerShell as administrator and run:  .\\ad-list-admins.ps1
   Are scripts refused? Then run:  powershell.exe -ExecutionPolicy Bypass -File .\\ad-list-admins.ps1
 - Do a practice run now and then, while nothing is wrong.
-${missing.length ? `\nNot filled in yet: ${missing.map((k) => `<${k}>`).join(', ')}. Put your values in the files, or set them on the page under Parameters and download again.\n` : ''}
+${missing.length ? `\nNot filled in yet: ${missing.map((k) => `<${k}>`).join(', ')}. Put your values in the files, or set them on the page under Incident details and download again.\n` : ''}
 ${files.map((f) => `${seen.has(f.page) ? '' : (seen.add(f.page), `\n${f.page}\n`)}  ${f.name.padEnd(wide)}${f.title}`).join('\n')}
 `;
 };

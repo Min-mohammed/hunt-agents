@@ -2,11 +2,11 @@
 id: gcp-surface
 path: /google-cloud/what-they-compromise
 title: Everything they go after in Google Cloud
-nav: What they compromise
-group: Understand the attacker
+nav: What they go after
+group: Learn how they attack
 env: gcp
 slot: surface
-desc: Sixteen targets, what gets taken from each, where that was seen, and which scenario explains it.
+desc: Sixteen targets. What they take from each one, where that was seen, and which attack explains it.
 ---
 
 Open an entry to see what an attacker takes from it and how we know. To start from a product instead, see [Attacks by product](#/gcp-products).

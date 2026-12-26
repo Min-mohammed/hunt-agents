@@ -2,8 +2,8 @@
 id: other-surface
 path: /other/what-they-compromise
 title: Everything they go after elsewhere
-nav: What they compromise
-group: Understand the attacker
+nav: What they go after
+group: Learn how they attack
 env: other
 slot: surface
 desc: Code platforms, sign-in services, clusters, VPN devices, mail and hypervisors. What gets taken, who reported it, and what cuts it off.

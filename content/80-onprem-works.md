@@ -3,7 +3,7 @@ id: onprem-works
 path: /on-premises
 title: "On-premises: how containment works"
 nav: How containment works
-group: Get started
+group: Stop the attacker
 env: onprem
 slot: works
 desc: How a Windows domain decides who gets in, why switching off an account leaves a ticket alive, and which cut reaches which credential.
@@ -77,7 +77,7 @@ In the cloud you can cut from above. In a domain nothing is above the domain adm
 1. **Never work with an account they could have seen.** If they copied the passwords, they have yours.
 2. **Do it on every controller.** A change made on one takes time to reach the others, and one that missed it still lets them in.
 3. **Look for power, not for names.** Many accounts can take over a domain without being in Domain Admins. [The list on D1](#/d1/list) finds them.
-4. **Don't restore a controller from a snapshot.** Save the memory, cut the network, and decide afterwards. [Tier 0 devices](#/tier0) says why.
+4. **Don't restore a controller from a snapshot.** Save the memory, cut the network, and decide afterwards. [Cut off a tier 0 machine](#/tier0) says why.
 5. **Assume that every password is known** once they had a controller or the right to copy passwords. No switch takes a hash back.
 
 ## What a cut doesn't reach
@@ -91,8 +91,5 @@ In the cloud you can cut from above. In a domain nothing is above the domain adm
 :::startbox onprem
 :::
 
-[Attacks by on-premises product](#/onprem-products) shows each way in. These scenarios show each attack from the first step to the last:
-
-:::scenariotable onprem
-:::
+New to this attacker? [All attacks, step by step](#/scenarios) shows each one from the first step to the last, and [attacks by on-premises product](#/onprem-products) lists every way in.
 

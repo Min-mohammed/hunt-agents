@@ -1,9 +1,9 @@
 ---
 id: gcp-prepare
 path: /google-cloud/prepare
-title: "Google Cloud: prepare your responder session"
-nav: Prepare your responder session
-group: Get started
+title: "Google Cloud: set up your access and tools"
+nav: Set up your access and tools
+group: Get ready
 env: gcp
 slot: prepare
 desc: The account you respond with, somebody who can act above the project, a copy of the settings, and the logs that are off by default.
@@ -12,7 +12,7 @@ desc: The account you respond with, somebody who can act above the project, a co
 > [!CAUTION]
 > **You are responsible for what you run.** From here on the pages hold scripts that switch off accounts, take roles away and close networks. Read each one, test it outside production, and get approval. See the [disclaimer](#/disclaimer).
 
-Fill in your [incident values](#params) first. Then every command on every page has them.
+Fill in your [incident details](#params) first. Then every command on every page has them.
 
 ## Roles you need
 
@@ -85,4 +85,4 @@ These take an hour on a quiet day. During an attack they can't be done at all, o
 - [ ] Machines don't run as the default service account with the Editor role.
 - [ ] Every API key is limited to one service.
 - [ ] You know whether any account may have [tokens that live longer than an hour](#/gcp-tokens/work-out-your-hold).
-- [ ] You made a test account for [the proof](#/gcp-prove), and did a cut and an undo with it.
+- [ ] You made a test account for [the last check](#/gcp-prove), and did a cut and an undo with it.

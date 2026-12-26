@@ -3,11 +3,11 @@ id: kill
 path: /kill-switches
 title: Choose a kill switch
 nav: Choose a kill switch
-group: "Kill switches"
-desc: First choose where to cut. The cloud, your own network and everything else each have their own switches, because a cut in one place doesn't reach the others.
+group: Stop the attacker
+desc: "A kill switch shuts a whole group out at once. First choose where: the cloud, your own network or the rest. A cut in one place doesn't reach the others."
 ---
 
-A kill switch trades service for certainty. Use one when you can't list what the attacker holds, or when scoped cuts keep failing. Each page has the steps, the damage it does to the business, and the way back.
+A kill switch stops people's work too. In return, you can be sure that the attacker is stopped. Use one when you can't list what the attacker has, or when smaller cuts keep failing. Each page has the steps, what stops working, and the way back.
 
 ## Where is the attacker?
 
@@ -29,7 +29,7 @@ A kill switch trades service for certainty. Use one when you can't list what the
 | A shell, a tunnel or a strange service on one or two machines | [Isolate those machines](#/x2). It's quicker than any switch |
 | A web server that runs their commands | [Take the site offline](#/x3), then [scenario 21](#/s21) |
 | They came in through a VPN, a remote support tool, a backup console or a pipeline | [Other](#/other) |
-| Something that isn't in this table, or you can name everything they hold | [Your own list](#/lists) for the cloud, or the [scenario](#/overview/attack-scenarios) that fits |
+| Something that isn't in this table, or you can name everything they hold | [Stop a whole list at once](#/lists) for the cloud, or [the attack](#/scenarios) that fits |
 
 ## If they hold both sides
 

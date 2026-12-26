@@ -1,17 +1,17 @@
 ---
 id: artex
 path: /playbook/how-artex-works
-title: How ARTEX attacks a Microsoft cloud
-nav: How ARTEX works
-group: Understand the attacker
-desc: What the framework does, how fast it moves, what it leaves behind, and what that means for a defender.
+title: What ARTEX is, and how it attacks
+nav: What ARTEX is
+group: Learn how they attack
+desc: What this hacking tool does, how fast it moves, which traces it leaves, and where it is weak.
 ---
 
-ARTEX is an open-source penetration testing platform that hands the work of an attack to a team of AI agents. It appeared on GitHub in July 2026, its original repository was removed on 8 October, and forks, mirrors and a paid version remain in use.[^fbi] Google and Mandiant have seen it in live intrusions since late August 2026.[^gtig]
+ARTEX is an open-source tool, made for testing how well systems are protected, that hands the work of an attack to a team of AI agents. It appeared on GitHub in July 2026, its original repository was removed on 8 October, and forks, mirrors and a paid version remain in use.[^fbi] Google and Mandiant have seen it in live intrusions since late August 2026.[^gtig]
 
 ## How the engine works, and why partial containment fails
 
-One planner agent reads a shared graph of assets and findings and issues short tasks called intents. Worker agents claim them and run real tools.[^ms-artex] Play the diagram, then switch to **Contain** to see what a partial cut does.
+One agent plans. It keeps a shared map of everything they found, and hands out short tasks, called intents. Several other agents take the tasks and run real hacking tools.[^ms-artex] Play the diagram, then switch to **Contain** to see what a partial cut does.
 
 ```scene
 id: engine

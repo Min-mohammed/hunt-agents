@@ -3,13 +3,13 @@ id: products
 path: /playbook/by-product
 title: Attacks by Azure product
 nav: Attacks by product
-group: Understand the attacker
-desc: Pick the product a customer is asking about and see how ARTEX gets into it, what it leaves in the logs, and where to hunt and cut.
+group: Learn how they attack
+desc: Pick a product, such as Key Vault or Storage. See how ARTEX gets in, what it leaves in the logs, and how to stop it.
 ---
 
 When a customer asks "how are they getting into our Function Apps?", start here. Pick the product and you get each way in, what it leaves in the logs, and a link straight to the full walkthrough, the hunt and the containment.
 
-Each way in is written to be recognised, not run: the technique and the signal, not a payload. For the attack end to end, follow its scenario. For the whole target list with who reported each, see [What they compromise](#/surface).
+Each way in is written to be recognised, not run: the technique and the signal, not a payload. For the attack end to end, follow its scenario. For the whole target list with who reported each, see [What they go after](#/surface).
 
 ```products
 groups:

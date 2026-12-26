@@ -1,9 +1,9 @@
 ---
 id: gcp-prove
 path: /google-cloud/prove-containment
-title: "Google Cloud: prove containment"
-nav: Prove containment
-group: Reference
+title: "Google Cloud: check that they're really out"
+nav: Check that they're really out
+group: Check and recover
 env: gcp
 slot: prove
 desc: Try an old token again, look for whatever got through, and sign off against a list.

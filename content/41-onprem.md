@@ -4,7 +4,7 @@ path: /kill-switches/on-premises
 title: On-premises kill switches
 nav: All on-premises switches
 group: "On-premises kill switches"
-desc: Ten cuts across an Active Directory domain, what each one really stops, and what it leaves alive.
+desc: Ten switches for your own network, which runs on Active Directory. What each one really stops, and what keeps working.
 waiting: [before-you-pull-one]
 ---
 

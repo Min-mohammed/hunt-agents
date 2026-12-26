@@ -1,49 +1,54 @@
 ---
 id: overview
 path: /playbook
-title: Contain ARTEX-type attacks in Azure and Microsoft Entra ID
-nav: Overview
-group: Get started
-desc: See how each attack works, hunt it, cut it, prove the cut held, and close the door behind it.
+title: "Azure: how containment works"
+nav: How containment works
+group: Stop the attacker
+desc: Containment means shutting the attacker out. Here is why switching off an account isn't enough, and five rules for doing it so that it holds.
 ---
 
-This playbook is for responders who need to stop an AI-driven intrusion. The tabs at the top choose where: Azure and Entra ID, AWS, Google Cloud, on-premises, or other platforms. Each has its own attack scenarios, hunts for Microsoft Sentinel and Defender XDR, and kill switches. This page is about Azure and Entra ID. [AWS](#/aws-works), [Google Cloud](#/gcp-works) and [on-premises](#/onprem-works) each begin with a page like it.
+Everything here is about Azure and Entra ID. The row at the top opens the same page for the other places.
 
-Every scenario follows the same order: how the attack works, how to hunt it, how to contain it, how to prove the cut held, and how to prevent the next one.
+## Why switching off an account isn't enough
 
-It is one offline file. Values you enter stay in this browser.
+Whoever signs in to Microsoft's cloud gets a **token**, a digital badge that services accept without asking for the password again. The badge of a person or an app usually lasts 60 to 90 minutes.[^access-tokens] The badge of a machine lasts about 24 hours.[^mi-faq]
 
-> [!CAUTION]
-> **Use this at your own risk.** You and your organization are solely responsible for every query, script and command you run from it. The author accepts no responsibility or liability. Read the [disclaimer](#/disclaimer) first.
+Switch off the account, and it gets no new badge. The ones that are already out go on working at most services until they run out. So shutting somebody out always has two halves:
+
+| | What it does | For example |
+| --- | --- | --- |
+| **No new badges** | The attacker can't sign in again | Switch off the account, and end its sessions |
+| **The old badge opens nothing** | They still have it, but the doors refuse it | Take away the account's rights in Azure, and close the network of the key vault |
+
+Do only the first half, and the attacker can go on for up to a day. [What ends a stolen key or token](#/tokens) lists both halves for every kind.
+
+## Where are you right now?
 
 :::startbox
 :::
 
 ## Five rules that decide whether containment holds
 
-1. **Contain at the resource, not at the token.** Outside the few services that support continuous access evaluation, nothing recalls an access token once it is issued.[^saf-app][^cae] Take away what the token can open instead. Removing an Azure role takes effect in up to 10 minutes, whoever holds the token.[^rbac-ts]
-2. **Cut everything in one window.** ARTEX runs a planner that hands short tasks to several workers.[^td-artex] Close one path and the planner gets a new fact and tries another. Prepare every cut first, then fire them together.
-3. **Cut access first, rotate secrets second.** In one real intrusion the defenders rotated a storage account's keys. The attacker's first call with a stolen service principal listed the new ones.[^td-rules]
-4. **Do not delete first.** Azure RBAC keeps honoring a deleted managed identity's tokens until they expire, and you can't restore the identity.[^mi-faq] Microsoft and the FBI both advise against deleting enterprise apps as a first response, because you lose configuration and evidence.[^ms-storm0940][^fbi]
-5. **Prove it by replay.** A containment step counts when a token taken before the cut is refused after it. See [Prove containment](#/prove).
+1. **Take away what the token opens.** Only a few services can refuse a token before it runs out (that is called continuous access evaluation). Everywhere else, nothing calls it back.[^saf-app][^cae] Removing an Azure role works within about 10 minutes, whoever holds the token.[^rbac-ts]
+2. **Cut everything in one go.** ARTEX has a planner that hands short tasks to several workers.[^td-artex] Close one path, and the planner learns from it and tries another. Prepare every cut first, then make them all within the same few minutes.
+3. **Cut access first, change passwords and keys second.** In one real break-in the defenders changed the keys of a storage account. The attacker, who still had an app account, simply listed the new ones.[^td-rules]
+4. **Don't delete anything yet.** Azure accepts the tokens of a deleted managed identity until they run out, and you can't bring the identity back.[^mi-faq] Microsoft and the FBI both advise against deleting apps as a first step, because you lose their settings and the evidence.[^ms-storm0940][^fbi]
+5. **Check with an old token.** A cut counts when a token from before the cut is refused after it. [Check that they're really out](#/prove) shows how.
 
 ## Why speed changes the plan
 
-The attacker's steps are measured in seconds. Most identity controls are measured in minutes or hours. The gap between the two rows below is the reason this playbook starts at the resource.
+The attacker's steps take seconds. Most of your controls need minutes or hours. That gap is why every page here starts with what the token opens, and not with the token.
 
 :::speedchart
 :::
 
 ## Attack scenarios
 
-Know the product but not the scenario? [Attacks by product](#/products) lists every way in by Azure service — the question a customer usually asks first.
-
-:::scenariotable
-:::
+[All attacks, step by step](#/scenarios) shows how each one works, how to find it and how to stop it. Do you only know which product was hit? Then [attacks by product](#/products) lists every way in.
 
 ## Kill switches
 
-Use these when you can't tell what the attacker holds, or when scoped cuts keep failing. First choose where to cut, because a cut in one place doesn't reach the others. [Choose a kill switch](#/kill) helps if you aren't sure.
+A kill switch shuts out a whole group at once. Use one when you can't tell what the attacker has, or when they keep coming back. First choose where, because a cut in one place doesn't reach the others. [Choose a kill switch](#/kill) helps if you aren't sure.
 
 :::areas
 :::
@@ -53,7 +58,7 @@ Use these when you can't tell what the attacker holds, or when scoped cuts keep 
 - Every query ran against made-up logs and had to find the attack. Scripts ran against a simulated Azure and Entra ID tenant, on a simulated AWS and Google Cloud, or on real Linux, Docker, database and Kubernetes software.
 - Commands for SQL Server, Exchange, Teams, SharePoint, AD FS, VMware, Cisco and a few others are the exception. They were only checked on paper.
 - **Nothing here has run against a live tenant, in a real AWS account or Google Cloud project, or in a real company's network.** Rehearse in a lab before you use a script in production.
-- Where Microsoft's documentation is silent, the page says so. [Limits and open points](#/limits) lists every one of those, with a way to test it.
+- Where Microsoft's documentation is silent, the page says so. [What was tested, and what wasn't](#/limits) lists every one of those, with a way to test it.
 
 > [!NOTE]
 > This is an independent incident response playbook. It is not a Microsoft publication. Diagrams are original drawings, and log records shown in them are illustrations with made-up values.

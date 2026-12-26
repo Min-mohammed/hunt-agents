@@ -1,0 +1,57 @@
+# What an attacker can hold, in the words of the home page. The pages about the kill switches use the experts' names for the
+# same things. One line for every row of a board, by the id that the row has there.
+cloud:
+  ck: Copied browser sign-in
+  ut: A person's access pass
+  sec: An app's password
+  at: An app's access pass
+  mi: A machine's access pass
+  sas: Storage key or link
+  cp: Password from a vault
+  pub: Website upload password
+  kc: Kubernetes admin file
+  sh: Program left on a machine
+  dbl: Database password
+  ten: Way in via another company
+onprem:
+  pw: Password of any employee
+  adm: Password of an administrator
+  tkt: Copied sign-in ticket
+  gold: Forged sign-in ticket
+  silver: Key of a single server
+  dcs: Right to copy all passwords
+  cert: Stolen certificate
+  gpo: Program spread by a policy
+  local: Password many machines share
+  sess: Program left on a machine
+  sync: Link to the cloud
+  trust: Account of another domain
+other:
+  vpn: Remote access account
+  rmm: Remote support tool
+  prog: Program on one machine
+  worm: Program that spreads itself
+  site: Hole in a website
+  hyp: Control of virtual machines
+  bak: Control of the backups
+  repo: Access to your source code
+  runner: Control of a build machine
+  pw: Copied passwords and keys
+aws:
+  akia: A user's access key
+  asia: A program's access pass
+  adm: Administrator rights
+  vm: Program left on a machine
+  pub: Data open to everyone
+  sec: Password they have read
+  cog: Account they signed up for
+  bed: Key for AI models
+gcp:
+  sak: Key file of a program
+  sat: A program's access pass
+  usr: A person's sign-in
+  own: Owner rights
+  sh: Program left on a machine
+  pub: Data open to everyone
+  sec: Password they have read
+  api: Key for AI and maps

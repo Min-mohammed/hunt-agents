@@ -19,7 +19,7 @@ export interface Action {
   plan(api: Api, e: Entity, c: Case): Promise<Plan>;
   check(api: Api, e: Entity, cut: Cut): Promise<Check[]>;
 }
-export const PHASES = ['', 'Evict', 'Strip rights', 'Close the network', 'Stop new tokens', 'Replace secrets', 'Stop machines'];
+export const PHASES = ['', 'Throw them out', 'Take rights away', 'Close the network', 'Stop new tokens', 'Change secrets', 'Stop machines'];
 
 const q = encodeURIComponent;
 const last = (id: string) => id.split('/').pop() ?? id;

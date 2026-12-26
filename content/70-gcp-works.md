@@ -3,7 +3,7 @@ id: gcp-works
 path: /google-cloud
 title: "Google Cloud: how containment works"
 nav: How containment works
-group: Get started
+group: Stop the attacker
 env: gcp
 slot: works
 desc: Why a stolen token can't be taken back, how switching off the account stops it anyway, and which cut reaches which credential.
@@ -40,7 +40,7 @@ cuts:
 ```
 
 > [!NOTE]
-> Nobody has published an ARTEX attack in Google Cloud yet. Other attackers have been seen there, and [what they compromise](#/gcp-surface) says what is known from where. How the cuts work doesn't depend on who holds the token.
+> Nobody has published an ARTEX attack in Google Cloud yet. Other attackers have been seen there, and [what they go after](#/gcp-surface) says what is known from where. How the cuts work doesn't depend on who holds the token.
 
 ## Two switches that reach a token
 
@@ -83,7 +83,7 @@ An organization can also have **deny policies**, which win over every role.[^gcp
 ## What a cut doesn't reach
 
 - **API keys.** They belong to the project and need no account. [G5](#/g5) deletes them.
-- **Public data and signed links.** Neither asks who you are. [Which credential dies how](#/gcp-tokens) covers both.
+- **Public data and signed links.** Neither asks who you are. [What ends a stolen key or token](#/gcp-tokens) covers both.
 - **Google Workspace.** Mail and Drive have their own administrators. A person who is suspended there is out of both.
 - **Other clouds.** If the same attacker is in Azure, AWS or your own network, use the tabs at the top.
 
@@ -92,10 +92,7 @@ An organization can also have **deny policies**, which win over every role.[^gcp
 :::startbox gcp
 :::
 
-[Attacks by Google Cloud product](#/gcp-products) shows each way in. These scenarios show each attack from the first request to the last:
-
-:::scenariotable gcp
-:::
+New to this attacker? [All attacks, step by step](#/scenarios) shows each one from the first request to the last, and [attacks by Google Cloud product](#/gcp-products) lists every way in.
 
 > [!IMPORTANT]
 > The scripts for Google Cloud ran against a simulated Google Cloud, and never in a real project. [This list](#/gcp/what-only-a-real-project-can-show) says what that leaves open. Try them on a project that doesn't matter first.

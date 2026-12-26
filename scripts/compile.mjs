@@ -146,6 +146,16 @@ function queryText(id) {
   return { title: q.title, plat: q.plat, code: bar + `// HUNT: ${q.title}\n// PLATFORM: ${q.plat}\n// MITRE ATT&CK: ${q.mitre}\n` + bar + (/hunt_window_/.test(q.body) ? WINDOW : '') + q.body };
 }
 
+// ---------- words ----------
+/** data/words.yaml: the page "Words explained", and the words offered under the title of every page that uses them */
+const wordGroups = yaml(read('data/words.yaml'));
+const words = wordGroups.flatMap((g) => g.words);
+for (const [i, w] of words.entries()) {
+  if (words.findIndex((x) => x.id === w.id) !== i) warn('word twice', w.id);
+  // a plural or a longer name counts for that name only: "refresh token" isn't also "token"
+  w.re = new RegExp(`(?<![\\w-])(?:${w.is ?? w.t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?![\\w-])`, 'gi');
+}
+
 // ---------- pages: front matter first, so links can be resolved ----------
 const files = fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsWith('.md')).sort();
 const shown = new Set();
@@ -170,6 +180,14 @@ const urlOf = Object.fromEntries(sources.map((s) => [s.fm.id, s.fm.path]));
 const md = new MarkdownIt({ html: false, linkify: false });
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const plain = (h) => h.replace(/<sup class="cite">.*?<\/sup>/g, '').replace(/<\/(p|li|td|th|tr|h\d)>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\u0001|\u0002/g, '').replace(/\s+/g, ' ').trim();
+/** Headings that many pages share, in plain words. The address of the section keeps the short name, so every old link still works. */
+const HEAD = {
+  Hunt: 'Find it in your logs', Contain: 'Stop it, step by step', 'Prove it': 'Check that it worked', Prevent: 'Prevent the next one',
+  Undo: 'How to undo it', "What it doesn't touch": "What it doesn't stop", 'Coming back': 'How to go back to normal', 'Before you pull one': 'Before you use one',
+  'Before minute 0': 'Before you begin', 'How the engine works, and why partial containment fails': "How it works, and why closing one door isn't enough", 'The sequence': 'Every step, in order', 'Exit criteria': "How to know you're done", 'Work out your hold': 'How long to wait', 'Work out your hold time': 'How long to wait',
+  'Build your cut list': 'Tick what was stolen', 'When to stop scoping and use a kill switch': 'When to use a kill switch instead',
+  "Things that look like containment but aren't": "Things that look like they help, but don't", '1. Replay a token you took before the cut': '1. Try a token from before the cut',
+};
 const slug = (s) => s.toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
 let cur = null;
 const links = [];
@@ -196,8 +214,22 @@ function target(u) {
 const linkfix = (h) => h.replace(/<a href="([^"]+)"/g, (m, u) => (/^https?:/.test(u) ? `<a href="${u}" target="_blank" rel="noreferrer noopener"` : /^#ref-/.test(u) ? m : u === '#params' || u === '#log' ? `<a href="${u}" data-panel="${u.slice(1)}"` : `<a href="${target(u)}"`));
 const params = (h) => h.replace(/\{\{([A-Z_0-9]+)\}\}/g, '\u0001$1\u0002');
 const tables = (h) => h.replace(/<table>/g, '<div class="tablewrap"><table>').replace(/<\/table>/g, '</table></div>');
-const block = (s) => tables(params(linkfix(cite(md.render(s)))));
+/** "K5. Cut every app off" and "12. They become the top administrator", without the code and ready for the middle of a sentence */
+const nameOf = Object.fromEntries(sources.filter(({ fm }) => /^[KADGX]?\d+\. /.test(fm.nav || '')).map(({ fm }) => {
+  const t = (/^\d/.test(fm.nav) ? fm.title : fm.nav).replace(/^[KADGX]\d+\. /, '');
+  return [fm.id, /^(?:AWS|Azure|GitHub|Google|Kubernetes|Okta|[A-Z]{2,})\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1)];
+}));
+/** A link that only gives a code or a number, such as "K5" or "scenario 12", says the name too. Once in every section is enough. */
+const named = (h) => h.replace(/(<td>)?(<a href="#\/(\w+)(?:\/[\w-]+)?">)([KADGX]\d+|(?:[Ss]cenario|[Aa]ttack) \d+)<\/a>(?=(<\/td>)?)/g, (m, td = '', a, id, code, end, at) => {
+  const n = nameOf[id], before = plain(h.slice(Math.max(0, at - 90), at)).toLowerCase();
+  if (!n || id === cur.id || cur.named.has(id)) return m;
+  cur.named.add(id);
+  if (n.toLowerCase().match(/\w{4,}/g)?.every((w) => before.includes(w))) return m; // the sentence says it already
+  return td && end ? `${td}${a}${esc(n[0].toUpperCase() + n.slice(1))} (${code})</a>` : `${td}${a}${code} (${esc(n)})</a>`;
+});
+const block = (s) => tables(params(linkfix(cite(named(md.render(s))))));
 const inline = (s) => params(linkfix(cite(md.renderInline(String(s ?? '')))));
+const task = (s) => params(linkfix(cite(named(md.renderInline(s)))));
 
 // ---------- hunts ----------
 const huntDefs = merged('hunts');
@@ -270,7 +302,7 @@ function parse(src) {
       else if (lang === 'targets') out.push({ k: 'targets', d: targetFix(yaml(body)) });
       else if (lang === 'matrix') {
         const a = (info.match(/for=(\w+)/) || [])[1];
-        globals.boards[a] = matrixFix(yaml(body));
+        globals.boards[a] = matrixFix(yaml(body), a);
         out.push({ k: 'comp', n: 'matrix', a });
       } else if (lang === 'services') out.push({ k: 'services', d: servicesFix(yaml(body)) });
       else if (lang === 'products') out.push({ k: 'products', d: productsFix(yaml(body)) });
@@ -294,6 +326,7 @@ function parse(src) {
         out.push({ k: 'step', id: p[0], n, t: inline(p[1]), pt: plain(inline(p[1])), time: p[2], stops: inline(p[3]), risk: p[4], b: parse(body) });
         cur.sec = was;
       } else if (m[1] === 'services') continue; // the data block that follows renders it
+      else if (m[1] === 'words') out.push(wordList());
       else out.push({ k: 'comp', n: m[1], ...(m[2].trim() && { a: m[2].trim() }) });
       continue;
     }
@@ -348,7 +381,8 @@ function parse(src) {
     }
     if ((m = l.match(/^(##|###) (.+)$/))) {
       flush();
-      const h = inline(m[2]), id = slug(plain(h));
+      const h = inline(HEAD[m[2]] ?? m[2]), id = slug(plain(inline(m[2])));
+      if (m[1] === '##') cur.named.clear();
       addId(id);
       section(id, plain(h));
       cur.toc.push({ title: plain(h), url: '#' + id, depth: m[1].length });
@@ -360,13 +394,26 @@ function parse(src) {
       const items = [];
       while (i < L.length && /^- \[ \] /.test(L[i])) items.push(L[i++].slice(6));
       i--;
-      out.push({ k: 'tasks', i: items.map((t) => ({ id: cur.id + '-t' + ++cur.ntask, h: inline(t) })) });
+      out.push({ k: 'tasks', i: items.map((t) => ({ id: cur.id + '-t' + ++cur.ntask, h: task(t) })) });
       continue;
     }
     buf.push(l);
   }
   flush();
   return out;
+}
+function wordList() {
+  for (const g of wordGroups) {
+    const id = slug(g.group);
+    addId(id);
+    cur.toc.push({ title: g.group, url: '#' + id, depth: 2 });
+    for (const w of g.words) {
+      addId(w.id);
+      section(w.id, w.t);
+      cur.sec.x = w.d;
+    }
+  }
+  return { k: 'words', d: wordGroups.map((g) => ({ id: slug(g.group), t: g.group, w: g.words.map((w) => w.id) })) };
 }
 function sceneFix(d) {
   for (const s of d.steps) {
@@ -427,8 +474,14 @@ function productsFix(d) {
     }
   return d;
 }
-function matrixFix(d) {
-  for (const r of d.rows) for (const c of d.cols) if (!r.v[c] || !['stop', 'part', 'new', 'no'].includes(r.v[c][0])) warn('matrix', r.id, c, JSON.stringify(r.v[c]));
+/** data/plain.yaml: the home page's words for what an attacker can hold */
+const PLAIN = yaml(read('data/plain.yaml'));
+function matrixFix(d, a) {
+  for (const r of d.rows) {
+    for (const c of d.cols) if (!r.v[c] || !['stop', 'part', 'new', 'no'].includes(r.v[c][0])) warn('matrix', r.id, c, JSON.stringify(r.v[c]));
+    r.p = PLAIN[a]?.[r.id] ?? warn('no plain name in data/plain.yaml for', a, r.id);
+  }
+  for (const id of Object.keys(PLAIN[a] ?? {})) if (!d.rows.some((r) => r.id === id)) warn('data/plain.yaml has a name for a row that is gone', a, id);
   return d;
 }
 function servicesFix(list) {
@@ -440,11 +493,11 @@ function servicesFix(list) {
 }
 
 // ---------- build ----------
+// The step of the menu that each group of pages belongs to. src/menu.ts puts the pages in their order.
 const TAB = {
-  'Get started': 'playbook', 'Understand the attacker': 'playbook',
-  'Azure attack scenarios': 'scenarios', 'Entra ID attack scenarios': 'scenarios', 'Web shells and footholds': 'scenarios',
-  'AWS attack scenarios': 'scenarios', 'Google Cloud attack scenarios': 'scenarios', 'On-premises attack scenarios': 'scenarios', 'Other attack scenarios': 'scenarios',
-  'Kill switches': 'kill', 'Cloud kill switches': 'kill', 'On-premises kill switches': 'kill', 'Other kill switches': 'kill', 'AWS kill switches': 'kill', 'Google Cloud kill switches': 'kill', Hunt: 'hunts', Reference: 'reference',
+  'Start here': 'start', 'Learn how they attack': 'learn', 'Get ready': 'ready', 'Find the attacker': 'find', 'Stop the attacker': 'stop', 'Check and recover': 'recover', 'About this site': 'about',
+  'Azure attack scenarios': 'learn', 'Entra ID attack scenarios': 'learn', 'Web shells and footholds': 'learn', 'AWS attack scenarios': 'learn', 'Google Cloud attack scenarios': 'learn', 'On-premises attack scenarios': 'learn', 'Other attack scenarios': 'learn',
+  'Cloud kill switches': 'stop', 'On-premises kill switches': 'stop', 'Other kill switches': 'stop', 'AWS kill switches': 'stop', 'Google Cloud kill switches': 'stop',
 };
 // The environments: the tabs above every page. A page belongs to one, to several, or to all of them.
 const ENVS = ['azure', 'aws', 'gcp', 'onprem', 'other'];
@@ -452,7 +505,7 @@ const GROUP_ENV = {
   'Web shells and footholds': ['azure', 'onprem'], 'AWS kill switches': ['aws'], 'Google Cloud kill switches': ['gcp'], 'On-premises kill switches': ['onprem'], 'Other kill switches': ['other'],
   'AWS attack scenarios': ['aws'], 'Google Cloud attack scenarios': ['gcp'], 'On-premises attack scenarios': ['onprem'], 'Other attack scenarios': ['other'],
 };
-const PAGE_ENV = { s15: ['azure', 'onprem'], lists: ['azure', 'onprem'], dart: ['azure', 'onprem'], ...Object.fromEntries(['before', 'artex', 'kill', 'hunts', 'recover', 'limits', 'references', 'disclaimer', 'notices', 'source'].map((id) => [id, ENVS])) };
+const PAGE_ENV = { s15: ['azure', 'onprem'], lists: ['azure', 'onprem'], dart: ['azure', 'onprem'], ...Object.fromEntries(['start', 'words', 'scenarios', 'before', 'artex', 'kill', 'hunts', 'recover', 'limits', 'references', 'disclaimer', 'notices', 'source'].map((id) => [id, ENVS])) };
 const CAT_ENV = { 'Code, sign-in and hypervisors': ['other'], AWS: ['aws'], 'Google Cloud': ['gcp'], 'Domain and directory sync': ['onprem', 'azure'], 'Web shells and servers': ['azure', 'onprem', 'other'], 'Scope and prove': ENVS };
 // The same place in every environment. Changing the tab on one of these pages opens its counterpart.
 const SLOT = { overview: 'works', first15: 'first15', tokens: 'tokens', prepare: 'prepare', prove: 'prove', surface: 'surface', products: 'products', kill: 'switches', cloud: 'switches', aws: 'switches', gcp: 'switches', onprem: 'switches', other: 'switches', k10: 'lockdown', a8: 'lockdown', g6: 'lockdown', d10: 'lockdown' };
@@ -462,7 +515,7 @@ for (const s of sources) {
   const env = fm.env ? [fm.env].flat() : (PAGE_ENV[fm.id] ?? GROUP_ENV[fm.group] ?? ['azure']);
   for (const e of env) if (!ENVS.includes(e)) warn(fm.id, 'environment', e);
   if (!TAB[fm.group]) warn(fm.id, 'group', fm.group);
-  cur = { id: fm.id, refs: [], toc: [], ids: new Set(), ntask: 0, sections: [], steps: [], hunts: new Set() };
+  cur = { id: fm.id, refs: [], toc: [], ids: new Set(), ntask: 0, sections: [], steps: [], hunts: new Set(), named: new Set() };
   cur.sec = { a: '', t: '', x: '' };
   cur.sections.push(cur.sec);
   // steps that aren't published yet. A link to one of them opens the page, which says so
@@ -480,6 +533,22 @@ for (const e of ENVS) for (const slot of new Set(pages.map((p) => p.slot).filter
   if (same.length > 1) warn('two pages for one place', e, slot, same.map((p) => p.id).join(' '));
 }
 const byId = Object.fromEntries(pages.map((p) => [p.id, p]));
+
+/** The words that somebody new needs for this text, the most telling ones first. Longer names are taken out before shorter ones are counted. */
+const longest = [...words].sort((a, b) => !!b.first - !!a.first || b.t.length - a.t.length);
+function countWords(top, rest) {
+  const n = {};
+  for (const [text, weight] of [[top, 5], [rest, 1]]) {
+    let t = text;
+    for (const w of longest) t = t.replace(w.re, () => ((n[w.id] = (n[w.id] ?? 0) + weight), ' '));
+  }
+  return n;
+}
+const FACT = ['stolen', 'cut', 'blast', 'time', 'undo', 'who', 'survives'];
+for (const p of pages) p.count = countWords([p.title, p.descText, ...FACT.map((k) => p[k])].filter(Boolean).join('. '), p.sections.map((x) => `${x.t}. ${x.x}`).join(' '));
+const spread = Object.fromEntries(words.map((w) => [w.id, pages.filter((p) => p.count[w.id]).length]));
+const wordsFor = (n, max) => words.filter((w) => w.chip !== false && n[w.id]).map((w) => ({ id: w.id, v: Math.min(n[w.id], 12) * Math.log(1 + pages.length / spread[w.id]) })).sort((a, b) => b.v - a.v).slice(0, max).map((x) => x.id);
+for (const p of pages) p.words = p.id === 'words' || p.tab === 'about' ? [] : wordsFor(p.count, 6);
 
 // hunts that belong to no page still get their own page
 const hunts = {};
@@ -523,11 +592,13 @@ function pageMd(p) {
       const f = a.split('|').map((x) => x.trim());
       return `### Step ${++n}. ${f[1]}\n\nTime: ${f[2]}. Stops: ${f[3]}. Impact: ${f[4]}.`;
     })
+    .replace(/^:::words\n:::\s*$/gm, () => wordGroups.map((g) => `## ${g.group}\n\n` + g.words.map((w) => `- **${w.t}**: ${w.d}`).join('\n')).join('\n\n'))
     .replace(/^:::\w+.*\n:::\s*$/gm, '')
     .replace(/^:::\s*$/gm, '')
     .replace(/^\{\{query:([\w-]+)\}\}\s*$/gm, (m, id) => huntMd(id, 3))
     .replace(/^\{\{code:([\w-]+)\}\}\s*$/gm, (m, id) => '```kql\n' + queryText(id).code + '\n```')
     .replace(/^#### \[([^\]]+)\]\(#tab\/[\w-]+\)\s*$/gm, '#### $1')
+    .replace(/^## (.+)$/gm, (m, t) => `## ${HEAD[t] ?? t}`)
     .replace(/^```(\w+) .*$/gm, '```$1')
     .replace(/\{\{([A-Z_0-9]+)\}\}/g, '<$1>')
     .replace(/\(#\/([\w-]+)(?:\/([\w-]+))?\)/g, (m, id, a) => `(${absolute(urlOf[id] || '/')}${a ? '#' + a : ''})`)
@@ -561,7 +632,7 @@ for (const p of pages) {
   write(`pages/${p.id}.json`, {
     id: p.id, path: p.path, title: p.title, desc: p.desc, descText: p.descText, tab: p.tab, group: p.group, toc: p.toc, blocks,
     refs: p.refs.map(refOut), hunts: Object.fromEntries(p.hunts.map((id) => [id, huntOut(hunts[id])])),
-    meta: { stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives },
+    words: p.words, meta: { tech: p.tech, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives },
   });
   write(`md/${p.id}.md`, pageMd(p));
 }
@@ -573,10 +644,10 @@ for (const c of cats) if (!ORDER.includes(c)) warn('hunt category', c);
 for (const [id, h] of Object.entries(hunts)) {
   const related = Object.values(hunts).filter((x) => x.cat === h.cat && x.id !== id).slice(0, 6).map((x) => ({ u: huntUrl(x.id), t: x.t }));
   write(`pages/hunt-${id}.json`, {
-    id: 'hunt-' + id, path: huntUrl(id), title: h.t, desc: h.look, descText: plain(h.look), tab: 'hunts', group: h.cat,
+    id: 'hunt-' + id, path: huntUrl(id), title: h.t, desc: h.look, descText: plain(h.look), tab: 'find', group: h.cat,
     toc: [{ title: 'The query', url: '#hunt-' + id, depth: 2 }, ...(h.pages.length ? [{ title: 'Where it fits', url: '#where-it-fits', depth: 2 }] : []), { title: 'Related hunts', url: '#related', depth: 2 }],
     blocks: [{ k: 'hunt', id, solo: true }, { k: 'huntmeta', pages: h.pages.map((p) => ({ u: urlOf[p], t: byId[p].title, d: byId[p].descText })), related }],
-    refs: [], hunts: { [id]: huntOut(h) }, meta: { mitre: h.m },
+    refs: [], hunts: { [id]: huntOut(h) }, words: wordsFor(countWords(h.t, [h.look, h.noise, h.next].map(plain).join(' ')), 4), meta: { mitre: h.m },
   });
   write(`md/hunt-${id}.md`, huntMd(id, 1) + `\nSource: ${absolute(huntUrl(id))}\n`);
 }
@@ -587,13 +658,15 @@ write('site.json', {
   pages: pages.map((p) => ({ id: p.id, path: p.path, title: p.title, nav: p.nav, desc: p.descText, tab: p.tab, group: p.group, env: p.env, slot: p.slot, short: p.short, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives, steps: p.steps.length, hunts: p.hunts.length })),
   hunts: ORDER.flatMap((c) => Object.values(hunts).filter((h) => h.cat === c)).map((h) => ({ id: h.id, path: huntUrl(h.id), t: h.t, cat: h.cat, env: CAT_ENV[h.cat] ?? ['azure'], m: h.m, s: !h.s.none, x: !h.x.none, look: plain(h.look), tables: [h.s.plat, h.x.plat].filter(Boolean).map((x) => (x.match(/\((.*)\)/) || [])[1]).filter(Boolean).join(', '), pages: h.pages.map((id) => byId[id].id) })),
   boards: globals.boards,
+  words: Object.fromEntries(words.map((w) => [w.id, { t: w.t, d: w.d }])),
   chart: Object.fromEntries(['gtig', 'mizan2', 'ms-secrets', 'storm3168', 'lab', 'rbac-ts', 'cae', 'access-tokens', 'mi-faq', 'refresh-tokens', 'real-sp'].map((k) => (refs[k] || warn('chart source', k), [k, { o: refs[k].o, t: refs[k].t, u: refs[k].u }]))),
 });
 write('refs.json', usedList.map((k) => ({ ...refOut(k), pages: [...refPages[k]].map((id) => ({ u: urlOf[id], t: byId[id].nav })) })));
 write('kv.json', JSON.parse(read('data/kv-sample.json')));
 const search = [];
-for (const p of pages) search.push({ u: p.path, t: p.title, b: p.group, d: p.descText, s: p.sections.filter((s) => s.a || s.x).map((s) => [s.a, s.t, s.x.trim().slice(0, 700)]) });
-for (const h of Object.values(hunts)) search.push({ u: huntUrl(h.id), t: h.t, b: 'Hunt', d: plain(h.look), s: [['', '', [h.m, h.s.plat, h.x.plat].filter(Boolean).join(' ')]] });
+// k: other names for the page, so that somebody who types the expert's word or the old name finds it too
+for (const p of pages) search.push({ u: p.path, t: p.title, k: [p.tech, p.nav, p.short].filter(Boolean).join('\n'), b: p.group, d: p.descText, s: p.sections.filter((s) => s.a || s.x).map((s) => [s.a, s.t, s.x.trim().slice(0, 700)]) });
+for (const h of Object.values(hunts)) search.push({ u: huntUrl(h.id), t: h.t, k: '', b: 'Hunt', d: plain(h.look), s: [['', '', [h.m, h.s.plat, h.x.plat].filter(Boolean).join(' ')]] });
 write('search.json', search);
 write('tokens.css', styles.map((k, i) => { const [a, b] = k.split('|'); return `.t${i}{--shiki-light:${a};--shiki-dark:${b}}`; }).join('\n') + '\n');
 for (const d of ['pages', 'md']) for (const f of fs.readdirSync(path.join(GEN, d))) if (!keep.has(path.join(GEN, d, f))) fs.unlinkSync(path.join(GEN, d, f));

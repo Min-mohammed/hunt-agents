@@ -1,65 +1,126 @@
-import { HomeLayout } from 'fumadocs-ui/layouts/home';
-import { ArrowRight, Siren } from 'lucide-react';
+import { useSpaciousLayout } from 'fumadocs-ui/layouts/spacious';
+import { ArrowRight, BookOpen, Compass, Search, ShieldCheck, Siren, Wand2 } from 'lucide-react';
+import type { ComponentProps } from 'react';
 import { Door, DoorNote, HeaderDoor } from '#console';
-import { ENVS, pageById, pathOf, placeOf, site, type Env } from './data';
+import { ENVS, pathOf, placeOf, site, urgentOf } from './data';
+import { Frame, MenuButton } from './docs';
+import { STEPS } from './menu';
 import { CONSOLE } from './paths';
 import { toHref } from './router';
-import { setEnvChoice, useEnvChoice } from './state';
+import { setEnvChoice } from './state';
 import { Board } from './ui/board';
-import { SpeedChart } from './ui/charts';
-import { Brand, Tools } from './ui/chrome';
-import { EnvSwitch } from './ui/envs';
-import { ScenarioTable, scenariosOf, StartBox } from './ui/tools';
+import { Tools } from './ui/chrome';
+import { EnvSwitch, useChosen } from './ui/envs';
+import { Steps } from './ui/steps';
 
-export function Home() {
-  const chosen = useEnvChoice() as Env, e: Env = chosen in ENVS ? chosen : 'azure', first = placeOf(e, 'first15') ?? pageById.first15, attacks = scenariosOf(e);
-  const links = [
-    { text: 'First 15 minutes', url: first.path }, { text: 'Attacks', url: (placeOf(e, 'products') ?? pageById.products).path }, { text: 'Hunts', url: pathOf('hunts') }, { text: 'Kill switches', url: pathOf('kill') },
+const WIDTH = 'mx-auto w-full max-w-[1400px] px-4 sm:px-6';
+/** The five steps of the menu, right at the top. On a phone they are behind the button that says Menu. */
+function Header({ className }: ComponentProps<'header'>) {
+  const { slots } = useSpaciousLayout(), urgent = urgentOf(useChosen());
+  const link = 'inline-flex h-9 items-center rounded-lg px-1.5 text-sm font-medium whitespace-nowrap transition-colors hover:bg-fd-accent hover:text-fd-foreground lg:px-2.5';
+  return (
+    <header className={`no-print sticky top-0 z-30 border-b bg-fd-background/92 backdrop-blur-md [grid-area:header] ${className ?? ''}`}>
+      <div className={`flex h-14 items-center gap-1 ${WIDTH}`}>
+        <slots.navTitle className="me-auto inline-flex min-w-0 items-center gap-2 font-semibold md:me-3" />
+        <nav aria-label="The five steps" className="me-auto hidden items-center text-fd-muted-foreground md:flex">
+          <a href={toHref(pathOf('start'))} className={link}>Start here</a>
+          {STEPS.filter((x) => x.n).map((x) => <a key={x.id} href={toHref(`/#${x.id}`)} title={x.t} className={link}>{x.s}</a>)}
+          <a href={toHref(urgent.path)} className={`${link} gap-1.5 text-attack hover:text-attack max-lg:hidden`}><Siren aria-hidden className="size-4" />Under attack?</a>
+        </nav>
+        {slots.searchTrigger && <><slots.searchTrigger.sm hideIfDisabled className="size-10 p-2 text-fd-muted-foreground xl:hidden" /><slots.searchTrigger.full hideIfDisabled className="me-1 h-9 w-52 rounded-lg ps-2.5 max-xl:hidden" /></>}
+        <span className="flex items-center max-lg:hidden"><Tools compact /></span>
+        <span className="ms-1 empty:hidden"><HeaderDoor /></span>
+        {slots.themeSwitch && <slots.themeSwitch className="ms-1.5 max-md:hidden" />}
+        <span className="md:hidden"><MenuButton /></span>
+      </div>
+    </header>
+  );
+}
+/** The three moments in which somebody opens this page. Who is new here has the button above. */
+function Needs() {
+  const e = useChosen();
+  const items = [
+    { icon: Siren, look: 'text-attack', t: 'We’re under attack', d: placeOf(e, 'first15') ? 'The first 15 minutes, in the right order' : 'What to shut, and with which switch', u: urgentOf(e).path },
+    { icon: Search, look: 'text-signal-ink', t: 'Something looks wrong', d: 'Ready-made searches for your logs', u: pathOf('hunts', 'start-here') },
+    { icon: ShieldCheck, look: 'text-signal-ink', t: 'Nothing has happened yet', d: 'Get ready, so that a bad day goes better', u: pathOf('before') },
   ];
   return (
-    <HomeLayout nav={{ title: <Brand /> }} links={[...links.map((l) => ({ ...l, active: 'none' as const })), { type: 'custom', secondary: true, children: <span className="flex items-center gap-0.5"><Tools compact />{CONSOLE && <span className="ms-1.5"><HeaderDoor /></span>}</span> }]}>
-      <div id="nd-page" className="mx-auto w-full max-w-(--fd-layout-width) px-4 pb-20 sm:px-6">
-        <EnvSwitch on={e} onChange={setEnvChoice} className="mt-5 sm:w-fit" />
-        <div className="grid items-center gap-x-14 gap-y-4 pt-10 sm:pt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] xl:pt-16">
-          <div className="max-w-2xl">
-            <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-balance sm:text-[3.4rem]">Hunt the agent. Then cut what it holds.</h1>
-            <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-pretty text-fd-muted-foreground">A containment playbook for ARTEX-type intrusions in Azure, Entra ID, AWS, Google Cloud and Active Directory. Disabling an account doesn’t end a token that was already issued. Pull a switch to see what it takes away, and what it leaves.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Door />
-              <a href={toHref(first.path)} className={`inline-flex h-12 items-center gap-2 rounded-xl px-5 font-semibold ${CONSOLE ? 'border bg-fd-card hover:bg-fd-accent' : 'bg-signal text-on-signal transition-transform active:scale-98'}`}>Start containing<ArrowRight aria-hidden className="size-4" /></a>
-              <a href={toHref(pathOf('kill'))} className="inline-flex h-12 items-center gap-2 rounded-xl border bg-fd-card px-5 font-semibold hover:bg-fd-accent"><Siren aria-hidden className="size-4.5 text-signal-ink" />Choose a kill switch</a>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2"><DoorNote /><a href={toHref(attacks[0]?.path ?? pathOf('s1'))} className="font-medium underline decoration-fd-border underline-offset-4 hover:decoration-current">See an attack step by step</a></div>
-          </div>
-          <Board key={e} a={ENVS[e].area} />
-        </div>
-
-        <section className="mt-16 sm:mt-24">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Where are you right now?</h2>
-          <StartBox a={e} />
-        </section>
-        <section className="mt-16 grid gap-x-14 sm:mt-24 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">They work in seconds. Identity controls take minutes to a day.</h2>
-            <p className="mt-4 max-w-[60ch] leading-relaxed text-fd-muted-foreground">That gap is why every scenario starts at the resource, not at the token. Take away what the token opens, close the network around it, then wait out the copies.</p>
-          </div>
-          <SpeedChart />
-        </section>
-        {attacks.length > 0 && (
-          <section className="mt-16 sm:mt-24">
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{ENVS[e].t}: {attacks.length} attack{attacks.length === 1 ? '' : 's'}, each from first call to proof</h2>
-            <p className="mt-4 max-w-[68ch] leading-relaxed text-fd-muted-foreground">Every page shows how the attack runs, how to hunt it in Microsoft Sentinel and Defender XDR, what to cut and in which order, how to prove the cut held, and how to prevent the next one.</p>
-            <ScenarioTable key={e} a={e} />
+    <section className="mt-9">
+      <h2 className="mb-2.5 font-semibold">What do you need right now?</h2>
+      <ul className="divide-y overflow-hidden rounded-2xl border bg-fd-card">
+        {items.map((i) => (
+          <li key={i.t}>
+            <a href={toHref(i.u)} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-fd-accent">
+              <i.icon aria-hidden className={`size-5 shrink-0 ${i.look}`} />
+              <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-4"><span className="block shrink-0 font-semibold sm:w-53">{i.t}</span><span className="block text-[0.9375rem] leading-snug text-fd-muted-foreground max-sm:mt-0.5">{i.d}</span></span>
+              <ArrowRight aria-hidden className="size-4 shrink-0 text-fd-muted-foreground transition-transform group-hover:translate-x-0.5" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+/** Only in the builds that hold the console */
+function TwoWays() {
+  const ways = [
+    { icon: BookOpen, t: 'Do it yourself, page by page', d: 'Every page says what to do, one step at a time, with the commands to copy. You don’t sign in anywhere, and it works for Azure, AWS, Google Cloud, your own network and the rest.', go: <a href={toHref(pathOf('start'))} className="inline-flex h-12 items-center gap-2 rounded-xl border bg-fd-background px-5 font-semibold hover:bg-fd-accent">Start here<ArrowRight aria-hidden className="size-4" /></a> },
+    { icon: Wand2, t: 'Let the console do the work', d: 'For Microsoft’s cloud. You sign in with your own account. It searches your logs, shows what the attacker can reach, and shuts it off when you approve. An administrator sets it up once.', go: <><Door /><DoorNote /></> },
+  ];
+  return (
+    <section className="mt-16 sm:mt-24">
+      <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Two ways to use this site</h2>
+      <div className="mt-6 grid gap-3 lg:grid-cols-2">
+        {ways.map((w) => (
+          <section key={w.t} className="flex flex-col rounded-2xl border bg-fd-card p-5 sm:p-6">
+            <h3 className="flex items-center gap-3 text-lg font-semibold"><w.icon aria-hidden className="size-5 shrink-0 text-signal-ink" />{w.t}</h3>
+            <p className="mt-2 mb-5 max-w-[60ch] leading-relaxed text-fd-muted-foreground">{w.d}</p>
+            <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3">{w.go}</div>
           </section>
-        )}
+        ))}
       </div>
-      <footer className="border-t bg-fd-card">
-        <div className="mx-auto w-full max-w-(--fd-layout-width) px-4 py-8 text-sm leading-relaxed text-fd-muted-foreground sm:px-6">
-          <p className="max-w-[90ch] text-fd-foreground"><strong className="font-semibold">Use at your own risk.</strong> You and your organization are solely responsible for anything you run from this site, including every query, script and command. The author accepts no responsibility or liability. <a className="font-medium underline underline-offset-4" href={toHref(pathOf('disclaimer'))}>Read the disclaimer</a></p>
-          <p className="mt-3 max-w-[90ch]">An independent incident response playbook. Not a Microsoft publication. Log records in the diagrams are illustrations with made-up values. {CONSOLE ? 'What you type into the playbook stays in this browser. The console talks to Microsoft as you, once you have signed in.' : 'Nothing you type leaves this browser.'}</p>
-          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><a className="underline underline-offset-4" href={toHref(pathOf('limits'))}>What was tested, and what wasn’t</a><a className="underline underline-offset-4" href={toHref(pathOf('references'))}>Sources</a><a className="underline underline-offset-4" href={site.library} target="_blank" rel="noreferrer noopener">Hunting query library</a><a className="underline underline-offset-4" href={toHref(pathOf('source'))}>Read the code</a><span>Updated {site.built}</span></p>
+    </section>
+  );
+}
+export function Home() {
+  const e = useChosen(), { t, say = t, d, area } = ENVS[e];
+  return (
+    <Frame env={e} header={Header} home>
+      <div className="bg-fd-background [grid-area:main]">
+        <div id="nd-page" className={`pb-20 ${WIDTH}`}>
+          <section aria-label="Where your systems are" className="mt-5 flex flex-col gap-x-4 gap-y-2 xl:flex-row xl:items-center">
+            <h2 className="shrink-0 text-sm font-medium">Where do your systems run?</h2>
+            <EnvSwitch on={e} onChange={setEnvChoice} className="sm:w-fit xl:shrink-0" />
+            <p aria-live="polite" className="text-sm text-fd-muted-foreground"><span className="font-medium text-fd-foreground">{t}:</span> {d}.</p>
+          </section>
+          <div className="grid items-center gap-x-14 gap-y-12 pt-10 sm:pt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
+            <div className="max-w-2xl">
+              <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-balance sm:text-[3.25rem]">Stop the AI agents that break into your systems.</h1>
+              <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-pretty text-fd-muted-foreground">ARTEX is a hacking tool in which a team of AI agents does the break-in, and it works very fast. This site shows in plain steps how to get ready, how to find them, how to shut them out, and how to check that they stay out.</p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Door />
+                <a href={toHref(pathOf('start'))} className={`inline-flex h-12 items-center gap-2 rounded-xl px-5 font-semibold ${CONSOLE ? 'border bg-fd-card hover:bg-fd-accent' : 'bg-signal text-on-signal transition-transform active:scale-98'}`}><Compass aria-hidden className="size-4.5" />New here? Start with this</a>
+              </div>
+              <div className="mt-3.5 empty:hidden"><DoorNote /></div>
+              <Needs />
+            </div>
+            <Board key={e} a={area} intro />
+          </div>
+          <section className="mt-16 sm:mt-24">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">The whole site, in five steps</h2>
+            <p className="mt-3 max-w-[68ch] leading-relaxed text-fd-muted-foreground">Pick the step you’re in. The menu on every page has the same five, in the same order. What you see here is for {say}.</p>
+            <Steps />
+          </section>
+          {CONSOLE && <TwoWays />}
         </div>
-      </footer>
-    </HomeLayout>
+        <footer id="about" className="border-t bg-fd-card">
+          <div className={`py-8 text-sm leading-relaxed text-fd-muted-foreground ${WIDTH}`}>
+            <p className="max-w-[90ch] text-fd-foreground"><strong className="font-semibold">Use at your own risk.</strong> You and your organization are solely responsible for anything you run from this site, including every query, script and command. The author accepts no responsibility or liability. <a className="font-medium underline underline-offset-4" href={toHref(pathOf('disclaimer'))}>Read the disclaimer</a></p>
+            <p className="mt-3 max-w-[90ch]">An independent incident response playbook. Not a Microsoft publication. Log records in the diagrams are illustrations with made-up values. {CONSOLE ? 'What you type into the playbook stays in this browser. The console talks to Microsoft as you, once you have signed in.' : 'Nothing you type leaves this browser.'}</p>
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><a className="underline underline-offset-4" href={toHref(pathOf('words'))}>Words explained</a><a className="underline underline-offset-4" href={toHref(pathOf('limits'))}>What was tested, and what wasn’t</a><a className="underline underline-offset-4" href={toHref(pathOf('references'))}>Sources</a><a className="underline underline-offset-4" href={site.library} target="_blank" rel="noreferrer noopener">Hunting query library</a><a className="underline underline-offset-4" href={toHref(pathOf('source'))}>Read the code</a><span>Updated {site.built}</span></p>
+          </div>
+        </footer>
+      </div>
+    </Frame>
   );
 }

@@ -3,10 +3,10 @@ id: aws-products
 path: /aws/products
 title: Attacks by AWS product
 nav: Attacks by product
-group: Understand the attacker
+group: Learn how they attack
 env: aws
 slot: products
-desc: Pick the product you're asked about and see how the attacker gets into it, what it leaves in the logs, and where to hunt and cut.
+desc: Pick a product, such as S3 or IAM. See how the attacker gets in, what it leaves in the logs, and how to stop it.
 ---
 
 When someone asks "how do they get into our EC2 machines?", start here. Pick the product, and you get each way in, what it leaves in the logs, and a link to the full walkthrough, the hunt and the containment.
@@ -293,4 +293,4 @@ groups:
 
 ## What the products share
 
-Nearly every way in ends in one of two things: a key that starts with `AKIA`, or a role session whose key starts with `ASIA`. That's why containment in AWS is short. [A1](#/a1) cuts the first, [A2](#/a2) the second, and [A3](#/a3) everything at once. The rest is finding out which ones the attacker holds. [What kills each credential](#/aws-tokens) has the details.
+Nearly every way in ends in one of two things: a key that starts with `AKIA`, or a role session whose key starts with `ASIA`. That's why containment in AWS is short. [A1](#/a1) cuts the first, [A2](#/a2) the second, and [A3](#/a3) everything at once. The rest is finding out which ones the attacker holds. [What ends a stolen key or token](#/aws-tokens) has the details.

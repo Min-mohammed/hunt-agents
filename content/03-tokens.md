@@ -1,10 +1,10 @@
 ---
 id: tokens
 path: /playbook/tokens
-title: What actually kills each token, cookie and key
-nav: Token and credential kill matrix
-group: Get started
-desc: Lifetimes, the control that works, the control that doesn't, and how long to hold.
+title: "Azure: what ends each stolen token, cookie and key"
+nav: What ends a stolen key or token
+group: Stop the attacker
+desc: Find the thing that was stolen. See how long it keeps working, what stops it, and what doesn't.
 ---
 
 Find the thing that was stolen. The third column is the cut that works on a copy the attacker already has.

@@ -16,7 +16,7 @@ const swap = (a, b) => { if (!html.includes(a)) throw new Error(`Not in the page
 swap('  Hunt Agents. Use at your own risk.\n  You and your organization are solely responsible for how you use the queries, scripts, commands and steps in this file.',
   `  Hunt Agents Console${ai ? ' with AI guide' : ''}. Use at your own risk.\n  This page can change a Microsoft Entra ID and Azure tenant when you sign in, unlock it and approve a change.\n${ai ? '  If you connect an AI, parts of the case are sent to the service you chose. An AI can be wrong. It can’t change anything.\n' : ''}  You and your organization are solely responsible for everything you do with it.`);
 swap('<title>Hunt Agents</title>', `<title>Hunt Agents Console${ai ? ' with AI guide' : ''}</title>`);
-swap('content="A containment playbook for ARTEX-type intrusions in Microsoft Azure and Entra ID."', 'content="Hunt, contain and prove it, when an AI agent is loose in your Azure and Entra ID tenant."');
+swap("in plain words.\"", "in plain words. With a console that signs in to your Azure and Entra ID tenant.\"");
 swap('This playbook needs JavaScript.', 'This console needs JavaScript.');
 
 // Only the scripts in this file may run, and the page may talk to Microsoft and to nobody else. The browser enforces both.

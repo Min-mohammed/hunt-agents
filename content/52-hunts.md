@@ -1,13 +1,13 @@
 ---
 id: hunts
 path: /hunts
-title: Hunt library
-nav: Hunt library
-group: "Hunt"
-desc: Every hunt on this site in one place, for Microsoft Sentinel and for Defender XDR Advanced Hunting.
+title: "Hunts: ready-made searches for your logs"
+nav: All hunts
+group: Find the attacker
+desc: Every search on this site in one place. Copy one, run it in Microsoft Sentinel or Defender XDR, and see whether they were here.
 ---
 
-Each hunt comes in two versions, with what a real hit looks like, what is usually harmless, and where to go next. Set your time window and suspects once in the [incident parameters](#params), and every query fills itself in.
+Each hunt comes in two versions, with what a real hit looks like, what is usually harmless, and where to go next. Set your time window and suspects once in the [incident details](#params), and every query fills itself in.
 
 ## Run a hunt
 

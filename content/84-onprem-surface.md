@@ -2,11 +2,11 @@
 id: onprem-surface
 path: /on-premises/what-they-compromise
 title: Everything they go after on-premises
-nav: What they compromise
-group: Understand the attacker
+nav: What they go after
+group: Learn how they attack
 env: onprem
 slot: surface
-desc: What gets taken from domains, servers and shares, who reported it, and which page cuts it off.
+desc: What they take from domains, servers and shared folders, who has seen it happen, and which page cuts it off.
 ---
 
 Each entry is something that an ARTEX operator was reported to take or try on a victim's own network. Where only the public lab run shows it, the entry says so. A lab isn't a victim.

@@ -1,12 +1,12 @@
 ---
 id: gcp-tokens
 path: /google-cloud/credentials
-title: "Google Cloud: what kills each credential"
-nav: What kills each credential
-group: Get started
+title: "Google Cloud: what ends each stolen credential"
+nav: What ends a stolen key or token
+group: Stop the attacker
 env: gcp
 slot: tokens
-desc: How long each Google Cloud credential lives, the cut that works on a copy they already have, and the cuts that don't.
+desc: How long each Google Cloud key, sign-in and token works, what stops a copy that they already have, and what doesn't.
 ---
 
 Find the thing that was stolen. The third column is the cut that works on the copy the attacker has.

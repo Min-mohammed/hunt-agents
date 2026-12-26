@@ -4,7 +4,7 @@ path: /kill-switches/aws
 title: AWS kill switches
 nav: All AWS switches
 group: "AWS kill switches"
-desc: Seven cuts for an AWS account, built around what ARTEX was seen doing there, and one page that runs them in order.
+desc: Seven switches for an AWS account, built around what ARTEX was seen doing there, and one page that runs them in order.
 ---
 
 These act on AWS accounts. If the same attacker is in Entra ID or Azure, those have [switches of their own](#/cloud).
@@ -165,12 +165,12 @@ A simulation follows the documentation. These points depend on your account, or 
 
 | Script | What we can't be sure of | What it does about it |
 | --- | --- | --- |
-| [A6](#/a6), sign-up | Whether Amazon keeps authenticator apps and passkeys when it changes a user pool. The documentation doesn't say[^aws-mfa] | Compares them before and after, and puts them back. **Try this one on a copy of your pool first** |
-| [A5](#/a5), secrets | Secrets that another service manages, such as a database password in RDS. Amazon can refuse a change[^aws-managed-secret] | Names each one as still open. Change it in that service |
-| [A3](#/a3), freeze | Whether your own role gets in afterwards, and whether there is room. An account can have 10 of these policies[^aws-scp-limits] | Says that it's not frozen when Amazon refuses. Sign in with your role right after the freeze |
-| [A4](#/a4), machines | Network interfaces that an AWS service manages, and networks shared from another account | Names each interface that is still open |
-| [A2](#/a2), roles | How long single requests get through | Nothing can. Run it again after 10 minutes |
-| [A1](#/a1), very busy keys | How long the trace takes. CloudTrail answers two requests a second, 50 events each | Goes on slowly, and names every region that it couldn't read |
+| [A6](#/a6) | Whether Amazon keeps authenticator apps and passkeys when it changes a user pool. The documentation doesn't say[^aws-mfa] | Compares them before and after, and puts them back. **Try this one on a copy of your pool first** |
+| [A5](#/a5), for secrets | Secrets that another service manages, such as a database password in RDS. Amazon can refuse a change[^aws-managed-secret] | Names each one as still open. Change it in that service |
+| [A3](#/a3) | Whether your own role gets in afterwards, and whether there is room. An account can have 10 of these policies[^aws-scp-limits] | Says that it's not frozen when Amazon refuses. Sign in with your role right after the freeze |
+| [A4](#/a4) | Network interfaces that an AWS service manages, and networks shared from another account | Names each interface that is still open |
+| [A2](#/a2) | How long single requests get through | Nothing can. Run it again after 10 minutes |
+| [A1](#/a1), for very busy keys | How long the trace takes. CloudTrail answers two requests a second, 50 events each | Goes on slowly, and names every region that it couldn't read |
 
 ## Find it first
 

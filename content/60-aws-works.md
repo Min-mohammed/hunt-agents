@@ -3,7 +3,7 @@ id: aws-works
 path: /aws
 title: "AWS: how containment works"
 nav: How containment works
-group: Get started
+group: Stop the attacker
 env: aws
 slot: works
 desc: What a stolen AWS credential is, why switching off a key isn't enough, and which cut reaches which credential.
@@ -87,10 +87,7 @@ This is the part that is easy to miss. Each item on the left has to be cut by it
 :::startbox aws
 :::
 
-New to this attacker? [Attacks by AWS product](#/aws-products) shows each way in, and these scenarios show each attack from the first request to the last:
-
-:::scenariotable aws
-:::
+New to this attacker? [All attacks, step by step](#/scenarios) shows each one from the first request to the last, and [attacks by AWS product](#/aws-products) lists every way in.
 
 > [!IMPORTANT]
 > The scripts for AWS ran against a simulated AWS, and never in a real account. [This list](#/aws/what-only-a-real-account-can-show) says what that leaves open. Try them on an account that doesn't matter first.

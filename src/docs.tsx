@@ -1,58 +1,53 @@
-import { useEffect, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, type ComponentProps, type FC, type ReactNode } from 'react';
 import type * as PageTree from 'fumadocs-core/page-tree';
 import { DocsLayout, useSpaciousLayout } from 'fumadocs-ui/layouts/spacious';
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/spacious/page';
+import { Sidebar, SidebarDrawer, SidebarProvider } from 'fumadocs-ui/layouts/spacious/slots/sidebar';
 import { SidebarTrigger } from 'fumadocs-ui/components/sidebar/base';
-import { ArrowLeft, BookOpen, Crosshair, FileText, Library, Menu, Siren, Swords, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookA, ChevronRight, Compass, House, Menu, Siren, X } from 'lucide-react';
 import { HeaderDoor } from '#console';
-import { AREAS, CLOUD_NAME, ENVS, ENV_IDS, envsOf, pageById, pathOf, site, type Area, type Env, type PageData } from './data';
+import { ENVS, envsOf, pageById, pathOf, placeOf, site, urgentOf, type Env, type PageData } from './data';
+import { MENU, ORDER, STEPS, entry, placeAt, split, stepById, type Entry, type Part, type Place, type StepId } from './menu';
 import { CONSOLE } from './paths';
 import { forgetBack, goBack, toHref, useLoc, usePathname } from './router';
 import { setEnvChoice, useEnvChoice, useHydrated } from './state';
 import { Brand, Tools } from './ui/chrome';
 import { Blocks, Html } from './ui/blocks';
 import { EnvTabs } from './ui/envs';
-import { mitre } from './ui/hunt';
 import { Mark } from './ui/icons';
+import { PageWords } from './ui/words';
 
-// ---------- navigation ----------
-const item = (p: { path: string; nav: string }): PageTree.Item => ({ type: 'page', name: p.nav, url: p.path });
-// every folder needs an $id of its own: the menu of sections finds its entries by it, and takes two folders without one for the same folder
-const root = (name: string, description: string, icon: ReactNode, children: PageTree.Node[]): PageTree.Folder => ({ $id: name, type: 'folder', root: true, name, description, icon, children });
-/** A second way in to a page that lives in another section. The #top keeps the menu from taking that page for part of this section. */
-const also = (id: string): PageTree.Item => ({ type: 'page', name: pageById[id].nav, url: pathOf(id, 'top') });
-const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five'];
-/** Pages of one environment that the containment part of its menu leads to, besides its switches and its lockdown */
-const CONTAIN: Record<Env, string[]> = { azure: ['lists', 'services', 'prove'], aws: ['aws-prove'], gcp: ['gcp-prove'], onprem: ['tier0', 'lists', 'onprem-prove'], other: [] };
-/** The menu of one environment: what belongs to it, and what holds for all of them. */
-function treeOf(e: Env): PageTree.Root {
-  const { area: a, scenarios } = ENVS[e];
-  const pagesIn = (group: string) => site.pages.filter((p) => p.group === group && p.env.includes(e)).map(item);
-  const section = (name: string, group = name): PageTree.Node[] => { const list = pagesIn(group); return list.length ? [{ type: 'separator', name }, ...list] : []; };
-  const hunts = site.hunts.filter((h) => h.env.includes(e)), kinds = [...new Set(hunts.map((h) => h.cat))];
-  const attacks = scenarios.flatMap((g) => section(g.replace(/ attack scenarios$/, ''), g)), n = attacks.filter((x) => x.type === 'page').length;
-  /** The switches of one area, folded away until you choose it. Its first page is the overview. */
-  const area = (x: Area): PageTree.Folder => {
-    const [index, ...children] = pagesIn(AREAS[x].group);
-    return { $id: `Kill switches/${x}`, type: 'folder', name: CLOUD_NAME[x] ?? AREAS[x].t, index: { ...index, type: 'page' } as PageTree.Item, children };
-  };
-  return {
-    $id: e,
+// ---------- the menu ----------
+/** The name first. The code that other pages call it by stands at the end of the line. */
+const item = ({ t, u, code }: Entry): PageTree.Item => ({ type: 'page', url: u, name: code ? <><span className="min-w-0 flex-1">{t}</span>{' '}<span className="num shrink-0 font-mono text-xs opacity-75">{code}</span></> : t });
+const parts = (list: Part[], id: string): PageTree.Node[] => list.flatMap((p) => [
+  ...(p.t ? [{ type: 'separator', name: p.t } satisfies PageTree.Separator] : []),
+  ...p.items.map(item),
+  // every folder needs an $id of its own, or two of them are taken for the same one
+  ...(p.folds ?? []).map((f): PageTree.Folder => ({ $id: `${id}/${f.t}`, type: 'folder', name: f.t, children: f.items.map(item) })),
+]);
+const Num = ({ n, on }: { n: number; on: boolean }) => <span className={`num grid size-5 shrink-0 place-items-center rounded-full text-xs font-semibold ${on ? 'bg-signal text-on-signal' : 'bg-fd-secondary text-fd-foreground'}`}>{n}</span>;
+const trees = new Map<string, PageTree.Root>();
+/** One menu for the whole site: where to start, then the five steps. It holds the pages of one environment, and only the step that the reader is in stands open. */
+function treeOf(e: Env, open?: StepId): PageTree.Root {
+  const $id = `${e}/${open ?? ''}`, made = trees.get($id), first = placeOf(e, 'first15'), urgent = urgentOf(e);
+  if (made) return made;
+  const tree: PageTree.Root = {
+    $id, // with a new one, the menu forgets which steps were unfolded before
     name: site.name,
     children: [
-      root('Playbook', 'Start here', <BookOpen />, [...section('Get started'), { type: 'separator', name: 'Contain' }, also('kill'), also(AREAS[a].page), ...(AREAS[a].all ? [also(AREAS[a].all)] : []), ...CONTAIN[e].map(also), ...section('Understand the attacker')]),
-      ...(n ? [root('Attack scenarios', `${COUNT[n] ?? n} attack${n === 1 ? '' : 's'}, end to end`, <Swords />, attacks)] : []),
-      root('Hunts', 'Sentinel and Defender XDR', <Crosshair />, [
-        ...pagesIn('Hunt'),
-        { type: 'separator', name: 'By area' },
-        ...kinds.map((c): PageTree.Folder => ({ $id: `Hunts/${c}`, type: 'folder', name: c, children: hunts.filter((h) => h.cat === c).map((h) => item({ path: h.path, nav: h.t })) })),
-      ]),
-      root('Kill switches', 'When scoped cuts fail', <Siren />, [...pagesIn('Kill switches'), { type: 'separator', name: 'Where to cut' }, area(a)]),
-      root('Reference', 'Proof, limits, sources', <Library />, pagesIn('Reference')),
+      { type: 'page', name: 'Home', url: '/', icon: <House /> },
+      { type: 'page', name: 'New here? Start with this', url: pathOf('start'), icon: <Compass /> },
+      // a second way in to a page of step 4. The #top keeps this line from being marked as the open page
+      { type: 'page', name: first ? 'Under attack? First 15 minutes' : 'Under attack? What to shut', url: `${urgent.path}#top`, icon: <Siren className="text-attack" /> },
+      { type: 'page', name: 'Words explained', url: pathOf('words'), icon: <BookA /> },
+      { type: 'separator', name: `${e === 'other' ? 'Other systems' : ENVS[e].t}, in five steps` },
+      ...STEPS.map((x): PageTree.Folder => ({ $id: `${$id}/${x.id}`, type: 'folder', name: <span className="font-medium text-fd-foreground">{x.t}</span>, icon: x.n && <Num n={x.n} on={x.id === open} />, children: parts(MENU[e][x.id], `${$id}/${x.id}`) })),
     ],
   };
+  trees.set($id, tree);
+  return tree;
 }
-export const trees = Object.fromEntries(ENV_IDS.map((e) => [e, treeOf(e)])) as Record<Env, PageTree.Root>;
 /** The page decides the environment. Where a page belongs to several, it's the one the reader came from. */
 export function useEnv(): Env {
   const envs = envsOf(usePathname()), chosen = useEnvChoice() as Env;
@@ -77,30 +72,38 @@ function MobileHeader({ className }: ComponentProps<'header'>) {
       {CONSOLE ? <span className="me-auto inline-flex min-w-0 items-center gap-1"><a href={toHref('/')} aria-label={`${site.name}, home`} className="grid size-10 place-items-center rounded-lg hover:bg-fd-accent"><Mark className="size-6" /></a><HeaderDoor /></span> : <slots.navTitle className="me-auto inline-flex min-w-0 items-center gap-2 font-semibold" />}
       <Tools compact />
       {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="size-10 p-2 text-fd-muted-foreground" />}
-      <SidebarTrigger className="grid size-10 place-items-center rounded-lg text-fd-muted-foreground hover:bg-fd-accent"><Menu className="size-5" /></SidebarTrigger>
+      <MenuButton />
     </header>
+  );
+}
+/** Opens the menu where there is no room for it beside the page */
+export function MenuButton() {
+  return <SidebarTrigger className="ms-0.5 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium hover:bg-fd-accent"><Menu aria-hidden className="size-4.5" /><span className="max-[359px]:sr-only">Menu</span></SidebarTrigger>;
+}
+const SIDEBAR = { provider: SidebarProvider, main: () => <Sidebar className="lg:layout:[--fd-sidebar-width:300px]" />, drawer: SidebarDrawer };
+/** The home page has the whole menu on the page itself, so there it only opens on a phone */
+const NO_SIDEBAR = { ...SIDEBAR, main: () => null };
+export function Frame({ env, header, home, children }: { env: Env; header: FC<ComponentProps<'header'>>; home?: boolean; children: ReactNode }) {
+  return (
+    <DocsLayout tree={treeOf(env, placeAt(env, usePathname())?.step)} tabs={false} nav={{ title: <Brand />, url: '/' }} slots={{ actions: Actions, header, sidebar: home ? NO_SIDEBAR : SIDEBAR }} sidebar={{ prefetch: false }}>
+      {children}
+    </DocsLayout>
   );
 }
 export function Docs({ children }: { children: ReactNode }) {
   const env = useEnv();
   useEffect(() => setEnvChoice(env), [env]);
-  return (
-    <DocsLayout tree={trees[env]} nav={{ title: <Brand />, url: '/' }} slots={{ actions: Actions, header: MobileHeader }} sidebar={{ prefetch: false }}>
-      {children}
-    </DocsLayout>
-  );
+  return <Frame env={env} header={MobileHeader}>{children}</Frame>;
 }
 
 // ---------- page ----------
 const FACTS: [keyof PageData['meta'], string][] = [
-  ['stolen', 'What they take'], ['cut', 'The cut that matters'], ['seen', 'Seen in'], ['blast', 'Who feels it'], ['time', 'Lands in'], ['survives', 'What survives'], ['undo', 'Undo'], ['who', 'You need'], ['mitre', 'ATT&CK'],
+  ['tech', 'Technical name'], ['stolen', 'What they take'], ['cut', 'What stops it'], ['seen', 'Has it happened?'], ['blast', 'Who it affects'], ['time', 'How long it takes'], ['survives', 'What it doesn’t stop'], ['undo', 'How to undo it'], ['who', 'Who can do it'], ['mitre', 'MITRE ATT&CK'],
 ];
+const isHunt = (page: PageData) => page.id.startsWith('hunt-');
 function Glance({ page }: { page: PageData }) {
   const m = page.meta;
-  if (page.tab === 'hunts') {
-    const t = m.mitre ? mitre(m.mitre) : undefined;
-    return t?.id ? <p className="-mt-4 mb-2 text-sm text-fd-muted-foreground"><a href={`https://attack.mitre.org/techniques/${t.id.replace('.', '/')}/`} target="_blank" rel="noreferrer noopener" className="font-mono text-signal-ink underline underline-offset-4">{t.id}</a> {t.name}</p> : null;
-  }
+  if (isHunt(page)) return null; // the card with the query says it
   const facts = FACTS.filter(([k]) => m[k]);
   if (!facts.length) return null;
   return (
@@ -140,7 +143,7 @@ function Terms() {
     </p>
   );
 }
-const nameOf = (path: string) => site.pages.find((p) => p.path === path)?.nav ?? site.hunts.find((h) => h.path === path)?.t ?? 'the last page';
+const nameOf = (path: string) => split(site.pages.find((p) => p.path === path)?.nav ?? '').t || (site.hunts.find((h) => h.path === path)?.t ?? 'the last page');
 /** Follow a link out of a step, and this stays at the foot of the screen until you've gone back or closed it. */
 function WayBack() {
   const { from, path } = useLoc(), ready = useHydrated();
@@ -158,18 +161,59 @@ function WayBack() {
     </div>
   );
 }
+/** Where this page is: the step, the page that lists its neighbors, and the number or code that other pages call it by. */
+function Where({ page }: { page: PageData }) {
+  const at = placeAt(useEnv(), page.path), step = at?.step && stepById[at.step], hub = at?.part?.hub && pageById[at.part.hub], code = at?.entry.code;
+  // a page that stands above its neighbors in the menu isn't one of them
+  const below = hub && (at.fold || at.part!.items.findIndex((x) => x.u === hub.path) < at.part!.items.indexOf(at.entry));
+  const list: { t: string; u?: string; n?: number }[] = [
+    { t: 'Home', u: '/' },
+    step ? { t: step.t, n: step.n, u: step.n ? `/#${step.id}` : undefined } : { t: entry(pageById[page.id]).t },
+    ...(below ? [{ t: entry(hub).t, u: hub.path }] : []),
+    ...(isHunt(page) ? [{ t: page.group }] : code ? [{ t: /^\d/.test(code) ? `${/^s\d/.test(page.id) ? 'Scenario' : 'Attack'} ${code}` : code }] : []),
+  ];
+  return (
+    <nav aria-label="Where you are" className="not-prose -mb-2 text-sm text-fd-muted-foreground">
+      <ol className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
+        {list.map((x, i) => {
+          const name = <>{x.n && <span aria-hidden className="num me-1.5 inline-grid size-4.5 place-items-center rounded-full bg-fd-secondary text-[0.6875rem] font-semibold text-fd-foreground">{x.n}</span>}{x.t}</>;
+          return <li key={x.t} className="inline-flex min-h-7 items-center gap-1">{i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 opacity-60" />}{x.u ? <a href={toHref(x.u)} className="underline-offset-4 hover:text-fd-foreground hover:underline">{name}</a> : <span>{name}</span>}</li>;
+        })}
+      </ol>
+    </nav>
+  );
+}
+/** The pages before and after this one, in the order of the menu. Where a step ends, the link names the next one. */
+function Onward({ page }: { page: PageData }) {
+  const order = ORDER[useEnv()], i = order.findIndex((x) => x.entry.u === page.path);
+  if (i < 0) return null;
+  const card = (to: Place | undefined, on: boolean) => {
+    if (!to) return null;
+    const step = to.step && to.step !== order[i].step ? stepById[to.step] : undefined, I = on ? ArrowRight : ArrowLeft;
+    return (
+      <a href={toHref(to.entry.u)} rel={on ? 'next' : 'prev'} className={`group flex min-w-0 flex-col gap-1 rounded-2xl border p-4 transition-colors hover:border-signal-ink/60 hover:bg-fd-accent ${on ? 'items-end text-end max-sm:order-first sm:col-start-2' : ''}`}>
+        <span className={`inline-flex items-center gap-1.5 text-sm text-fd-muted-foreground ${on ? 'flex-row-reverse' : ''}`}><I aria-hidden className="size-3.5 shrink-0" />{step ? (step.n ? `${on ? 'Next step' : 'Back to step'} ${step.n}: ${step.t}` : step.t) : on ? 'Next page' : 'Previous page'}</span>
+        <span className="font-medium">{to.entry.t}</span>
+      </a>
+    );
+  };
+  return <nav aria-label="Next and previous page" className="not-prose mt-12 grid gap-3 sm:grid-cols-2">{card(order[i - 1], false)}{card(order[i + 1], true)}</nav>;
+}
 /** The tabs sit in the bar above the page, or, where that is too narrow, at the top of the page itself. The layout asks for both, and only gives the second one a class. */
 function Tabs({ className }: { className?: string }) {
   return <EnvTabs on={useEnv()} className={className ? '-mt-1 mb-1 @5xl:hidden' : 'hidden @5xl:flex'} />;
 }
 export function DocPage({ page }: { page: PageData }) {
   return (
-    <DocsPage key={page.id} toc={page.toc} slots={{ breadcrumb: Tabs as never }}>
-      <DocsTitle className="text-[1.75rem] leading-tight text-balance sm:text-[2rem]">{page.title}</DocsTitle>
-      <DocsDescription className="mb-4 text-pretty">{<Html as="span" h={page.desc} />}</DocsDescription>
+    <DocsPage key={page.id} toc={page.toc} slots={{ breadcrumb: Tabs as never }} footer={{ enabled: false }}>
+      <Where page={page} />
+      <DocsTitle className="text-[1.75rem] leading-tight text-balance sm:text-[2rem]">{split(page.title).t}</DocsTitle>
+      <DocsDescription className="mb-3 text-pretty">{isHunt(page) && <strong className="font-medium text-fd-foreground">What a hit looks like: </strong>}<Html as="span" h={page.desc} /></DocsDescription>
+      <PageWords ids={page.words} />
       <Glance page={page} />
       <DocsBody data-body=""><Blocks blocks={page.blocks} page={page} /></DocsBody>
       <References page={page} />
+      <Onward page={page} />
       {page.id !== 'disclaimer' && <Terms />}
       <WayBack />
     </DocsPage>
@@ -177,10 +221,10 @@ export function DocPage({ page }: { page: PageData }) {
 }
 export function NotFound() {
   return (
-    <DocsPage>
+    <DocsPage breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
       <DocsTitle>This page doesn’t exist</DocsTitle>
       <DocsDescription>The address may be mistyped, or the page was renamed.</DocsDescription>
-      <p className="flex items-center gap-2"><FileText aria-hidden className="size-4" />Use search, or open the menu to find it.</p>
+      <p>Go to the <a href={toHref('/')} className="font-medium underline underline-offset-4">home page</a>, look for it in the menu, or type a word into the search.</p>
     </DocsPage>
   );
 }

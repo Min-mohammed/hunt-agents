@@ -3,10 +3,10 @@ id: onprem-products
 path: /on-premises/products
 title: Attacks by on-premises product
 nav: Attacks by product
-group: Understand the attacker
+group: Learn how they attack
 env: onprem
 slot: products
-desc: Pick a product in your own data center and see how ARTEX gets into it, what it leaves in the logs, and where to hunt and cut.
+desc: Pick a product in your own data center. See how ARTEX gets in, what it leaves in the logs, and how to stop it.
 ---
 
 Pick the product. You get each way in, what it leaves behind, and links to the walkthrough, the hunt and the containment.

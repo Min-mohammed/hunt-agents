@@ -1,9 +1,9 @@
 ---
 id: aws-prepare
 path: /aws/prepare
-title: "AWS: prepare your responder session"
-nav: Prepare your responder session
-group: Get started
+title: "AWS: set up your access and tools"
+nav: Set up your access and tools
+group: Get ready
 env: aws
 slot: prepare
 desc: The role you respond with, a way in from above, a copy of the settings, and the logs you'll wish you had.
@@ -12,7 +12,7 @@ desc: The role you respond with, a way in from above, a copy of the settings, an
 > [!CAUTION]
 > **You are responsible for what you run.** From here on the pages hold scripts that switch off keys, refuse roles and close networks. Read each one, test it outside production, and get approval. See the [disclaimer](#/disclaimer).
 
-Fill in your [incident values](#params) first. Then every command on every page has them.
+Fill in your [incident details](#params) first. Then every command on every page has them.
 
 ## Roles you need
 
@@ -45,7 +45,7 @@ Use AWS CloudShell, or a computer with bash, `jq` and version 2 of the AWS comma
 
 CloudShell keeps files in your home folder, one for each region. The undo of a script reads the file that the cut wrote. So run both in the same region and the same folder.
 
-CloudShell also ends a session after 20 to 30 minutes in which nobody presses a key, even when a script is still running.[^aws-shell] For the trace, the copy and [the proof](#/aws-prove), use a computer, or press a key now and then.
+CloudShell also ends a session after 20 to 30 minutes in which nobody presses a key, even when a script is still running.[^aws-shell] For the trace, the copy and [the last check](#/aws-prove), use a computer, or press a key now and then.
 
 ## Save the state before you change it
 
@@ -83,4 +83,4 @@ These take an hour on a quiet day. During an attack they can't be done at all, o
 - [ ] Machines [require version 2](#/a4/imds) of the metadata service.
 - [ ] S3 is [closed to the public](#/a5/public) for the whole account, except for buckets that have to be open.
 - [ ] Programs use roles. Each access key that is left has an owner, and somebody asks why it's there.
-- [ ] You made a test role for [the proof](#/aws-prove), and did a cut and an undo with it.
+- [ ] You made a test role for [the last check](#/aws-prove), and did a cut and an undo with it.
