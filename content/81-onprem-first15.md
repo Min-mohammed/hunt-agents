@@ -14,6 +14,9 @@ Work from a clean machine. Assume that the attacker reads mail and chat, and lis
 > [!IMPORTANT]
 > **Do they have a domain administrator or a domain controller, and is it getting worse?** Skip this page and start the [full lockdown](#/d10). **Is something being encrypted right now?** Start with [D5](#/d5/stop) and [D9](#/d9/close), and then come back.
 
+> [!TIP]
+> **Never done this before?** [How to run a script](#/onprem-how) starts at the sign-in. Every script also has a line above it, **Where to run it**, that opens the steps.
+
 ## Start from what you know
 
 | What you have | Do this first | Then |

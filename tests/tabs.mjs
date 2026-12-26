@@ -11,10 +11,10 @@ const site = JSON.parse(fs.readFileSync(root + '/src/gen/site.json', 'utf8')), F
 
 ok(Object.keys(ENVS).join() === 'azure,aws,gcp,onprem,other', 'five environments', Object.keys(ENVS));
 ok(site.pages.every((p) => p.env.length && p.env.every((e) => ENVS[e])), 'every page belongs to at least one', site.pages.filter((p) => !p.env.length).map((p) => p.id));
-for (const slot of ['works', 'first15', 'tokens', 'prepare', 'prove', 'surface', 'products', 'switches', 'lockdown'])
+for (const slot of ['works', 'first15', 'how', 'tokens', 'prepare', 'prove', 'surface', 'products', 'switches', 'lockdown'])
   ok(FULL.every((e) => placeOf(e, slot)?.env.includes(e)), `${slot}: a page in each`, FULL.filter((e) => !placeOf(e, slot)));
 for (const from of FULL) for (const to of FULL) {
-  const wrong = ['works', 'first15', 'tokens', 'prepare', 'prove'].filter((s) => envPath(to, placeOf(from, s).path) !== placeOf(to, s).path);
+  const wrong = ['works', 'first15', 'how', 'tokens', 'prepare', 'prove'].filter((s) => envPath(to, placeOf(from, s).path) !== placeOf(to, s).path);
   if (wrong.length) ok(false, `from ${from} to ${to}`, wrong);
 }
 ok(FULL.every((e) => envPath(e, pageById.limits.path) === pageById.limits.path), 'a page that belongs to all stays open');

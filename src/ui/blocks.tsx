@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentProps, type ComponentType, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useMemo, useState, type ComponentProps, type ComponentType, type MouseEvent, type ReactNode } from 'react';
 import { CodeBlock, CodeBlockTab, CodeBlockTabs, CodeBlockTabsList, CodeBlockTabsTrigger, Pre } from 'fumadocs-ui/components/codeblock';
 import { Callout } from 'fumadocs-ui/components/callout';
 import { Tabs as BaseTabs, TabsContent, TabsList, TabsTrigger } from 'fumadocs-ui/components/tabs';
@@ -17,6 +17,7 @@ import { FromList } from './lists';
 import { saveScript, ScriptKit } from './scripts';
 import { Steps } from './steps';
 import { HoldCalc, HuntIndex, KillTable, Planner, Products, RefList, ScenarioTable, Services, StartBox, Targets } from './tools';
+import { Where } from './where';
 import { WordList } from './words';
 
 /** The component takes a value from outside, although its published type leaves that out. */
@@ -100,11 +101,12 @@ export function HuntCode({ hunt }: { hunt: Hunt }) {
       </CodeBlockTabsList>
       {(['s', 'x'] as const).map((k) => (
         <CodeBlockTab key={k} value={k}>
-          {sides[k].c ? (
+          {sides[k].c ? (<>
+            <Where id={sides[k].plat?.startsWith('Azure Resource Graph') ? 'kql-graph' : k === 's' ? 'kql-sentinel' : 'kql-defender'} c={sides[k].c} inside />
             <CodeBlock viewportProps={{ className: 'max-h-[min(26rem,60dvh)]' }}>
               <CodeLines c={sides[k].c} />
             </CodeBlock>
-          ) : (
+          </>) : (
             <Html h={sides[k].none ?? ''} className="px-4 py-4 text-sm text-fd-muted-foreground" />
           )}
         </CodeBlockTab>
@@ -206,7 +208,7 @@ export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {
     switch (b.k) {
       case 'h': return <Html key={i} h={b.h} className="md my-5" />;
       case 'H': return <Heading key={i} d={b.d} id={b.id} h={b.h} path={page.path} />;
-      case 'code': return <Code key={i} b={b} />;
+      case 'code': return <Fragment key={i}><Where id={b.w} on={b.on} go={b.go} c={b.c} /><Code b={b} /></Fragment>;
       case 'call': {
         const c = CALL[b.t] ?? CALL.note;
         return <Callout key={i} type={c.type} title={c.t}><Blocks blocks={b.b} page={page} /></Callout>;

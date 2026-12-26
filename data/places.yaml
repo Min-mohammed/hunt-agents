@@ -1,0 +1,352 @@
+# Where each script and query runs. scripts/places.mjs picks the place, and src/ui/where.tsx shows it above the script.
+# t: the name. d: what that is, for somebody who has never seen it. g: the page that explains it, with a section
+# open: how to get there. paste: how to put the script in and start it. bad: what to do when it refuses
+# {where} is the machine, taken from the script's title or from the list at the end
+places:
+  aws-shell:
+    t: AWS CloudShell
+    d: a command window in your browser, with nothing to install
+    g: aws-how/open-the-command-window
+    open:
+      - "Sign in to the [AWS console](https://console.aws.amazon.com/) through your company's own sign-in page, as an administrator whose account the attacker never touched. Pick the account where the attacker is."
+      - "Open the menu with your name, top right. Its **account number** has to be the one in the script."
+      - "Select the **CloudShell** icon in the bar at the top, a small square with `>_`. Or type `CloudShell` in the search box. Wait until a line ends with `$`."
+    paste: "Click into the black window and press Ctrl+V, or Cmd+V on a Mac. If a window shows you the text again, choose **Paste**. Then press Enter."
+    bad: "`AccessDenied` means that your role may not do this. Nothing is broken: sign in with a stronger role, or call somebody who has one."
+  aws-org:
+    t: AWS CloudShell, in the management account
+    d: a command window in your browser, opened in the account that stands above all the others
+    g: aws-how/the-account-above-the-others
+    open:
+      - "Sign in to the [AWS console](https://console.aws.amazon.com/) and pick your organization's **management account**. That isn't the account where the attacker is. If you don't know which one it is, ask whoever pays the AWS bill."
+      - "Open the menu with your name, top right, and check that this is the management account's number."
+      - "Select the **CloudShell** icon in the bar at the top, a small square with `>_`. Or type `CloudShell` in the search box. Wait until a line ends with `$`."
+    paste: "Click into the black window and press Ctrl+V, or Cmd+V on a Mac. If a window shows you the text again, choose **Paste**. Then press Enter."
+    bad: "`AccessDenied` or `AWSOrganizationsNotInUseException` usually means the wrong account, or a role that may not do this."
+  aws-kube:
+    t: AWS CloudShell, connected to the cluster
+    d: a command window in your browser that talks to Kubernetes
+    g: aws-how/talk-to-a-kubernetes-cluster
+    open:
+      - "Open **CloudShell** in the [AWS console](https://console.aws.amazon.com/), in the account and the region of the cluster. It's the small square with `>_` in the bar at the top."
+      - "Connect it to the cluster: `aws eks update-kubeconfig --region REGION --name CLUSTER`, with your own two names."
+      - "Type `kubectl get nodes`. If it lists your machines, you're in the right place."
+    paste: "Press Ctrl+V, or Cmd+V on a Mac. If a window shows you the text again, choose **Paste**. Then press Enter."
+    bad: "`Unauthorized` means that the cluster doesn't know your role. Somebody who runs the cluster has to let you in. No answer at all usually means that the cluster can only be reached from inside its network."
+  aws-machine:
+    t: The machine itself
+    d: a command window on the server in AWS, and not CloudShell
+    g: aws-how/open-a-window-on-a-machine
+    open:
+      - "Open **EC2** in the [AWS console](https://console.aws.amazon.com/), then **Instances**. Tick the machine and select **Connect**."
+      - "Choose the **Session Manager** tab, and **Connect**. If that is greyed out, use the way in that the machine's owner uses, such as SSH."
+    paste: "Paste it into that window and press Enter."
+    bad: "If it can't be reached at all, it may be isolated already."
+  aws-athena:
+    t: Amazon Athena
+    d: the search page for log files in the AWS console
+    g: aws-how/search-the-logs-with-athena
+    open:
+      - "Open **Athena** in the [AWS console](https://console.aws.amazon.com/), in the region where your CloudTrail bucket is, and go to the **query editor**."
+      - "The first time, it needs a table and a place for results. [This is how to make both](#/aws-how/search-the-logs-with-athena)."
+    paste: "Select **+** for an empty tab, paste the search, put in the name of your table, and select **Run**."
+    bad: "`TABLE_NOT_FOUND` means that the name of the table is wrong, or that it's in another region."
+  gcp-shell:
+    t: Google Cloud Shell
+    d: a command window in your browser, with nothing to install
+    g: gcp-how/open-the-command-window
+    open:
+      - "Sign in to the [Google Cloud console](https://console.cloud.google.com/) as an administrator whose account the attacker never touched."
+      - "Pick the project where the attacker is, in the list at the top left. The script needs its **ID**, which can differ from its name."
+      - "Select **Activate Cloud Shell** at the top right, a small square with `>_`. A window opens at the bottom. Wait until a line ends with `$`."
+    paste: "Click into the window and press Ctrl+V, or Cmd+V on a Mac, then Enter. When Google asks whether Cloud Shell may use your account, select **Authorize**."
+    bad: "`PERMISSION_DENIED` means that your account may not do this. Nothing is broken: use an account that may, or call somebody who has one."
+  gcp-machine:
+    t: The machine itself
+    d: a command window on the server in Google Cloud, and not Cloud Shell
+    g: gcp-how/open-a-window-on-a-machine
+    open:
+      - "Open **Compute Engine** in the [Google Cloud console](https://console.cloud.google.com/), then **VM instances**."
+      - "Select **SSH** in the row of the machine. A window opens in your browser."
+    paste: "Paste it into that window and press Enter."
+    bad: "If it can't be reached at all, it may be isolated already."
+  gcp-logs:
+    t: Logs Explorer
+    d: the search page for logs in the Google Cloud console
+    g: gcp-how/search-the-logs
+    open:
+      - "Open the [Google Cloud console](https://console.cloud.google.com/), and pick the project at the top left."
+      - "Type `Logs Explorer` in the search box at the top, and open the result from **Logging**."
+      - "Set the time at the top. It starts with a short span, so choose a longer one. If you see no field for a query, switch on **Show query**."
+    paste: "Paste the filter into the query field, put in your own values, and select **Run query**."
+    bad: "No results can also mean that this log is off, or that the project is the wrong one."
+  gcp-sql:
+    t: Observability Analytics
+    d: the page in the Google Cloud console that searches logs with SQL
+    g: gcp-how/search-the-logs
+    open:
+      - "Open the [Google Cloud console](https://console.cloud.google.com/), and pick the project at the top left."
+      - "Type `Observability Analytics` in the search box at the top, and open the result from **Logging**."
+      - "Choose **SQL**. If the logs can't be picked, their bucket has to be [upgraded once](#/gcp-how/search-the-logs)."
+    paste: "Paste the search, put in the name of your view, and select **Run query**."
+    bad: "No results can also mean that this log is off, or that the project is the wrong one."
+  azure-bash:
+    t: Azure Cloud Shell, set to Bash
+    d: a command window in your browser, with nothing to install
+    g: how/open-the-command-window
+    open:
+      - "Open [Azure Cloud Shell in Bash](https://portal.azure.com/?feature.azureconsole.shell=bash#cloudshell), and sign in as an administrator whose account the attacker never touched."
+      - "The first time, it asks a few questions. Choose **Bash**, then **No storage account required**, your subscription, and **Apply**."
+      - "The line you type on has to end with `$`. If it starts with `PS`, select **Switch to Bash**."
+      - "Choose the subscription: `az account set --subscription \"{{SUB_ID}}\"`"
+    paste: "Press Ctrl+V, or Cmd+V on a Mac, then Enter."
+    bad: "`AuthorizationFailed` or `Forbidden` means that your account may not do this. If it complains about a token or its audience, type `az login --use-device-code` and sign in again."
+  azure-kube:
+    t: Azure Cloud Shell, connected to the cluster
+    d: a command window in your browser that talks to Kubernetes
+    g: how/talk-to-a-kubernetes-cluster
+    open:
+      - "Open [Azure Cloud Shell in Bash](https://portal.azure.com/?feature.azureconsole.shell=bash#cloudshell). The line you type on has to end with `$`."
+      - "Connect it to the cluster: `az aks get-credentials --resource-group \"{{RG}}\" --name \"{{AKS}}\"`"
+      - "Type `kubectl get nodes`. If it lists your machines, you're in the right place."
+    paste: "Press Ctrl+V, or Cmd+V on a Mac, then Enter."
+    bad: "`Forbidden` means that your account has no rights in the cluster. No answer at all usually means that the cluster only lets certain addresses in, and Cloud Shell isn't one of them."
+  azure-pwsh:
+    t: Azure Cloud Shell, set to PowerShell
+    d: a command window in your browser, with nothing to install
+    g: how/open-the-command-window
+    open:
+      - "Open [Azure Cloud Shell in PowerShell](https://portal.azure.com/?feature.azureconsole.shell=pwsh#cloudshell), and sign in as an administrator whose account the attacker never touched."
+      - "The line you type on has to start with `PS`. If it doesn't, select **Switch to PowerShell**."
+      - "Choose the subscription: `Set-AzContext -Subscription '{{SUB_ID}}'`"
+    paste: "Press Ctrl+V, or Cmd+V on a Mac, then Enter."
+    bad: "`AuthorizationFailed` or `Forbidden` means that your account may not do this."
+  azure-graph:
+    t: PowerShell 7, signed in to Entra ID
+    d: a command window on your own clean computer, or in the browser
+    g: how/scripts-for-users-and-apps
+    open:
+      - "Open **PowerShell 7** on a clean computer. It isn't the blue Windows PowerShell. If you don't have it, or not Microsoft's modules, [this sets up both](#/how/scripts-for-users-and-apps), also in the browser."
+      - "Sign in with [this block](#/prepare/connect). A window asks for your account: use an administrator that the attacker never touched."
+      - "Type `Get-MgContext`. It has to show your account and the right tenant."
+    paste: "Press Ctrl+V, or Cmd+V on a Mac, then Enter. If it shows `>>` and waits, press Enter once more."
+    bad: "`Insufficient privileges` or `Authorization_RequestDenied` means that your account lacks [the role for this](#/prepare/roles-you-need). `not recognized` means that a module is missing, or that this is the wrong PowerShell."
+  azure-graph-ad:
+    t: PowerShell 7, on a clean computer with the Active Directory tools
+    d: a command window that reaches your own domain and Entra ID
+    g: how/scripts-for-users-and-apps
+    open:
+      - "Open **PowerShell 7** on a clean computer in your domain that has [the Active Directory tools](#/onprem-prepare/work-from-a-clean-machine) and [Microsoft's modules for Entra ID](#/how/scripts-for-users-and-apps). Cloud Shell can't do this one, because it doesn't reach your own network."
+      - "Sign in to Entra ID with [this block](#/prepare/connect), as an administrator that the attacker never touched."
+    paste: "Press Ctrl+V, then Enter. If it shows `>>` and waits, press Enter once more."
+    bad: "`not recognized` means that a module is missing, or that this is the wrong PowerShell."
+  ps7:
+    t: PowerShell 7, on your own clean computer
+    d: a command window. It isn't the blue Windows PowerShell
+    g: how/scripts-for-users-and-apps
+    open:
+      - "Open **PowerShell 7** from the Start menu, or type `pwsh` in a terminal. If you don't have it, [this is how to get it](#/how/scripts-for-users-and-apps)."
+    paste: "Press Ctrl+V, or Cmd+V on a Mac, then Enter."
+    bad: "If it asks whether you trust the PSGallery, answer `Y`. That is Microsoft's own place for modules."
+  m365:
+    t: PowerShell 7, with the module for {where}
+    d: a command window on your own clean computer
+    g: how/scripts-for-mail-files-and-teams
+    open:
+      - "Open **PowerShell 7** on a clean computer. It isn't the blue Windows PowerShell."
+      - "Install the module once. [The lines for it are here](#/how/scripts-for-mail-files-and-teams)."
+    paste: "Press Ctrl+V, or Cmd+V on a Mac, then Enter. The script opens the sign-in itself: use an administrator that the attacker never touched."
+    bad: "`not recognized` means that the module is missing."
+  azure-sql:
+    t: The database's query editor
+    d: a page in the Azure portal that talks to one database
+    g: how/talk-to-a-database
+    open:
+      - "Open the [Azure portal](https://portal.azure.com/), search for **SQL databases**, and open the database."
+      - "Select **Query editor** in its menu, and sign in as the server's administrator."
+      - "Look at the script's title: it says whether it runs in `master` or in the other databases. An editor only talks to the database that you opened. For `master`, use a program such as SQL Server Management Studio."
+    paste: "Paste it into the empty field and select **Run**."
+    bad: "If your address isn't allowed, the page offers to add it. That works only while public access is on."
+  kql-sentinel:
+    t: Microsoft Sentinel, page Logs
+    d: the search page for all the logs that you collect
+    g: how/run-a-search
+    open:
+      - "Open the [Defender portal](https://security.microsoft.com/), then **Investigation & response**, **Hunting**, **Advanced hunting**. That works if your Sentinel is connected to it."
+      - "If it isn't, open **Microsoft Sentinel** in the [Azure portal](https://portal.azure.com/), choose your workspace, then **Logs**. Switch from Simple to **KQL mode**. Microsoft ends this way on 31 March 2027."
+    paste: "Paste the search into the empty field, set the time above it, and select **Run**."
+    bad: "`Failed to resolve table` means that you don't collect this log. It says nothing about the attacker."
+  kql-defender:
+    t: The Defender portal, Advanced hunting
+    d: the search page for what Microsoft Defender has seen
+    g: how/run-a-search
+    open:
+      - "Open the [Defender portal](https://security.microsoft.com/) and sign in with a role that may read security data, such as Security Reader."
+      - "Go to **Investigation & response**, **Hunting**, **Advanced hunting**."
+    paste: "Paste the search into the empty field, set the time above it, and select **Run query**."
+    bad: "`Failed to resolve table` means that you don't have the product which fills this table. It says nothing about the attacker."
+  kql-graph:
+    t: Azure Resource Graph Explorer
+    d: a search page in the Azure portal for everything that you have in Azure
+    g: how/run-a-search
+    open:
+      - "Open the [Azure portal](https://portal.azure.com/), type `resource graph` in the search box at the top, and open **Resource Graph Explorer**."
+      - "Look at the scope above the query. Choose the whole directory, or you'll miss what is in other subscriptions."
+    paste: "Paste the search into the empty field and select **Run query**."
+    bad: "It only shows what your account may see. An empty answer can also mean too few rights."
+  win-any:
+    t: Windows PowerShell, on a domain controller or a clean administrator's computer
+    d: the blue command window that comes with Windows, and not PowerShell 7
+    g: onprem-how/open-the-command-window
+    open:
+      - "Sign in to a domain controller, or to a clean Windows computer that has [the Active Directory tools](#/onprem-prepare/work-from-a-clean-machine)."
+      - "Open the Start menu and type `powershell`. Right-click **Windows PowerShell** and choose **Run as administrator**."
+      - "Make [a folder of your own](#/onprem/work-in-one-folder) the first time, and go there in every window that you open. The scripts keep their lists in it."
+    paste: "Press Ctrl+V, or click the right mouse button once. Then press Enter. If it shows `>>` and waits, press Enter once more."
+    bad: "A red text that begins with `Use Windows PowerShell` or `Open PowerShell as administrator` means the wrong window. Nothing was changed."
+  win-dc:
+    t: Windows PowerShell as administrator, {where}
+    d: the blue command window that comes with Windows, on the server that runs your domain
+    g: onprem-how/open-the-command-window
+    open:
+      - "Open the screen of a domain controller, best at the machine itself or through the hypervisor. [This is how to find one](#/onprem-how/which-machine)."
+      - "Open the Start menu and type `powershell`. Right-click **Windows PowerShell** and choose **Run as administrator**."
+      - "Make [a folder of your own](#/onprem/work-in-one-folder) the first time, and go there in every window that you open. The scripts keep their lists in it."
+    paste: "Press Ctrl+V, or click the right mouse button once. Then press Enter. If it shows `>>` and waits, press Enter once more."
+    bad: "A red text that begins with `Use Windows PowerShell` or `Open PowerShell as administrator` means the wrong window. Nothing was changed."
+  win-here:
+    t: Windows PowerShell as administrator, {where}
+    d: the blue command window that comes with Windows, on that machine itself
+    g: onprem-how/open-the-command-window
+    open:
+      - "Open the screen of that machine, best at the machine itself or through the hypervisor. If the attacker may be on it, sign in with the machine's own administrator and never as a domain administrator."
+      - "Open the Start menu and type `powershell`. Right-click **Windows PowerShell** and choose **Run as administrator**. A server without a Start menu shows a command window right away: type `powershell` there."
+      - "Go to [a folder of your own](#/onprem/work-in-one-folder), so that you find the files again."
+    paste: "Press Ctrl+V, or click the right mouse button once. Then press Enter. If it shows `>>` and waits, press Enter once more."
+    bad: "`not recognized` usually means that this is the wrong machine, because the tool isn't there."
+  win-user:
+    t: Windows PowerShell, signed in as the test account
+    d: the blue command window that comes with Windows, on a test computer in the domain
+    g: onprem-how/open-the-command-window
+    open:
+      - "Sign in to a test computer in the domain with the **test account**, and not with your own."
+      - "Open the Start menu, type `powershell`, and open **Windows PowerShell**. Don't run it as administrator."
+    paste: "Press Ctrl+V, or click the right mouse button once. Then press Enter."
+    bad: "Leave that window open. You need it again after the cut."
+  linux-here:
+    t: A command window on the server itself, {where}
+    d: Bash on that Linux server, and not Cloud Shell
+    g: onprem-how/a-linux-server
+    open:
+      - "Open the server's screen, or connect from a clean computer: `ssh NAME@SERVER`, with your account and the server's name. In a cloud, its page has a **Connect** or **SSH** button."
+      - "The line you type on should end with `$` or `#`. Type `bash` and press Enter if you aren't sure which shell it is."
+    paste: "Paste it and press Enter. `sudo` asks for your password and shows nothing while you type."
+    bad: "`not in the sudoers file` means that your account may not do this on that server."
+  arc-here:
+    t: The Arc server itself, as administrator or root
+    d: a command window on each server of your own that Azure manages
+    g: onprem-how/open-the-command-window
+    open:
+      - "Open the server's screen, or connect to it the way its owner does."
+      - "On Windows, open **PowerShell** with **Run as administrator**. On Linux, put `sudo` in front of each line."
+    paste: "Paste it and press Enter."
+    bad: "`not recognized` or `command not found` means that this server isn't connected to Azure Arc."
+  db-here:
+    t: The database's own command window
+    d: a program that talks to the database server, signed in as its administrator
+    g: onprem-how/a-database
+    open:
+      - "MySQL: type `mysql -u root -p` on the database server. PostgreSQL: `sudo -u postgres psql`. SQL Server: open **SQL Server Management Studio**, connect, and select **New Query**."
+      - "The script's title or the tab says which kind of database it is for. They don't understand each other's commands."
+    paste: "Paste it and press Enter. In Management Studio, select **Execute**."
+    bad: "`Access denied` or `permission denied` means that you aren't signed in as the database's administrator."
+  vmware:
+    t: PowerShell with VMware PowerCLI
+    d: a command window on a clean computer that can reach vCenter
+    g: other-how/a-hypervisor
+    open:
+      - "Open PowerShell on a clean computer that can reach vCenter or the host."
+      - "Install VMware's module once. [The line for it is here](#/other-how/a-hypervisor)."
+    paste: "Put in your own names, paste it, and press Enter. It asks for a VMware administrator."
+    bad: "`not recognized` means that the module is missing."
+  github:
+    t: A Bash window with GitHub's tool, gh
+    d: Azure Cloud Shell has it, so there is nothing to install
+    g: other-how/github
+    open:
+      - "Open [Azure Cloud Shell in Bash](https://portal.azure.com/?feature.azureconsole.shell=bash#cloudshell), or Bash on a clean computer that has [gh](https://cli.github.com/)."
+      - "Sign in with the rights to manage an organization: `gh auth login --scopes admin:org,read:audit_log`. Choose **GitHub.com**, **HTTPS** and the web browser, and use an owner of the organization that the attacker never touched."
+    paste: "Press Ctrl+V, or Cmd+V on a Mac, then Enter."
+    bad: "`HTTP 403` or `404` means that your account isn't an owner, or that you signed in without those rights."
+  pc:
+    t: Your own computer
+    d: a command window on it
+    g: how/open-the-command-window
+    open:
+      - "Open **Terminal** on a Mac or Linux. On Windows, open **PowerShell** from the Start menu."
+    paste: "Paste it and press Enter."
+    bad: "`not recognized` or `command not found` means that the program it uses isn't installed."
+
+# Where the rules in scripts/places.mjs would be wrong: page, then the title or file of the script. "none" shows nothing
+at:
+  s5:
+    Block it for the whole machine: win-here | on the web server
+    "Refuse the web user, leave root's agents alone": linux-here | on the web server
+    The same for containers on this host: linux-here | on the machine that runs the containers
+  s6: {Offer the server the credential you downloaded before the cut: azure-bash}
+  s8: {"List eligible and active PIM assignments for one user on a subscription, groups included": azure-pwsh}
+  k6:
+    Save and list the eligible assignments that reach this subscription: azure-pwsh
+    Remove one eligible assignment: azure-pwsh
+  s15:
+    ad-reset-krbtgt.ps1: win-any
+  s16: {"GitHub: list and remove self-hosted runners": github}
+  s18:
+    List and hash every script written to the web folders since a date: "win-here | on the web server || linux-here | on the web server"
+    "Save the change journal, then look for page names in it": win-here | on the web server
+  s19: {Files in web folders that belong to a database account: linux-here | on the web server}
+  s20:
+    The usual places that start a program or let someone in. Run it as administrator: win-here | on the server that they used
+    "Save, stop and disable. Delete at close-out": win-here | on the server that they used
+    The usual places that start a program or let someone in: linux-here | on the server that they used
+    "Save, disable, and end what is running": linux-here | on the server that they used
+  s21: {"Only for encrypted keys: decrypt them, and encrypt them again afterwards": win-here | on the web server}
+  sweep:
+    "On each Arc server, as administrator or root": arc-here
+    Members of every Exchange Online and Purview role group: m365 | Exchange Online
+    "Forwarding, delegates, rules and connectors": m365 | Exchange Online
+    "SharePoint and OneDrive: no Anyone links, and guests expire": m365 | SharePoint
+    "Teams: only the organizations you name, and no private accounts": m365 | Teams
+  run: {"Download only the Azure logs. You must accept the dataset's terms on Hugging Face first": pc}
+  lists: {Install the two modules once: ps7}
+  s11: {"Disable in Active Directory, reset the password twice, then disable in Entra ID": azure-graph-ad}
+  source: none
+  how: none
+  aws-how: none
+  gcp-how: none
+  onprem-how: none
+  other-how: none
+  notices: none
+  first15: {"First update. Fill in the blanks and send it from outside the affected tenant": none}
+  aws-detections: {Every role except single sign-on: none}
+  a3: {aws-freeze-account.sh: aws-org}
+  a7: {aws-freeze-account.sh: aws-org}
+  as10: {"After the node is isolated: save the list of its pods, then delete them": aws-kube, "May the service account still create pods, or anything that makes pods, in any namespace?": aws-kube}
+  aws-prove:
+    "On the machine, before the cut: save the session it hands out": aws-machine
+    canary.json, for a test user: none
+  gcp-prove: {"On the machine, before the cut: save the token it hands out": gcp-machine}
+  d1: {ad-own-accounts.ps1: win-dc | on a domain controller}
+  d5: {gpo-list-code.ps1: win-dc | on a domain controller, gpo-list-editors.ps1: win-dc | on a domain controller, gpo-disable.ps1: win-dc | on a domain controller}
+  d4: {"From any other machine: is the controller closed?": win-here | on any other computer}
+  d9: {"From another workstation: can I still reach this one?": win-here | on another workstation}
+  onprem: {"Make a folder for the lists, and go there": win-here | on the machine that you work from}
+  onprem-prove:
+    "As the test account, before the cut: get two tickets": win-user
+    ad-replay.ps1: win-here | on a computer that is a member of the domain
+  tier0:
+    "With PowerCLI: keep the machine's memory and disks as they are now": vmware
+    "VMware, with PowerCLI: pull the cable, also for the next start": vmware
+    machine-close.ps1: win-here | on the machine that you isolate
+  x3: {The first lines of the script: none}
+  x4: {host-local-only.ps1: win-here | on each Hyper-V host}

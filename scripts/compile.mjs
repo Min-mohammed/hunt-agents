@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import MarkdownIt from 'markdown-it';
 import { createHighlighter } from 'shiki';
+import { places } from './places.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -269,11 +270,13 @@ function section(id, title) {
   cur.sec = { a: id, t: title, x: '' };
   cur.sections.push(cur.sec);
 }
+// where each script runs: data/places.yaml has the names and steps, scripts/places.mjs the rules
+const runs = yaml(read('data/places.yaml')), where = places(runs, warn);
 const RISKS = ['readonly', 'reversible', 'disruptive', 'irreversible'];
 function codeBlock(lang, title, risk, body, file) {
   if (!LANG[lang]) warn(cur.id, 'language', lang);
   if (risk && !RISKS.includes(risk)) warn(cur.id, 'risk', risk);
-  return { k: 'code', l: lang, t: title, r: risk, c: tok(body, lang, cur.id), ...(file && { f: file }), ...(later[file] && { n: later[file] }) };
+  return { k: 'code', l: lang, t: title, r: risk, ...where.place({ page: cur.id, env: cur.env, lang, title, risk, file, code: body }), c: tok(body, lang, cur.id), ...(file && { f: file }), ...(later[file] && { n: later[file] }) };
 }
 function parse(src) {
   const L = src.split('\n'), out = [];
@@ -523,7 +526,7 @@ for (const s of sources) {
   const env = fm.env ? [fm.env].flat() : (PAGE_ENV[fm.id] ?? GROUP_ENV[fm.group] ?? ['azure']);
   for (const e of env) if (!ENVS.includes(e)) warn(fm.id, 'environment', e);
   if (!TAB[fm.group]) warn(fm.id, 'group', fm.group);
-  cur = { id: fm.id, refs: [], toc: [], ids: new Set(), ntask: 0, sections: [], steps: [], hunts: new Set(), named: new Set() };
+  cur = { id: fm.id, env, refs: [], toc: [], ids: new Set(), ntask: 0, sections: [], steps: [], hunts: new Set(), named: new Set() };
   cur.sec = { a: '', t: '', x: '' };
   cur.sections.push(cur.sec);
   const desc = inline(fm.desc || '');
@@ -535,6 +538,9 @@ for (const s of sources) {
   // a page that opens with "Not available yet" isn't offered to search engines until it is
   pages.push({ ...fm, held: /^\s*> \[!\w+\]\n> \*\*Not available yet/.test(s.body), env, slot: fm.slot ?? SLOT[fm.id], tab: TAB[fm.group], desc, descText: plain(desc), blocks, toc: cur.toc, refs: cur.refs, ids: cur.ids, steps: cur.steps, sections: cur.sections, hunts: [...cur.hunts], body: s.body });
 }
+for (const k of where.left()) warn('data/places.yaml names a script that is gone:', k);
+cur = { id: 'places' };
+const placeOut = Object.fromEntries(Object.entries(runs.places).map(([id, p]) => [id, { t: p.t, d: p.d, g: target('#/' + p.g), open: p.open.map(inline), paste: inline(p.paste), bad: inline(p.bad) }]));
 for (const e of ENVS) for (const slot of new Set(pages.map((p) => p.slot).filter(Boolean))) {
   const same = pages.filter((p) => p.slot === slot && p.env.length === 1 && p.env[0] === e);
   if (same.length > 1) warn('two pages for one place', e, slot, same.map((p) => p.id).join(' '));
@@ -666,6 +672,7 @@ write('site.json', {
   pages: pages.map((p) => ({ id: p.id, path: p.path, title: p.title, nav: p.nav, desc: p.descText, tab: p.tab, group: p.group, env: p.env, slot: p.slot, short: p.short, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives, steps: p.steps.length, hunts: p.hunts.length, ...(p.waiting && { waiting: p.waiting }), ...(p.held && { held: true }) })),
   hunts: ORDER.flatMap((c) => Object.values(hunts).filter((h) => h.cat === c)).map((h) => ({ id: h.id, path: huntUrl(h.id), t: h.t, cat: h.cat, env: CAT_ENV[h.cat] ?? ['azure'], m: h.m, s: !h.s.none, x: !h.x.none, look: plain(h.look), tables: [h.s.plat, h.x.plat].filter(Boolean).map((x) => (x.match(/\((.*)\)/) || [])[1]).filter(Boolean).join(', '), pages: h.pages.map((id) => byId[id].id) })),
   boards: globals.boards,
+  places: placeOut,
   words: Object.fromEntries(words.map((w) => [w.id, { t: w.t, d: w.d }])),
   chart: Object.fromEntries(['gtig', 'mizan2', 'ms-secrets', 'storm3168', 'lab', 'rbac-ts', 'cae', 'access-tokens', 'mi-faq', 'refresh-tokens', 'real-sp'].map((k) => (refs[k] || warn('chart source', k), [k, { o: refs[k].o, t: refs[k].t, u: refs[k].u }]))),
 });

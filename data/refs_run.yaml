@@ -1,0 +1,28 @@
+# Sources of the pages "How to run a script". Same fields as refs.yaml
+run-aws-start: {g: AWS, o: AWS documentation, t: "Getting started with AWS CloudShell", u: "https://docs.aws.amazon.com/cloudshell/latest/userguide/getting-started.html"}
+run-aws-paste: {g: AWS, o: AWS documentation, t: "Customizing your AWS CloudShell experience (Safe Paste)", u: "https://docs.aws.amazon.com/cloudshell/latest/userguide/customizing-cshell.html"}
+run-aws-tools: {g: AWS, o: AWS documentation, t: "AWS CloudShell compute environment: specifications and software", u: "https://docs.aws.amazon.com/cloudshell/latest/userguide/vm-specs.html"}
+run-aws-portal: {g: AWS, o: AWS documentation, t: "Sign in to your AWS access portal", u: "https://docs.aws.amazon.com/signin/latest/userguide/iam-id-center-sign-in-tutorial.html"}
+run-aws-switch: {g: AWS, o: AWS documentation, t: "Switch from a user to an IAM role (console)", u: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-console.html"}
+run-aws-table: {g: AWS, o: AWS documentation, t: "Use the CloudTrail console to create an Athena table for CloudTrail logs", u: "https://docs.aws.amazon.com/athena/latest/ug/create-cloudtrail-table-ct.html"}
+run-aws-ssm: {g: AWS, o: AWS documentation, t: "Connect to your Amazon EC2 instance using Session Manager", u: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-with-systems-manager-session-manager.html"}
+run-gcp-start: {g: Google Cloud, o: Google Cloud documentation, t: "Launch Cloud Shell", u: "https://docs.cloud.google.com/shell/docs/launching-cloud-shell"}
+run-gcp-auth: {g: Google Cloud, o: Google Cloud documentation, t: "Authorize with Cloud Shell", u: "https://docs.cloud.google.com/shell/docs/auth"}
+run-gcp-files: {g: Google Cloud, o: Google Cloud documentation, t: "Manage files with Cloud Shell", u: "https://docs.cloud.google.com/shell/docs/uploading-and-downloading-files"}
+run-gcp-logs: {g: Google Cloud, o: Google Cloud documentation, t: "View and analyze log entries (Logs Explorer)", u: "https://docs.cloud.google.com/logging/docs/view/logs-explorer-interface"}
+run-gcp-sql: {g: Google Cloud, o: Google Cloud documentation, t: "Query and analyze logs with Observability Analytics", u: "https://docs.cloud.google.com/logging/docs/analyze/query-and-view"}
+run-gcp-ssh: {g: Google Cloud, o: Google Cloud documentation, t: "SSH-in-browser", u: "https://docs.cloud.google.com/compute/docs/connect/ssh-in-browser"}
+run-az-links: {g: Azure control plane, o: Microsoft Learn, t: "Azure Cloud Shell release notes", u: "https://learn.microsoft.com/en-us/azure/cloud-shell/release-notes"}
+run-az-first: {g: Azure control plane, o: Microsoft Learn, t: "Get started with Azure Cloud Shell ephemeral sessions", u: "https://learn.microsoft.com/en-us/azure/cloud-shell/get-started/ephemeral"}
+run-az-window: {g: Azure control plane, o: Microsoft Learn, t: "How to use Azure Cloud Shell", u: "https://learn.microsoft.com/en-us/azure/cloud-shell/use-the-shell-window"}
+run-az-limits: {g: Azure control plane, o: Microsoft Learn, t: "Azure Cloud Shell frequently asked questions", u: "https://learn.microsoft.com/en-us/azure/cloud-shell/faq-troubleshooting"}
+run-az-tools: {g: Azure control plane, o: Microsoft Learn, t: "Azure Cloud Shell features", u: "https://learn.microsoft.com/en-us/azure/cloud-shell/features"}
+run-ps7: {g: Azure control plane, o: Microsoft Learn, t: "Install PowerShell 7 on Windows", u: "https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows"}
+run-graph: {g: Azure control plane, o: Microsoft Learn, t: "Install the Microsoft Graph PowerShell SDK", u: "https://learn.microsoft.com/powershell/microsoftgraph/installation"}
+run-device: {g: Azure control plane, o: Microsoft Learn, t: "Connect-MgGraph", u: "https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.authentication/connect-mggraph"}
+run-spo: {g: Azure control plane, o: Microsoft Learn, t: "Get started with the SharePoint Online Management Shell", u: "https://learn.microsoft.com/en-us/powershell/sharepoint/sharepoint-online/connect-sharepoint-online"}
+run-sql: {g: Azure control plane, o: Microsoft Learn, t: "Query a database with the query editor in the Azure portal", u: "https://learn.microsoft.com/en-us/azure/azure-sql/database/connect-query-portal"}
+run-sentinel: {g: Azure control plane, o: Microsoft Learn, t: "Microsoft Sentinel in the Microsoft Defender portal", u: "https://learn.microsoft.com/en-us/azure/sentinel/microsoft-sentinel-defender-portal"}
+run-arg: {g: Azure control plane, o: Microsoft Learn, t: "Run a Resource Graph query in the Azure portal", u: "https://learn.microsoft.com/en-us/azure/governance/resource-graph/first-query-portal"}
+run-powercli: {g: Hypervisors and backups, o: Broadcom, t: "PowerCLI installation guide", u: "https://developer.broadcom.com/powercli/installation-guide"}
+run-gh-scopes: {g: GitHub, o: GitHub Docs, t: "Scopes for OAuth apps", u: "https://docs.github.com/en/enterprise-cloud@latest/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"}

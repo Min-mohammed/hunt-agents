@@ -42,6 +42,8 @@ Most companies copy their accounts from Active Directory to Entra ID. While that
 
 ## Before you pull one
 
+Every script has a line above it that says where to run it, and shows each step. The whole way, from signing in to undoing it: [Azure](#/how), [AWS](#/aws-how), [Google Cloud](#/gcp-how), [your own network](#/onprem-how), [other systems](#/other-how).
+
 - [ ] One named person owns the decision, and someone is writing down the time of every action.
 - [ ] The business owner knows what stops, and for how long.
 - [ ] You have a way back in that the switch doesn't touch, and you tested it in the last hour.

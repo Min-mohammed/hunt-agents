@@ -19,6 +19,9 @@ Work from a clean computer, with an account that the attacker never touched. Tal
 > [!IMPORTANT]
 > **Does the attacker own the project, or do new members keep appearing?** Skip this page and [take every role away](#/g2/all). For everything at once, use the [full lockdown](#/g6).
 
+> [!TIP]
+> **Never done this before?** [How to run a script](#/gcp-how) starts at the sign-in. Every script also has a line above it, **Where to run it**, that opens the steps.
+
 ## Start from what you know
 
 | What you have | Run this first | Then |

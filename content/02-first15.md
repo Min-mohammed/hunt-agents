@@ -17,6 +17,9 @@ Work from a clean computer and a clean administrator account. The attacker may r
 > [!IMPORTANT]
 > **You can't tell what they have, or you're losing control?** Skip the list and [choose a kill switch](#/kill). If they have your top administrator role (Global Administrator), go straight to [full lockdown](#/k10). If they control your Windows domain, go to the [on-premises lockdown](#/d10). If you already have a list of users, apps or resources, [turn it into a script](#/lists).
 
+> [!TIP]
+> **Never done this before?** [How to run a script](#/how) starts at the sign-in. Every script also has a line above it, **Where to run it**, that opens the steps.
+
 ## Build your cut list
 
 Tick everything you know or suspect. The list below then puts the work in order, and every line opens the exact step.

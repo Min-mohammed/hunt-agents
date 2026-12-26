@@ -3,8 +3,11 @@ import { load } from '#pages';
 
 export type Risk = 'readonly' | 'reversible' | 'disruptive' | 'irreversible' | '';
 export type Tokens = (string | number)[][];
-/** f is the name of the script file that it came from, when it has one. n says what in it is newer than its last run on Windows */
-export interface CodeData { k: 'code'; l: string; t: string; r: Risk; c: Tokens; f?: string; n?: string }
+/** f is the name of the script file that it came from, when it has one. n says what in it is newer than its last run on Windows.
+ * w is the place to run it, from data/places.yaml, on the machine, and go the setting that starts it: 'now' has none and starts right away */
+export interface CodeData { k: 'code'; l: string; t: string; r: Risk; c: Tokens; f?: string; n?: string; w?: string; on?: string; go?: 'RUN' | '$Run' | '$Action' | 'now' }
+/** Where scripts and queries run, step by step */
+export interface PlaceToRun { t: string; d: string; g: string; open: string[]; paste: string; bad: string }
 export interface HuntSide { plat?: string; src?: string; c?: Tokens; none?: string }
 export interface Hunt { id: string; t: string; cat: string; m: string; s: HuntSide; x: HuntSide; lib: { id: string; u: string; t: string }[]; look: string; noise: string; next: string; pages: { u: string; t: string }[] }
 export interface SceneNode { x: number; y: number; icon: string; t: string; s?: string }
@@ -53,7 +56,7 @@ export type Area = 'cloud' | 'aws' | 'gcp' | 'onprem' | 'other';
 export type Env = 'azure' | 'aws' | 'gcp' | 'onprem' | 'other';
 /** t and s are the expert's names for what an attacker holds, p is the plain one */
 export interface MatrixRow { id: string; t: string; s: string; p: string; icon: string; v: Record<string, [Effect, string]> }
-export interface SiteData { name: string; url: string; title: string; tagline: string; description: string; library: string; repo: string; /** Without a name, the pages only say the role */ author: { role: string; name?: string; link?: string }; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
+export interface SiteData { name: string; url: string; title: string; tagline: string; description: string; library: string; repo: string; /** Without a name, the pages only say the role */ author: { role: string; name?: string; link?: string }; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; places: Record<string, PlaceToRun>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
 
 export const site = siteJson as unknown as SiteData;
 /** The first choice: where to cut */

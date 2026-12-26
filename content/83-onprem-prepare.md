@@ -37,6 +37,8 @@ A domain has no emergency entrance of its own. Make one:
 
 ## Work from a clean machine
 
+**Never looked after a domain?** [How to run a script](#/onprem-how) goes through it step by step.
+
 Use a machine that was installed new, or a domain controller's own screen. The machine that you type an administrator's password on has to be safer than the ones you want to save.
 
 It needs Windows PowerShell 5.1, which Windows 10, Windows Server 2016 and everything newer have, and the Active Directory tools:

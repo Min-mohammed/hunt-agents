@@ -25,7 +25,7 @@ function Field({ p, focus }: { p: Param; focus: boolean }) {
     return () => clearTimeout(t);
   }, [focus]);
   const wrong = problem(p, value);
-  const id = `param-${p.k}`, note = wrong || (auto && !value ? 'Used until you change it' : '');
+  const id = `param-${p.k}`, note = wrong || (auto && !value ? 'Used until you change it' : p.find ?? '');
   return (
     <div className="text-sm">
       <label htmlFor={id} className="font-medium">{p.label}</label>

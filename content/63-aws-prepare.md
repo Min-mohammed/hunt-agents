@@ -41,6 +41,8 @@ aws iam get-role --role-name NAME --query Role.AssumeRolePolicyDocument
 
 ## Connect
 
+**Never used AWS?** [How to run a script](#/aws-how) goes through it step by step.
+
 Use AWS CloudShell, or a computer with bash, `jq` and version 2 of the AWS command line. CloudShell opens with the rights of whoever is signed in to the console, so check who that is before you paste anything.
 
 CloudShell keeps files in your home folder, one for each region. The undo of a script reads the file that the cut wrote. So run both in the same region and the same folder.

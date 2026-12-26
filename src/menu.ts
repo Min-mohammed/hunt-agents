@@ -51,7 +51,7 @@ function partsOf(e: Env): Record<StepId, Part[]> {
       { t: 'Hunts by topic', hub: 'hunts', items: [], folds: topics.map((c) => ({ t: c, hub: 'hunts', items: hunts.filter((h) => h.cat === c).map((h) => ({ t: h.t, u: h.path })) })) },
     ],
     stop: [
-      { items: pick(e, slot('first15'), slot('works'), slot('tokens')) },
+      { items: pick(e, slot('first15'), slot('how'), slot('works'), slot('tokens')) },
       { t: 'Kill switches', hub, items: [...pick(e, 'kill', hub), ...switches] },
       { t: 'Other ways to stop them', items: pick(e, 'lists', 'services', 'policies') },
     ].filter((p) => p.items.length),

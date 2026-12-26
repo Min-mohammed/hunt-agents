@@ -149,7 +149,7 @@ rows:
 
 - [ ] You have a role of your own in the account that the attacker never touched, and you know its ARN.
 - [ ] You can sign in to the organization's management account. [A3](#/a3) needs it, and nothing inside the account can replace it.
-- [ ] You run the scripts in AWS CloudShell, or on a computer with bash, `jq` and version 2 of the AWS command line.
+- [ ] You know [how to run a script](#/aws-how): in AWS CloudShell, or on a computer with bash, `jq` and version 2 of the AWS command line.
 - [ ] You keep the files that the scripts write. Undo reads them. CloudShell keeps your home folder, and each region has its own.
 - [ ] CloudTrail is on, and its bucket is in another account.
 

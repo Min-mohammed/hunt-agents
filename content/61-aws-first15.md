@@ -19,6 +19,9 @@ Work from a clean computer, with a role that the attacker never touched. Talk to
 > [!IMPORTANT]
 > **Is the attacker an administrator in the account, or do new keys appear faster than you cut them?** Skip this page and [freeze the account](#/a3). For everything at once, use the [full lockdown](#/a8).
 
+> [!TIP]
+> **Never done this before?** [How to run a script](#/aws-how) starts at the sign-in. Every script also has a line above it, **Where to run it**, that opens the steps.
+
 ## Start from what you know
 
 | What you have | Run this first | Then |

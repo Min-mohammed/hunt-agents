@@ -47,6 +47,8 @@ gcloud projects get-iam-policy {{GCP_PROJECT}} --flatten "bindings[].members" --
 
 ## Connect
 
+**Never used Google Cloud?** [How to run a script](#/gcp-how) goes through it step by step.
+
 Use Google Cloud Shell, or a computer with bash, `jq` and the gcloud tool. Cloud Shell works with the rights of whoever is signed in, so check who that is before you paste anything.
 
 The undo of a script reads the file that the cut wrote. Run both in the same folder. Cloud Shell keeps your home folder until you haven't used it for 120 days.[^gcp-r-shell] Download the records.

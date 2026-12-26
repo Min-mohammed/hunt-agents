@@ -103,6 +103,8 @@
     - {id: revoke, t: Revoke, is: "revok(?:e|es|ed|ing)", d: "Take back something that was handed out, such as a session or a right."}
     - {id: rotate, t: Rotate, is: "rotat(?:e|es|ed|ing|ion)", d: "Replace a password or a key with a new one, so that the stolen copy stops working."}
     - {id: hold, t: Hold, chip: false, d: "Waiting until the last stolen token has run out, before anything gets its rights back."}
+    - {id: cloud-shell, t: Cloud Shell, is: "cloud ?shell", d: "A command window inside the website of Amazon, Google or Microsoft. You're signed in already, and nothing has to be installed. You paste a script and press Enter."}
+    - {id: powershell, t: PowerShell, d: "The command window that comes with Windows. You type or paste an order, and the computer carries it out. A newer one, PowerShell 7, is installed separately."}
     - {id: practice-run, t: Practice run, is: "practice runs?", d: "Running a script so that it only shows what it would do. Nothing changes."}
     - {id: graph, t: Microsoft Graph, is: "microsoft graph", d: "The door through which programs read and change things in Microsoft 365 and Entra ID, such as users, mail and files."}
     - {id: dart, t: DART, chip: false, d: "Microsoft's own incident response team."}
