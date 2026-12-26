@@ -11,13 +11,20 @@ $ways = [ordered]@{
     shut4 = "O:BAG:BAD:P(D;CI;$rights;;;WD)"
     shut5 = "O:BAG:BAD:(D;CI;$rights;;;BA)(A;CI;$rights;;;SY)"
 }
+$probe = @'
+foreach ($c in '__EventConsumer', '__NAMESPACE', '__Win32Provider') {
+    $no = $null; $x = @(Get-CimInstance -Namespace <place> -ClassName $c -ErrorAction SilentlyContinue -ErrorVariable no)
+    if ($no) { foreach ($e in $no) { "new window, ${c}: $($e.CategoryInfo.Category) | $($e.FullyQualifiedErrorId) | $($e.Exception.GetType().Name) | $($e.Exception.NativeErrorCode) | $($e.Exception.Message)" } } else { "new window, ${c}: can be read, $($x.Count)" }
+}
+try { $x = @(Get-WmiObject -Namespace <place> -Class __EventConsumer -ErrorAction Stop); 'the old command: can be read' } catch { "the old command: $($_.CategoryInfo.Category), $($_.Exception.Message)" }
+'@
 foreach ($w in $ways.GetEnumerator()) {
     "`n==== $($w.Key): $($w.Value)"
     New-CimInstance -Namespace root -ClassName __NAMESPACE -Property @{ Name = $w.Key } | Out-Null; "at first: $(Say-Rights "root/$($w.Key)")"
     $sd = (Invoke-CimMethod -ClassName $help -MethodName SDDLToBinarySD -Arguments @{ SDDL = $w.Value }).BinarySD
     "set: $((Invoke-CimMethod -Namespace "root/$($w.Key)" -ClassName __SystemSecurity -MethodName SetSD -Arguments @{ SD = [byte[]] $sd }).ReturnValue)"
     "then: $(Say-Rights "root/$($w.Key)")"
-    Fresh "foreach (`$c in '__EventConsumer', '__NAMESPACE') { try { `$x = @(Get-CimInstance -Namespace root/$($w.Key) -ClassName `$c -ErrorAction Stop); `"new window, `$c`: can be read, `$(`$x.Count)`" } catch { `"new window, `$c`: `$(`$_.CategoryInfo.Category), `$(`$_.Exception.Message)`" } }; try { `$x = @(Get-WmiObject -Namespace root/$($w.Key) -Class __EventConsumer -ErrorAction Stop); `"the old command: can be read`" } catch { `"the old command: `$(`$_.CategoryInfo.Category), `$(`$_.Exception.Message)`" }"
+    Fresh ($probe -replace '<place>', "root/$($w.Key)")
 }
 "`n==== the list of scenario 20"
 $o = Fresh ((Block '30-s20' 'Get-ScheduledTask \|') -replace "'2026-12-01'", "'$((Get-Date).AddHours(-2).ToString('s'))'"); Tail $o; Check ($o -notmatch 'THREW|CUT') 'runs to the end' $o
