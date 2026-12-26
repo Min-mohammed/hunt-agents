@@ -17,7 +17,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: ARTEX by name in AWS",
+        "displayName": "Hunt ARTEX: ARTEX by name in AWS",
         "description": "AWS lists the tool's names on key pairs, machines, roles and role sessions, and in user agents.\n\nA real hit: Any hit. Look at what the same key did before and after.\n\nOften harmless: Your own tests, and a workload whose name happens to start the same way. Most calls of the agent carry an ordinary user agent, so no hit proves nothing.\n\nNext: Attack 1, then A1 for a key or A2 for a role.",
         "severity": "High",
         "enabled": false,
@@ -80,7 +80,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: One identity, refused all over your account",
+        "displayName": "Hunt ARTEX: One identity, refused all over your account",
         "description": "An agent with a new key asks for everything. Google counted 27 events in 23 seconds.\n\nA real hit: Refusals in five or more services and for ten or more kinds of call.\n\nOften harmless: A person who clicks through the console with a narrow role, and inventory tools with too few rights. Exclude those by role.\n\nNext: Attack 1. If it's a machine's role, go to attack 2.",
         "severity": "High",
         "enabled": false,
@@ -143,7 +143,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: One role name after another",
+        "displayName": "Hunt ARTEX: One role name after another",
         "description": "AWS lists tries on many role names as typical of the tool.\n\nA real hit: Five or more different roles refused to one identity.\n\nOften harmless: Security scanners that go through all your accounts. They ask for the same role name in each account.\n\nNext: Check if one of them said yes, in the hunt One key, many services.",
         "severity": "High",
         "enabled": false,
@@ -206,7 +206,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: One machine's role, two public addresses",
+        "displayName": "Hunt ARTEX: One machine's role, two public addresses",
         "description": "The role of a machine belongs on that machine. Two public addresses mean that a copy is in use.\n\nA real hit: One machine's session from two or more public addresses.\n\nOften harmless: A machine that got a new public address, or that leaves through several NAT gateways. Those are your own addresses.\n\nNext: Attack 2, and A2 to end the sessions.",
         "severity": "High",
         "enabled": false,
@@ -269,7 +269,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: Many secrets read by one identity",
+        "displayName": "Hunt ARTEX: Many secrets read by one identity",
         "description": "AWS lists many reads of secrets in a short time as something to look for.\n\nA real hit: Ten or more different secrets or parameters.\n\nOften harmless: Rotation, backup and deployment jobs. They read the same list every time.\n\nNext: What it read is your list for new secrets. Attack 6.",
         "severity": "High",
         "enabled": false,
@@ -332,7 +332,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: Logs searched for passwords and keys",
+        "displayName": "Hunt ARTEX: Logs searched for passwords and keys",
         "description": "Datadog saw this with one stolen key, always with words such as password and AKIA.\n\nA real hit: A search pattern with password, secret, token or the start of a key.\n\nOften harmless: Developers who debug a sign-in. They search one log group, from the console.\n\nNext: Someone searches your logs shows every pattern. What the logs held needs changing.",
         "severity": "High",
         "enabled": false,
@@ -395,7 +395,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: A new way in, made with a key or a machine's role",
+        "displayName": "Hunt ARTEX: A new way in, made with a key or a machine's role",
         "description": "New users, keys and trust outlive the key that made them. AWS saw users and roles made by the tool.\n\nA real hit: Any hit. People should make these changes through single sign-on, not with a key.\n\nOften harmless: A pipeline that manages IAM with a user's key. Exclude it by user, and move it to a role.\n\nNext: Attack 11, and A3 if there is more than one.",
         "severity": "High",
         "enabled": false,
@@ -459,7 +459,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: An access key turned into another sign-in",
+        "displayName": "Hunt ARTEX: An access key turned into another sign-in",
         "description": "The new session goes on when you switch off the key.\n\nA real hit: A federation token, a console sign-in token or a session token, made with a user's key.\n\nOften harmless: People who use their key with a second factor on the command line ask for session tokens every day. Exclude those users.\n\nNext: Deny the user, not only the key. A1 does it in that order.",
         "severity": "Medium",
         "enabled": false,
@@ -522,7 +522,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: Commands to machines, sent with a key or a machine's role",
+        "displayName": "Hunt ARTEX: Commands to machines, sent with a key or a machine's role",
         "description": "Systems Manager runs commands with root rights on Linux, unless you restrict it. Elastic saw a command right after start scripts were read.\n\nA real hit: Any command, session or pushed SSH key by a user's key or a machine's role.\n\nOften harmless: Deployment tools with a user's key. Exclude them by user.\n\nNext: Attack 12. Each machine in Details counts as entered.",
         "severity": "High",
         "enabled": false,
@@ -587,7 +587,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: A copy of a disk or database shared outside",
+        "displayName": "Hunt ARTEX: A copy of a disk or database shared outside",
         "description": "Sharing moves all the data in one call, and nothing passes through your network.\n\nA real hit: Any account number that isn't yours, or all, which means everyone.\n\nOften harmless: Backup services and your own accounts. Exclude those account numbers.\n\nNext: Attack 4, and A5 to close it.",
         "severity": "High",
         "enabled": false,
@@ -650,7 +650,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: Logs or detection switched off",
+        "displayName": "Hunt ARTEX: Logs or detection switched off",
         "description": "AWS lists a stopped trail and deleted flow or DNS logs as things to look for after this tool.\n\nA real hit: Any hit, and also the refused ones. A refused try is still a try.\n\nOften harmless: Accounts being closed, and changes to the logging setup itself.\n\nNext: Switch it on again, then look at the same key in One key, many services.",
         "severity": "High",
         "enabled": false,
@@ -713,7 +713,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: The root user did something",
+        "displayName": "Hunt ARTEX: The root user did something",
         "description": "No policy in the account holds the root user back, and nobody needs it for daily work.\n\nA real hit: Any hit.\n\nOften harmless: The few tasks that only root can do. They should be in a ticket.\n\nNext: Call the owner of the account. If nobody knows of it, go to A8.",
         "severity": "High",
         "enabled": false,
@@ -776,7 +776,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: AI models opened with a key",
+        "displayName": "Hunt ARTEX: AI models opened with a key",
         "description": "Stolen AI capacity is resold, or runs the next attack at your cost.\n\nA real hit: Model access requested, or a Bedrock key made, by a user's key or a machine's role.\n\nOften harmless: A team that starts with Bedrock. It happens once.\n\nNext: Attack 13, and A7 to stop the bill.",
         "severity": "Medium",
         "enabled": false,

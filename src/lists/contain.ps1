@@ -5,7 +5,7 @@
 .DESCRIPTION
     Without -Run it only looks, and prints what it would do. With -Run it makes the changes.
     It writes a log, and a file to undo what can be undone, in the folder you run it from.
-    Made with Hunt Agents. You are responsible for what you run. Read it first.
+    Made with Hunt ARTEX. You are responsible for what you run. Read it first.
 .EXAMPLE
     .\contain-from-list.ps1 -Path .\list.csv
 .EXAMPLE
@@ -24,7 +24,7 @@ param(
 #@end
 #@if paste
 & {
-# Made with Hunt Agents. You are responsible for what you run. Read it first.
+# Made with Hunt ARTEX. You are responsible for what you run. Read it first.
 $Run = __RUN__   # $false only looks, and prints what it would do. $true makes the changes
 #@end
 # ---------- settings ----------

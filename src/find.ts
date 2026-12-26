@@ -24,7 +24,7 @@ export const rowsOf = (list: Entry[]): Row[] => list.map((e) => ({
 const SMALL = new Set("a about all an attacker attackers hacker hackers and any anybody anyone are as at be been being but by can come could did do does doing for from get gets got had has have he her here him his how i if in into is it it's its just know like make makes may me mean means might my need of off on one or our out over own please right say see she should so some somebody somebody's someone someone's something tell than that the their them then there these they thing things this those to too us want was way we went were what what's when where which while who who's whose why will with would you your".split(' '));
 /** Things people say in two words, and the single word that stands for them below. */
 const SAY: [RegExp, string][] = [
-  [/\bwho (made|makes|built|wrote|created|runs|owns|is behind) (this|it|the site|hunt agents)\b.*$/g, 'author'], [/\bis (this|it) (from|by|made by|built by|owned by) microsoft\b.*$/g, 'author'],
+  [/\bwho (made|makes|built|wrote|created|runs|owns|is behind) (this|it|the site|hunt agents|hunt artex)\b.*$/g, 'author'], [/\bis (this|it) (from|by|made by|built by|owned by) microsoft\b.*$/g, 'author'],
   [/\b(log|logs|logged|logging|sign|signs|signed|signing)[ -]?(in|ins|on|ons)\b/g, 'sign-in'], [/\b(log|logs|logged|logging|sign|signs|signed|signing)[ -]?(out|off)\b/g, 'sign-out'],
   [/\b(?:log|sign|kick|throw|lock) (everyone|everybody|them|him|her|all users|all|users) (?:out|off)\b/g, 'sign-out $1'],
   [/\b(turn|turned|turning|shut|shutting|switch|switched|switching) (it |them |everything |all )?(off|down)\b/g, '$2switch-off'], [/\b(really |all )?(gone|out)\b(?=[ ?]*$)/g, 'gone'],

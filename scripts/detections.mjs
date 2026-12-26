@@ -54,7 +54,7 @@ const rule = (r) => ({
   apiVersion: '2024-09-01',
   kind: 'Scheduled',
   properties: {
-    displayName: 'Hunt Agents: ' + r.title,
+    displayName: 'Hunt ARTEX: ' + r.title,
     description: `${plain(r.why)}\n\nA real hit: ${plain(r.look)}\n\nOften harmless: ${plain(r.noise)}\n\nNext: ${plain(r.next)}`,
     severity: r.severity,
     enabled: false,

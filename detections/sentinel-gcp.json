@@ -17,7 +17,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: ARTEX by name in Google Cloud",
+        "displayName": "Hunt ARTEX: ARTEX by name in Google Cloud",
         "description": "The names come from AWS and Azure. No public report shows them in Google Cloud yet.\n\nA real hit: Any hit in a user agent, or a resource whose name starts that way.\n\nOften harmless: Your own tests of these rules.\n\nNext: Attack 1, then G1.",
         "severity": "High",
         "enabled": false,
@@ -80,7 +80,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: One account, refused all over your projects",
+        "displayName": "Hunt ARTEX: One account, refused all over your projects",
         "description": "An agent with a new key asks for everything, and most of it is refused.\n\nA real hit: Refusals from five or more services.\n\nOften harmless: Inventory tools with too few rights. They come from the same address every day.\n\nNext: Attack 1 for a key, attack 2 for a machine's account.",
         "severity": "High",
         "enabled": false,
@@ -143,7 +143,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: A new key that lives outside Google Cloud",
+        "displayName": "Hunt ARTEX: A new key that lives outside Google Cloud",
         "description": "In a real case from April 2026 the attacker made an Editor account and exported its key.\n\nA real hit: A new or uploaded service account key, storage HMAC key or API key.\n\nOften harmless: Teams that still work with key files. Each one is worth a question.\n\nNext: Attack 11. G1 switches off a service account key, G5 an API key.",
         "severity": "High",
         "enabled": false,
@@ -206,7 +206,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: One account that acts as several others",
+        "displayName": "Hunt ARTEX: One account that acts as several others",
         "description": "Mandiant saw attackers take tokens for stronger accounts, and then the secrets those could read.\n\nA real hit: Tokens or signatures asked for in the name of three or more service accounts, granted or refused.\n\nOften harmless: Terraform and similar tools that act as one account per environment.\n\nNext: Attack 3, and G2 for the right that allows it.",
         "severity": "High",
         "enabled": false,
@@ -269,7 +269,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: A strong role handed out",
+        "displayName": "Hunt ARTEX: A strong role handed out",
         "description": "These roles open a whole project, or let somebody act as other accounts.\n\nA real hit: Owner, Editor, or a role that manages accounts, tokens or rights, given to anyone.\n\nOften harmless: Setting up a new project. Google's own service agents get roles when you switch on a service.\n\nNext: Take the role away with G2, and look for a new key of the same account.",
         "severity": "High",
         "enabled": false,
@@ -333,7 +333,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: Something opened to everyone",
+        "displayName": "Hunt ARTEX: Something opened to everyone",
         "description": "The attacker in the April 2026 case opened a service to everyone, so that it needed no account afterwards.\n\nA real hit: A right for allUsers or allAuthenticatedUsers. The second one is everybody with a Google account.\n\nOften harmless: Public websites and public downloads. List those by name.\n\nNext: Attack 8 for Cloud Run, attack 9 for buckets, and G4 to close it.",
         "severity": "High",
         "enabled": false,
@@ -397,7 +397,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: Logs switched off or sent elsewhere",
+        "displayName": "Hunt ARTEX: Logs switched off or sent elsewhere",
         "description": "A deleted sink cuts Sentinel off at once. Google keeps the admin log for 400 days, so you can still read it there.\n\nA real hit: A sink, exclusion or log bucket that was changed or deleted, or audit logging taken away from a service.\n\nOften harmless: Changes by the team that runs your logging.\n\nNext: Put it back, then read the gap in the project itself. Attack 12.",
         "severity": "High",
         "enabled": false,
@@ -460,7 +460,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: Many secrets read by one account",
+        "displayName": "Hunt ARTEX: Many secrets read by one account",
         "description": "Mandiant names secrets as the step after the first token.\n\nA real hit: Ten or more different secrets.\n\nOften harmless: Deployment and backup jobs. They read the same list every time.\n\nNext: What it read is your list for new secrets. Attack 3.",
         "severity": "High",
         "enabled": false,
@@ -523,7 +523,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: An SSH key or start script put on machines",
+        "displayName": "Hunt ARTEX: An SSH key or start script put on machines",
         "description": "One change to the project's metadata opens every machine in it that takes project keys.\n\nA real hit: The words ssh-keys or startup-script among the changed names. The log leaves out the values.\n\nOften harmless: gcloud compute ssh adds a key each time somebody connects from a new computer.\n\nNext: Attack 4, and G3 for the machines.",
         "severity": "High",
         "enabled": false,
@@ -587,7 +587,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: Google Cloud told to trust somebody outside",
+        "displayName": "Hunt ARTEX: Google Cloud told to trust somebody outside",
         "description": "A new identity provider lets an outside account in without a key that you could switch off.\n\nA real hit: A new or changed provider in a workload or workforce identity pool.\n\nOften harmless: New pipelines. Check the issuer against your own.\n\nNext: Attack 11.",
         "severity": "High",
         "enabled": false,
@@ -650,7 +650,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: A guard rail of the organization taken down",
+        "displayName": "Hunt ARTEX: A guard rail of the organization taken down",
         "description": "Organization policies forbid new keys and public buckets. The attacker has to lift them first.\n\nA real hit: A changed or deleted organization policy, above all one with serviceAccountKey, publicAccessPrevention or allowedPolicyMemberDomains in its name.\n\nOften harmless: Planned exceptions for one project.\n\nNext: Look for what the same account did in the next hour.",
         "severity": "Medium",
         "enabled": false,
@@ -713,7 +713,7 @@
       "apiVersion": "2024-09-01",
       "kind": "Scheduled",
       "properties": {
-        "displayName": "Hunt Agents: Data deleted in a row",
+        "displayName": "Hunt ARTEX: Data deleted in a row",
         "description": "Mass deletion in minutes is reported in Azure. In Google Cloud it's our inference.\n\nA real hit: Five or more buckets, disks, snapshots, databases or clusters, or a single project or encryption key.\n\nOften harmless: Test projects that a pipeline tears down.\n\nNext: A deleted project can be brought back for 30 days. Attack 12.",
         "severity": "High",
         "enabled": false,

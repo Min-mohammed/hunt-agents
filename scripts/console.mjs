@@ -15,8 +15,8 @@ run(`npx vite build --outDir ${dir}`, { OFFLINE: '1' });
 
 let html = fs.readFileSync(out, 'utf8');
 const swap = (a, b) => { if (!html.includes(a)) throw new Error(`Not in the page: ${a.slice(0, 60)}`); html = html.replace(a, () => b); };
-swap('  Hunt Agents. Use at your own risk.\n  You and your organization are solely responsible for how you use the queries, scripts, commands and steps in this file.',
-  `  Hunt Agents Console${ai ? ' with AI guide' : ''}. Use at your own risk.\n  This page can change a Microsoft Entra ID and Azure tenant when you sign in, unlock it and approve a change.\n${ai ? '  If you connect an AI, parts of the case are sent to the service you chose. An AI can be wrong. It can’t change anything.\n' : ''}  You and your organization are solely responsible for everything you do with it.`);
+swap('  Hunt ARTEX. Use at your own risk.\n  You and your organization are solely responsible for how you use the queries, scripts, commands and steps in this file.',
+  `  Hunt ARTEX Console${ai ? ' with AI guide' : ''}. Use at your own risk.\n  This page can change a Microsoft Entra ID and Azure tenant when you sign in, unlock it and approve a change.\n${ai ? '  If you connect an AI, parts of the case are sent to the service you chose. An AI can be wrong. It can’t change anything.\n' : ''}  You and your organization are solely responsible for everything you do with it.`);
 swap("in plain words.\"", "in plain words. With a console that signs in to your Azure and Entra ID tenant.\"");
 swap('This playbook needs JavaScript.', 'This console needs JavaScript.');
 
@@ -24,7 +24,7 @@ swap('This playbook needs JavaScript.', 'This console needs JavaScript.');
 // stands in it as plain text and links, before the scripts. The app takes its place as soon as it has loaded.
 if (ai) {
   const { render } = await import(pathToFileURL(path.join(root, 'dist-server/server.js')).href), home = await render('/');
-  swap('<title>Hunt Agents</title>', `<title>${esc(home.title)}</title>`);
+  swap('<title>Hunt ARTEX</title>', `<title>${esc(home.title)}</title>`);
   // links to pages lead to the ones that can be found. The way into the console stays in this file, wherever it is opened
   const text = home.html.replaceAll('href="/#', 'href="#').replace(/href="\/(?!\/)/g, `href="${home.url}`);
   const [, app] = html.match(/(<script type="module"[\s\S]*?<\/script>)/);
@@ -33,7 +33,7 @@ if (ai) {
   swap('<div id="app"><noscript>', `<div id="app"><div id="first">${text}</div><noscript>`);
   // somebody who comes for another page, or back from signing in, shouldn't see the home page first
   swap('</head>', `  ${head({ ...home, type: 'website' })}\n    <script>if (/^#\\/.|[#&](code|error)=/.test(location.hash)) document.documentElement.dataset.elsewhere = ''</script>\n    <style>[data-elsewhere] #first { display: none }</style>\n  </head>`);
-} else swap('<title>Hunt Agents</title>', '<title>Hunt Agents Console</title>');
+} else swap('<title>Hunt ARTEX</title>', '<title>Hunt ARTEX Console</title>');
 
 // Only the scripts in this file may run, and the page may talk to Microsoft and to nobody else. The browser enforces both.
 // The AI build may also reach the addresses in src/ai/hosts.json, and what you add with AI_HOSTS="https://ai.example.com".

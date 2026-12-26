@@ -23,7 +23,7 @@ function page(made, { id, found = true }) {
   const swap = (a, b) => { if (html.split(a).length !== 2) throw new Error(`Not in the page once: ${a.slice?.(0, 60) ?? a}`); html = html.replace(a, () => b); };
   const chunk = id && manifest[`src/gen/pages/${id}.json`]?.file;
   if (id && !chunk) throw new Error('no file for ' + id);
-  swap('<title>Hunt Agents</title>', `<title>${esc(made.title)}</title>`);
+  swap('<title>Hunt ARTEX</title>', `<title>${esc(made.title)}</title>`);
   html = html.replace(/<meta name="description" content="[^"]*" \/>/, () => `<meta name="description" content="${esc(made.description)}" />\n    ${head({ ...made, url: found && made.url })}`);
   html = html.replace(/<link rel="icon" href="data:[^"]*" \/>/, '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />');
   if (chunk) swap('</head>', `  <link rel="modulepreload" crossorigin href="/${chunk}">\n  </head>`);

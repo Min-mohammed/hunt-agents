@@ -4,10 +4,10 @@ import type { Mode } from './types';
 /** The script a customer runs once, in Azure Cloud Shell. It creates the app that the console signs in with. There is no secret, because none is needed. */
 export function setupScript(mode: Mode, url: string): string {
   const scopes = [...READ_SCOPES, ...(mode === 'contain' ? WRITE_SCOPES : [])];
-  return `# Hunt Agents Console: create your own app registration. Azure Cloud Shell (Bash), signed in as Cloud Application Administrator or higher
+  return `# Hunt ARTEX Console: create your own app registration. Azure Cloud Shell (Bash), signed in as Cloud Application Administrator or higher
 # Safe to run again. To remove everything it made: az ad app delete --id <App ID>
 set -euo pipefail
-NAME="Hunt Agents Console${mode === 'hunt' ? ' (hunt only)' : ''}"
+NAME="Hunt ARTEX Console${mode === 'hunt' ? ' (hunt only)' : ''}"
 URL="${url}"
 SCOPES="${scopes.join(' ')}"
 GRAPH=00000003-0000-0000-c000-000000000000 ARM=797f4846-ba00-4fd7-ba43-dac1f8f63013 LOGS=ca7f3f0b-7d91-482c-8e09-c5d840d0eac5

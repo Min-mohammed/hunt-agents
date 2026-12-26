@@ -23,7 +23,7 @@ export function scripts(pages: PageData[], v: Values): ScriptFile[] {
 }
 const readme = (files: ScriptFile[]) => {
   const missing = [...new Set(files.flatMap((f) => f.missing))], wide = Math.max(...files.map((f) => f.name.length)) + 2, seen = new Set<string>();
-  return `Hunt Agents: the scripts for your own servers
+  return `Hunt ARTEX: the scripts for your own servers
 
 Before you run one
 - Read its page in the playbook. It says who will notice, and how to get back.

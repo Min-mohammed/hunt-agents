@@ -1,4 +1,4 @@
-# Hunt Agents
+# Hunt ARTEX
 
 Stop the AI agents that break into your systems: in Azure and Entra ID, in AWS, in Google Cloud, or in your own Windows domain. In plain words, step by step.
 
