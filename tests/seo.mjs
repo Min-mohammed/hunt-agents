@@ -31,6 +31,7 @@ none(paths((x) => (x.body.match(/<h1\b/g) ?? []).length !== 1), 'every page has 
 none(paths((x) => x.p !== '/reference/sources/' && x.body.slice(x.p === '/' ? 0 : x.body.indexOf('data-body')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').length < 500), 'every page has its text in the HTML');
 none(paths((x) => x.html.length > 1.9e6 && x.html.indexOf('id="first"') < 0), 'no page is bigger than what Google reads');
 none(paths((x) => { try { return JSON.parse(x.facts)['@context'] !== 'https://schema.org'; } catch { return true; } }), 'the facts for machines can be read');
+none(paths((x) => /"@type":"Person"/.test(x.facts) !== !!site.author.name), 'they name a person only when site.config.json does');
 none(paths((x) => /noindex/.test(x.head)), 'no listed page asks to be left out');
 const wrong = [];
 for (const x of pages) for (const l of new Set(x.links)) {

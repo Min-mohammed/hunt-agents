@@ -110,7 +110,7 @@ Each scenario names who reported what. Three things to keep in mind:
 ## Licences and credits
 
 - Interface: Fumadocs UI, MIT License, © Fuma. Icons: Lucide, ISC License. Fonts: Geist and JetBrains Mono, SIL Open Font License. The full list is in [Open-source notices](#/notices).
-- Queries adapted from agent-driven-intrusion-hunting, MIT License, © 2026 Minhaj Mohammed.[^lib]
+- Queries adapted from agent-driven-intrusion-hunting, a library by the author of this site, MIT License.[^lib]
 - Rules and the anonymised event sample behind one chart from ThreatDefence, MIT License, © 2026 ThreatDefence Pty Ltd and contributors.[^td-artex]
 - Facts about the lab run come from two public articles.[^mizan1][^mizan2] The dataset itself is licensed for non-commercial use only,[^dataset] and nothing from it is included here.
 - Microsoft, Azure, Entra and Defender are trademarks of Microsoft. This site is a [personal project](#/author) and isn't endorsed by Microsoft.

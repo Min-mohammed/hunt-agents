@@ -159,9 +159,11 @@ for (const [i, w] of words.entries()) {
 // ---------- pages: front matter first, so links can be resolved ----------
 const files = fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsWith('.md')).sort();
 const shown = new Set();
+// who built the site: the role, and a name with a link to a profile as soon as site.config.json has them (name, link)
+const { name: who, link: profile, role } = site.author, maker = who ? `**${who}**${profile ? ` ([LinkedIn profile](${profile}))` : ''}, a ${role}` : `a ${role}`;
 const sources = files.map((f) => {
   // parts between <!-- only: console --> and <!-- /only --> belong to one of the builds. The AI build is a console too
-  const m = read('content/' + f).replaceAll('@author@', site.author.name).replaceAll('@role@', site.author.role).replaceAll('@profile@', site.author.link).replaceAll('@repo@', site.repo).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const m = read('content/' + f).replaceAll('@maker@', maker).replaceAll('@repo@', site.repo).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error('No front matter in ' + f);
   // a script with file=name.ps1 comes from powershell/, where the tests run the very same file
   const body = m[2].replace(/^(```(powershell|bash) .*file=([\w-]+\.(?:ps1|sh)).*)\n```$/gm, (_, head, lang, name) => {

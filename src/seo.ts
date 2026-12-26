@@ -18,15 +18,15 @@ export function descriptionOf(page: PageData): string {
   return `A ready-made KQL query${where && ` for ${where}`}, to find attackers${cloud}. What a hit looks like: ${plain(page.descText)}`;
 }
 export const absolute = (path: string) => site.url + addressOf(path);
-const person = { '@type': 'Person', name: site.author.name, url: site.author.link };
+const { name, link } = site.author, maker = name ? { '@type': 'Person', name, url: link } : { '@type': 'Organization', name: site.name, url: absolute('/') };
 /** The same facts for machines (schema.org) */
 export function factsOf(page?: PageData): object {
-  const web = { '@type': 'WebSite', '@id': absolute('/') + '#site', name: site.name, url: absolute('/'), description: site.description, inLanguage: 'en', author: person };
+  const web = { '@type': 'WebSite', '@id': absolute('/') + '#site', name: site.name, url: absolute('/'), description: site.description, inLanguage: 'en', author: maker };
   if (!page) return { '@context': 'https://schema.org', ...web };
   const at = placeAt(envsOf(page.path)[0], page.path), hub = at?.part?.hub && at.part.hub !== page.id ? pageById[at.part.hub] : undefined;
   const crumbs = [{ name: site.name, path: '/' }, ...(hub ? [{ name: split(hub.title).t, path: hub.path }] : []), { name: split(page.title).t, path: page.path }];
   return { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'TechArticle', headline: split(page.title).t, ...(page.meta.tech && { alternativeHeadline: page.meta.tech }), description: descriptionOf(page), url: absolute(page.path), mainEntityOfPage: absolute(page.path), inLanguage: 'en', isAccessibleForFree: true, author: person, isPartOf: { '@id': web['@id'] } },
+    { '@type': 'TechArticle', headline: split(page.title).t, ...(page.meta.tech && { alternativeHeadline: page.meta.tech }), description: descriptionOf(page), url: absolute(page.path), mainEntityOfPage: absolute(page.path), inLanguage: 'en', isAccessibleForFree: true, author: maker, isPartOf: { '@id': web['@id'] } },
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: absolute(c.path) })) },
   ] };
 }

@@ -53,7 +53,7 @@ export type Area = 'cloud' | 'aws' | 'gcp' | 'onprem' | 'other';
 export type Env = 'azure' | 'aws' | 'gcp' | 'onprem' | 'other';
 /** t and s are the expert's names for what an attacker holds, p is the plain one */
 export interface MatrixRow { id: string; t: string; s: string; p: string; icon: string; v: Record<string, [Effect, string]> }
-export interface SiteData { name: string; url: string; title: string; tagline: string; description: string; library: string; repo: string; author: { name: string; role: string; link: string }; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
+export interface SiteData { name: string; url: string; title: string; tagline: string; description: string; library: string; repo: string; /** Without a name, the pages only say the role */ author: { role: string; name?: string; link?: string }; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
 
 export const site = siteJson as unknown as SiteData;
 /** The first choice: where to cut */

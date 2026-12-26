@@ -60,7 +60,7 @@ desc: The free software inside this site, and the licences that come with it.
 | space-separated-tokens 2.0.2 | Copyright (c) 2016 Titus Wormer |
 | use-sync-external-store 1.7.0 | Copyright (c) Meta Platforms, Inc. and affiliates. |
 | web-namespaces 2.0.1 | Copyright (c) 2016 Titus Wormer |
-| Hunting queries adapted from agent-driven-intrusion-hunting | Copyright (c) 2026 Minhaj Mohammed |
+| Hunting queries adapted from agent-driven-intrusion-hunting | Copyright (c) 2026 the author of this site |
 | Rules and event sample from ThreatDefence | Copyright (c) 2026 ThreatDefence Pty Ltd and contributors |
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:

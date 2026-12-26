@@ -83,7 +83,7 @@ function TwoWays() {
   );
 }
 function Maker() {
-  const { name, role, link } = site.author;
+  const { name, link } = site.author, role = site.author.role.replaceAll("'", '’');
   return (
     <section className="mt-16 sm:mt-24">
       <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Who built this</h2>
@@ -91,9 +91,9 @@ function Maker() {
         <div className="flex items-start gap-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-full border bg-fd-background text-signal-ink"><UserRound aria-hidden className="size-6" /></span>
           <div>
-            <h3 className="text-lg font-semibold">{name}</h3>
-            <p className="mt-0.5 leading-relaxed text-fd-muted-foreground">{role.replaceAll("'", '’')}</p>
-            <a href={link} target="_blank" rel="noreferrer noopener" className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium underline underline-offset-4">LinkedIn profile<ArrowUpRight aria-hidden className="size-4" /></a>
+            <h3 className="text-lg font-semibold">{name ?? `A ${role}`}</h3>
+            {name && <p className="mt-0.5 leading-relaxed text-fd-muted-foreground">{role}</p>}
+            {link && <a href={link} target="_blank" rel="noreferrer noopener" className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium underline underline-offset-4">LinkedIn profile<ArrowUpRight aria-hidden className="size-4" /></a>}
           </div>
         </div>
         <div className="leading-relaxed">

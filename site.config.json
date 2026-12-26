@@ -7,9 +7,7 @@
   "library": "https://github.com/Min-mohammed/agent-driven-intrusion-hunting",
   "repo": "https://github.com/Min-mohammed/hunt-agents",
   "author": {
-    "name": "Minhaj Mohammed",
-    "role": "Senior Security Researcher on Microsoft's DART team",
-    "link": "https://www.linkedin.com/in/minhajuddin-mohammed/"
+    "role": "Senior Security Researcher on Microsoft's DART team"
   },
   "updated": "2026-12-26"
 }

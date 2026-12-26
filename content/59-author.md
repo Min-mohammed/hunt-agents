@@ -7,7 +7,7 @@ group: About this site
 desc: One person, as a personal project for the security community. Microsoft isn't responsible for it.
 ---
 
-This site was built by **@author@** ([LinkedIn profile](@profile@)), a @role@. DART stands for Detection and Response Team. It's Microsoft's own incident response team, the people who help after a break-in.
+This site was built by @maker@. DART stands for Detection and Response Team. It's Microsoft's own incident response team, the people who help after a break-in.
 
 ## A personal project for the community
 

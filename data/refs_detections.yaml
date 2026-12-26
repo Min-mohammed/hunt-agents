@@ -14,4 +14,4 @@ det-guardduty: {g: Detections, o: AWS documentation, t: "Amazon GuardDuty Custom
 det-gcp-log-alert: {g: Detections, o: Google Cloud documentation, t: "Configure log-based alerting policies", u: "https://docs.cloud.google.com/logging/docs/alerting/log-based-alerts"}
 det-gcp-sql-alert: {g: Detections, o: Google Cloud documentation, t: "Monitor SQL query results with an alerting policy (preview)", u: "https://docs.cloud.google.com/logging/docs/analyze/sql-in-alerting"}
 det-td: {g: Detections, o: "ThreatDefence on GitHub, MIT License", t: "agentic-attack-detections: rules, and anonymised samples of two real intrusions", u: "https://github.com/ThreatDefence/agentic-attack-detections"}
-det-workbook: {g: Detections, o: "Minhaj Mohammed on GitHub, MIT License", t: "agent-driven-intrusion-hunting: the workbook, its queries and its test notes", u: "https://github.com/Min-mohammed/agent-driven-intrusion-hunting"}
+det-workbook: {g: Detections, o: "This site's author on GitHub, MIT License", t: "agent-driven-intrusion-hunting: the workbook, its queries and its test notes", u: "https://github.com/Min-mohammed/agent-driven-intrusion-hunting"}

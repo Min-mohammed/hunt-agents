@@ -152,7 +152,7 @@ sql-restore: {g: Azure resources, o: Microsoft Learn, t: "Restore a database fro
 sec-defaults: {g: Tenant controls, o: Microsoft Learn, t: "Security defaults in Microsoft Entra ID", p: "entra:fundamentals/security-defaults.md"}
 mfa-apps: {g: Tenant controls, o: Microsoft Learn, t: "Mandatory multifactor authentication: affected apps and their application IDs", p: "entra:identity/authentication/concept-mandatory-multifactor-authentication.md"}
 pol-deny-effect: {g: Azure control plane, o: Microsoft Learn, t: "Azure Policy deny effect", p: "azure:governance/policy/concepts/effect-deny.md"}
-lib: {g: Hunting tables, o: "Min-mohammed on GitHub, MIT License", t: "agent-driven-intrusion-hunting: Sentinel workbook, Defender XDR hunts and custom detections", u: "https://github.com/Min-mohammed/agent-driven-intrusion-hunting"}
+lib: {g: Hunting tables, o: "This site's author on GitHub, MIT License", t: "agent-driven-intrusion-hunting: Sentinel workbook, Defender XDR hunts and custom detections", u: "https://github.com/Min-mohammed/agent-driven-intrusion-hunting"}
 xdr-audit: {g: Hunting tables, o: Microsoft Learn, t: "CloudAuditEvents", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-cloudauditevents-table"}
 xdr-sentinel: {g: Hunting tables, o: Microsoft Learn, t: "Advanced hunting with Microsoft Sentinel data in the Defender portal", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-microsoft-defender"}
 logic-sec: {g: Azure resources, o: Microsoft Learn, t: "Secure access and data in Azure Logic Apps", p: "azure:logic-apps/set-up-security-permissions.md"}

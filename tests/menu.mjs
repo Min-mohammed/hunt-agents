@@ -51,8 +51,10 @@ const hunts = read('src/gen/search.json').filter((r) => r.b === 'Hunt'), envOf =
 none(hunts.flatMap((r) => [r.t, r.k].filter(Boolean).map((name) => [name, r.u])).filter(([name, u]) => !find(rows, name, envOf[u]).slice(0, 3).some((x) => x.r.u === u)), 'and every hunt by its plain name, and by the one inside the query');
 // the site has an address of its own, and a copy that can't sign in points there
 ok(/^https:\/\/[^/]+$/.test(site.url) && fs.readFileSync(root + '/README.md', 'utf8').includes(`(${site.url}/)`), 'the README and the site name the same live address', site.url);
-const { name, role, link } = site.author, readme = fs.readFileSync(root + '/README.md', 'utf8');
-ok([name, role, link].every((x) => x && readme.includes(x)) && JSON.stringify(page(pageById.author)).includes(link), 'the README and the site name the same person as the one who built it', site.author);
+// site.config.json decides whether the name of the author and a link to them are shown. Without them, only the role is
+const { name, role, link } = site.author, readme = fs.readFileSync(root + '/README.md', 'utf8'), about = JSON.stringify(page(pageById.author)), profiles = /linkedin\.com\/in\//i;
+ok([readme, about].every((x) => x.includes(role) && (name ? x.includes(name) : !profiles.test(x)) && (!link || x.includes(link))) && (name || /^Built by a /m.test(readme)), 'the README and the site say the same about who built it', site.author);
+ok(fs.readFileSync(root + '/LICENSE', 'utf8').includes(`Copyright (c) 2026 ${name ?? site.name}\n`), 'and the licence does too');
 none(['src/docs.tsx', 'src/console/ui/shell.tsx', 'src/home.tsx'].filter((f) => !/Microsoft[^.]* (isn|aren)’t responsible for it\./.test(fs.readFileSync(`${root}/${f}`, 'utf8'))), 'every page says that Microsoft isn’t responsible for it');
 const texts = ['content', 'src/ui', 'src/console/ui', 'src/ai/ui'].flatMap((d) => fs.readdirSync(`${root}/${d}`).map((f) => `${d}/${f}`));
 none(texts.filter((f) => /claude\.ai|inside claude|index\.html|localhost:8400|the file you download/i.test(fs.readFileSync(`${root}/${f}`, 'utf8'))), 'no page tells people to open the site somewhere else');
