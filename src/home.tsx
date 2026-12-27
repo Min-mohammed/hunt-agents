@@ -13,7 +13,8 @@ import { Tools } from './ui/chrome';
 import { EnvSwitch, useChosen } from './ui/envs';
 import { Steps } from './ui/steps';
 
-const WIDTH = 'mx-auto w-full max-w-[1400px] px-4 sm:px-6';
+/** The home page uses the whole width of the window, with a wider edge on a wide screen */
+const WIDTH = 'w-full px-4 sm:px-6 2xl:px-10 min-[137.5rem]:px-16';
 /** The five steps of the menu, right at the top. On a phone they are behind the button that says Menu. */
 function Header({ className }: ComponentProps<'header'>) {
   const { slots } = useSpaciousLayout(), urgent = urgentOf(useChosen());
@@ -115,10 +116,10 @@ export function Home() {
             <EnvSwitch on={e} onChange={setEnvChoice} className="sm:w-fit xl:shrink-0" />
             <p aria-live="polite" className="text-sm text-fd-muted-foreground"><span className="font-medium text-fd-foreground">{t}:</span> {d}.</p>
           </section>
-          <div className="grid items-center gap-x-14 gap-y-12 pt-10 sm:pt-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
-            <div className="max-w-2xl">
-              <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-balance sm:text-[3.25rem]">Stop the AI agents that break into your systems.</h1>
-              <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-pretty text-fd-muted-foreground">ARTEX is a hacking tool in which a team of AI agents does the break-in, and it works very fast. This site shows in plain steps how to get ready, how to find them, how to shut them out, and how to check that they stay out.</p>
+          <div className="grid items-center gap-x-14 gap-y-12 pt-10 sm:pt-14 min-[112.5rem]:gap-x-20 min-[137.5rem]:gap-x-28 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
+            <div className="max-xl:max-w-2xl">
+              <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-balance sm:text-[3.25rem] min-[112.5rem]:text-[4.25rem] min-[137.5rem]:text-[5.25rem]">Stop the AI agents that break into your systems.</h1>
+              <p className="mt-5 max-w-[56ch] text-lg leading-relaxed min-[112.5rem]:text-xl min-[137.5rem]:text-2xl min-[137.5rem]:leading-relaxed text-pretty text-fd-muted-foreground">ARTEX is a hacking tool in which a team of AI agents does the break-in, and it works very fast. This site shows in plain steps how to get ready, how to find them, how to shut them out, and how to check that they stay out.</p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Door />
                 <a href={toHref(pathOf('start'))} className={`inline-flex h-12 items-center gap-2 rounded-xl px-5 font-semibold ${CONSOLE ? 'border bg-fd-card hover:bg-fd-accent' : 'bg-signal text-on-signal transition-transform active:scale-98'}`}><Compass aria-hidden className="size-4.5" />New here? Start with this</a>

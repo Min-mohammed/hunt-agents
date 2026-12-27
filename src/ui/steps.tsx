@@ -24,7 +24,7 @@ export function Steps() {
                 <p className="mt-0.5 max-w-[46ch] text-[0.9375rem] leading-relaxed text-pretty text-fd-muted-foreground">{x.d}</p>
               </div>
             </div>
-            <ul className="grid content-start gap-x-6 ps-10.5 @2xl:grid-cols-2 @4xl:ps-0">
+            <ul className="grid content-start gap-x-6 ps-10.5 @2xl:grid-cols-2 @4xl:ps-0 @min-[100rem]:grid-cols-3 @min-[140rem]:grid-cols-4">
               {linksOf(e, x.id).map((l) => (
                 <li key={l.u}><a href={toHref(l.u)} className="group -mx-2.5 flex min-h-10 items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-[0.9375rem] leading-snug font-medium transition-colors hover:bg-fd-accent">{l.t}<ArrowRight aria-hidden className="size-4 shrink-0 text-fd-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-signal-ink" /></a></li>
               ))}
