@@ -7,7 +7,7 @@ export const clean = (s) => s.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u0
 
 let token = { value: '', until: 0 }, minute = 0, count = 0;
 /** Azure gives the function a key for its own table, for about a day. There is no password or key in the settings. */
-async function key(env, now) {
+export async function key(env, now) {
   if (token.until > now + 300_000) return token.value;
   const r = await fetch(`${env.IDENTITY_ENDPOINT}?resource=${encodeURIComponent('https://storage.azure.com/')}&api-version=2019-08-01`, { headers: { 'X-IDENTITY-HEADER': env.IDENTITY_HEADER }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`No key for the table: ${r.status}`);

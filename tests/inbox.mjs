@@ -5,6 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { letter, mail } from '../inbox/src/mail.js';
 import { save } from '../inbox/src/save.js';
 const root = path.resolve(import.meta.dirname, '..'), read = (f) => JSON.parse(fs.readFileSync(`${root}/${f}`, 'utf8'));
 let bad = 0, n = 0;
@@ -71,6 +72,32 @@ none((await Promise.all(rated.slice(0, 50).map((x) => post({ item: x.id, vote: '
 now += 60_000; answer = 403;
 ok(await post({ item: 'a/b', vote: 'up' }).then(() => false, () => true), 'when the table refuses, nobody is told that it worked');
 fake.close();
+
+// ---------- the mail ----------
+const mails = [], table = [];
+let state, mailSays = 200;
+const line = (d, k, v, t, i = 's1/net') => ({ PartitionKey: '2027-01', RowKey: `2027-01-02T0${d}:00:00.000Z-aaaaaaaa`, Item: i, Kind: k, ...(v && { Vote: v }), ...(t && { Text: t }) });
+const post2 = http.createServer((q, r) => { let b = ''; q.on('data', (d) => (b += d)).on('end', () => {
+  if (q.url.startsWith('/token')) return r.end(JSON.stringify({ access_token: 'T', expires_on: String(Date.now() / 1000 + 9000) }));
+  if (q.url === '/mail') { if (mailSays === 200) mails.push({ ...JSON.parse(b), id: q.headers['idempotency-key'] }); return r.writeHead(mailSays).end('{}'); }
+  if (q.url.includes("RowKey='mailed'")) { if (q.method === 'PUT') { state = JSON.parse(b).Last; return r.writeHead(204).end(); } return state ? r.end(JSON.stringify({ Last: state })) : r.writeHead(404).end(); }
+  // like the real one: two rows on a page, and the place to go on from
+  const u = new URL(q.url, 'http://x'), [, gt, lt] = u.searchParams.get('$filter').match(/RowKey gt '([^']*)' and RowKey lt '([^']*)'/), hit = table.filter((x) => x.RowKey > gt && x.RowKey < lt), from = Number(u.searchParams.get('NextRowKey') ?? 0);
+  r.writeHead(200, hit.length > from + 2 ? { 'x-ms-continuation-NextPartitionKey': 'p', 'x-ms-continuation-NextRowKey': String(from + 2) } : {}).end(JSON.stringify({ value: hit.slice(from, from + 2) }));
+}); });
+await new Promise((r) => post2.listen(0, '127.0.0.1', r));
+const at2 = `http://127.0.0.1:${post2.address().port}`, env2 = { IDENTITY_ENDPOINT: `${at2}/token`, IDENTITY_HEADER: 'h', TABLE_URL: at2, MAIL_KEY: 'k', MAIL_TO: 'me@example.com', MAIL_URL: `${at2}/mail` }, noon = Date.UTC(2027, 0, 2, 9);
+table.push(line(1, 'text', 'up', 'A test', 'inbox/setup'), line(2, 'vote', 'up'), line(3, 'vote', 'down', '', 'k5/all'), line(4, 'text', 'down', '<b>one</b>\ntwo', 'k5/all'), line(5, 'vote', 'up'));
+ok((await mail({ ...env2, MAIL_KEY: '' }, noon)) === 0 && !mails.length, 'without a key there is no mail');
+mailSays = 500;
+ok(await mail(env2, noon).then(() => false, () => !state), 'when the mail service fails, nothing counts as sent');
+mailSays = 200;
+ok((await mail(env2, noon)) === 4 && mails.length === 1 && mails[0].subject === 'Feedback: 1 written, 1 thumbs down, 2 thumbs up' && mails[0].text.includes('  <b>one</b>\n  two') && !mails[0].html && !mails[0].text.includes('A test') && mails[0].to.join() === 'me@example.com', 'one mail holds everything that is new, as plain text', mails);
+ok((await mail(env2, noon)) === 0 && mails.length === 1, 'and nothing is mailed twice');
+table.push(line(9, 'vote', 'up'));
+ok((await mail(env2, noon)) === 0 && (await mail(env2, noon + 120_000)) === 1 && mails[1].id !== mails[0].id, 'the newest minute waits for the next mail');
+ok(letter([line(1, 'vote', 'up')]).subject === 'Feedback: 1 thumbs up', 'a subject names only what is there');
+post2.close();
 
 // ---------- reading it ----------
 const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'inbox-')), row = (i, k, v, t, d) => ({ Item: i, Kind: k, ...(v && { Vote: v }), ...(t && { Text: t }), PartitionKey: '2027-01', RowKey: `2027-01-0${d}T10:00:00.000Z-x` });

@@ -1,9 +1,13 @@
 // The inbox for feedback: one function that can only be written to, and one table that only you can read.
-// There is no password or key anywhere. scripts/inbox.sh puts this into Azure.
+// There is no password or key in it, except the one that sends you mail, if you want mail. scripts/inbox.sh puts this into Azure.
 @description('The web addresses that may send feedback here')
 param origins array
 @description('The object ID of the person who reads the feedback')
 param reader string
+@description('The key of resend.com that sends new feedback by mail, and the address that gets it. Empty means no mail')
+@secure()
+param mailKey string = ''
+param mailTo string = ''
 param location string = resourceGroup().location
 param name string = 'hunt-inbox-${uniqueString(resourceGroup().id)}'
 
@@ -69,6 +73,8 @@ resource site 'Microsoft.Web/sites@2024-04-01' = {
       appSettings: [
         { name: 'AzureWebJobsStorage__accountName', value: storage.name }
         { name: 'TABLE_URL', value: 'https://${storage.name}.table.${environment().suffixes.storage}' }
+        { name: 'MAIL_KEY', value: mailKey }
+        { name: 'MAIL_TO', value: mailTo }
         { name: 'ALLOWED_ORIGINS', value: join(origins, ',') }
       ]
     }

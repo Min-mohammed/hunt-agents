@@ -1,4 +1,5 @@
 import { app } from '@azure/functions';
+import { mail } from './mail.js';
 import { BYTES, save } from './save.js';
 
 app.http('feedback', {
@@ -12,5 +13,13 @@ app.http('feedback', {
       context.error(e.message); // what went wrong, without the message itself
     }
     return { status, headers: { 'Cache-Control': 'no-store' } };
+  },
+});
+
+// once an hour, a few minutes past, what is new goes to the owner by mail
+app.timer('mail', {
+  schedule: '0 7 * * * *',
+  handler: async (_, context) => {
+    try { await mail(process.env); } catch (e) { context.error(e.message); }
   },
 });

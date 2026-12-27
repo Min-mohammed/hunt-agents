@@ -8,6 +8,9 @@
 # It creates a resource group with one small function and one storage account. Visitors can only write to it, and only
 # you can read it. It keeps no names and no addresses. To remove everything, with the feedback in it: az group delete --name hunt-agents-inbox
 #
+# If you want new feedback by mail, get a free account at https://resend.com with the address that should get it, and make a key there
+# with the permission "Sending access". The script asks for it. The key stays in the settings of the function in your subscription.
+#
 # Other names: SITES="https://example.com https://www.example.com" GROUP=my-group REGION=westeurope bash inbox.sh
 set -euo pipefail
 REPO="${REPO:-Min-mohammed/hunt-agents}" REF="${REF:-main}" GROUP="${GROUP:-hunt-agents-inbox}" REGION="${REGION:-centralus}"
@@ -38,6 +41,23 @@ echo "Takes feedback from: $SITES"
 read -rp "Go ahead? [y/N] " YES
 [[ "$YES" =~ ^[Yy] ]] || { echo "Nothing was created."; exit 0; }
 
+# Mail is optional. A key from an earlier run stays, unless there is a new one
+old() { az functionapp config appsettings list -g "$GROUP" -n "$1" --query "[?name=='$2'].value | [0]" -o tsv 2>/dev/null || true; }
+BEFORE="$(az functionapp list -g "$GROUP" --query "[?starts_with(name, 'hunt-inbox-')].name | [0]" -o tsv 2>/dev/null || true)"
+MAIL_KEY="" MAIL_TO=""
+if [ -n "$BEFORE" ]; then MAIL_KEY="$(old "$BEFORE" MAIL_KEY)" MAIL_TO="$(old "$BEFORE" MAIL_TO)"; fi
+echo
+if [ -n "$MAIL_KEY" ]; then echo "New feedback already goes to $MAIL_TO. Press Enter to keep that."; else echo "To get new feedback by mail, paste a key from resend.com. Without mail, press Enter."; fi
+read -rsp "Resend key (it isn't shown): " NEW; echo
+if [ -n "$NEW" ]; then
+  read -rp "Your mail address, the one of your Resend account: " MAIL_TO
+  MAIL_KEY="$NEW"
+  CODE="$(jq -n --arg to "$MAIL_TO" '{from: "Hunt ARTEX feedback <onboarding@resend.dev>", to: [$to], subject: "A test from the feedback inbox", text: "Mail works. New feedback comes to this address, once an hour at most."}' \
+    | curl -s -o /dev/null -w '%{http_code}' -m 30 https://api.resend.com/emails -H "Authorization: Bearer $MAIL_KEY" -H 'Content-Type: application/json' --data-binary @- || true)"
+  [ "$CODE" = 200 ] || { echo "Resend answered $CODE and sent nothing. Check the key, and that the address is the one you signed up with. Nothing was changed."; exit 1; }
+  echo "A test mail is on its way to $MAIL_TO. Look in the spam folder too."
+fi
+
 DIR="$(mktemp -d)"; trap 'rm -rf "$DIR"' EXIT
 curl -fsSL "https://codeload.github.com/$REPO/tar.gz/$REF" | tar -xz -C "$DIR" --strip-components=1
 cd "$DIR/inbox"
@@ -50,7 +70,7 @@ done
 [ "$(az group exists -n "$GROUP")" = true ] || az group create -n "$GROUP" -l "$REGION" -o none
 echo "Creating the inbox. This takes a few minutes."
 OUT="$(az deployment group create -g "$GROUP" -n inbox -f azure.bicep -o json --query properties.outputs \
-  -p "origins=$(jq -cn '$ARGS.positional' --args $SITES)" -p "reader=$(az ad signed-in-user show --query id -o tsv)")"
+  -p "origins=$(jq -cn '$ARGS.positional' --args $SITES)" -p "reader=$(az ad signed-in-user show --query id -o tsv)" -p "mailKey=$MAIL_KEY" -p "mailTo=$MAIL_TO")"
 APP="$(jq -r .app.value <<<"$OUT")" ADDRESS="$(jq -r .address.value <<<"$OUT")"
 
 # A new right in Azure takes a few minutes to arrive, and the function needs its own before it can take the program

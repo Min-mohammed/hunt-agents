@@ -175,7 +175,7 @@ Only when you press a button, and only this:
 - the thumb,
 - the words that you wrote.
 
-The time is added when it arrives. No name, no cookie, and nothing that you filled in on this site, such as a tenant ID, goes with it. It goes to a small service in the author's own Azure subscription. As with every website, that service sees the internet address that a message comes from, but it doesn't write it down. Only the author can read what arrives. [The code that receives it](${site.repo}/tree/main/inbox) is short.
+The time is added when it arrives. No name, no cookie, and nothing that you filled in on this site, such as a tenant ID, goes with it. It goes to a small service in the author's own Azure subscription. As with every website, that service sees the internet address that a message comes from, but it doesn't write it down. A mail service, Resend, brings new feedback to the author, and keeps a copy for 30 days. Nobody else gets it. [The code that receives it](${site.repo}/tree/main/inbox) is short.
 
 Your words are kept as you wrote them. So leave out names, addresses, IDs and keys from your own systems. The form warns you when something looks like one, but it can't recognize everything.
 
