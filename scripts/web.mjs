@@ -5,10 +5,12 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { esc, hashesOf, head } from './head.mjs';
+import { esc, hashesOf, head, site as config } from './head.mjs';
 
+// the console asks for the home page with its buttons on it. Otherwise site.config.json decides
+const withConsole = process.env.CONSOLE === '1' || config.console ? '1' : '';
 const root = path.resolve(import.meta.dirname, '..'), out = path.join(root, 'dist-web');
-const run = (cmd) => execSync(cmd, { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, WEB: '1', CONSOLE: '1', AI: '1', OFFLINE: '' } });
+const run = (cmd) => execSync(cmd, { cwd: root, stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, WEB: '1', CONSOLE: withConsole, AI: withConsole, OFFLINE: '' } });
 run('node scripts/compile.mjs');
 run('npx vite build --ssr src/server.tsx --outDir dist-server');
 if (process.argv[2] === 'server') process.exit(0);
@@ -47,5 +49,6 @@ fs.writeFileSync(path.join(out, 'favicon.svg'), decodeURIComponent(shell.match(/
 fs.copyFileSync(path.join(root, 'images/preview.png'), path.join(out, 'preview.png'));
 fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...paths.filter((p) => !held.has(p)).map(addressOf)].map((p) => `  <url><loc>${site.url}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
-fs.rmSync(path.join(out, 'index.html')); // "/" is the console with the playbook in it
+if (withConsole) fs.rmSync(path.join(out, 'index.html')); // "/" is the console with the playbook in it
+else { const home = await render('/'); fs.writeFileSync(path.join(out, 'index.html'), page({ ...home, type: 'website' }, {})); }
 console.log(`dist-web: ${paths.length} pages, ${(bytes / paths.length / 1000).toFixed(0)} KB each on average`);

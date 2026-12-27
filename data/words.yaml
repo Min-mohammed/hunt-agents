@@ -107,4 +107,3 @@
     - {id: powershell, t: PowerShell, d: "The command window that comes with Windows. You type or paste an order, and the computer carries it out. A newer one, PowerShell 7, is installed separately."}
     - {id: practice-run, t: Practice run, is: "practice runs?", d: "Running a script so that it only shows what it would do. Nothing changes."}
     - {id: graph, t: Microsoft Graph, is: "microsoft graph", d: "The door through which programs read and change things in Microsoft 365 and Entra ID, such as users, mail and files."}
-    - {id: dart, t: DART, chip: false, d: "Microsoft's own incident response team."}

@@ -116,7 +116,7 @@ These five changes break the most steps across the scenarios:
 4. **One identity per workload**, with rights on the one resource it needs.
 5. **Logs on and off-site.** Key Vault, storage, Graph activity and sign-ins, sent to a workspace the workload's owners can't delete.
 
-Before you call it finished, go through these too. They follow DART's list.[^dart] The details are ours:
+Before you call it finished, go through these too. They follow Microsoft's list.[^ms-contain] The details are ours:
 
 - [ ] Only **administrators** can **consent** to apps. Users can ask, and someone looks. [K4](#/k4/freeze) has the setting.
 - [ ] **Guests** see as little as possible, and only named roles can invite them. [K9](#/k9) shows who is there now.

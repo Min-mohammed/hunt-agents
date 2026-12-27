@@ -9,7 +9,7 @@ desc: Rules that make it harder to get in while you shut the rest. Softer than a
 
 A [kill switch](#/kill) stops everyone. These policies stop the ways in that an attacker likes best, and most people keep working. Turn them on in the same window as your cuts. They are checked when someone signs in, and when an app renews its token.[^ca-when] A token that was already issued runs on, so [revoke sessions](#/k2) afterwards.
 
-Microsoft's DART lists nine baseline policies for an active attack.[^dart] This is where each one is:
+Microsoft's guidance lists nine baseline policies for an active attack.[^ms-contain] This is where each one is:
 
 | Policy | Where |
 | --- | --- |
@@ -158,7 +158,7 @@ New-MgIdentityConditionalAccessPolicy -BodyParameter @{
 } | Select-Object Id, DisplayName, State
 ```
 
-In normal times a user at high risk is asked for a new password. During an attack, block instead, as DART does.[^dart] An attacker who holds the session and has added a sign-in method could pass the password change. [Get back to normal](#/recover) turns it back.
+In normal times a user at high risk is asked for a new password. During an attack, block instead, as Microsoft's guidance does.[^ms-contain] An attacker who holds the session and has added a sign-in method could pass the password change. [Get back to normal](#/recover) turns it back.
 
 > [!NOTE]
 > A clean risk score proves nothing. Keep hunting for accounts that ID Protection didn't notice.

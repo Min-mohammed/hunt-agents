@@ -1,5 +1,5 @@
-// Is every step of DART's containment guidance (14 December 2026) in the playbook, at the place the coverage page says?
-// The list below was written from DART's two documents, not from the playbook. Run it after a build: node tests/dart.mjs
+// Is every step of Microsoft's containment guidance (14 December 2026) in the playbook?
+// The list below was written from Microsoft's two documents, not from the playbook. Run it after a build: node tests/steps.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 const GEN = path.resolve(import.meta.dirname, '../src/gen');
@@ -8,7 +8,7 @@ const page = (id) => { try { return JSON.parse(fs.readFileSync(`${GEN}/pages/${i
 const text = (o) => Array.isArray(o) ? o.map(text).join('\n') : !o || typeof o !== 'object' ? (typeof o === 'string' ? o.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"') : '')
   : o.k === 'code' ? o.t + '\n' + o.c.map((l) => l.filter((x) => typeof x === 'string').join('')).join('\n') : Object.entries(o).filter(([k]) => k !== 'k').map(([, v]) => text(v)).join('\n');
 const stepOf = (p, id) => { let hit = null; const walk = (b) => { if (!b || typeof b !== 'object') return; if (b.k === 'step' && b.id === id) hit = b; for (const v of Object.values(b)) if (typeof v === 'object') walk(v); }; walk(p.blocks); return hit; };
-/** [what DART asks for, page, step or null for the whole page, words that have to be there] */
+/** [what the guidance asks for, page, step or null for the whole page, words that have to be there] */
 const NEED = [
   // before acting
   ['Name who approves disruptive actions', 'kill', null, /One named person owns the decision/],
@@ -103,9 +103,5 @@ for (const [what, id, step, re] of NEED) {
   const ok = !!t && re.test(text(t));
   if (!ok) { bad++; console.log('  MISSING', what, `(${id}${step ? '/' + step : ''})`); }
 }
-// the coverage page has to name every one of them, with a link to the same place
-const cover = page('dart'), site = JSON.parse(fs.readFileSync(`${GEN}/site.json`, 'utf8')), at = Object.fromEntries(site.pages.map((p) => [p.id, p.path]));
-const html = JSON.stringify(cover?.blocks ?? '');
-for (const [what, id, step] of NEED) if (!html.includes(`${at[id]}${step ? '#' + step : ''}\\"`)) { bad++; console.log('  NOT ON THE COVERAGE PAGE', what, `(${id}${step ? '/' + step : ''})`); }
-console.log(bad ? `\n${bad} open` : `\nall ${NEED.length} steps of DART's guidance are there, and the coverage page links to each`);
+console.log(bad ? `\n${bad} open` : `\nall ${NEED.length} steps of Microsoft's guidance are there`);
 process.exit(bad ? 1 : 0);

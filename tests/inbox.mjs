@@ -37,10 +37,10 @@ none(['The query has a typo in line 3', 'az 2.94.1 refuses --yes', 'Step 2 faile
 
 // ---------- who may send where ----------
 const csp = (f) => fs.readFileSync(`${root}/${f}`, 'utf8').match(/Content-Security-Policy" content="([^"]*)"/)[1].match(/connect-src ([^;]*)/)[1];
-if (fs.existsSync(`${root}/dist-ai/index.html`)) {
+if (fs.existsSync(`${root}/dist-web/kill-switches/index.html`)) {
   const goes = site.feedback || "'none'";
   ok(csp('dist-web/kill-switches/index.html') === goes, 'the pages of the playbook may talk to the inbox and to nobody else', csp('dist-web/kill-switches/index.html'));
-  none(['dist-ai', 'dist-console'].map((d) => csp(`${d}/index.html`)).filter((c) => !c.startsWith('https://login.microsoftonline.com ') || (site.feedback && c.includes(new URL(site.feedback).host))), 'the console can’t send feedback');
+  if (read('site.config.json').console) none(['dist-ai', 'dist-console'].map((d) => csp(`${d}/index.html`)).filter((c) => !c.startsWith('https://login.microsoftonline.com ') || (site.feedback && c.includes(new URL(site.feedback).host))), 'the console can’t send feedback');
 }
 
 // ---------- the inbox ----------

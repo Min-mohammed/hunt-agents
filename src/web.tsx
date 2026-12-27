@@ -3,10 +3,12 @@ import './theme.css';
 import { App } from './app';
 import { patchClipboard } from './copy';
 import { loadPage } from './data';
-import { currentLoc, startRouter } from './router';
+import { currentLoc, oldAddress, startRouter } from './router';
 import { openPanel } from './state';
 
 // The page is there already, written by scripts/web.mjs. This makes it work: the menu, the search, the copy buttons and the links.
+const old = oldAddress();
+if (old) location.replace(old);
 patchClipboard();
 await loadPage(currentLoc().path);
 hydrateRoot(document.getElementById('app')!, <App />);

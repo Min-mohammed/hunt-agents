@@ -7,7 +7,7 @@ group: Check and recover
 desc: "The places that nobody thinks of: remote access, data copies, device management, mail, sharing and billing. Check each one before you open up again."
 ---
 
-The attack pages follow the attacker. This page goes the other way: it visits every service that can bring them back, whether or not you saw them there. Start once they are [shut out](#/first15), and finish before you [go back to normal](#/recover). It follows the control phase of Microsoft's DART guidance.[^dart]
+The attack pages follow the attacker. This page goes the other way: it visits every service that can bring them back, whether or not you saw them there. Start once they are [shut out](#/first15), and finish before you [go back to normal](#/recover). It follows the control phase of Microsoft's guidance.[^ms-contain]
 
 If you disabled the command-line clients with [K4](#/k4/tools), turn on the ones you need for this page, or use the portals.
 
@@ -91,7 +91,7 @@ You see only the billing accounts you have a role on, so run it with the person 
 :::
 
 :::step bastion | Check Azure Bastion | 10 min | A browser door to your machines, open from anywhere | disruptive
-DART has seen attackers set up Bastion hosts of their own for command and control.[^dart] A shareable link is worse: whoever has it reaches the machine's sign-in page without an Azure account.[^bastion-link]
+Microsoft has seen attackers set up Bastion hosts of their own for command and control.[^ms-contain] A shareable link is worse: whoever has it reaches the machine's sign-in page without an Azure account.[^bastion-link]
 
 ```azurecli risk=readonly title="Every Bastion host in the tenant, and what it allows"
 [ -e bastions.json ] && mv bastions.json "bastions-until-$(date -u +%Y%m%dT%H%M%SZ).json"   # the oldest file shows how things were
@@ -206,7 +206,7 @@ Then read the pipelines for a destination you don't own. Replace the keys of eac
 :::
 
 :::step intune | Check Intune | 30 min | Software and scripts pushed to every device you own | disruptive
-Whoever controls Intune can run a script on every laptop, turn off antivirus or wipe the fleet. DART calls out changes that hit many devices at once.[^dart]
+Whoever controls Intune can run a script on every laptop, turn off antivirus or wipe the fleet. Microsoft calls out changes that hit many devices at once.[^ms-contain]
 
 ```powershell risk=readonly title="Who has an Intune role, and what changed"
 & {

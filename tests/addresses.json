@@ -86,7 +86,6 @@
     "/sentinel-workbook": "what-you-get before-you-start import-it first-run in-the-defender-portal alerts-too if-it-doesnt-work how-it-was-tested",
     "/reference/recover": "rotate-in-this-order rebuild-dont-clean if-no-domain-controller-can-be-trusted bring-directory-sync-and-federation-back bring-people-back-in-rings open-the-doors-in-this-order take-out-what-you-put-in delete-what-you-kept close-the-doors",
     "/reference/limits": "how-this-was-checked open-points what-isnt-covered about-attribution licences-and-credits",
-    "/reference/dart-guidance": "before-you-act phase-1-contain-the-applications phase-2-isolate-identity phase-3-take-back-control phase-4-harden-before-you-reconnect phase-5-reconnect-and-watch where-we-do-it-differently what-we-have-that-darts-guidance-doesnt-cover",
     "/reference/sources": "",
     "/reference/author": "a-personal-project-for-the-community microsoft-isnt-responsible-for-it",
     "/reference/disclaimer": "no-responsibility-and-no-liability provided-as-is before-you-run-anything not-advice lawful-use-only independent",

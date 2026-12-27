@@ -13,6 +13,10 @@ Clouds change without notice. The older the date, the more reason to check a com
 
 ## 27 December 2026
 
+<!-- only: docs -->
+- **Guidance only.** Everything on this site is something you read and run yourself. You don't sign in to anything here.
+<!-- /only -->
+<!-- only: console -->
 - **Five safety corrections in the console.** If you cut with the console before this date, read these.
   - The console's own app stays protected after you name an emergency account. Until now it could be cut like any other app, and the console would have signed itself out.
   - If the page closes in the middle of a cut, the console says afterwards what was sent, what is unknown and what was never sent, and you can finish the cut. What was sent can be undone, where an undo exists.
@@ -26,6 +30,7 @@ Clouds change without notice. The older the date, the more reason to check a com
   - Pasted names no longer go missing in a long text. Plain words are looked up too, and the console names what it didn't find.
   - The names under a result are complete, and each one is there once. Your own account and the emergency accounts have a lock and can't be picked.
   - Stopping a web app is no longer switched on in advance, because its publishing password can't be brought back. If you want it to go with the cut, switch it on.
+<!-- /only -->
 
 ## 26 December 2026
 
@@ -42,6 +47,6 @@ Clouds change without notice. The older the date, the more reason to check a com
 
 ## 25 December 2026
 
-- **First version.** The playbook for Azure and Entra ID, the console and the AI guide.
+- **First version.** The playbook for Azure and Entra ID.
 
 Every single change is in the [history on GitHub](@repo@/commits/main).

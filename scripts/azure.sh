@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the console on a web address of your own, in your Azure subscription. Run it in Azure Cloud Shell (Bash).
+# Puts the site on a web address of your own, in your Azure subscription. Run it in Azure Cloud Shell (Bash).
 #
 # It creates a resource group and one Azure Static Web App on the Free plan, and gives your GitHub repository
 # the key it needs to send new versions there. From then on, every push to main updates the site.

@@ -179,9 +179,7 @@ The time is added when it arrives. No name, no cookie, and nothing that you fill
 
 Your words are kept as you wrote them. So leave out names, addresses, IDs and keys from your own systems. The form warns you when something looks like one, but it can't recognize everything.
 
-## Why the console opens a new tab
-
-The console, and the playbook in one file, send no feedback themselves. Their buttons open this page in a new tab instead, and the address of that tab says which query or script it is about, and which thumb you chose. Nothing is stored until you press the button here. That way the console's own list of addresses stays as short as it was, and nobody has to wonder what leaves a window that is signed in to a tenant.
+${process.env.CONSOLE === '1' ? '## Why the console opens a new tab\n\nThe console, and the playbook in one file, send no feedback themselves. Their' : '## Why the playbook in one file opens a new tab\n\nThe [playbook in one file](' + site.url + '/playbook/) sends no feedback itself. Its'} buttons open this page in a new tab instead, and the address of that tab says which query or script it is about, and which thumb you chose. Nothing is stored until you press the button here.${process.env.CONSOLE === '1' ? " That way the console's own list of addresses stays as short as it was, and nobody has to wonder what leaves a window that is signed in to a tenant." : ''}
 
 ## If you want an answer
 
@@ -190,7 +188,7 @@ There is none to what you send here, because nobody knows who wrote it. For an a
 This site sends nothing itself. The button opens GitHub, which needs an account. You see the whole text there before you send it, and everybody can read it afterwards. So leave out names, addresses, IDs and keys from your own systems.`;
 const sources = files.map((f) => {
   // parts between <!-- only: console --> and <!-- /only --> belong to one of the builds. The AI build is a console too
-  const m = read('content/' + f).replaceAll('@feedback@', SENT).replaceAll('@maker@', maker).replaceAll('@repo@', site.repo).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const m = read('content/' + f).replaceAll('@feedback@', SENT).replaceAll('@maker@', maker).replaceAll('@repo@', site.repo).replaceAll('@site@', site.url).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error('No front matter in ' + f);
   // a script with file=name.ps1 comes from powershell/, where the tests run the very same file
   const body = m[2].replace(/^(```(powershell|bash) .*file=([\w-]+\.(?:ps1|sh)).*)\n```$/gm, (_, head, lang, name) => {
@@ -539,7 +537,7 @@ const GROUP_ENV = {
   'Web shells and footholds': ['azure', 'onprem'], 'AWS kill switches': ['aws'], 'Google Cloud kill switches': ['gcp'], 'On-premises kill switches': ['onprem'], 'Other kill switches': ['other'],
   'AWS attack scenarios': ['aws'], 'Google Cloud attack scenarios': ['gcp'], 'On-premises attack scenarios': ['onprem'], 'Other attack scenarios': ['other'],
 };
-const PAGE_ENV = { s15: ['azure', 'onprem'], lists: ['azure', 'onprem'], dart: ['azure', 'onprem'], ...Object.fromEntries(['start', 'words', 'scenarios', 'before', 'artex', 'kill', 'hunts', 'recover', 'limits', 'references', 'disclaimer', 'notices', 'source', 'changes', 'feedback'].map((id) => [id, ENVS])) };
+const PAGE_ENV = { s15: ['azure', 'onprem'], lists: ['azure', 'onprem'], ...Object.fromEntries(['start', 'words', 'scenarios', 'before', 'artex', 'kill', 'hunts', 'recover', 'limits', 'references', 'disclaimer', 'notices', 'source', 'changes', 'feedback'].map((id) => [id, ENVS])) };
 const CAT_ENV = { 'GitHub, Okta and hypervisors': ['other'], AWS: ['aws'], 'Google Cloud': ['gcp'], 'Windows domain and cloud sync': ['onprem', 'azure'], 'Web shells and servers': ['azure', 'onprem', 'other'], "How far they got, what's left": ENVS };
 // The same place in every environment. Changing the tab on one of these pages opens its counterpart.
 const SLOT = { overview: 'works', first15: 'first15', tokens: 'tokens', prepare: 'prepare', prove: 'prove', surface: 'surface', products: 'products', kill: 'switches', cloud: 'switches', aws: 'switches', gcp: 'switches', onprem: 'switches', other: 'switches', k10: 'lockdown', a8: 'lockdown', g6: 'lockdown', d10: 'lockdown' };

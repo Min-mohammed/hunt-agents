@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react';
 import { isPage, loadPage, site } from './data';
-import { addressOf, consolePaths, isSignInAnswer, pageAt } from './paths';
+import { addressOf, CONSOLE, consolePaths, isSignInAnswer, pageAt } from './paths';
 
 declare const __OFFLINE__: boolean;
 export const OFFLINE = __OFFLINE__;
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-// on the website, the home page is another document: the console
-const known = (p: string) => (OFFLINE && p === '/') || isPage(p) || consolePaths.includes(p);
+// on a website with the console, the home page is another document: the console
+const known = (p: string) => ((OFFLINE || !CONSOLE) && p === '/') || isPage(p) || consolePaths.includes(p);
 const norm = (p: string) => (p.replace(/index\.html$/, '').replace(/\/+$/, '') || '/');
 
 /** "/hunts/kv-bulk#x" becomes the address that goes in an href, for a website or for the offline file. */
@@ -104,6 +104,13 @@ export async function navigate(url: string, go?: { from?: From; restore?: From }
   set({ path, anchor, n: loc.n + 1, from, restore: go?.restore });
 }
 export const router = { push: (u: string) => navigate(fromHref(u) ?? u), refresh: () => {} };
+
+/** Until 27 December 2026 the whole site was one file, with addresses such as "/#/scenarios@list". This gives the page that such a link means now. */
+export function oldAddress(): string | undefined {
+  if (OFFLINE || !location.hash.startsWith('#/')) return;
+  const [p, a] = decodeURIComponent(location.hash.slice(1)).split('@');
+  return isPage(norm(p)) ? toHref(norm(p) + (a ? '#' + a : '')) : undefined;
+}
 
 let started = false;
 /** Turn plain links into in-app navigation. Called once, in the browser. */

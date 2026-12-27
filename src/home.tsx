@@ -98,7 +98,7 @@ function Maker() {
           </div>
         </div>
         <div className="leading-relaxed">
-          <p className="max-w-[60ch]">This is a personal project to help the security community. Microsoft and its incident response team aren’t responsible for it.</p>
+          <p className="max-w-[60ch]">This is a personal project to help the security community. Microsoft isn’t responsible for it.</p>
           <a href={toHref(pathOf('author'))} className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium underline underline-offset-4">More about this project<ArrowRight aria-hidden className="size-4" /></a>
         </div>
       </div>

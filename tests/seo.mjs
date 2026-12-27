@@ -2,14 +2,15 @@
 // It reads what "npm run build" made.
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashesOf } from '../scripts/head.mjs';
+import { hashesOf, site as config } from '../scripts/head.mjs';
 const root = import.meta.dirname + '/..', web = root + '/dist-web';
+const withConsole = config.console;
 let bad = 0, n = 0;
 const ok = (c, t, info) => { n++; if (!c) { bad++; console.log('  FAIL', t, info === undefined ? '' : JSON.stringify(info).slice(0, 900)); } else console.log('  ok  ', t); };
 const none = (list, t) => ok(!list.length, t, list);
 if (!fs.existsSync(web + '/sitemap.xml')) { console.log('Run "npm run build" first'); process.exit(1); }
 const site = JSON.parse(fs.readFileSync(root + '/src/gen/site.json', 'utf8')), un = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
-const listed = [...fs.readFileSync(web + '/sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), home = fs.readFileSync(root + '/dist-ai/index.html', 'utf8');
+const listed = [...fs.readFileSync(web + '/sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), home = fs.readFileSync(root + (withConsole ? '/dist-ai/index.html' : '/dist-web/index.html'), 'utf8');
 const one = (html, re) => { const all = [...html.matchAll(re)]; return all.length === 1 ? un(all[0][1]) : undefined; };
 const pages = listed.map((url) => {
   const p = url.slice(site.url.length), html = p === '/' ? home : fs.readFileSync(path.join(web, p, 'index.html'), 'utf8'), head = html.slice(0, html.indexOf('</head>')), body = html.slice(html.indexOf('<body>')).replace(/<script[\s\S]*?<\/script>/g, '');
@@ -35,8 +36,8 @@ none(paths((x) => /"@type":"Person"/.test(x.facts) !== !!site.author.name), 'the
 none(paths((x) => /noindex/.test(x.head)), 'no listed page asks to be left out');
 const wrong = [];
 for (const x of pages) for (const l of new Set(x.links)) {
-  if (/^https?:/.test(l) && !l.startsWith(site.url + '/')) continue;
-  if (/^\/?#\/console/.test(l) || /^#(params|log)$/.test(l)) continue; // the console, and the two panels
+  if ((/^https?:/.test(l) && !l.startsWith(site.url + '/')) || l === site.url + '/playbook/') continue; // that one is the playbook in one file
+  if ((withConsole && /^\/?#\/console/.test(l)) || /^#(params|log)$/.test(l)) continue; // the console, and the two panels
   const u = new URL(l, site.url + x.p), to = by[u.pathname], a = decodeURIComponent(u.hash.slice(1));
   if (held.includes(u.pathname) || waiting.has(u.pathname + u.hash)) continue;
   if (!to || (a && a !== 'top' && !a.startsWith('/') && !to.ids.has(a))) wrong.push(`${x.p} -> ${l}`);
@@ -46,7 +47,14 @@ const reached = new Set(['/']);
 for (const p of reached) for (const l of by[p].links) if (l.startsWith('/') || l.startsWith(site.url)) { const q = new URL(l, site.url).pathname; if (by[q]) reached.add(q); }
 none(paths((x) => !reached.has(x.p)), 'every page can be reached from the home page by links');
 none(paths((x) => { const csp = x.head.match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? ''; return !hashesOf(x.html).every((h) => csp.includes(h)); }), 'the policy of every page allows its scripts');
-ok(home.indexOf('id="first"') > 0 && home.indexOf('<script type="module"') > home.indexOf('id="first"') && Buffer.byteLength(home.slice(0, home.indexOf('<script type="module"'))) < 1.5e6, 'the text of the home page comes before the big script, within the first 1.5 MB');
+if (withConsole) ok(home.indexOf('id="first"') > 0 && home.indexOf('<script type="module"') > home.indexOf('id="first"') && Buffer.byteLength(home.slice(0, home.indexOf('<script type="module"'))) < 1.5e6, 'the text of the home page comes before the big script, within the first 1.5 MB');
+if (!withConsole) {
+  // the site is guidance only: no page leads to the console or speaks of it, and no file on it holds a line of it
+  const files = fs.readdirSync(web, { recursive: true }).map(String).filter((f) => /\.(html|js|json|css)$/.test(f)).map((f) => [f, fs.readFileSync(path.join(web, f), 'utf8')]);
+  files.push(['the playbook in one file', fs.readFileSync(root + '/dist-docs/index.html', 'utf8')]);
+  none(files.filter(([, t]) => /#\/console|\/console\/(connect|hunt|contain)|Practice on a made-up company|Sign in to the console<\/a>|PublicClientApplication/.test(t)).map(([f]) => f), `no file of the site has the console or a way into it (${files.length})`);
+  none(files.filter(([, t]) => /\bDART\b/.test(t)).map(([f]) => f), 'and none names Microsoft’s response team');
+}
 ok(/noindex/.test(fs.readFileSync(web + '/404.html', 'utf8')), 'the page for a wrong address stays out of the results');
 ok(fs.readFileSync(web + '/robots.txt', 'utf8').includes(`Sitemap: ${site.url}/sitemap.xml`), 'robots.txt names the site map');
 ok(fs.readFileSync(root + '/dist-docs/index.html', 'utf8').includes(`<link rel="canonical" href="${site.url}/" />`), 'the playbook in one file points to the live site');

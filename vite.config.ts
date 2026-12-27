@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 const offline = process.env.OFFLINE === '1', console_ = process.env.CONSOLE === '1', ai = process.env.AI === '1';
-// WEB=1 is for scripts/web.mjs: every page at an address of its own, and links to the console instead of the console itself
+// WEB=1 is for scripts/web.mjs: every page at an address of its own, and links to the console, if there is one, instead of the console itself
 const web = process.env.WEB === '1';
 const entry = { name: 'entry-of-the-website', transformIndexHtml: { order: 'pre' as const, handler: (html: string) => (web ? html.replace('/src/offline.tsx', '/src/web.tsx') : html) } };
 // LIST=file writes down which modules went into the build, for scripts/notices.mjs
@@ -23,7 +23,7 @@ export default defineConfig({
   resolve: { alias: {
     '#pages': path.resolve(import.meta.dirname, offline ? 'src/pages.offline.ts' : 'src/pages.web.ts'),
     // the build that is only the playbook has not a line of the console in it
-    '#console': path.resolve(import.meta.dirname, web ? 'src/ui/doorlink.tsx' : console_ ? 'src/console/index.tsx' : 'src/console/none.ts'),
+    '#console': path.resolve(import.meta.dirname, !console_ ? 'src/console/none.ts' : web ? 'src/ui/doorlink.tsx' : 'src/console/index.tsx'),
     // and the console has not a line of the AI guide in it, unless it is built with AI=1
     '#ai': path.resolve(import.meta.dirname, ai && !web ? 'src/ai/index.tsx' : 'src/console/no-ai.ts'),
   } },

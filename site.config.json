@@ -7,9 +7,10 @@
   "library": "https://github.com/Min-mohammed/agent-driven-intrusion-hunting",
   "repo": "https://github.com/Min-mohammed/hunt-agents",
   "author": {
-    "role": "Senior Security Researcher on Microsoft's DART team"
+    "role": "Senior Security Researcher"
   },
-  "updated": "2026-12-26",
+  "console": false,
+  "updated": "2026-12-27",
   "checked": "2026-12-26",
   "feedback": "https://hunt-inbox-w4buzvdpppztk.azurewebsites.net/api/feedback"
 }
