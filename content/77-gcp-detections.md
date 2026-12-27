@@ -38,11 +38,11 @@ Three rules need **data access logs**, and Google leaves them off by default: th
 **All at once, in Sentinel**
 
 1. Install the **Google Cloud Platform Audit Logs** solution from the Content hub. Connect the audit logs with its **GCP Pub/Sub Audit Logs** connector, and wait until `GCPAuditLogs` has rows.[^det-connect-gcp]
-2. Download [sentinel-gcp.json](https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/detections/sentinel-gcp.json). In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
+2. Download [sentinel-gcp.json](https://huntartex.com/detections/sentinel-gcp.json). In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
 3. Every rule arrives **switched off**. Open one, run its query over 30 days, set the number, and exclude what you know.
 4. Switch it on. It runs every hour over the last two hours, because the logs can be late.
 
-You can also [open the file in the Azure portal](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FMin-mohammed%2Fhunt-agents%2Fmain%2Fdetections%2Fsentinel-gcp.json) and enter the name of the workspace.
+You can also [open the file in the Azure portal](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fhuntartex.com%2Fdetections%2Fsentinel-gcp.json) and enter the name of the workspace.
 
 **One by one, in the Defender portal**
 

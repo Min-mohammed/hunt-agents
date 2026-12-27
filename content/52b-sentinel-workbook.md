@@ -97,9 +97,9 @@ A workbook waits until somebody looks. To be called, import the rules as well.
 
 | Cloud | Rules | Import file |
 | --- | --- | --- |
-| Azure | [Nine rules](#/detections) | [sentinel-azure.json](https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/detections/sentinel-azure.json) |
-| AWS | [Thirteen rules](#/aws-detections) | [sentinel-aws.json](https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/detections/sentinel-aws.json) |
-| Google Cloud | [Twelve rules](#/gcp-detections) | [sentinel-gcp.json](https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/detections/sentinel-gcp.json) |
+| Azure | [Nine rules](#/detections) | [sentinel-azure.json](https://huntartex.com/detections/sentinel-azure.json) |
+| AWS | [Thirteen rules](#/aws-detections) | [sentinel-aws.json](https://huntartex.com/detections/sentinel-aws.json) |
+| Google Cloud | [Twelve rules](#/gcp-detections) | [sentinel-gcp.json](https://huntartex.com/detections/sentinel-gcp.json) |
 
 ## If it doesn't work
 

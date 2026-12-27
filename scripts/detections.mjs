@@ -8,8 +8,9 @@ import YAML from 'yaml';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const { repo } = JSON.parse(read('site.config.json'));
-const RAW = `https://raw.githubusercontent.com/${new URL(repo).pathname.slice(1)}/main`;
+const { url } = JSON.parse(read('site.config.json'));
+// the import files stand on the site itself (scripts/site.mjs), so the pages work whether or not people can open the repository
+const RAW = url;
 const DEPLOY = 'https://portal.azure.com/#create/Microsoft.Template/uri/';
 const PAGES = { azure: '52a-detections.md', aws: '67-aws-detections.md', gcp: '77-gcp-detections.md' };
 const CLOUD = { azure: 'Azure', aws: 'AWS', gcp: 'Google Cloud' };

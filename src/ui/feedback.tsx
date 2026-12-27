@@ -26,7 +26,7 @@ const link = 'font-medium text-fd-foreground underline underline-offset-4';
 const Out = ({ href, children, className = link, label }: { href: string; children: ReactNode; className?: string; label?: string }) => <a href={href} target="_blank" rel="noreferrer noopener" aria-label={label} title={label} className={className}>{children}</a>;
 const THUMB = { up: ThumbsUp, down: ThumbsDown }, SAY = { up: 'Yes, this helped', down: 'No, something is wrong' };
 
-const Failed = ({ item }: { item: string }) => <>It couldn’t be sent, and nothing was kept. Try again in a minute, or <Out href={onGitHub(item, usePathname())}>report it on GitHub</Out>. That needs an account, and everybody can read it.</>;
+const Failed = ({ item }: { item: string }) => <>It couldn’t be sent, and nothing was kept. Try again in a minute{site.repo && <>, or <Out href={onGitHub(item, usePathname())}>report it on GitHub</Out>. That needs an account, and everybody can read it</>}.</>;
 
 function Form({ item, vote, ask, onSent }: { item: string; vote?: Vote; ask: string; onSent: () => void }) {
   const [text, setText] = useState(''), [state, setState] = useState<'' | 'sending' | 'failed'>(''), [warned, setWarned] = useState(''), id = useId();

@@ -4,6 +4,7 @@ path: /reference/source
 title: Read the code and check it
 nav: Read the code
 group: About this site
+needs: public
 desc: Where the code is, what to read first, and how to check that the page in front of you was made from it.
 ---
 

@@ -12,6 +12,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const yaml = (s) => YAML.parse(s, { uniqueKeys: true });
 const site = JSON.parse(read('site.config.json'));
+// "public" in site.config.json: can visitors open the repository? If not, no page leads there, and the page about the code (needs: public) stays away.
+// The console always speaks of its code, so its builds keep those parts
+const open = site.public || process.env.CONSOLE === '1';
 const problems = [];
 const warn = (...a) => problems.push(a.join(' '));
 
@@ -158,7 +161,7 @@ for (const [i, w] of words.entries()) {
 }
 
 // ---------- pages: front matter first, so links can be resolved ----------
-const files = fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsWith('.md')).sort();
+const files = fs.readdirSync(path.join(ROOT, 'content')).filter((f) => f.endsWith('.md') && (open || !/^needs: public$/m.test(read('content/' + f)))).sort();
 const shown = new Set();
 // scripts with a small correction that hasn't run on Windows itself yet. The page says so beside each one
 const { later } = JSON.parse(read('tests/onprem-tested.json'));
@@ -175,7 +178,7 @@ Only when you press a button, and only this:
 - the thumb,
 - the words that you wrote.
 
-The time is added when it arrives. No name, no cookie, and nothing that you filled in on this site, such as a tenant ID, goes with it. It goes to a small service in the author's own Azure subscription. As with every website, that service sees the internet address that a message comes from, but it doesn't write it down. A mail service, Resend, brings new feedback to the author, and keeps a copy for 30 days. Nobody else gets it. [The code that receives it](${site.repo}/tree/main/inbox) is short.
+The time is added when it arrives. No name, no cookie, and nothing that you filled in on this site, such as a tenant ID, goes with it. It goes to a small service in the author's own Azure subscription. As with every website, that service sees the internet address that a message comes from, but it doesn't write it down. A mail service, Resend, brings new feedback to the author, and keeps a copy for 30 days. Nobody else gets it.${open ? ` [The code that receives it](${site.repo}/tree/main/inbox) is short.` : ''}
 
 Your words are kept as you wrote them. So leave out names, addresses, IDs and keys from your own systems. The form warns you when something looks like one, but it can't recognize everything.
 
@@ -183,12 +186,12 @@ ${process.env.CONSOLE === '1' ? '## Why the console opens a new tab\n\nThe conso
 
 ## If you want an answer
 
-There is none to what you send here, because nobody knows who wrote it. For an answer, [open an issue on GitHub](${site.repo}/issues). That needs an account, and everybody can read it.` : `## What is sent
+There is none to what you send here, because nobody knows who wrote it.${open ? ` For an answer, [open an issue on GitHub](${site.repo}/issues). That needs an account, and everybody can read it.` : ''}` : `## What is sent
 
 This site sends nothing itself. The button opens GitHub, which needs an account. You see the whole text there before you send it, and everybody can read it afterwards. So leave out names, addresses, IDs and keys from your own systems.`;
 const sources = files.map((f) => {
   // parts between <!-- only: console --> and <!-- /only --> belong to one of the builds. The AI build is a console too
-  const m = read('content/' + f).replaceAll('@feedback@', SENT).replaceAll('@maker@', maker).replaceAll('@repo@', site.repo).replaceAll('@site@', site.url).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const m = read('content/' + f).replaceAll('@feedback@', SENT).replaceAll('@maker@', maker).replaceAll('@repo@', site.repo).replaceAll('@site@', site.url).replaceAll('@slug@', new URL(site.repo).pathname.slice(1)).replace(/<!-- only: (\w+) -->\n([\s\S]*?)<!-- \/only -->\n/g, (_, who, t) => ((who === 'public' ? open : who === 'private' ? !open : who === 'ai' ? process.env.AI === '1' : who === (process.env.CONSOLE === '1' ? 'console' : 'docs')) ? t : '')).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error('No front matter in ' + f);
   // a script with file=name.ps1 comes from powershell/, where the tests run the very same file
   const body = m[2].replace(/^(```(powershell|bash) .*file=([\w-]+\.(?:ps1|sh)).*)\n```$/gm, (_, head, lang, name) => {
@@ -713,6 +716,7 @@ for (const [id, h] of Object.entries(hunts)) {
 const usedList = Object.keys(refs).filter((k) => usedRefs.has(k));
 write('site.json', {
   ...site,
+  repo: open ? site.repo : '',
   built: site.updated, // a fixed date, so that the same source always gives the same file
   pages: pages.map((p) => ({ id: p.id, path: p.path, title: p.title, nav: p.nav, desc: p.descText, tab: p.tab, group: p.group, env: p.env, slot: p.slot, short: p.short, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives, steps: p.steps.length, hunts: p.hunts.length, ...(p.waiting && { waiting: p.waiting }), ...(p.held && { held: true }) })),
   hunts: ORDER.flatMap((c) => Object.values(hunts).filter((h) => h.cat === c)).map((h) => ({ id: h.id, path: huntUrl(h.id), t: h.t, cat: h.cat, env: CAT_ENV[h.cat] ?? ['azure'], m: h.m, s: !h.s.none, x: !h.x.none, look: plain(h.look), tables: [h.s.plat, h.x.plat].filter(Boolean).map((x) => (x.match(/\((.*)\)/) || [])[1]).filter(Boolean).join(', '), pages: h.pages.map((id) => byId[id].id) })),

@@ -65,7 +65,7 @@ The **Microsoft Sentinel** version can be saved the same way if your workspace i
 
 #### [Microsoft Sentinel](#tab/sentinel)
 
-1. Download [sentinel-azure.json](https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/detections/sentinel-azure.json). It holds all nine rules.
+1. Download [sentinel-azure.json](https://huntartex.com/detections/sentinel-azure.json). It holds all nine rules.
 2. In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
 3. Every rule arrives **switched off**. Open one, run its query over 30 days, set the number, and exclude what you know.
 4. Switch it on. It runs every hour over the last two hours, because the logs can be late. So the same event can raise an alert in two runs.[^det-schedule] Compare the times in the row before you decide that it happened again.
@@ -76,7 +76,7 @@ The rules put the caller into the account's `FullName`, a field that Microsoft k
 
 If the import complains about a table, connect that log first: **Azure Activity**, and the Key Vault diagnostic setting that writes to its own table.
 
-You need Microsoft Sentinel Contributor. You can also [open the file in the Azure portal](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FMin-mohammed%2Fhunt-agents%2Fmain%2Fdetections%2Fsentinel-azure.json) and enter the name of the workspace.
+You need Microsoft Sentinel Contributor. You can also [open the file in the Azure portal](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fhuntartex.com%2Fdetections%2Fsentinel-azure.json) and enter the name of the workspace.
 
 ---
 

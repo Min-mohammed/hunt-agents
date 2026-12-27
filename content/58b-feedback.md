@@ -19,4 +19,9 @@ You can say what you think of a single query or script right below it, and of a 
 
 ## Report a security problem in the site itself
 
+<!-- only: public -->
 Don't use the form for that. Use **Report a vulnerability** on [GitHub](@repo@/security), where it stays private until it's fixed. [SECURITY.md](@repo@/blob/main/SECURITY.md) says how.
+<!-- /only -->
+<!-- only: private -->
+Use the form above. Only the author reads it. Say which page it is on and what somebody could do with it, and leave out data from your own systems.
+<!-- /only -->

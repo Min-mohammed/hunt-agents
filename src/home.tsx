@@ -2,7 +2,7 @@ import { useSpaciousLayout } from 'fumadocs-ui/layouts/spacious';
 import { ArrowRight, ArrowUpRight, BookOpen, Compass, Search, ShieldCheck, Siren, UserRound, Wand2 } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Door, DoorNote, HeaderDoor } from '#console';
-import { ENVS, pathOf, placeOf, site, urgentOf } from './data';
+import { ENVS, pageById, pathOf, placeOf, site, urgentOf } from './data';
 import { Frame, MenuButton } from './docs';
 import { STEPS } from './menu';
 import { CONSOLE } from './paths';
@@ -141,7 +141,7 @@ export function Home() {
           <div className={`py-8 text-sm leading-relaxed text-fd-muted-foreground ${WIDTH}`}>
             <p className="max-w-[90ch] text-fd-foreground"><strong className="font-semibold">Use at your own risk.</strong> You and your organization are solely responsible for anything you run from this site, including every query, script and command. The author accepts no responsibility or liability. <a className="font-medium underline underline-offset-4" href={toHref(pathOf('disclaimer'))}>Read the disclaimer</a></p>
             <p className="mt-3 max-w-[90ch]">A personal project, and not a Microsoft publication. Log records in the diagrams are illustrations with made-up values. {CONSOLE ? 'What you type into the playbook stays in this browser, and feedback goes out only when you send it. The console talks to Microsoft as you, once you have signed in.' : 'Nothing you type leaves this browser, unless you send it as feedback.'}</p>
-            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><a className="underline underline-offset-4" href={toHref(pathOf('words'))}>Words explained</a><a className="underline underline-offset-4" href={toHref(pathOf('limits'))}>What was tested, and what wasn’t</a><a className="underline underline-offset-4" href={toHref(pathOf('references'))}>Sources</a><a className="underline underline-offset-4" href={site.library} target="_blank" rel="noreferrer noopener">Hunting query library</a><a className="underline underline-offset-4" href={toHref(pathOf('source'))}>Read the code</a><a className="underline underline-offset-4" href={toHref(pathOf('changes'))}>What changed</a><a className="underline underline-offset-4" href={toHref(pathOf('feedback'))}>Send feedback</a><span>Updated {site.built}</span></p>
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><a className="underline underline-offset-4" href={toHref(pathOf('words'))}>Words explained</a><a className="underline underline-offset-4" href={toHref(pathOf('limits'))}>What was tested, and what wasn’t</a><a className="underline underline-offset-4" href={toHref(pathOf('references'))}>Sources</a><a className="underline underline-offset-4" href={site.library} target="_blank" rel="noreferrer noopener">Hunting query library</a>{pageById.source && <a className="underline underline-offset-4" href={toHref(pathOf('source'))}>Read the code</a>}<a className="underline underline-offset-4" href={toHref(pathOf('changes'))}>What changed</a><a className="underline underline-offset-4" href={toHref(pathOf('feedback'))}>Send feedback</a><span>Updated {site.built}</span></p>
           </div>
         </footer>
       </div>

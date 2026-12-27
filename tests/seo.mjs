@@ -36,7 +36,7 @@ none(paths((x) => /"@type":"Person"/.test(x.facts) !== !!site.author.name), 'the
 none(paths((x) => /noindex/.test(x.head)), 'no listed page asks to be left out');
 const wrong = [];
 for (const x of pages) for (const l of new Set(x.links)) {
-  if ((/^https?:/.test(l) && !l.startsWith(site.url + '/')) || l === site.url + '/playbook/') continue; // that one is the playbook in one file
+  if ((/^https?:/.test(l) && !l.startsWith(site.url + '/')) || l === site.url + '/playbook/' || /\/detections\/sentinel-\w+\.json$/.test(l)) continue; // the playbook in one file, and the rules to import
   if ((withConsole && /^\/?#\/console/.test(l)) || /^#(params|log)$/.test(l)) continue; // the console, and the two panels
   const u = new URL(l, site.url + x.p), to = by[u.pathname], a = decodeURIComponent(u.hash.slice(1));
   if (held.includes(u.pathname) || waiting.has(u.pathname + u.hash)) continue;
@@ -53,6 +53,7 @@ if (!withConsole) {
   const files = fs.readdirSync(web, { recursive: true }).map(String).filter((f) => /\.(html|js|json|css)$/.test(f)).map((f) => [f, fs.readFileSync(path.join(web, f), 'utf8')]);
   files.push(['the playbook in one file', fs.readFileSync(root + '/dist-docs/index.html', 'utf8')]);
   none(files.filter(([, t]) => /#\/console|\/console\/(connect|hunt|contain)|Practice on a made-up company|Sign in to the console<\/a>|PublicClientApplication/.test(t)).map(([f]) => f), `no file of the site has the console or a way into it (${files.length})`);
+  if (!config.public) none(files.filter(([, t]) => new RegExp(`com(/|%2F)${new URL(config.repo).pathname.slice(1).replace('/', '(/|%2F)')}`, 'i').test(t)).map(([f]) => f), 'none leads to the repository, which visitors can’t open');
   none(files.filter(([, t]) => /\bDART\b/.test(t)).map(([f]) => f), 'and none names Microsoft’s response team');
 }
 ok(/noindex/.test(fs.readFileSync(web + '/404.html', 'utf8')), 'the page for a wrong address stays out of the results');

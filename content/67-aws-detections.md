@@ -33,11 +33,11 @@ A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule 
 **All at once, in Sentinel**
 
 1. Connect CloudTrail with the **Amazon Web Services S3** connector, and wait until `AWSCloudTrail` has rows.[^det-connect-aws] The trail has to cover all regions: one that covers a single region gets no IAM events, unless that region is `us-east-1`.[^aws-ct-global]
-2. Download [sentinel-aws.json](https://raw.githubusercontent.com/Min-mohammed/hunt-agents/main/detections/sentinel-aws.json). In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
+2. Download [sentinel-aws.json](https://huntartex.com/detections/sentinel-aws.json). In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
 3. Every rule arrives **switched off**. Open one, run its query over 30 days, set the number, and exclude what you know.
 4. Switch it on. It runs every hour over the last two hours, because the logs can be late.
 
-You can also [open the file in the Azure portal](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2FMin-mohammed%2Fhunt-agents%2Fmain%2Fdetections%2Fsentinel-aws.json) and enter the name of the workspace.
+You can also [open the file in the Azure portal](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fhuntartex.com%2Fdetections%2Fsentinel-aws.json) and enter the name of the workspace.
 
 **One by one, in the Defender portal**
 

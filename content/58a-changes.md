@@ -49,4 +49,6 @@ Clouds change without notice. The older the date, the more reason to check a com
 
 - **First version.** The playbook for Azure and Entra ID.
 
+<!-- only: public -->
 Every single change is in the [history on GitHub](@repo@/commits/main).
+<!-- /only -->

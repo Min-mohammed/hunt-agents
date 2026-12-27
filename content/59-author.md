@@ -11,7 +11,11 @@ This site was built by @maker@.
 
 ## A personal project for the community
 
-This is a personal project. It's here to help the security community: everyone who has to find an attacker, shut them out and make sure that they stay out. It's free, and [the code is open](#/source), so anyone can check it, use it and improve it.
+This is a personal project. It's here to help the security community: everyone who has to find an attacker, shut them out and make sure that they stay out. It's free.
+
+<!-- only: public -->
+[The code is open](#/source), so anyone can check it, use it and improve it.
+<!-- /only -->
 
 ## Microsoft isn't responsible for it
 

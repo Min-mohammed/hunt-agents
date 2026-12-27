@@ -17,7 +17,10 @@ fs.copyFileSync(path.join(root, 'dist-docs/index.html'), path.join(out, 'playboo
 // so the server sends one: only the scripts in that file run. The pages below /playbook/ get the same header.
 // They can send feedback to the inbox, so it has that one address in it. The playbook in one file has no code that uses it.
 // They bring their scripts as files, so it has 'self' in it. Each of those pages has a stricter policy of its own.
-const GONE = { '/reference/dart-guidance': '/reference/sources/' };
+const GONE = { '/reference/dart-guidance': '/reference/sources/', ...(!site.public && { '/reference/source/': '/reference/limits/' }) };
+// the rules to import. The Azure portal opens them from its own page, so it has to be allowed to read them
+const FILES = ['azure', 'aws', 'gcp'].map((c) => `sentinel-${c}.json`);
+for (const f of FILES) fs.copyFileSync(path.join(root, 'detections', f), path.join(out, 'detections', f));
 const hashes = [...new Set([...hashesOf(fs.readFileSync(path.join(out, 'playbook/index.html'), 'utf8')), ...hashesOf(below)])];
 const playbook = ["default-src 'none'", `script-src 'self' ${hashes.join(' ')}`, "style-src 'self' 'unsafe-inline'", "font-src 'self' data:", "img-src 'self' data:", `connect-src ${site.feedback || "'none'"}`, "form-action 'none'", "base-uri 'none'", "frame-ancestors 'none'"].join('; ');
 fs.writeFileSync(path.join(out, 'staticwebapp.config.json'), JSON.stringify({
@@ -30,8 +33,9 @@ fs.writeFileSync(path.join(out, 'staticwebapp.config.json'), JSON.stringify({
   responseOverrides: { 404: { rewrite: '/404.html' } },
   routes: [
     { route: '/playbook*', headers: { 'Content-Security-Policy': playbook } },
+    ...FILES.map((f) => ({ route: `/detections/${f}`, headers: { 'Access-Control-Allow-Origin': '*' } })),
     // pages that went away on purpose, and where their readers go now
-    ...Object.entries(GONE).map(([from, to]) => ({ route: `${from}*`, redirect: to, statusCode: 301 })),
+    ...Object.entries(GONE).map(([from, to]) => ({ route: from.endsWith('/') ? from.slice(0, -1) : `${from}*`, redirect: to, statusCode: 301 })),
   ],
 }, null, 2) + '\n');
 console.log(`dist-site: / and /playbook/, ${hashes.length} scripts of the playbook allowed by hash`);

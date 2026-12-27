@@ -10,6 +10,7 @@
     "role": "Senior Security Researcher"
   },
   "console": false,
+  "public": false,
   "updated": "2026-12-27",
   "checked": "2026-12-26",
   "feedback": "https://hunt-inbox-w4buzvdpppztk.azurewebsites.net/api/feedback"

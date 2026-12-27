@@ -84,7 +84,9 @@ jobs:
               grep -iqE "^$h" headers.txt || { echo "::error::$page is missing a header: $h"; exit 1; }
             done
           done
-          for file in sitemap.xml robots.txt preview.png; do curl -fsSL "${URL%/}/$file" | cmp - "site/$file"; done
+          for file in sitemap.xml robots.txt preview.png detections/sentinel-azure.json detections/sentinel-aws.json detections/sentinel-gcp.json; do curl -fsSL "${URL%/}/$file" | cmp - "site/$file"; done
+          # the Azure portal may read the rules
+          curl -fsSL -D - -o /dev/null "${URL%/}/detections/sentinel-azure.json" | grep -iq '^access-control-allow-origin: \*' || { echo "::error::The Azure portal can't read the rules"; exit 1; }
           [ "$(curl -sL -o /dev/null -w '%{http_code}' "${URL%/}/no-such-page/")" = 404 ] || { echo "::error::A wrong address doesn't answer with 404"; exit 1; }
           # the playbook's own policy, word for word as it was built
           curl -fsSL -D headers.txt -o /dev/null "${URL%/}/playbook/"

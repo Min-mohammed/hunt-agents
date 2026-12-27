@@ -90,7 +90,6 @@
     "/reference/author": "a-personal-project-for-the-community microsoft-isnt-responsible-for-it",
     "/reference/disclaimer": "no-responsibility-and-no-liability provided-as-is before-you-run-anything not-advice lawful-use-only independent",
     "/reference/notices": "mit-license isc-license sil-open-font-license-11 apache-license-20",
-    "/reference/source": "what-to-read-first watch-what-it-sends check-the-file run-a-copy-of-your-own what-this-doesnt-prove",
     "/aws": "aws-checks-every-request-again what-a-key-turns-into five-rules-for-aws what-a-cut-doesnt-reach where-to-go-now",
     "/aws/first-15-minutes": "start-from-what-you-know the-order-that-works when-to-stop-looking-and-freeze things-that-look-like-containment-but-arent call-for-help-and-tell-management",
     "/aws/credentials": "keys-and-sessions people-from-iam-identity-center links-api-keys-and-secrets work-out-your-hold who-is-stopped-by-what",
