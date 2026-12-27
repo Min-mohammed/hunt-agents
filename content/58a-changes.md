@@ -11,6 +11,15 @@ The date at the end of a page says when it was last compared with its sources: t
 
 Clouds change without notice. The older the date, the more reason to check a command before you rely on it.
 
+## 27 December 2026
+
+- **Five safety corrections in the console.** If you cut with the console before this date, read these.
+  - The console's own app stays protected after you name an emergency account. Until now it could be cut like any other app, and the console would have signed itself out.
+  - If the page closes in the middle of a cut, the console says afterwards what was sent, what is unknown and what was never sent, and you can finish the cut. What was sent can be undone, where an undo exists.
+  - [Block every sign-in](#/k1) could make its policy twice when Microsoft answered with an error, and undo switched only one off. Now it makes one, and undo reads back whether the block is really off. If you used this switch before, look under Conditional Access for a second policy called “IR-01 Block all user sign-ins”.
+  - [Sign everyone out](#/k2) stopped at about 11,000 people and still said that it had worked. Now it reaches everyone in tenants of up to 20,000 people, and above that it signs nobody out and sends you to the script.
+  - Enter no longer removes an emergency account in the unlock window, and removing one asks first.
+
 ## 26 December 2026
 
 - **Feedback.** Every query and script has a thumbs up, a thumbs down and a place to write. Every page says when it was last checked and has a link to report a mistake. [What is sent when you use them](#/feedback).

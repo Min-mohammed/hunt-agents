@@ -45,6 +45,8 @@ Rehearse in a test tenant before you rely on any of it.
 
 The console's code changed on 26 December 2026, after the tests in this table. They weren't repeated on the new file. What ran again is the console’s own test of its engine and its gate on the practice tenant, and one walk through the new file in Chromium with the practice tenant: hunt, plan, cut, proof, undo and report.
 
+It changed again on 27 December 2026, with [five safety corrections](#/changes). Each of the five was tried in Google Chrome against a simulated Microsoft cloud, on the old file and on the new one, and the console's own test ran again. The rest of the table wasn't repeated.
+
 | Item | How it was tested | What that doesn't prove |
 | --- | --- | --- |
 | Setup script | Ran with the real Azure CLI, twice in a row, for both modes. The app had no secret, one browser address, one assigned person and only the permissions it lists | That your organization's policies let you register an app or approve permissions |

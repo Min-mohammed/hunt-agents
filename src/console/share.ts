@@ -1,4 +1,4 @@
-import { fullIds, getCase, log, mergeCase, setCase } from './case';
+import { fullIds, getCase, halted, log, mergeCase, setCase } from './case';
 import { isKnown } from './safety';
 import type { Call, Case, Cut } from './types';
 
@@ -9,7 +9,7 @@ const arr = (x: unknown) => Array.isArray(x);
 /** An undo can name something that Microsoft made during the cut, such as the policy of K1. Its ID goes in before the check, so the gate and the screen both see the request that undo sends. */
 const named = (made: unknown) => (u: Call): Call => (typeof made === 'string' && typeof u?.u === 'string' ? { ...u, u: u.u.replaceAll('{id}', () => made) } : u);
 /** A file can come from anywhere. Cuts that were only planned are dropped, and requests that this console would never make are taken out. The checks read a change back at its address, so one whose address isn't a path at Microsoft is dropped as well. */
-const clean = (k: Cut): Cut => ({ ...k, file: true, changes: k.changes.filter((x) => typeof x.call?.u === 'string' && x.call.u.startsWith('/')).map((x) => { const undo = x.undo?.map(named(k.results?.[x.id]?.made)); return { ...x, undo: undo?.every(isKnown) ? undo : undefined }; }) });
+const clean = (k: Cut): Cut => halted({ ...k, file: true, changes: k.changes.filter((x) => typeof x.call?.u === 'string' && x.call.u.startsWith('/')).map((x) => { const undo = x.undo?.map(named(k.results?.[x.id]?.made)); return { ...x, undo: undo?.every(isKnown) ? undo : undefined }; }) }, true);
 export function openFile(text: string, name: string): string {
   const mine = getCase();
   let c: Case;

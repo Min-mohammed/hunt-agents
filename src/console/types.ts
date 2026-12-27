@@ -54,11 +54,13 @@ export interface Cut {
   changes: Change[];
   on: boolean;
   state: 'ready' | 'nothing' | 'running' | 'done' | 'partly' | 'failed' | 'undone';
-  results: Record<string, { s: ChangeState; e?: string; at?: string; rid?: string; made?: string }>;
+  results: Record<string, { s: ChangeState; e?: string; at?: string; rid?: string; made?: string; /** an earlier try got no answer, so it may have gone through */ lost?: boolean }>;
   checks: Check[];
   planned: string;
   ran?: string;
   owner?: string;
+  /** the page closed while this was going out. Which changes were sent stands in `results` */
+  stopped?: boolean;
   /** came in with a case file, so its requests were not made here */
   file?: boolean;
 }

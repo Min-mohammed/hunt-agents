@@ -1,6 +1,6 @@
 import { HUNTS } from './hunts';
 import { MANY } from './actions';
-import { live } from './engine';
+import { live } from './case';
 import type { Case, Cut } from './types';
 
 const t = (iso: string) => iso.slice(0, 16).replace('T', ' ');
@@ -8,7 +8,7 @@ const cell = (s: string) => `"${String(s).replace(/"/g, '""').replace(/^([=+\-@]
 const KIND = { user: 'user account', app: 'app', mi: 'managed identity', ip: 'address', vm: 'virtual machine', vault: 'key vault', storage: 'storage account', webapp: 'web app', resource: 'Azure resource' } as const;
 export const kindName = (k: keyof typeof KIND) => KIND[k];
 const join = (l: string[]) => (l.length < 2 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
-const held = (c: Cut) => (c.state === 'done' || c.state === 'partly') && c.checks.length > 0 && c.checks.every((x) => x.ok !== false);
+const held = (c: Cut) => c.state === 'done' && c.checks.length > 0 && c.checks.every((x) => x.ok !== false);
 /** Nothing was seen to be wrong, but not everything is known to be gone: a right was left open on purpose, or something couldn’t be read back. */
 export const unsure = (c: Cut) => held(c) && c.checks.some((x) => x.ok === null);
 /** In place, and every check said yes. Only this may be called checked. */

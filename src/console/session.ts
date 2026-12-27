@@ -6,7 +6,7 @@ import { cameFrom, finishSignIn, loadSetup, returning, token } from './auth';
 import { addEntity, edit, entityId, getCase, lastDays, leavePractice, loadCase, log, newCase, putFinding, setCase, setVerdict, setWho } from './case';
 import { follow } from './clues';
 import { DEMO_ME, DemoApi } from './demo';
-import { stopGuard } from './engine';
+import { readBack, stopGuard } from './engine';
 import { findSources, inOrder, runHunt, tablesIn, tablesUnread, viaGraph, whyNot, type Sources } from './hunts';
 import { identities, readIdentities, type Identity } from './identities';
 import { pool } from './pool';
@@ -16,6 +16,8 @@ import type { Finding, Me, Verdict, Workspace } from './types';
 
 export interface Session {
   api: Api | null;
+  /** object ID of this console's own app, which no cut may name */
+  own?: string;
   src: Sources | null;
   state: 'off' | 'connecting' | 'ready';
   error?: string;
@@ -38,8 +40,8 @@ export const useSession = () => useSyncExternalStore((f) => (subs.add(f), () => 
 export const setSession = (p: Partial<Session>) => ((s = { ...s, ...p }), subs.forEach((f) => f()));
 
 /** The person at the keyboard, the emergency accounts and this app itself are off limits for every cut. */
-export function protectNow(own?: string) {
-  const me = s.api?.me, c = getCase();
+export function protectNow() {
+  const { api, own } = s, me = api?.me, c = getCase();
   if (me) protect([{ id: me.id, name: `Your own account (${me.upn})` }, ...(own ? [{ id: own, name: 'This console', app: true }] : []), ...(c?.emergency.map((x) => ({ id: x.id, name: `The emergency account ${x.name}` })) ?? [])]);
 }
 export async function startDemo() {
@@ -48,7 +50,7 @@ export async function startDemo() {
   const api = new DemoApi();
   setWho('You');
   setCase({ ...newCase(DEMO_ME, true), emergency: [{ id: 'aaaaaaaa-0000-4000-8000-000000001001', name: 'emergency1@contoso.onmicrosoft.com' }, { id: 'aaaaaaaa-0000-4000-8000-000000001002', name: 'emergency2@contoso.onmicrosoft.com' }] });
-  setSession({ api, src: null, state: 'ready', error: undefined, mi: undefined, miError: undefined });
+  setSession({ api, own: undefined, src: null, state: 'ready', error: undefined, mi: undefined, miError: undefined });
   protectNow();
   log('case', 'Practice case opened', { d: 'Contoso is made up. Nothing here touches a real tenant.' });
   setSession({ src: await findSources(api) });
@@ -106,9 +108,11 @@ export async function boot() {
     disarm();
     const own = (await list<{ id: string }>(api, 'graph', `/v1.0/servicePrincipals?$filter=${encodeURIComponent(`appId eq '${me.appId}'`)}&$select=id`).catch(() => []))[0]?.id;
     if (!getCase() || getCase()!.tenant !== org.id) clearParams(), setCase(newCase({ ...api.me, tenant: org.id }, false));
-    setSession({ api, state: 'ready', error: undefined });
-    protectNow(own);
+    setSession({ api, own, state: 'ready', error: undefined });
+    protectNow();
     log('case', `${api.me.upn} connected to ${org.displayName}`, { d: r.setup.mode === 'hunt' ? 'Hunting only' : 'Hunting and containment' });
+    if (!own) log('case', 'This console’s own app couldn’t be looked up', { d: `So it isn’t protected. Don’t cut the app with the ID ${me.appId}, or the console signs itself out.`, bad: true });
+    void readBack(api);
     setSession({ src: await findSources(api) });
     void look().then(readMi);
   } catch (e) {
@@ -119,7 +123,7 @@ export async function boot() {
 export function disconnect() {
   stopGuard();
   disarm();
-  setSession({ api: null, src: null, state: 'off', sweep: undefined, planning: undefined, can: undefined, lost: undefined, mi: undefined, miError: undefined });
+  setSession({ api: null, own: undefined, src: null, state: 'off', sweep: undefined, planning: undefined, can: undefined, lost: undefined, mi: undefined, miError: undefined });
   if (getCase()?.demo) clearParams(), void leavePractice();
 }
 export const hasSetup = () => loadSetup();

@@ -7,20 +7,22 @@ export const now = () => new Date().toISOString();
 
 // ---------- storage: this browser only, with a fallback to memory where storage is refused ----------
 const DB = 'huntagents', STORE = 'case';
+let con: Promise<IDBDatabase> | undefined;
 const db = () =>
-  new Promise<IDBDatabase>((ok, no) => {
+  (con ??= new Promise<IDBDatabase>((ok, no) => {
     const r = indexedDB.open(DB, 1);
     r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-    r.onsuccess = () => ok(r.result);
+    r.onsuccess = () => { r.result.onclose = () => (con = undefined); r.result.onversionchange = () => { r.result.close(); con = undefined; }; ok(r.result); };
     r.onerror = () => no(r.error);
-  });
-async function idb<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>): Promise<T | undefined> {
+  }).catch((e) => { con = undefined; throw e; }));
+/** Answers once the browser has really written it. Requests that `f` makes belong together: all of them count, or none. */
+async function idb<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => () => T): Promise<T | undefined> {
   try {
     const d = await db();
     return await new Promise<T>((ok, no) => {
-      const r = f(d.transaction(STORE, mode).objectStore(STORE));
-      r.onsuccess = () => ok(r.result);
-      r.onerror = () => no(r.error);
+      const t = d.transaction(STORE, mode), out = f(t.objectStore(STORE));
+      t.oncomplete = () => ok(out());
+      t.onerror = t.onabort = () => no(t.error);
     });
   } catch {
     return undefined;
@@ -35,7 +37,39 @@ export const fullIds = (c: Case): Case => ({ ...c, findings: c.findings.filter((
   return k.changes.every((x) => id(x) === x.id) ? k : { ...k, changes: k.changes.map((x) => ({ ...x, id: id(x) })), results: Object.fromEntries(k.changes.flatMap((x) => (k.results[x.id] ? [[id(x), k.results[x.id]]] : []))) };
 }) });
 
-let current: Case | null = null, timer: ReturnType<typeof setTimeout> | undefined;
+// ---------- a run that was cut short ----------
+export const live = (c: Cut) => c.changes.filter((x) => !x.off);
+export const settle = (c: Cut): Cut['state'] => {
+  const r = live(c).map((x) => c.results[x.id]?.s), ok = r.filter((s) => s === 'done' || s === 'gone').length;
+  return ok === r.length ? 'done' : ok || r.includes('unknown') ? 'partly' : 'failed';
+};
+/** How far a cut got: sent, sent without an answer, refused, and never sent */
+export const reached = (c: Cut) => { const n = { sent: 0, unknown: 0, failed: 0, left: 0 }; for (const x of live(c)) { const s = c.results[x.id]?.s; n[s === 'done' || s === 'gone' ? 'sent' : s === 'unknown' || s === 'failed' ? s : 'left']++; } return n; };
+const LOST = 'The page closed before Microsoft’s answer arrived, so this may or may not have gone through.', OLD = 'The case file was saved while this was going out, so this may or may not have gone through.';
+/** A saved copy that says “running” is from a page that is gone. Nobody is sending any more, so the cut says how far it got and can be finished or undone. In a file from somebody else, the rest may have gone out after it was saved. */
+export function halted(k: Cut, file = false): Cut {
+  if (k.state !== 'running') return k;
+  const results = { ...k.results };
+  for (const x of live(k)) { const s = results[x.id]?.s; if (s === 'running' || (file && (!s || s === 'waiting'))) results[x.id] = { ...results[x.id], s: 'unknown', e: file ? OLD : LOST }; }
+  const state = settle({ ...k, results });
+  return { ...k, results, state, stopped: state !== 'done' || undefined };
+}
+/** One change, written down by itself before it is sent and after its answer. The whole case can be many megabytes, too much to save for each of them. */
+export interface Note { case: string; cut: string; ch: string; r: Cut['results'][string]; ev?: LogEvent }
+/** The saved case, with what was written down after it was saved. */
+export function recover(c: Case, notes: Note[]): Case {
+  const mine = notes.filter((n) => n.case === c.id), log = [...c.log], known = new Set(log.map((e) => e.id));
+  for (const { ev } of mine) if (ev && !known.has(ev.id)) log.push(ev);
+  const cuts = c.cuts.map((k) => {
+    const l = mine.filter((n) => n.cut === k.id && k.changes.some((x) => x.id === n.ch));
+    const x = halted(l.length ? { ...k, state: 'running', ran: k.ran ?? l[0].r.at ?? now(), checks: [], results: { ...k.results, ...Object.fromEntries(l.map((n) => [n.ch, n.r])) } } : k);
+    if (x.stopped && !k.stopped) { const n = reached(x); log.push({ id: uid(), at: now(), k: 'cut', t: `Interrupted: ${x.t}`, d: `The page closed while it was going out. ${n.sent} sent, ${n.unknown} unknown, ${n.failed} failed, ${n.left} not sent.`, who: 'Console', bad: true }); }
+    return x;
+  });
+  return { ...c, cuts, log: log.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) };
+}
+
+let current: Case | null = null, timer: ReturnType<typeof setTimeout> | undefined, waiting: { c: Case | null } | undefined, cost = 0;
 const subs = new Set<() => void>();
 export const getCase = () => current;
 export const useCase = () => useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), getCase, () => null);
@@ -43,10 +77,38 @@ const tell = () => subs.forEach((f) => f());
 /** A practice case is never saved, so practicing can't replace the real case that is open in this browser. */
 const save = () => {
   if (current?.demo) return;
-  const c = current;
-  clearTimeout(timer);
-  timer = setTimeout(() => void idb<unknown>('readwrite', (s) => (c ? s.put(JSON.stringify(c), 'open') : s.delete('open')) as IDBRequest<unknown>), 250);
+  waiting = { c: current };
+  // edits that keep coming don't push the save back, and a big case is saved less often
+  timer ??= setTimeout(() => void flush(), Math.min(3000, Math.max(250, cost * 8)));
 };
+const RUN = 'run:', noted = new Set<string>();
+/** Saves now what is waiting to be saved. The notes that the saved copy holds by then are thrown away with it. */
+async function flush(): Promise<void> {
+  clearTimeout(timer);
+  timer = undefined;
+  if (!waiting) return;
+  const { c } = waiting, old = [...noted], t = Date.now(), text = c && JSON.stringify(c);
+  waiting = undefined;
+  noted.clear();
+  const done = await idb('readwrite', (s) => { if (text) s.put(text, 'open'); else s.delete('open'); for (const k of old) s.delete(k); return () => true; });
+  cost = Date.now() - t;
+  if (!done) for (const k of old) noted.add(k);
+}
+let stuck = false;
+/** Storage that doesn't answer must never hold up a cut, so it is waited for once, and not for long. */
+const inTime = (p: Promise<unknown>): Promise<void> => { let over = false; const q = p.then(() => void (over = true)); return stuck ? Promise.resolve() : Promise.race([q, new Promise<void>((ok) => setTimeout(() => { if (!over) stuck = true; ok(); }, 1500))]); };
+export const saveNow = () => inTime(flush());
+export function note(cut: string, ch: string, ev?: LogEvent): Promise<void> {
+  const c = current, r = c?.cuts.find((k) => k.id === cut)?.results[ch];
+  if (!c || c.demo || !r) return Promise.resolve();
+  const key = `${RUN}${c.id}:${cut}:${ch}`, n: Note = { case: c.id, cut, ch, r, ev };
+  noted.add(key);
+  return inTime(idb('readwrite', (s) => { s.put(JSON.stringify(n), key); return () => true; }));
+}
+if (typeof document !== 'undefined') {
+  addEventListener('pagehide', () => void flush());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void flush(); });
+}
 export function setCase(c: Case | null) {
   current = c;
   tell();
@@ -57,10 +119,14 @@ export function edit(f: (c: Case) => Partial<Case>) {
   if (current) setCase({ ...current, ...f(current) });
 }
 export async function loadCase(): Promise<Case | null> {
-  const raw = await idb<string>('readonly', (s) => s.get('open') as IDBRequest<string>);
+  const got = await idb('readonly', (s) => { const span = IDBKeyRange.bound(RUN, RUN + '\uffff'), c = s.get('open'), keys = s.getAllKeys(span), notes = s.getAll(span); return () => ({ raw: c.result as string | undefined, keys: keys.result as string[], notes: notes.result as string[] }); });
   try {
-    const c = raw ? (JSON.parse(raw) as Case) : null;
-    if (c?.v === 1 && !current) { current = fullIds(c); tell(); }
+    const c = got?.raw ? (JSON.parse(got.raw) as Case) : null;
+    if (c?.v === 1 && !current) {
+      current = recover(fullIds(c), got!.notes.map((x) => JSON.parse(x) as Note));
+      for (const k of got!.keys) noted.add(k); // the next save holds them, or they belong to a case that is gone
+      tell();
+    }
     return current;
   } catch {
     return null;
@@ -68,6 +134,7 @@ export async function loadCase(): Promise<Case | null> {
 }
 /** Puts the practice case away and brings back the real one, if there is one. */
 export async function leavePractice() {
+  await flush();
   current = null;
   tell();
   await loadCase();
@@ -82,7 +149,7 @@ export function lastDays(days: number): Pick<Case, 'from' | 'to' | 'days'> {
 
 let who = 'You';
 export const setWho = (n: string) => void (who = n);
-export const log = (k: EventKind, t: string, more: Partial<LogEvent> = {}) => edit((c) => ({ log: [...c.log, { id: uid(), at: now(), k, t, who, ...more }] }));
+export const log = (k: EventKind, t: string, more: Partial<LogEvent> = {}): LogEvent => { const e: LogEvent = { id: uid(), at: now(), k, t, who, ...more }; edit((c) => ({ log: [...c.log, e] })); return e; };
 
 // ---------- the board ----------
 export const entityId = (kind: string, ref: string) => `${kind}:${ref.toLowerCase()}`;

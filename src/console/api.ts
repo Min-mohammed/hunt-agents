@@ -3,7 +3,8 @@ import type { Call, Me, Method, Mode, Row, Table, Workspace } from './types';
 
 export class ApiError extends Error {
   override name = 'ApiError';
-  constructor(public status: number, public code: string, message: string, public rid = '') {
+  /** `again` means that the request was sent more than once, because the first answer was a server error. So an earlier one may have gone through */
+  constructor(public status: number, public code: string, message: string, public rid = '', public again = false) {
     super(message);
   }
 }
@@ -59,6 +60,8 @@ export const SCOPE = {
 } as const;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const BUSY = new Set([429, 500, 502, 503, 504]);
+/** Sending this twice makes two sign-in blocks, because Microsoft gives each new policy an ID of its own. After a server error, somebody has to look first whether it is there. */
+const makesPolicy = (c: Call) => c.m === 'POST' && c.u === '/v1.0/identity/conditionalAccess/policies';
 const RETRY_409 = /AnotherOperationInProgress|OperationNotAllowed.*in progress|RetryableError|ConcurrentUpdate|OperationPreempted|Conflict.*try again/i;
 
 export type Token = (scope: string) => Promise<string>;
@@ -70,8 +73,8 @@ export class LiveApi implements Api {
   lost?: (claims?: string) => void;
   constructor(public me: Me, public mode: Mode, private token: Token) {}
 
-  private async raw(url: string, scope: string, m: Method, b: unknown, h: Record<string, string> = {}, retries = 5): Promise<{ r: Response; text: string }> {
-    for (let n = 0; ; n++) {
+  private async raw(url: string, scope: string, m: Method, b: unknown, h: Record<string, string> = {}, retries = 5, twice = true): Promise<{ r: Response; text: string; again: boolean }> {
+    for (let n = 0, again = false; ; n++) {
       let r: Response;
       try {
         r = await fetch(url, { method: m, headers: { Authorization: `Bearer ${await this.token(scope)}`, ...(b !== undefined ? { 'Content-Type': 'application/json' } : {}), ...h }, body: b !== undefined ? JSON.stringify(b) : undefined, cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(180_000) });
@@ -87,15 +90,16 @@ export class LiveApi implements Api {
         this.lost?.(claims);
         throw new SignInNeeded('Microsoft wants you to sign in again. Nothing was changed.', claims);
       }
-      if ((BUSY.has(r.status) || (r.status === 409 && RETRY_409.test(text))) && n < retries) {
+      if (((r.status === 429 || (twice && BUSY.has(r.status))) || (r.status === 409 && RETRY_409.test(text))) && n < retries) {
+        again ||= m !== 'GET' && r.status >= 500;
         const after = Number(r.headers.get('retry-after'));
         await wait(after > 0 ? Math.min(after, 60) * 1000 : Math.min(30_000, 1000 * 2 ** n) + Math.random() * 400);
         continue;
       }
-      return { r, text };
+      return { r, text, again };
     }
   }
-  private fail(r: Response, text: string): never {
+  private fail(r: Response, text: string, again = false): never {
     let code = String(r.status), msg = r.statusText || 'The request failed';
     try {
       const e = JSON.parse(text).error ?? JSON.parse(text);
@@ -104,15 +108,15 @@ export class LiveApi implements Api {
       // Resource Graph says “asking for support” and keeps the reason in the details
       if (Array.isArray(e.details) && e.details.length && /asking for support|multiple|details/i.test(msg)) { code = e.details[0].code ?? code; msg = e.details.map((d: { message?: string }) => d.message).filter(Boolean).join(' ').replace(/\s+/g, ' ') || msg; }
     } catch {}
-    throw new ApiError(r.status, code, String(msg).split('\r\n')[0].slice(0, 600), r.headers.get('request-id') ?? r.headers.get('x-ms-request-id') ?? '');
+    throw new ApiError(r.status, code, String(msg).split('\r\n')[0].slice(0, 600), r.headers.get('request-id') ?? r.headers.get('x-ms-request-id') ?? '', again);
   }
 
   async send<T>(c: Call, who?: string): Promise<Answer<T>> {
     guard(c, who);
     if (!isRead(c) && this.mode !== 'contain') throw new ApiError(403, 'HuntOnly', 'You signed in for hunting only.');
     if (c.u === '/v1.0/$batch') return this.batch(c) as Promise<Answer<T>>;
-    const { r, text } = await this.raw(HOST[c.plane] + c.u, SCOPE[c.plane], c.m, c.b, c.h);
-    if (!r.ok) this.fail(r, text);
+    const { r, text, again } = await this.raw(HOST[c.plane] + c.u, SCOPE[c.plane], c.m, c.b, c.h, 5, !makesPolicy(c));
+    if (!r.ok) this.fail(r, text, again);
     return { body: (text ? JSON.parse(text) : {}) as T, status: r.status, rid: r.headers.get('request-id') ?? r.headers.get('x-ms-request-id') ?? '' };
   }
 
@@ -125,11 +129,11 @@ export class LiveApi implements Api {
       const { r, text } = await this.raw(HOST.graph + c.u, SCOPE.graph, 'POST', { requests: left });
       if (!r.ok) this.fail(r, text);
       rid = r.headers.get('request-id') ?? rid;
-      const all = (JSON.parse(text) as { responses: One[] }).responses, busy = n < 6 ? all.filter((x) => BUSY.has(x.status)) : [];
+      const all = (JSON.parse(text) as { responses: One[] }).responses, busy = n < 10 ? all.filter((x) => BUSY.has(x.status)) : [];
       done.push(...all.filter((x) => !busy.includes(x)));
       if (!busy.length) return { body: { responses: done }, status: 200, rid };
       const after = Math.max(...busy.map((x) => Number(Object.entries(x.headers ?? {}).find(([k]) => k.toLowerCase() === 'retry-after')?.[1] ?? 0)));
-      await wait(after > 0 ? Math.min(after, 60) * 1000 : 1000 * 2 ** n);
+      await wait(after > 0 ? Math.min(after, 60) * 1000 : Math.min(30_000, 1000 * 2 ** n)); // the quota for changes fills up again within two and a half minutes
       left = left.filter((q) => busy.some((x) => x.id === q.id));
     }
   }

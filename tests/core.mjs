@@ -338,12 +338,92 @@ console.log('\nwhat failed is never called clean');
     const merge = (f) => { const x = structuredClone(theirs); f?.(x.cuts[0]); C.setCase(C.newCase(DEMO_ME, true)); openFile(JSON.stringify(x), 'k1.json'); return k1(); };
     const m1 = merge(), u1 = m1.changes[0].undo; ok(m1.file && u1?.length === 1 && u1[0].u === `/v1.0/identity/conditionalAccess/policies/${pid}` && S.isKnown(u1[0]) && E.undoable(m1).length === 1, 'a K1 block from a colleague’s file can be undone, and its undo names the real policy', u1);
     const sent = [], real = globalThis.fetch; globalThis.fetch = async (u, o) => { sent.push(`${o.method} ${u} ${o.body}`); return new Response(null, { status: 204 }); }; await E.undo(new P.LiveApi(DEMO_ME, 'contain', async () => 'tok'), kid); globalThis.fetch = real;
-    ok(sent.join() === `PATCH https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies/${pid} {"state":"disabled"}` && k1().state === 'undone', 'and that is what goes out', sent);
+    ok(sent.filter((x) => !x.startsWith('GET')).join() === `PATCH https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies/${pid} {"state":"disabled"}` && k1().state === 'undone', 'and that is what goes out', sent);
     merge(); await E.undo(t2, kid); ok(t2.w.ca[0].state === 'disabled', 'in the practice tenant it switches the block off');
     for (const made of [undefined, '', '..', `${pid}/x`, `${pid}?x=1`, '{id}', 7, {}]) ok(!merge((x) => (x.results.block.made = made)).changes[0].undo, `with ${JSON.stringify(made)} in place of the ID, no undo is offered`);
     ok(!merge((x) => (x.changes[0].undo[0].b = { state: 'enabled' })).changes[0].undo && !merge((x) => delete x.results).changes[0].undo, 'nor for contents that K1 never sends, or without results');
   }
   C.setCase(mine);
+}
+
+console.log('\nwhat could leave a tenant in another state than the console says');
+{
+  const Z = await v.ssrLoadModule('/src/console/session.ts'), G = (n) => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`, CAP = '/v1.0/identity/conditionalAccess/policies', kept = c(), k = (id) => c().cuts.find((x) => x.id === id);
+  // timers run a thousand times faster in here, so that waiting for Microsoft doesn't take minutes
+  const fast = async (f) => { const real = globalThis.setTimeout; globalThis.setTimeout = (g, ms, ...a) => real(g, (ms ?? 0) / 1000, ...a); try { return await f(); } finally { globalThis.setTimeout = real; } };
+  const person = [{ id: G(1001), name: 'Emergency 1' }], fresh = (api, more = {}) => { C.setCase({ ...C.newCase(DEMO_ME, true), emergency: person, ...more }); Z.setSession({ api, own: undefined, state: 'ready' }); Z.protectNow(); S.arm(); };
+
+  { // the console's own app
+    const t = new DemoApi(0); fresh(t); Z.setSession({ own: APP }); Z.protectNow(); ok(S.isProtected(APP) === 'This console', 'the console’s own app is protected');
+    Z.setEmergency([...person, { id: G(1002), name: 'Emergency 2' }]); ok(S.isProtected(APP) === 'This console' && S.isProtected(G(1002)) && S.isProtected(DEMO_ME.id), 'and still is after an emergency account was named');
+    C.addEntity({ kind: 'app', ref: APP, name: 'contoso-deploy', verdict: 'confirmed' }, 'x'); await E.makePlans(t); ok(c().cuts.length > 3 && c().cuts.flatMap((x) => x.changes).every((x) => x.who !== APP) && c().cuts.some((x) => x.warn.some((y) => /This console is protected/.test(y))), 'so no cut of it is planned', c().cuts.map((x) => [x.t, x.changes.length]));
+    Z.setEmergency([]); ok(S.isProtected(APP) && !S.isProtected(G(1001)), 'also when an emergency account is removed'); Z.disconnect(); ok(!Z.getSession().own, 'another tenant starts without it'); await new Promise((r) => setTimeout(r, 20));
+  }
+  { // a run that the page didn't live to finish
+    const t = new DemoApi(0); fresh(t, { entities: [{ id: 'user:' + G(232), kind: 'user', ref: G(232), name: 'dana.reyes@contoso.com', facts: [], verdict: 'confirmed', why: [], added: '' }, { id: 'mi:' + MI, kind: 'mi', ref: MI, name: 'id-app', facts: [], verdict: 'confirmed', why: [], added: '' }] });
+    await E.makePlans(t); const id = 'azure:mi:' + MI, two = () => k(id).changes.filter((x) => !x.off), [a, b] = two(), ras = () => t.w.ras.filter((r) => r.properties.principalId === MI).length, had = ras();
+    // the first change went out and its answer never came, the second was never sent
+    await t.send(a.call); const saved = structuredClone(c()); Object.assign(saved.cuts.find((x) => x.id === id), { state: 'running', ran: new Date().toISOString(), results: { [a.id]: { s: 'running' }, [b.id]: { s: 'waiting' } } });
+    const open = (x, notes = []) => { C.setCase(C.recover(structuredClone(x), notes)); return k(id); }, cut1 = open(saved);
+    ok(cut1.state === 'partly' && cut1.stopped && JSON.stringify(C.reached(cut1)) === '{"sent":0,"unknown":1,"failed":0,"left":1}' && c().log.some((e) => e.bad && /^Interrupted/.test(e.t) && /0 sent, 1 unknown, 0 failed, 1 not sent/.test(e.d)), 'a case that was saved in the middle of a run says how far it got', [cut1.state, cut1.results]);
+    ok(E.undoable(cut1).map((x) => x.id).join() === a.id, 'what may have been sent can be undone');
+    ok(R.statusUpdate(c(), 'x').includes('0 of 1 cuts are in place'), 'the update for others doesn’t count it as in place');
+    await E.undo(t, id); ok(ras() === had && k(id).state === 'undone' && !k(id).stopped, 'and the undo brings it back', k(id));
+    await t.send(a.call); open(saved); await E.retry(t, id); ok(k(id).state === 'done' && !k(id).stopped && ras() === 0 && k(id).results[a.id].s === 'done', '“Try again” sends the rest', [k(id).state, k(id).results]);
+    await E.undo(t, id); ok(ras() === had, 'and undo afterwards still brings back what was sent before the page closed', [ras(), had]);
+    for (const x of two()) await t.send(x.call); open({ ...saved, cuts: saved.cuts.map((x) => (x.id === id ? { ...x, results: Object.fromEntries(two().map((y) => [y.id, { s: 'running' }])) } : x)) }); await E.verify(t, id); ok(k(id).state === 'done' && !k(id).stopped, 'reading it back settles it when all of it can be seen', [k(id).state, k(id).checks]);
+    // notes written after the case was saved
+    const ev = { id: 'ev-1', at: new Date().toISOString(), k: 'change', t: 'x', who: 'You' }, first = { ...saved, cuts: saved.cuts.map((x) => (x.id === id ? { ...x, results: Object.fromEntries(two().map((y) => [y.id, { s: 'waiting' }])) } : x)) }, nt = (x, r, more) => ({ case: saved.id, cut: id, ch: x.id, r, ...more });
+    const cut2 = open(first, [nt(a, { s: 'done', rid: 'r1' }, { ev }), nt(b, { s: 'running' })]); ok(cut2.results[a.id].s === 'done' && cut2.results[b.id].s === 'unknown' && c().log.some((e) => e.id === 'ev-1'), 'what was sent after the last save isn’t called unsent', cut2.results);
+    ok(open(first, [{ ...nt(a, { s: 'done' }), case: 'other' }]).results[a.id].s === 'waiting', 'notes of another case are left alone'); const none = open(first); ok(none.state === 'failed' && none.stopped && !E.undoable(none).length, 'a run that sent nothing says so', none.state);
+    ok(open({ ...first, cuts: first.cuts.map((x) => (x.id === id ? { ...x, state: 'ready', ran: undefined, results: {} } : x)) }, [nt(a, { s: 'running' })]).stopped, 'a note counts even if the start of the run was never saved');
+    // new keys can't be seen, so no check may call them replaced
+    C.setCase({ ...C.newCase(DEMO_ME, true), entities: [{ id: 'webapp:x', kind: 'webapp', ref: t.w.res.find((r) => r.name === 'app-portal1').id, name: 'app-portal1', facts: [], verdict: 'confirmed', why: [], added: '' }] }); await E.makePlans(t); await E.runCuts(t, ['web-stop:webapp:x']); C.patchCut('web-stop:webapp:x', (x) => ({ state: 'partly', results: { ...x.results, 'app-portal1-pw': { s: 'unknown' } } })); await E.verify(t, 'web-stop:webapp:x'); ok(k('web-stop:webapp:x').state === 'partly', 'a password that may not have been replaced isn’t called replaced', k('web-stop:webapp:x').results);
+    // a file that a colleague saved in the middle of a run
+    const { openFile, caseFile } = await v.ssrLoadModule('/src/console/share.ts'), text = caseFile(saved); C.setCase(C.newCase(DEMO_ME, true)); openFile(text, 'x.json'); ok(k(id).state === 'partly' && k(id).stopped && C.reached(k(id)).unknown === 2, 'in a file from a colleague, everything without an answer is unknown', k(id).results);
+  }
+
+  // K1 and K2 against a made-up Microsoft that carries a request out and still answers with an error
+  const live = async (f, o = {}) => fast(async () => {
+    const pol = o.pol ?? [], sent = [], real = globalThis.fetch, say = (b, s = 200) => new Response(b === undefined ? null : JSON.stringify(b), { status: s }); let lag = o.lag ?? 0, errors = o.errors ?? 1;
+    globalThis.fetch = async (u, q) => {
+      const path = u.replace('https://graph.microsoft.com', ''), body = q.body && JSON.parse(q.body); sent.push(`${q.method} ${path}`);
+      if (path === CAP && q.method === 'POST') { const no = errors-- > 0; if (!no || o.does !== false) pol.push({ ...body, conditions: { ...body.conditions, locations: null, userRiskLevels: [], '@odata.context': 'x' }, id: G(700 + pol.length) }); return no ? say({ error: { code: 'x', message: 'busy' } }, o.status ?? 503) : say(pol.at(-1), 201); }
+      if (path === CAP) return o.blind ? say({}, 403) : say({ value: lag-- > 0 ? [] : pol });
+      if (path.startsWith(CAP)) { Object.assign(pol.find((p) => path.endsWith(p.id)), body); return say(undefined, 204); }
+      return o.more?.(path, q) ?? say({ value: [] });
+    };
+    const api = new P.LiveApi(DEMO_ME, 'contain', async () => 'tok'); fresh(api);
+    try { await f(api, { pol, sent, on: () => pol.filter((p) => p.state === 'enabled').length, posts: () => sent.filter((x) => x === `POST ${CAP}`).length }); } finally { globalThis.fetch = real; }
+  });
+  const pull = async (api) => { const id = await E.planSwitch(api, 'k1'); await E.runCuts(api, [id]); return id; };
+  await live(async (api, w) => {
+    const id = await pull(api); ok(w.on() === 1 && w.posts() === 1 && k(id).state === 'done' && k(id).results.block.made === w.pol[0].id, 'a block that Microsoft makes and answers with a 503 is found, and not made twice', [w.sent, k(id)]);
+    await E.undo(api, id); ok(!w.on() && k(id).state === 'undone' && !k(id).checks.length, 'and undo switches it off', k(id));
+  }, { lag: 2 });
+  await live(async (api, w) => { const id = await pull(api); ok(w.on() === 1 && w.posts() === 2 && k(id).state === 'done', 'one that Microsoft really didn’t make is asked for once more', w.sent); }, { does: false });
+  await live(async (api, w) => { const id = await pull(api); ok(w.posts() === 2 && !w.on() && k(id).results.block.s === 'unknown' && k(id).state === 'partly', 'and then nobody claims that it is on', k(id)); await E.retry(api, id); ok(w.on() === 1 && k(id).state === 'done', '“Try again” puts it on later', k(id)); }, { does: false, errors: 2 });
+  await live(async (api, w) => { const id = await pull(api); ok(w.posts() === 1 && k(id).results.block.s === 'unknown', 'when the list of policies can’t be read, a second one isn’t risked', w.sent); }, { blind: true });
+  await live(async (api, w) => { await pull(api); ok(w.posts() === 2 && w.on() === 1, 'being asked to slow down is simply waited out', w.sent); }, { status: 429, does: false });
+  await live(async (api, w) => {
+    const id = await pull(api); w.pol.push({ ...structuredClone(w.pol[0]), id: G(790) }); await E.undo(api, id); ok(w.on() === 1 && k(id).state !== 'undone' && /Still on/.test(k(id).results.block.e) && E.undoable(k(id)).length === 1, 'a second block with the same name keeps the switch on, in red', k(id));
+    await E.undo(api, id); ok(!w.on() && k(id).state === 'undone', 'and undoing it again switches that one off', k(id));
+    w.pol.push({ ...structuredClone(w.pol[0]), id: G(791), displayName: 'IR-01 Block sign-ins outside the response network', state: 'enabled' }); const id2 = await pull(api); await E.undo(api, id2); ok(k(id2).state === 'undone' && /another policy is still on: IR-01 Block sign-ins outside/.test(k(id2).checks[0]?.t), 'another policy from the playbook that is still on is named', k(id2).checks);
+  }, { errors: 0 });
+  await live(async (api, w) => {
+    const id = await pull(api); C.edit((x) => ({ cuts: x.cuts.filter((y) => y.id !== id) })); await pull(api); ok(w.posts() === 1 && k(id).warn.some((x) => /on already/.test(x)) && k(id).state === 'done', 'a block that is on already is taken over', [w.sent, k(id).warn]);
+    for (const [t, f] of [['leaves somebody else out', (p) => p.conditions.users.excludeUsers.push(G(5))], ['covers only some places', (p) => (p.conditions.locations = { includeLocations: ['x'] })], ['leaves an app out', (p) => (p.conditions.applications.excludeApplications = ['x'])], ['leaves a group out', (p) => (p.conditions.users.excludeGroups = ['x'])], ['only asks for MFA', (p) => (p.grantControls.builtInControls = ['mfa'])]]) { const p = structuredClone(w.pol[0]); f(p); ok(!A.sameBlock(p, k(id).changes[0].call), `but not one that ${t}`); }
+    ok(A.sameBlock(w.pol[0], k(id).changes[0].call), 'while its own counts');
+  }, { errors: 0 });
+  { let n = 0; await live(async (api) => { const id = `/subscriptions/${G(1)}/providers/Microsoft.Authorization/roleAssignments/${G(2)}`, call = { plane: 'arm', m: 'DELETE', u: `${id}?api-version=x` }; C.edit(() => ({ cuts: [{ id: 'nodelete', action: 'switch:nodelete', target: 'tenant', t: 'x', feels: '', lands: '', on: true, state: 'ready', planned: '', results: {}, checks: [], changes: [{ id: 'r', t: 'role', call, undo: [{ ...call, m: 'PUT', b: { properties: {} } }] }] }] })); await E.runCuts(api, ['nodelete']); ok(k('nodelete').results.r.s === 'done' && E.undoable(k('nodelete')).length === 1, 'a role that went with an unclear first answer can still be given back', k('nodelete').results); }, { more: (path, q) => (q.method === 'DELETE' ? new Response('{}', { status: n++ ? 404 : 503 }) : undefined) }); }
+
+  // sign everyone out: everyone, or nobody
+  const people = (all, count = all) => { let read = 0; return { more: (path) => { if (!path.startsWith('/v1.0/users?')) return undefined; if (/count=true/.test(path)) return count ? new Response(JSON.stringify({ '@odata.count': count, value: [] })) : new Response('{}', { status: 400 }); const at = Number(/skip=(\d+)/.exec(path)?.[1] ?? 0), size = Math.min(999, all - at); read += size; return new Response(JSON.stringify({ value: Array.from({ length: size }, (_, i) => ({ id: G(100_000 + at + i) })), ...(at + size < all ? { '@odata.nextLink': `https://graph.microsoft.com/v1.0/users?skip=${at + size}` } : {}) })); }, read: () => read }; };
+  const refuse = async (api) => E.planSwitch(api, 'k2').then(() => '', (e) => e.message);
+  { const o = people(50_000); await live(async (api) => { const e = await refuse(api); ok(/^50,000 people can sign in/.test(e) && /about 42 minutes/.test(e) && /Nobody was signed out/.test(e) && !k('switch:k2') && !o.read(), 'with 50,000 people the console says so and offers no switch', e); }, o); }
+  { const o = people(50_000, 0); await live(async (api) => { const e = await refuse(api); ok(/^More than 20,000 people/.test(e) && !k('switch:k2') && o.read() < 22_000, 'also when they can’t be counted first', [e, o.read()]); }, o); }
+  await live(async (api) => { await E.planSwitch(api, 'k2'); const x = k('switch:k2'); ok(x.t === 'Sign out 12,000 people' && x.changes.length === 600 && x.changes.at(-1).t === 'People 11981 to 12000' && /about 10 minutes/.test(x.warn[0]), '12,000 people are all in the plan, with how long it takes', [x.t, x.changes.length, x.warn]); }, people(12_000));
+  C.setCase(kept);
 }
 
 console.log(`\n${n} checks, ${bad} failed`); await v.close(); process.exit(bad ? 1 : 0);

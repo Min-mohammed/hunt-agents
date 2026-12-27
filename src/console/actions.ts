@@ -1,6 +1,6 @@
 import { ApiError, explain, get, list, subNames, type Api } from './api';
 import { readIdentities } from './identities';
-import type { Case, Change, Check, Cut, Entity, Kind, Row } from './types';
+import type { Call, Case, Change, Check, Cut, Entity, Kind, Row } from './types';
 
 /** What an action works out before anything happens. The reader approves this, not a promise. */
 export interface Plan { t: string; feels: string; lands: string; leaves?: string; warn?: string[]; changes: Change[] }
@@ -550,15 +550,33 @@ const CA = '/v1.0/identity/conditionalAccess/policies', XT = '/v1.0/policies/cro
 const SELF = /^ManagePermissionGrantsForSelf\./i; // Microsoft's documentation has it with a small and with a capital letter
 const SYNC_ROLE = 'd29b2b05-8046-44ba-8758-1e26182fcf32';
 const keepers = (api: Api, c: Case) => [...new Set([api.me.id, ...c.emergency.map((x) => x.id)])];
-interface CaPolicy { id: string; displayName: string; state: string; conditions: { users: { excludeUsers?: string[] } } }
+interface CaPolicy { id: string; displayName: string; state: string; conditions: { users: { includeUsers?: string[]; excludeUsers?: string[]; excludeGroups?: string[]; excludeRoles?: string[]; excludeGuestsOrExternalUsers?: unknown }; applications?: { includeApplications?: string[]; excludeApplications?: string[]; applicationFilter?: unknown }; clientAppTypes?: string[] } & Record<string, unknown>; grantControls?: { builtInControls?: string[] } | null }
+const BLOCK = 'IR-01 Block all user sign-ins';
+/** The request that makes K1's policy. Sent twice, it makes two. */
+export const makesBlock = (c: Call) => c.plane === 'graph' && c.m === 'POST' && c.u === CA;
+export const blockOff = (id: string): Call => ({ plane: 'graph', m: 'PATCH', u: `${CA}/${id}`, b: { state: 'disabled' } });
+/** Every policy of ours that is on now: the ones with K1's name, and others from the playbook's K1 page */
+export async function blocksOn(api: Api): Promise<{ k1: CaPolicy[]; other: CaPolicy[] }> {
+  const on = (await list<CaPolicy>(api, 'graph', CA)).filter((p) => p.state === 'enabled' && p.displayName.startsWith('IR-01'));
+  return { k1: on.filter((p) => p.displayName === BLOCK), other: on.filter((p) => p.displayName !== BLOCK) };
+}
+/** Whether a policy blocks exactly what the request would block. One that leaves out somebody else, an app or a place has a hole, and doesn't count. */
+export function sameBlock(p: CaPolicy, c: Call): boolean {
+  const w = c.b as CaPolicy, { users: u, applications: a, clientAppTypes: t, ...rest } = p.conditions, set = (l?: string[]) => [...new Set((l ?? []).map((x) => x.toLowerCase()))].sort().join(), none = (x: unknown): boolean => x == null || (Array.isArray(x) && !x.length);
+  return set(u.includeUsers) === 'all' && set(u.excludeUsers) === set(w.conditions.users.excludeUsers) && none(u.excludeGroups) && none(u.excludeGuestsOrExternalUsers) && (u.excludeRoles ?? []).every((r) => r === SYNC_ROLE)
+    && set(a?.includeApplications) === 'all' && none(a?.excludeApplications) && none(a?.applicationFilter) && set(t) === 'all' && Object.entries(rest).every(([k, x]) => k.startsWith('@') || none(x)) && set(p.grantControls?.builtInControls) === 'block';
+}
+/** Microsoft takes 3,000 changes of one app in a tenant every two and a half minutes. Beyond this many people, that takes too much of the half hour for which changes stay unlocked. */
+export const K2_MOST = 20_000;
+const k2Minutes = (n: number) => Math.ceil((n / 3000) * 2.5);
 export const SWITCHES: Switch[] = [
   {
     id: 'k1', k: 'K1', t: 'Block every sign-in', d: 'Nobody can sign in except you and the emergency accounts.', feels: 'The whole organization', page: ['k1', 'block'],
     async plan(api, c) {
-      const keep = keepers(api, c), basic = await soft(get<{ isEnabled?: boolean }>(api, 'graph', '/v1.0/policies/identitySecurityDefaultsEnforcementPolicy'), {});
+      const keep = keepers(api, c), there = (await blocksOn(api).catch(() => undefined))?.k1.length, basic = await soft(get<{ isEnabled?: boolean }>(api, 'graph', '/v1.0/policies/identitySecurityDefaultsEnforcementPolicy'), {});
       return {
         t: 'Block every sign-in', feels: 'Everyone. Mail, Teams, Azure and every app that signs in with Entra ID.', lands: 'New sign-ins stop within minutes. Sign everyone out too, or open sessions go on.', leaves: 'Apps and managed identities, which don’t sign in as people.',
-        warn: [...(basic.isEnabled ? ['Security defaults are on in this tenant. They have to be turned off before a policy like this one can be used. The K1 page has the command.'] : []), 'This needs Entra ID P1 or higher. Without that licence, use K3.', `Kept out of the block: ${[api.me.upn, ...c.emergency.map((x) => x.name)].join(', ')}, and the directory sync account.`],
+        warn: [...(there ? ['A policy with this name is on already. If it blocks the same, the console takes it over and doesn’t make a second one. Switching this off then switches that one off.'] : []), ...(basic.isEnabled ? ['Security defaults are on in this tenant. They have to be turned off before a policy like this one can be used. The K1 page has the command.'] : []), 'This needs Entra ID P1 or higher. Without that licence, use K3.', `Kept out of the block: ${[api.me.upn, ...c.emergency.map((x) => x.name)].join(', ')}, and the directory sync account.`],
         changes: [{ id: 'block', t: 'Conditional Access policy “IR-01 Block all user sign-ins”', was: 'Not there', now: 'On', call: { plane: 'graph', m: 'POST', u: CA, b: { displayName: 'IR-01 Block all user sign-ins', state: 'enabled', conditions: { clientAppTypes: ['all'], applications: { includeApplications: ['All'] }, users: { includeUsers: ['All'], excludeUsers: keep, excludeRoles: [SYNC_ROLE] } }, grantControls: { operator: 'OR', builtInControls: ['block'] } } }, undo: [{ plane: 'graph', m: 'PATCH', u: `${CA}/{id}`, b: { state: 'disabled' } }] }],
       };
     },
@@ -570,16 +588,22 @@ export const SWITCHES: Switch[] = [
   {
     id: 'k2', k: 'K2', t: 'Sign everyone out', d: 'Ends every browser session and refresh token in the tenant.', feels: 'The whole organization', page: ['k2', 'revoke'],
     async plan(api, c) {
-      const keep = new Set(keepers(api, c)), all = (await list<{ id: string }>(api, 'graph', '/v1.0/users?$filter=accountEnabled eq true&$select=id&$top=999', 10_000)).filter((u) => !keep.has(u.id)), changes: Change[] = [];
+      // everyone or nobody: a switch that says “everyone” may not stop at some number of people
+      const some = (n: string, m?: number): never => { throw new Error(`${n} people can sign in to this tenant, more than this can do from a browser. Microsoft takes 3,000 changes every two and a half minutes${m ? `, so it would take about ${m} minutes` : ''}, and changes lock again here after 30. Nobody was signed out. Use the script on the K2 page, which reaches everyone and starts with the administrators.`); };
+      const n = await api.send<{ '@odata.count'?: number }>({ plane: 'graph', m: 'GET', u: '/v1.0/users?$count=true&$filter=accountEnabled eq true&$select=id&$top=1', h: { ConsistencyLevel: 'eventual' } }).then((r) => r.body['@odata.count'], () => undefined);
+      if (n && n > K2_MOST) some(n.toLocaleString('en'), k2Minutes(n));
+      const found = await list<{ id: string }>(api, 'graph', '/v1.0/users?$filter=accountEnabled eq true&$select=id&$top=999', K2_MOST + 1);
+      if (found.length > K2_MOST) some(`More than ${K2_MOST.toLocaleString('en')}`);
+      const keep = new Set(keepers(api, c)), all = found.filter((u) => !keep.has(u.id)), changes: Change[] = [];
       for (let i = 0; i < all.length; i += 20) {
         const part = all.slice(i, i + 20);
         changes.push({ id: `b${i / 20}`, t: `People ${i + 1} to ${i + part.length}`, was: 'Signed in', now: 'Signed out', call: { plane: 'graph', m: 'POST', u: '/v1.0/$batch', b: { requests: part.map((u, n) => ({ id: String(n), method: 'POST', url: `/users/${u.id}/revokeSignInSessions`, headers: { 'Content-Type': 'application/json' }, body: {} })) } } });
       }
-      return { t: `Sign out ${all.length.toLocaleString('en')} people`, changes, feels: 'Everyone has to sign in again.', lands: 'Minutes in Microsoft 365. Up to an hour or so elsewhere.', leaves: 'Anyone who still knows a password and passes MFA. Block sign-ins first. Guests from other tenants are in the number above, but their sessions belong to their home tenant and go on. Block them with K9 or disable them.', warn: all.length >= 10_000 ? ['Your tenant has more people than this can do from a browser. Use the script on the K2 page.'] : undefined };
+      return { t: `Sign out ${all.length.toLocaleString('en')} people`, changes, feels: 'Everyone has to sign in again.', lands: 'Minutes in Microsoft 365. Up to an hour or so elsewhere.', leaves: 'Anyone who still knows a password and passes MFA. Block sign-ins first. Guests from other tenants are in the number above, but their sessions belong to their home tenant and go on. Block them with K9 or disable them.', warn: all.length > 3000 ? [`This takes about ${k2Minutes(all.length)} minutes, because Microsoft takes 3,000 changes every two and a half minutes. Keep this page open until it has finished. If changes lock again before that, unlock them and press “Try again”, and it goes on with the rest.`] : undefined };
     },
     async check(_api, _c, cut) {
       const n = cut.changes.filter((x) => cut.results[x.id]?.s === 'done').length;
-      return [{ t: 'Microsoft accepted the sign-out for every group of people', ok: n === cut.changes.length, d: n === cut.changes.length ? undefined : `${cut.changes.length - n} groups failed` }];
+      return [{ t: 'Microsoft accepted the sign-out for every group of people', ok: n === cut.changes.length, d: n === cut.changes.length ? undefined : `${cut.changes.length - n} of ${cut.changes.length} groups are missing` }];
     },
   },
   {
