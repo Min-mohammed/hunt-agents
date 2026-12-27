@@ -72,6 +72,8 @@ export class LiveApi implements Api {
   /** told when the person has to sign in again */
   lost?: (claims?: string) => void;
   constructor(public me: Me, public mode: Mode, private token: Token) {}
+  /** Without a sign-in for Log Analytics, Microsoft Graph reads the workspace. So nobody is asked to sign in again for that. If the whole session has ended, the request to Graph notices. */
+  private ended(scope: string, claims?: string) { if (scope !== SCOPE.logs) this.lost?.(claims); }
 
   private async raw(url: string, scope: string, m: Method, b: unknown, h: Record<string, string> = {}, retries = 5, twice = true): Promise<{ r: Response; text: string; again: boolean }> {
     for (let n = 0, again = false; ; n++) {
@@ -79,7 +81,7 @@ export class LiveApi implements Api {
       try {
         r = await fetch(url, { method: m, headers: { Authorization: `Bearer ${await this.token(scope)}`, ...(b !== undefined ? { 'Content-Type': 'application/json' } : {}), ...h }, body: b !== undefined ? JSON.stringify(b) : undefined, cache: 'no-store', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(180_000) });
       } catch (e) {
-        if (e instanceof SignInNeeded) { this.lost?.(e.claims); throw e; }
+        if (e instanceof SignInNeeded) { this.ended(scope, e.claims); throw e; }
         // a read can simply be tried again. A change can't, because it may have gone through
         if (m === 'GET' && n < 2) { await wait(800 * (n + 1)); continue; }
         throw new NoAnswer(`No answer from ${new URL(url).host}`);
@@ -87,7 +89,7 @@ export class LiveApi implements Api {
       const text = await r.text();
       if (r.status === 401) {
         const claims = challenge(r.headers.get('www-authenticate'));
-        this.lost?.(claims);
+        this.ended(scope, claims);
         throw new SignInNeeded('Microsoft wants you to sign in again. Nothing was changed.', claims);
       }
       if (((r.status === 429 || (twice && BUSY.has(r.status))) || (r.status === 409 && RETRY_409.test(text))) && n < retries) {

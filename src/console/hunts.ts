@@ -1,6 +1,6 @@
 import kqlJson from '../gen/kql.json';
 import { ApiError, NoAnswer, explain, type Api } from './api';
-import { isGuid, isIp, kindOf } from './clues';
+import { isGuid, isIp, kindOf, type Who } from './clues';
 import type { Case, Finding, Kind, Row, Table, Workspace } from './types';
 
 export interface HuntDef { t: string; cat: string; m: string; look: string; noise: string; next: string; s: string | null; x: string | null; pages: string[] }
@@ -71,6 +71,17 @@ export function namesIn(t: Table): Finding['names'] {
     }
   }
   return [...out.values()].slice(0, 40);
+}
+/** Every ID in a result, whatever its column is called. Which of them are people or apps, only the directory knows. IDs of resources, requests and tenants aren't asked about. */
+export const idsIn = (t: Table): string[] => [...new Set(t.rows.flatMap((r) => Object.entries(r).flatMap(([col, v]) => (/resource|target|tenant|request|correlation|session|subscription|workspace/i.test(col) ? [] : asList(v).filter(isGuid).map((x) => x.toLowerCase())))))];
+export type Offer = Finding['names'][number] & { /** every ID and name that the result has for it */ refs: string[]; ms?: boolean };
+/** The names to choose from, each one once, although a result can show the same account by its ID, its client ID and its sign-in name. */
+export function offer(names: Finding['names'], who: Map<string, Who>): Offer[] {
+  const out = new Map<string, Offer>(), people = new Map([...who.values()].filter((w) => w.kind === 'user').map((w) => [w.name.toLowerCase(), w]));
+  const add = (w: Who, ref: string) => { const k = `${w.kind}:${w.ref.toLowerCase()}`, x = out.get(k) ?? { ...w, refs: [w.ref] }; if (!x.refs.includes(ref)) x.refs.push(ref); out.set(k, x); };
+  for (const n of names) add(who.get(n.ref.toLowerCase()) ?? (n.kind === 'user' ? people.get(n.ref.toLowerCase()) : undefined) ?? n, n.ref);
+  for (const [id, w] of who) if (!w.ms) add(w, id);
+  return [...out.values()];
 }
 /** From when on a query reads. Some compare the window with the days before it, and those must not be cut off. */
 export const reads = (q: string, from: string) => new Date(Date.parse(from) - Math.max(0, ...[...q.replace(/^\s*\/\/.*$/gm, '').replace(/"[^"\n]*"|'[^'\n]*'/g, '').matchAll(/[=(-]\s*(\d{1,3})([dh])\b/g)].map((m) => Number(m[1]) * (m[2] === 'd' ? 24 : 1))) * 36e5).toISOString();

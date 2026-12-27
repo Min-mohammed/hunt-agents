@@ -5,6 +5,7 @@ import { byHand, type Hand } from '../byhand';
 import { edit, log, useCase } from '../case';
 import { fillIn } from '../fillin';
 import type { Case, Task } from '../types';
+import { useReadOnly } from './gate';
 
 export interface Job extends Task { hand?: Hand }
 /** The work that the console can't do, plus whatever the team added. */
@@ -36,18 +37,19 @@ export function Jobs({ list, names }: { list: Job[]; names?: boolean }) {
   );
 }
 function Rows({ list, names, inside }: { list: Job[]; names?: boolean; inside?: boolean }) {
-  const c = useCase()!;
+  const c = useCase()!, ro = useReadOnly();
   return (
     <ul className={`divide-y overflow-hidden ${inside ? 'border-t' : 'rounded-2xl border bg-fd-card'}`}>
       {list.map((j) => (
         <li key={j.id} className="flex flex-wrap items-start gap-x-3 gap-y-2 px-4 py-3.5 sm:px-5">
-          <input type="checkbox" checked={j.done} aria-label={`Done: ${j.t}`} onChange={(e) => (saveJob(j, { done: e.target.checked }), log('note', `${e.target.checked ? 'Done by hand' : 'Not done after all'}: ${j.t}`))} className="mt-0.5 size-5 shrink-0 accent-(--signal-ink)" />
+          <input type="checkbox" disabled={ro} checked={j.done} aria-label={`Done: ${j.t}`} onChange={(e) => (saveJob(j, { done: e.target.checked }), log('note', `${e.target.checked ? 'Done by hand' : 'Not done after all'}: ${j.t}`))} className="mt-0.5 size-5 shrink-0 accent-(--signal-ink)" />
           <div className="min-w-0 flex-1 basis-56">
             <p className={`leading-snug font-medium ${j.done ? 'text-fd-muted-foreground line-through' : ''}`}>{j.t}</p>
             {j.hand && !j.done && <p className="mt-0.5 text-sm leading-relaxed text-fd-muted-foreground">{j.hand.why} <StepLink page={j.hand.page} target={j.hand.target} className="inline-flex items-center gap-1 font-medium text-fd-foreground underline underline-offset-4"><BookOpen aria-hidden className="size-3.5" />Show me how</StepLink></p>}
           </div>
-          {names && <input value={j.who} onChange={(e) => saveJob(j, { who: e.target.value.slice(0, 60) })} aria-label={`Who does this: ${j.t}`} placeholder="Who?" className="h-11 w-full rounded-xl border bg-fd-background px-3 text-base outline-hidden focus-visible:ring-2 focus-visible:ring-fd-ring sm:h-9 sm:w-36 sm:text-sm" />}
-          {names && !j.hand && <button type="button" aria-label={`Remove ${j.t}`} onClick={() => edit(() => ({ tasks: c.tasks.filter((x) => x.id !== j.id) }))} className="grid size-11 cursor-pointer place-items-center rounded-xl text-fd-muted-foreground hover:bg-fd-accent sm:size-9"><X aria-hidden className="size-4" /></button>}
+          {names && ro && j.who && <span className="text-sm text-fd-muted-foreground">{j.who}</span>}
+          {names && !ro && <input value={j.who} onChange={(e) => saveJob(j, { who: e.target.value.slice(0, 60) })} aria-label={`Who does this: ${j.t}`} placeholder="Who?" className="h-11 w-full rounded-xl border bg-fd-background px-3 text-base outline-hidden focus-visible:ring-2 focus-visible:ring-fd-ring sm:h-9 sm:w-36 sm:text-sm" />}
+          {names && !ro && !j.hand && <button type="button" aria-label={`Remove ${j.t}`} onClick={() => edit(() => ({ tasks: c.tasks.filter((x) => x.id !== j.id) }))} className="grid size-11 cursor-pointer place-items-center rounded-xl text-fd-muted-foreground hover:bg-fd-accent sm:size-9"><X aria-hidden className="size-4" /></button>}
         </li>
       ))}
     </ul>

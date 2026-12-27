@@ -510,7 +510,7 @@ const vmStop: Action = {
   check: async (api, e) => [{ t: 'The machine is stopped', ok: !!(await get<{ statuses?: { code: string }[] }>(api, 'arm', `${e.ref}/instanceView?api-version=${V.vm}`)).statuses?.some((x) => /deallocated/i.test(x.code)) }],
 };
 const webStop: Action = {
-  id: 'web-stop', seq: true, kinds: ['webapp'], phase: 6, t: 'Stop the app and its publishing passwords', auto: true, page: ['s4', 'access'],
+  id: 'web-stop', seq: true, kinds: ['webapp'], phase: 6, t: 'Stop the app and its publishing passwords', auto: false, page: ['s4', 'access'],
   async plan(api, e) {
     const notes: string[] = [], slots = await softly(notes, 'Its slots', list<{ id: string; name: string; properties: { state: string } }>(api, 'arm', `${e.ref}/slots?api-version=${V.web}`), []), me = await get<{ properties: { state: string } }>(api, 'arm', `${e.ref}?api-version=${V.web}`), changes: Change[] = [];
     for (const s of [{ id: e.ref, name: e.name, state: me.properties.state }, ...slots.map((x) => ({ id: x.id, name: x.name, state: x.properties.state }))]) {

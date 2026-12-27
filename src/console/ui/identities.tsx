@@ -57,7 +57,7 @@ export function Identities() {
   const c = useCase(), s = useSession(), [view, setView] = useState<'risk' | 'strong' | 'all'>(), [q, setQ] = useState(''), [picked, setPicked] = useState(new Set<string>()), [max, setMax] = useState(PAGE);
   useEffect(() => { if (s.api && !s.mi && !s.miBusy && !s.miError) void readMi(); }, [!!s.api, s.mi, s.miBusy]);
   useEffect(() => setMax(PAGE), [view, q]);
-  if (!c || !s.api) return <Connected />;
+  if (!c || !s.api) return <Connected why={c ? 'The list of managed identities is read from the tenant each time and isn’t saved with the case. Sign in to read it. The ones you picked stand on the board.' : undefined} />;
   const l = s.mi?.list ?? [], why = signs(c, l), risk = l.filter((i) => why.has(i.id)).sort((a, b) => urgency(why.get(b.id)) - urgency(why.get(a.id)) || b.rank - a.rank), power = l.filter(strong), now = view ?? (risk.length ? 'risk' : 'all');
   const words = q.trim().toLowerCase(), shown = (now === 'risk' ? risk : now === 'strong' ? power : l).filter((i) => !words || [i.name, i.id, i.appId, i.rid ?? '', ...i.hosts.map((h) => h.name)].some((x) => x.toLowerCase().includes(words)));
   const flip = (id: string) => setPicked((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n; }), n = picked.size, free = shown.filter((i) => c.entities.find((e) => e.id === entityId('mi', i.id))?.verdict !== 'cleared');
@@ -101,8 +101,8 @@ export function Identities() {
 }
 /** The way in from other pages, with what is known so far */
 export function IdentityCard({ className = '' }: { className?: string }) {
-  const c = useCase(), { mi, miBusy } = useSession();
-  if (!c) return null;
+  const c = useCase(), { api, mi, miBusy } = useSession();
+  if (!c || !api) return null;
   const l = mi?.list ?? [], why = signs(c, l), risk = why.size, power = l.filter(strong).length;
   return (
     <a href={toHref('/console/identities')} className={`flex min-h-15 items-center gap-3.5 rounded-2xl border bg-fd-card px-4 py-3.5 transition-colors hover:bg-fd-accent sm:px-5 ${risk ? 'border-attack/50' : ''} ${className}`}>

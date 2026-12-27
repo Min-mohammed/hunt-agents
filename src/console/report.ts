@@ -30,7 +30,7 @@ export function statusUpdate(c: Case, by: string, nextInMinutes = 60): string {
     ...(broke.length ? [`Not in place yet: ${join(broke.slice(0, 5).map((x) => x.t.toLowerCase()))}.`] : []),
     ...(feels.length ? ['', 'What people will notice:', ...feels.slice(0, 10).map((x) => `- ${x}`), ...(feels.length > 10 ? [`- and ${feels.length - 10} more changes`] : [])] : []),
     ...(open ? ['', `${open} more ${open === 1 ? 'name is' : 'names are'} under suspicion and being checked.`] : []),
-    '', `Next update by ${t(new Date(Date.now() + nextInMinutes * 60_000).toISOString())} UTC, even if nothing has changed.`, by,
+    '', `Next update by ${t(new Date(Date.now() + nextInMinutes * 60_000).toISOString())} UTC, even if nothing has changed.`, ...(by ? [by] : []),
   ];
   return lines.join('\n');
 }

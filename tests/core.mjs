@@ -426,4 +426,66 @@ console.log('\nwhat could leave a tenant in another state than the console says'
   C.setCase(kept);
 }
 
+console.log('\nthe six smaller bugs');
+{
+  const Z = await v.ssrLoadModule('/src/console/session.ts'), G = (x) => `aaaaaaaa-0000-4000-8000-${String(x).padStart(12, '0')}`, DANA = 'dana.reyes@contoso.com';
+
+  // one case for each tenant, in a browser storage as small as it gets
+  const store = new Map(), hit = (r, k) => (r?.lo ? k >= r.lo && k <= r.hi : k === r), after = (f) => queueMicrotask(f), rest = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+  globalThis.IDBKeyRange = { bound: (lo, hi) => ({ lo, hi }) };
+  globalThis.indexedDB = { open: () => { const r = {}; after(() => { r.result = { close() {}, transaction: () => { let left = 0; const t = {}, end = () => setTimeout(() => { if (!left) t.oncomplete?.(); }, 0), ask = (f) => { const q = {}; left++; after(() => { q.result = f(); q.onsuccess?.(); left--; if (!left) end(); }); return q; }; end();
+    t.objectStore = () => ({ get: (k) => ask(() => store.get(k)), put: (x, k) => ask(() => void store.set(k, x)), delete: (k) => ask(() => { for (const y of [...store.keys()]) if (hit(k, y)) store.delete(y); }), getAll: (k) => ask(() => [...store].filter(([y]) => hit(k, y)).sort().map(([, x]) => x)), getAllKeys: (k) => ask(() => [...store.keys()].filter((y) => hit(k, y)).sort()) }); return t; } }; r.onsuccess(); }); return r; } };
+  Z.setSession({ api: null, state: 'off' }); C.setCase(C.newCase(DEMO_ME, true)); await C.leavePractice(); ok(c() === null && !store.size, 'a practice case is never saved', [...store.keys()]);
+  const T = (tenant, name) => ({ ...C.newCase({ ...DEMO_ME, tenant, tenantName: name }, false), name: `Incident at ${name}` }), reload = async () => { await C.saveNow(); C.setCase(C.newCase(DEMO_ME, true)); await C.leavePractice(); return c(); };
+  C.setCase(T('t1', 'One')); C.addEntity({ kind: 'ip', ref: '192.0.2.1', name: '192.0.2.1' }, 'x'); C.addEntity({ kind: 'ip', ref: '192.0.2.2', name: '192.0.2.2' }, 'x'); const first = c().id;
+  ok((await C.openCase('t2')) === null && c() === null, 'another tenant has no case yet'); C.setCase(T('t2', 'Two')); await C.saveNow();
+  ok((await C.keptCases()).map((k) => k.tenantName).join() === 'One' && (await reload())?.tenant === 't2', 'signing in to another tenant keeps the first case, and a reload opens the last one', [...store.keys()]);
+  ok((await C.openCase('t1'))?.id === first && c().entities.length === 2, 'and signing in to the first tenant again brings its names back', c()); ok((await reload())?.tenant === 't1', 'from then on that one is open');
+  // a change that was written down by itself belongs to its own case
+  C.edit(() => ({ cuts: [{ id: 'k', action: 'x', target: 'y', t: 'x', feels: '', lands: '', changes: [{ id: 'a', t: 'a', call: { plane: 'graph', m: 'GET', u: '/' } }], on: true, state: 'running', results: { a: { s: 'running' } }, checks: [], planned: '' }] })); await C.saveNow(); await C.note('k', 'a');
+  ok([...store.keys()].some((x) => x.startsWith(`run:${first}:`)), 'a change on its way is noted'); await C.openCase('t2'); C.log('note', 'x'); await C.saveNow(); ok([...store.keys()].some((x) => x.startsWith(`run:${first}:`)), 'and saving the case of another tenant doesn’t throw that note away', [...store.keys()]);
+  await C.openCase('t1'); ok(c().cuts[0].results.a.s === 'unknown', 'so it still counts when its own case is opened', c().cuts); C.setCase(null); await C.saveNow(); await rest();
+  ok(![...store.keys()].some((x) => x === 'tenant:t1' || x.startsWith(`run:${first}:`)) && store.has('tenant:t2'), 'deleting a case deletes all of it, and nothing of the others', [...store.keys()]);
+  const [left] = await C.keptCases(); await C.dropCase(left); ok(!(await C.keptCases()).length && ![...store.keys()].some((x) => x !== 'last'), 'a case that is put away can be deleted too', [...store.keys()]);
+  // the one slot of older versions
+  store.clear(); const old = T('t3', 'Three'); store.set('open', JSON.stringify(old)); ok((await C.loadCase())?.id === old.id && !store.has('open') && store.has('tenant:t3'), 'a case saved by an older version is found and moves', [...store.keys()]);
+  await C.saveNow(); store.set('open', JSON.stringify({ ...old, log: [...c().log, { id: 'late', at: new Date().toISOString(), k: 'note', t: 'late', who: 'x' }] })); ok((await reload())?.log.some((e) => e.id === 'late'), 'and what an old page saved after that is added'); C.setCase(null); await C.saveNow(); delete globalThis.indexedDB;
+
+  // a missing sign-in for Log Analytics
+  const real = globalThis.fetch, says = (b) => new Response(JSON.stringify(b), { status: 200 }); let asked = 0;
+  const lv = (no) => { const a = new P.LiveApi(DEMO_ME, 'contain', async (s) => { if (no(s)) throw new P.SignInNeeded('x', 'claims'); return 'tok'; }); a.lost = () => asked++; return a; };
+  globalThis.fetch = async () => says({ schema: [{ name: 'A' }], results: [{ A: 1 }] });
+  try {
+    const t = await lv((s) => s === P.SCOPE.logs).logs({ id: '', guid: 'g', name: 'law' }, 'T', 'x'); ok(t.via === 'graph' && t.rows.length === 1 && asked === 0, 'without a token for Log Analytics, Graph answers and nobody is asked to sign in again', [t, asked]);
+    globalThis.fetch = async (u) => (/loganalytics/.test(u) ? new Response('{}', { status: 401 }) : says({ schema: [], results: [] })); await lv(() => false).logs({ id: '', guid: 'g', name: 'law' }, 'T', 'x'); ok(asked === 0, 'the same when Log Analytics refuses the token');
+    await lv(() => true).logs({ id: '', guid: 'g', name: 'law' }, 'T', 'x').catch(() => {}); ok(asked === 1, 'when the whole session has ended, it still says so, once', asked);
+  } finally { globalThis.fetch = real; }
+  // Graph takes over in the middle of a sweep
+  const viaApi = { kind: 'live', me: DEMO_ME, mode: 'contain', send: async () => ({ body: { value: [] } }), rg: async () => [], logs: async () => ({ cols: [], rows: [], via: 'graph' }), xdr: async () => ({ cols: [], rows: [] }) }, law = { id: '', guid: '', name: 'law' };
+  C.setCase(C.newCase(DEMO_ME, true)); Z.setSession({ api: viaApi, state: 'ready', src: { ws: [law], use: law, tables: new Set(['AADServicePrincipalSignInLogs', 'AzureActivity', 'AuditLogs']), defender: false, notes: [] } }); await Z.sweep(['sp-new-source', 'mint-ops', 'cred-and-role'], 'x');
+  ok(Z.getSession().src.notes.filter((x) => /Microsoft Graph answered/.test(x)).length === 1, 'and the page says once that Graph is reading the workspace', Z.getSession().src.notes);
+
+  // plain names in a long paste
+  const paste = async (t) => { const r = await L.resolveClues(api, one(t)); return { names: r.found.map((f) => f.e.name), notes: r.notes.join(' ') }; }, nine = `198.51.100.24 ${DANA} contoso-deploy vm-web01 id-app svc-monitor kv-app-prod app-portal1 vm-db01`;
+  const ten = await paste(`${nine} stappprod`); ok(new Set(ten.names).size === 10 && ten.names.includes('stappprod') && !ten.notes, 'ten values are ten names, also a plain one', ten);
+  const more = await paste(`${nine} stappprod fabrikam yesterday`); ok(new Set(more.names).size === 10 && /ordinary words.*none matched: fabrikam, yesterday\./.test(more.notes), 'a word that matches nothing is named as skipped', more);
+  const lines = await paste('stappprod\nfabrikam\nnorthwind'); ok(lines.names.join() === 'stappprod' && /Nothing here is called fabrikam, northwind\./.test(lines.notes), 'a list of plain names, one on each line, is a list', lines);
+  const lots = await paste(Array.from({ length: 40 }, (_, i) => `ghost-${i}`).join(' ') + ' svc-monitor vm-web02'); ok(lots.names.sort().join() === 'svc-monitor,vm-web02' && /ghost-11 and 28 more/.test(lots.notes), 'names after the fifteenth are looked up too', lots);
+  ok(one('Yesterday, the attacker used our web app and then went quiet, ticket 4711').length === 0, 'a sentence with commas still isn’t taken apart', one('Yesterday, the attacker used our web app and then went quiet, ticket 4711'));
+
+  // who is offered for a result
+  Z.setSession({ api, own: undefined }); C.setCase({ ...C.newCase(DEMO_ME, true), emergency: [{ id: G(1001), name: 'emergency1@contoso.onmicrosoft.com' }] });
+  const t1 = { cols: [], rows: [{ Identity: APP, AppId: '22222222-aaaa-4aaa-8aaa-000000000002', Actor: DEMO_ME.upn, ActorId: DEMO_ME.id, UserPrincipalName: 'Dana.Reyes@contoso.com', ObjectId: G(232), CorrelationId: MI, ResourceId: MI, TenantId: MI }] };
+  const who = await L.whoIs(api, [...H.namesIn(t1).map((x) => x.ref), ...H.idsIn(t1)]), offers = H.offer(H.namesIn(t1), who);
+  ok(offers.map((x) => `${x.kind}:${x.name}`).sort().join() === `app:contoso-deploy,user:${DANA},user:you@contoso.com`, 'an ID in any column gets its name, and each account is offered once', offers); ok(offers.find((x) => x.name === DANA).refs.length > 1, 'and every spelling of it counts as the same one');
+  ok(!H.idsIn(t1).includes(MI), 'IDs of requests, resources and tenants aren’t taken for people');
+  ok(Z.offLimits(offers.find((x) => x.ref === DEMO_ME.id)) === 'your own account' && Z.offLimits({ ref: DEMO_ME.upn, name: DEMO_ME.upn }) && Z.offLimits({ ref: G(1001), name: 'x' }) === 'emergency account' && !Z.offLimits(offers.find((x) => x.name === DANA)), 'your own account and the emergency accounts are marked, by ID and by name');
+  const ms = H.offer([{ kind: 'app', ref: G(1), name: G(1) }], new Map([[G(1), { kind: 'app', ref: G(1), name: 'Azure Portal', ms: true }], [G(2), { kind: 'app', ref: G(2), name: 'Microsoft Graph', ms: true }]])); ok(ms.length === 1 && ms[0].ms, 'an app of Microsoft’s own isn’t added to the names', ms);
+  const client = await L.whoIs({ ...api, me: DEMO_ME, send: async (x) => ({ body: { value: /getByIds/.test(x.u) ? [] : [{ '@odata.type': '#microsoft.graph.servicePrincipal', id: G(5), appId: G(6), displayName: 'by client ID', servicePrincipalType: 'Application' }] } }) }, [G(6)]); ok(client.get(G(6))?.ref === G(5), 'an app that a log shows by its client ID is found as well', [...client]);
+
+  // stopping a web app
+  const web = api.w.res.find((r) => r.name === 'app-portal1'); C.setCase({ ...C.newCase(DEMO_ME, true), entities: [{ id: 'webapp:x', kind: 'webapp', ref: web.id, name: web.name, facts: [], verdict: 'confirmed', why: [], added: '' }] }); await E.makePlans(api); const stop = c().cuts.find((k) => k.action === 'web-stop'); ok(stop.changes.length > 0 && stop.on === false && c().cuts.filter((k) => k.on).every((k) => k.action !== 'web-stop'), 'stopping a web app is planned, and left for a person to switch on', stop);
+  ok(R.statusUpdate(c(), '').endsWith('has changed.'), 'an update without a name doesn’t end in an empty line');
+}
+
 console.log(`\n${n} checks, ${bad} failed`); await v.close(); process.exit(bad ? 1 : 0);

@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, CircleCheck, Crosshair, EyeOff, Play, RotateCw, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, CircleCheck, Crosshair, EyeOff, Lock, Play, RotateCw, type LucideIcon } from 'lucide-react';
 import { Hint } from '#ai';
 import { currentLoc, router, toHref, useLoc } from '../../router';
 import { addEntity, edit, entityId, lastDays, log, useCase } from '../case';
 import { explain } from '../api';
-import { isGuid, nameIds, readClues, resolveClues } from '../clues';
-import { HUNTS, NEEDS, QUICK, fill, foundNothing } from '../hunts';
-import { decide as confirm, pickWorkspace, stopSweep, sweep, useSession } from '../session';
+import { readClues, resolveClues, whoIs, type Who } from '../clues';
+import { HUNTS, NEEDS, QUICK, fill, foundNothing, idsIn, offer, type Offer } from '../hunts';
+import { decide as confirm, offLimits, pickWorkspace, stopSweep, sweep, useSession } from '../session';
 import type { Case, Finding, Table } from '../types';
 import { Bar, Button, Card, Choice, CopyButton, KIND_ICON, Title, plural } from './bits';
 import { Connected } from './gate';
 
 const SRC = { sentinel: 'Sentinel', defender: 'Defender XDR' } as const;
+const STATE = { confirmed: 'compromised', cleared: 'cleared', suspected: 'on the board' } as const;
 interface Group { id: string; f: Finding[]; state: Finding['state']; verdict?: Finding['verdict']; last: string }
 /** Both sources of one hunt, read as one answer. A hit on either side is a hit. */
 export function groups(c: Case): Group[] {
@@ -34,13 +35,15 @@ const show = (v: unknown): string => {
   if (/^\s*[[{]/.test(s)) try { return show(JSON.parse(s)); } catch {}
   return s;
 };
-function Rows({ t }: { t: Table }) {
+/** An ID with the name of what is behind it in front */
+const named = (v: string, who: Map<string, Who>) => (who.size ? v.replace(/(^|[\s,])([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})(?=$|[\s,])/gi, (all, before: string, id: string) => { const w = who.get(id.toLowerCase()); return w ? `${before}${w.name} (${id})` : all; }) : v);
+function Rows({ t, who }: { t: Table; who: Map<string, Who> }) {
   const [all, setAll] = useState(false), rows = all ? t.rows : t.rows.slice(0, 8), more = t.rows.length > 3, cell = 'font-mono text-[0.8125rem] leading-relaxed [overflow-wrap:anywhere]';
   return (
     <>
       <ul className="space-y-2.5 md:hidden">
         {rows.map((r, i) => {
-          const full = t.cols.map((c) => [c, show(r[c])] as const).filter(([, v]) => v), row = ([c, v]: readonly [string, string]) => <div key={c} className="grid grid-cols-[6.5rem_1fr] gap-x-3 py-1"><dt className="pt-px text-xs leading-relaxed text-fd-muted-foreground [overflow-wrap:anywhere]">{c}</dt><dd className={cell}>{v}</dd></div>;
+          const full = t.cols.map((c) => [c, named(show(r[c]), who)] as const).filter(([, v]) => v), row = ([c, v]: readonly [string, string]) => <div key={c} className="grid grid-cols-[6.5rem_1fr] gap-x-3 py-1"><dt className="pt-px text-xs leading-relaxed text-fd-muted-foreground [overflow-wrap:anywhere]">{c}</dt><dd className={cell}>{v}</dd></div>;
           return (
             <li key={i} className={`rounded-xl border bg-fd-background px-3.5 py-2.5 ${!all && i > 2 ? 'hidden' : ''}`}>
               <dl>{full.slice(0, 4).map(row)}</dl>
@@ -52,7 +55,7 @@ function Rows({ t }: { t: Table }) {
       <div className="overflow-x-auto rounded-xl border bg-fd-background max-md:hidden">
         <table className="w-full text-start">
           <thead><tr>{t.cols.map((c) => <th key={c} scope="col" className="border-b px-3 py-2.5 text-start text-xs font-medium whitespace-nowrap text-fd-muted-foreground">{c}</th>)}</tr></thead>
-          <tbody>{rows.map((r, i) => <tr key={i} className="align-top not-last:border-b">{t.cols.map((c) => { const v = show(r[c]); return <td key={c} className={`max-w-sm px-3 py-2.5 ${cell}`} style={{ minWidth: Math.min(17, v.length * 0.5 + 1.75) + 'rem' }}><span className="line-clamp-6">{v}</span></td>; })}</tr>)}</tbody>
+          <tbody>{rows.map((r, i) => <tr key={i} className="align-top not-last:border-b">{t.cols.map((c) => { const v = named(show(r[c]), who); return <td key={c} className={`max-w-sm px-3 py-2.5 ${cell}`} style={{ minWidth: Math.min(17, v.length * 0.5 + 1.75) + 'rem' }}><span className="line-clamp-6">{v}</span></td>; })}</tr>)}</tbody>
         </table>
       </div>
       {more && <Button look="quiet" className={`mt-2 -ms-4 ${t.rows.length > 8 ? '' : 'md:hidden'}`} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${t.rows.length}`}</Button>}
@@ -61,32 +64,37 @@ function Rows({ t }: { t: Table }) {
   );
 }
 function One({ g, open }: { g: Group; open: Group[] }) {
-  const c = useCase()!, s = useSession(), h = HUNTS[g.id], hits = g.f.filter((x) => x.state === 'hit');
+  const c = useCase()!, s = useSession(), ro = !s.api, h = HUNTS[g.id], hits = g.f.filter((x) => x.state === 'hit');
   const [side, setSide] = useState<Finding['src']>(hits[0]?.src ?? g.f[0].src), [picked, setPicked] = useState(new Set<string>()), [busy, setBusy] = useState(''), [notes, setNotes] = useState<string[]>([]);
-  const f = g.f.find((x) => x.src === side) ?? g.f[0], names = useMemo(() => [...new Map(hits.flatMap((x) => x.names).map((n) => [n.kind + n.ref.toLowerCase(), n])).values()], [g.f]);
+  const f = g.f.find((x) => x.src === side) ?? g.f[0], [who, setWho] = useState<Map<string, Who>>(new Map()), all = useMemo(() => offer(hits.flatMap((x) => x.names), who), [g.f, who]);
   const at = open.findIndex((x) => x.id === g.id), next = open.find((x, i) => i > at && x.id !== g.id) ?? open.find((x) => x.id !== g.id);
-  const [real, setReal] = useState<Map<string, string>>(new Map()), label = (x: Finding['names'][number]) => real.get(x.ref.toLowerCase()) ?? x.name;
-  useEffect(() => { let on = true; void nameIds(s.api!, names.filter((x) => isGuid(x.name)).map((x) => x.ref)).then((m) => { if (on && m.size) setReal(m); }); return () => { on = false; }; }, [names]);
+  // the directory says who is behind every ID in the result, in any column, with one look-up
+  useEffect(() => {
+    let on = true;
+    if (s.api) void whoIs(s.api, [...hits.flatMap((x) => x.names.map((n) => n.ref)), ...hits.flatMap((x) => (x.table ? idsIn(x.table) : []))]).then((m) => { if (on && m.size) setWho(m); });
+    return () => { on = false; };
+  }, [g.f, s.api]);
+  const shut = (x: Offer) => !!x.ms || !!offLimits(x), chosen = (x: Offer) => x.refs.some((r) => picked.has(r));
   const known = (n: Finding['names'][number]) => c.entities.find((e) => e.id === entityId(n.kind, n.ref) || (e.kind === n.kind || (n.kind === 'app' && e.kind === 'mi')) && (e.ref.toLowerCase() === n.ref.toLowerCase() || e.name.toLowerCase() === n.ref.toLowerCase()));
-  const flip = (k: string) => { const p = new Set(picked); p.has(k) ? p.delete(k) : p.add(k); setPicked(p); };
+  const flip = (x: Offer) => { const p = new Set(picked), on = chosen(x); x.refs.forEach((r) => p.delete(r)); if (!on) p.add(x.ref); setPicked(p); };
+  const mine = all.filter((x) => !shut(x) && chosen(x)), n = mine.length;
   const decide = async (verdict: NonNullable<Finding['verdict']>) => {
     setBusy(verdict); setNotes([]);
     let left: string[] = [];
     try {
-      if (verdict !== 'harmless' && picked.size) {
-        const r = await resolveClues(s.api!, readClues([...picked].join('\n')));
+      if (verdict !== 'harmless' && n) {
+        const r = await resolveClues(s.api!, readClues(mine.map((x) => x.ref).join('\n')));
         for (const x of r.found) { const id = addEntity(x.e, h.t); if (verdict === 'real') void confirm(id, 'confirmed'); }
         left = r.notes;
       }
     } catch (e) { setNotes([explain(e)]); setBusy(''); return; }
     edit((k) => ({ findings: k.findings.map((x) => (x.hunt === g.id && x.state === 'hit' ? { ...x, verdict } : x)) }));
-    log('finding', `${h.t}: ${verdict === 'real' ? 'the attacker' : verdict === 'harmless' ? 'harmless' : 'not sure'}`, { d: verdict === 'harmless' ? undefined : names.filter((x) => picked.has(x.ref)).map(label).join(', ') || undefined });
+    log('finding', `${h.t}: ${verdict === 'real' ? 'the attacker' : verdict === 'harmless' ? 'harmless' : 'not sure'}`, { d: verdict === 'harmless' ? undefined : mine.map((x) => x.name).join(', ') || undefined });
     setBusy('');
     if (left.length) return setNotes(left);
     const at = currentLoc(); // somebody who has moved on meanwhile stays where they are
     if (at.path === '/console/hunt' && at.anchor === g.id) void router.push(next ? `/console/hunt#${next.id}` : '/console/hunt');
   };
-  const n = picked.size;
   return (
     <article>
       <div className="flex items-center justify-between gap-4">
@@ -102,29 +110,30 @@ function One({ g, open }: { g: Group; open: Group[] }) {
       <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-3">
         {g.f.length > 1 ? <Choice label="Source" value={side} onChange={setSide} items={g.f.map((x) => ({ v: x.src, t: `${SRC[x.src]}${x.state === 'hit' ? `, ${x.n}` : ''}` }))} /> : <p className="font-medium">{SRC[f.src]}{f.state === 'hit' && <span className="text-fd-muted-foreground">, {plural(f.n, 'row')}</span>}</p>}
       </div>
-      {f.table && f.table.rows.length > 0 ? <Rows t={f.table} /> : <p className="rounded-xl border bg-fd-card px-4 py-3 text-fd-muted-foreground">{f.state === 'none' ? foundNothing([f]) : f.note}</p>}
+      {f.table && f.table.rows.length > 0 ? <Rows t={f.table} who={who} /> : <p className="rounded-xl border bg-fd-card px-4 py-3 text-fd-muted-foreground">{f.state === 'none' ? foundNothing([f]) : f.note}</p>}
       {f.state === 'hit' && f.note && <p className="mt-2 text-sm text-amber">{f.note}</p>}
-      {names.length > 0 && (
+      {all.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-lg font-semibold">Who belongs to the attacker?</h2>
-          <p className="mt-1 text-fd-muted-foreground">Tap the names they are using or have taken over. They go on the board with your answer.</p>
+          <h2 className="text-lg font-semibold">{ro ? 'Names in this result' : 'Who belongs to the attacker?'}</h2>
+          {!ro && <p className="mt-1 text-fd-muted-foreground">Tap the names they are using or have taken over. They go on the board with your answer. A name with a lock can’t be cut, so it can’t be picked.</p>}
           <ul className="mt-3 flex flex-wrap gap-2">
-            {names.map((x) => {
-              const I = KIND_ICON[x.kind], on = picked.has(x.ref), k = known(x);
-              return <li key={x.kind + x.ref} className="max-w-full"><button type="button" aria-pressed={on} onClick={() => flip(x.ref)} className={`flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-xl border px-3 text-start text-sm font-medium transition-colors ${on ? 'border-attack bg-attack/12' : 'bg-fd-card hover:bg-fd-accent'}`}>
-                {on ? <Check aria-hidden className="size-4 shrink-0 text-attack" strokeWidth={3} /> : <I aria-hidden className="size-4 shrink-0 text-fd-muted-foreground" />}<span className="truncate">{label(x)}</span>{k && <span className="shrink-0 text-xs font-normal text-fd-muted-foreground">{k.verdict === 'confirmed' ? 'compromised' : k.verdict === 'cleared' ? 'cleared' : 'on the board'}</span>}</button></li>;
+            {[...all].sort((a, b) => Number(shut(a)) - Number(shut(b))).map((x) => {
+              const I = KIND_ICON[x.kind], on = chosen(x), k = known(x), no = x.ms ? 'Microsoft’s own' : offLimits(x);
+              if (no || ro) return <li key={x.kind + x.ref} className="flex min-h-11 max-w-full items-center gap-2 rounded-xl border border-dashed px-3 text-sm text-fd-muted-foreground">{no ? <Lock aria-hidden className="size-4 shrink-0" /> : <I aria-hidden className="size-4 shrink-0" />}<span className="truncate">{x.name}</span>{(no || k) && <span className="shrink-0 text-xs">{no ?? STATE[k!.verdict]}</span>}</li>;
+              return <li key={x.kind + x.ref} className="max-w-full"><button type="button" aria-pressed={on} onClick={() => flip(x)} className={`flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-xl border px-3 text-start text-sm font-medium transition-colors ${on ? 'border-attack bg-attack/12' : 'bg-fd-card hover:bg-fd-accent'}`}>
+                {on ? <Check aria-hidden className="size-4 shrink-0 text-attack" strokeWidth={3} /> : <I aria-hidden className="size-4 shrink-0 text-fd-muted-foreground" />}<span className="truncate">{x.name}</span>{k && <span className="shrink-0 text-xs font-normal text-fd-muted-foreground">{STATE[k.verdict]}</span>}</button></li>;
             })}
           </ul>
         </section>
       )}
       <p className="mt-8 flex items-start gap-2.5 leading-relaxed"><ArrowRight aria-hidden className="mt-1 size-4 shrink-0 text-signal-ink" /><span><strong className="font-semibold">If it’s real:</strong> {h.next}</span></p>
       <div className="mt-4 flex flex-wrap gap-2">
-        {([['sentinel', h.s], ['defender', h.x]] as const).filter(([, q]) => q).map(([k, q]) => <CopyButton key={k} look="quiet" label={`Copy the ${SRC[k]} query`} text={() => fill(q!, c, s.api!)} />)}
-        <Button look="quiet" disabled={!!s.sweep} onClick={() => void sweep([g.id], h.t)}><RotateCw aria-hidden className={`size-4 ${s.sweep ? 'animate-spin' : ''}`} />Run it again</Button>
+        {!ro && ([['sentinel', h.s], ['defender', h.x]] as const).filter(([, q]) => q).map(([k, q]) => <CopyButton key={k} look="quiet" label={`Copy the ${SRC[k]} query`} text={() => fill(q!, c, s.api!)} />)}
+        {!ro && <Button look="quiet" disabled={!!s.sweep} onClick={() => void sweep([g.id], h.t)}><RotateCw aria-hidden className={`size-4 ${s.sweep ? 'animate-spin' : ''}`} />Run it again</Button>}
         <a href={toHref(`/hunts/${g.id}`)} className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-medium text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground sm:min-h-10">Open it in the playbook</a>
       </div>
       <div aria-live="polite">{notes.map((x) => <p key={x} className="mt-4 rounded-xl bg-fd-muted px-3.5 py-2.5 text-sm leading-relaxed">{x}</p>)}{notes.length > 0 && next && <Button className="mt-3" onClick={() => void router.push(`/console/hunt#${next.id}`)}>Next result<ArrowRight aria-hidden className="size-4" /></Button>}</div>
-      {hits.length > 0 && (
+      {!ro && hits.length > 0 && (
         <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-20 mt-8 -mx-4 border-t bg-fd-background/95 px-4 py-3 backdrop-blur-sm sm:-mx-8 sm:px-8 md:bottom-0">
           <p className="mb-2 text-sm font-medium">{g.verdict ? `You said: ${g.verdict === 'real' ? 'it’s the attacker' : g.verdict === 'harmless' ? 'harmless' : 'not sure'}. Change your mind?` : 'Is this the attacker?'}</p>
           <div className="grid grid-cols-[auto_auto_1fr] gap-2 sm:flex">
@@ -170,7 +179,7 @@ function List({ title, sub, icon: I, tone, items, quiet }: { title: string; sub?
   return <section className="mt-9"><h2>{head}</h2>{sub && <p className="mt-1 text-fd-muted-foreground">{sub}</p>}<div className="mt-3">{list}</div></section>;
 }
 function Results() {
-  const c = useCase()!, s = useSession(), all = groups(c), src = s.src;
+  const c = useCase()!, s = useSession(), ro = !s.api, all = groups(c), src = s.src;
   const look = all.filter(undecided), by = (v: Finding['verdict']) => all.filter((g) => g.state === 'hit' && !undecided(g) && g.verdict === v);
   const names = c.entities.some((e) => e.verdict !== 'cleared'), rest = Object.keys(HUNTS).filter((id) => !NEEDS[id]);
   const start = (ids: string[], label: string) => () => void sweep(ids, label);
@@ -194,10 +203,11 @@ function Results() {
     <>
       <Title sub="Hunting only reads. Nothing in your tenant changes, and nobody notices.">Hunt</Title>
       {s.sweep && <Card className="p-5 sm:p-6"><Bar done={s.sweep.done} all={s.sweep.all} label={s.sweep.label} /><Button look="quiet" className="mt-3 -ms-4" onClick={stopSweep}>Stop</Button></Card>}
-      {done && look.length > 0 && <Button look="main" big className="w-full sm:w-auto" onClick={() => void router.push(`/console/hunt#${look[0].id}`)}>Go through {plural(look.length, 'result')}<ArrowRight aria-hidden className="size-4.5" /></Button>}
-      {!all.length && !s.sweep && <Card className="p-5 sm:p-6">{controls}</Card>}
-      {!s.sweep && <Hint at="hunt" />}
-      {done && <details className="group mt-4 rounded-2xl border bg-fd-card"><summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden"><Play aria-hidden className="size-4 text-fd-muted-foreground" /><span className="flex-1">Hunt some more</span><ChevronDown aria-hidden className="size-4 text-fd-muted-foreground transition-transform group-open:rotate-180" /></summary><div className="border-t p-4 sm:p-5">{controls}</div></details>}
+      {ro && !all.length && <p className="text-fd-muted-foreground">No hunt was run in this case.</p>}
+      {!ro && done && look.length > 0 && <Button look="main" big className="w-full sm:w-auto" onClick={() => void router.push(`/console/hunt#${look[0].id}`)}>Go through {plural(look.length, 'result')}<ArrowRight aria-hidden className="size-4.5" /></Button>}
+      {!ro && !all.length && !s.sweep && <Card className="p-5 sm:p-6">{controls}</Card>}
+      {!ro && !s.sweep && <Hint at="hunt" />}
+      {!ro && done && <details className="group mt-4 rounded-2xl border bg-fd-card"><summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden"><Play aria-hidden className="size-4 text-fd-muted-foreground" /><span className="flex-1">Hunt some more</span><ChevronDown aria-hidden className="size-4 text-fd-muted-foreground transition-transform group-open:rotate-180" /></summary><div className="border-t p-4 sm:p-5">{controls}</div></details>}
       <List title="Needs a look" sub="Each one tells you what a real hit looks like, and what is often harmless." icon={CircleAlert} tone="text-attack" items={look} />
       <List title="The attacker" icon={Crosshair} tone="text-attack" items={by('real')} />
       <List title="Not sure" icon={CircleAlert} tone="text-amber" items={by('unsure')} />

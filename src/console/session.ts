@@ -3,7 +3,7 @@ import { LiveApi, explain, get, list, type Api } from './api';
 import { router } from '../router';
 import { clearParams } from '../state';
 import { cameFrom, finishSignIn, loadSetup, returning, token } from './auth';
-import { addEntity, edit, entityId, getCase, lastDays, leavePractice, loadCase, log, newCase, putFinding, setCase, setVerdict, setWho } from './case';
+import { addEntity, edit, entityId, getCase, lastDays, leavePractice, loadCase, log, newCase, openCase, putFinding, setCase, setVerdict, setWho } from './case';
 import { follow } from './clues';
 import { DEMO_ME, DemoApi } from './demo';
 import { readBack, stopGuard } from './engine';
@@ -39,6 +39,11 @@ export const getSession = () => s;
 export const useSession = () => useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), getSession, getSession);
 export const setSession = (p: Partial<Session>) => ((s = { ...s, ...p }), subs.forEach((f) => f()));
 
+/** Why a name from a result can't be cut, in a few words. A result can show an account by its ID or by its sign-in name. */
+export function offLimits(x: { ref: string; name: string }): string | undefined {
+  const { api, own } = s, me = api?.me, is = (id?: string, name?: string) => (!!id && id.toLowerCase() === x.ref.toLowerCase()) || (!!name && [x.ref, x.name].some((v) => v.toLowerCase() === name.toLowerCase()));
+  return is(me?.id, me?.upn) ? 'your own account' : is(own) ? 'this console' : getCase()?.emergency.some((e) => is(e.id, e.name)) ? 'emergency account' : undefined;
+}
 /** The person at the keyboard, the emergency accounts and this app itself are off limits for every cut. */
 export function protectNow() {
   const { api, own } = s, me = api?.me, c = getCase();
@@ -107,7 +112,11 @@ export async function boot() {
     setWho(me.name);
     disarm();
     const own = (await list<{ id: string }>(api, 'graph', `/v1.0/servicePrincipals?$filter=${encodeURIComponent(`appId eq '${me.appId}'`)}&$select=id`).catch(() => []))[0]?.id;
-    if (!getCase() || getCase()!.tenant !== org.id) clearParams(), setCase(newCase({ ...api.me, tenant: org.id }, false));
+    if (getCase()?.tenant !== org.id) {
+      // every tenant has its own case. The one that was open stays in this browser
+      clearParams();
+      if (!(await openCase(org.id))) setCase(newCase({ ...api.me, tenant: org.id }, false));
+    }
     setSession({ api, own, state: 'ready', error: undefined });
     protectNow();
     log('case', `${api.me.upn} connected to ${org.displayName}`, { d: r.setup.mode === 'hunt' ? 'Hunting only' : 'Hunting and containment' });
@@ -144,12 +153,14 @@ export async function sweep(ids: string[], label: string) {
   if (!jobs.length) return log('hunt', `${label} couldn’t run`, { d: 'None of the logs that these hunts read can be searched here.' });
   stop = false;
   let done = 0;
-  const got = new Map<string, Finding['state'][]>();
+  const got = new Map<string, Finding['state'][]>(), via = src.use && viaGraph(src.use);
   setSession({ sweep: { done, all: jobs.length, label } });
   log('hunt', `${label} started`, { d: `${ids.length} hunt${ids.length === 1 ? '' : 's'}, ${days ? `last ${days} day${days === 1 ? '' : 's'}` : 'custom window'}` });
   await pool(jobs, 4, async ({ id, side }) => {
     const old = getCase()?.findings.find((x) => x.hunt === id && x.src === side), f = await runHunt(api, getCase()!, src, id, side);
     got.set(id, [...(got.get(id) ?? []), f.state]);
+    // the way through Graph can also start halfway, and then the list of sources says so, once
+    if (via && f.note?.includes(via) && s.src && !s.src.notes.includes(via)) setSession({ src: { ...s.src, notes: [...s.src.notes, via] } });
     if (getCase()) putFinding({ ...f, verdict: old && old.n === f.n ? old.verdict : undefined });
     setSession({ sweep: { done: ++done, all: jobs.length, label } });
   }, () => stop);

@@ -19,6 +19,13 @@ Clouds change without notice. The older the date, the more reason to check a com
   - [Block every sign-in](#/k1) could make its policy twice when Microsoft answered with an error, and undo switched only one off. Now it makes one, and undo reads back whether the block is really off. If you used this switch before, look under Conditional Access for a second policy called “IR-01 Block all user sign-ins”.
   - [Sign everyone out](#/k2) stopped at about 11,000 people and still said that it had worked. Now it reaches everyone in tenants of up to 20,000 people, and above that it signs nobody out and sends you to the script.
   - Enter no longer removes an emergency account in the unlock window, and removing one asks first.
+- **Six more corrections in the console.**
+  - Every tenant has a case of its own. Until now, signing in to another tenant in the same browser replaced the open case with an empty one.
+  - After a reload you can read the board, the cuts and the report without signing in, and save them as files. Changing something still needs the sign-in.
+  - If your sign-in doesn't cover Log Analytics, the console no longer asks you to sign in again and again. Microsoft Graph reads the logs instead, and the Hunt page says so.
+  - Pasted names no longer go missing in a long text. Plain words are looked up too, and the console names what it didn't find.
+  - The names under a result are complete, and each one is there once. Your own account and the emergency accounts have a lock and can't be picked.
+  - Stopping a web app is no longer switched on in advance, because its publishing password can't be brought back. If you want it to go with the cut, switch it on.
 
 ## 26 December 2026
 

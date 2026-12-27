@@ -69,28 +69,35 @@ export function recover(c: Case, notes: Note[]): Case {
   return { ...c, cuts, log: log.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)) };
 }
 
-let current: Case | null = null, timer: ReturnType<typeof setTimeout> | undefined, waiting: { c: Case | null } | undefined, cost = 0;
+let current: Case | null = null, timer: ReturnType<typeof setTimeout> | undefined, cost = 0;
+/** What still has to be saved, by tenant. Every tenant has a case of its own, so signing in to another one replaces nothing. */
+const waiting = new Map<string, { id: string; c: Case | null }>();
 const subs = new Set<() => void>();
 export const getCase = () => current;
 export const useCase = () => useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), getCase, () => null);
 const tell = () => subs.forEach((f) => f());
 /** A practice case is never saved, so practicing can't replace the real case that is open in this browser. */
-const save = () => {
-  if (current?.demo) return;
-  waiting = { c: current };
+const save = (k: Case, c: Case | null) => {
+  if (k.demo) return;
+  waiting.set(k.tenant, { id: k.id, c });
   // edits that keep coming don't push the save back, and a big case is saved less often
   timer ??= setTimeout(() => void flush(), Math.min(3000, Math.max(250, cost * 8)));
 };
-const RUN = 'run:', noted = new Set<string>();
+const RUN = 'run:', AT = 'tenant:', LAST = 'last', OLDKEY = 'open', noted = new Set<string>(), every = (p: string) => IDBKeyRange.bound(p, p + '\uffff');
 /** Saves now what is waiting to be saved. The notes that the saved copy holds by then are thrown away with it. */
 async function flush(): Promise<void> {
   clearTimeout(timer);
   timer = undefined;
-  if (!waiting) return;
-  const { c } = waiting, old = [...noted], t = Date.now(), text = c && JSON.stringify(c);
-  waiting = undefined;
-  noted.clear();
-  const done = await idb('readwrite', (s) => { if (text) s.put(text, 'open'); else s.delete('open'); for (const k of old) s.delete(k); return () => true; });
+  if (!waiting.size) return;
+  const t = Date.now(), all = [...waiting].map(([tenant, { id, c }]) => ({ tenant, id, text: c && JSON.stringify(c) })), old = [...noted].filter((k) => all.some((x) => k.startsWith(`${RUN}${x.id}:`))), last = current?.demo ? undefined : current?.tenant;
+  waiting.clear();
+  for (const k of old) noted.delete(k);
+  const done = await idb('readwrite', (s) => {
+    for (const { tenant, id, text } of all) if (text) s.put(text, AT + tenant); else s.delete(AT + tenant), s.delete(every(`${RUN}${id}:`));
+    for (const k of old) s.delete(k);
+    if (last) s.put(last, LAST);
+    return () => true;
+  });
   cost = Date.now() - t;
   if (!done) for (const k of old) noted.add(k);
 }
@@ -110,21 +117,43 @@ if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void flush(); });
 }
 export function setCase(c: Case | null) {
+  const was = current;
   current = c;
   tell();
-  save();
+  if (c) save(c, c);
+  else if (was) save(was, null);
 }
 /** Every change goes through here, so the screen and the saved copy never disagree. */
 export function edit(f: (c: Case) => Partial<Case>) {
   if (current) setCase({ ...current, ...f(current) });
 }
-export async function loadCase(): Promise<Case | null> {
-  const got = await idb('readonly', (s) => { const span = IDBKeyRange.bound(RUN, RUN + '\uffff'), c = s.get('open'), keys = s.getAllKeys(span), notes = s.getAll(span); return () => ({ raw: c.result as string | undefined, keys: keys.result as string[], notes: notes.result as string[] }); });
+const read = (raw: unknown): Case | null => { try { const c = JSON.parse(raw as string) as Case; return c?.v === 1 && c.tenant ? c : null; } catch { return null; } };
+/** Older versions kept one case for all tenants. It moves to its own tenant, and a case that is already there gets what it lacks. */
+const move = () => idb('readwrite', (s) => {
+  const r = s.get(OLDKEY);
+  r.onsuccess = () => {
+    const c = read(r.result);
+    if (!c) return;
+    const there = s.get(AT + c.tenant);
+    there.onsuccess = () => {
+      const x = read(there.result);
+      s.put(JSON.stringify(x ? mergeCase(x, c) : c), AT + c.tenant);
+      if (!x) s.put(c.tenant, LAST);
+      s.delete(OLDKEY);
+    };
+  };
+  return () => true;
+});
+/** Opens the case of one tenant, or the one that was open last. */
+export async function loadCase(tenant?: string): Promise<Case | null> {
+  await move();
+  const last = tenant ?? (await idb('readonly', (s) => { const r = s.get(LAST); return () => r.result as string | undefined; }));
+  if (!last) return current;
+  const got = await idb('readonly', (s) => { const c = s.get(AT + last), keys = s.getAllKeys(every(RUN)), notes = s.getAll(every(RUN)); return () => ({ raw: c.result as unknown, keys: keys.result as string[], notes: notes.result as string[] }); }), c = read(got?.raw);
   try {
-    const c = got?.raw ? (JSON.parse(got.raw) as Case) : null;
-    if (c?.v === 1 && !current) {
+    if (c && !current) {
       current = recover(fullIds(c), got!.notes.map((x) => JSON.parse(x) as Note));
-      for (const k of got!.keys) noted.add(k); // the next save holds them, or they belong to a case that is gone
+      for (const k of got!.keys) if (k.startsWith(`${RUN}${c.id}:`)) noted.add(k); // the next save holds them
       tell();
     }
     return current;
@@ -132,6 +161,22 @@ export async function loadCase(): Promise<Case | null> {
     return null;
   }
 }
+/** Puts the open case away, saved, and brings back the one of another tenant, if there is one. */
+export async function openCase(tenant: string): Promise<Case | null> {
+  await flush();
+  current = null;
+  const c = await loadCase(tenant);
+  if (!c) tell();
+  else void idb('readwrite', (s) => { s.put(tenant, LAST); return () => true; });
+  return c;
+}
+export interface Kept { tenant: string; id: string; name: string; tenantName: string; opened: string }
+/** The other cases in this browser. Only names, so nothing of one customer gets into the case of another. */
+export async function keptCases(): Promise<Kept[]> {
+  const l = (await idb('readonly', (s) => { const r = s.getAll(every(AT)); return () => r.result as unknown[]; })) ?? [], here = current?.demo ? undefined : current?.tenant;
+  return l.map(read).filter((c) => c !== null).filter((c) => c.tenant !== here).map(({ tenant, id, name, tenantName, opened }) => ({ tenant, id, name, tenantName, opened })).sort((a, b) => (a.opened < b.opened ? 1 : -1));
+}
+export const dropCase = (k: Kept) => idb('readwrite', (s) => { s.delete(AT + k.tenant); s.delete(every(`${RUN}${k.id}:`)); return () => true; });
 /** Puts the practice case away and brings back the real one, if there is one. */
 export async function leavePractice() {
   await flush();

@@ -13,6 +13,8 @@ export type Clue =
   | { k: 'named'; kind: Kind; v: string }
   /** something that looks like the name of a person, an app or a resource */
   | { k: 'word'; v: string }
+  /** an ordinary word between other things. A resource can still be called that */
+  | { k: 'maybe'; v: string }
   | { k: 'text'; v: string };
 
 const GUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -60,10 +62,16 @@ export function readClues(input: string): Clue[] {
     else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(w)) add({ k: 'upn', v: w });
     else rest.push(w);
   }
-  // what is left may be names, such as vm-web01 or contoso-deploy. In a long text only words with a digit, a dash or a dot count
-  const names = rest.filter((w) => /^\w[\w.-]{2,79}$/.test(w) && !/^[\d.:-]+$/.test(w) && !/^(and|the|from|with|also|user|app|host|address|this|that|was|are|has|for)$/i.test(w)), sure = names.filter((w) => /[\d_-]|\w\.\w/.test(w));
-  if (!out.length && input.trim() && input.trim().length <= 120 && rest.length <= 5 && (!sure.length || rest.length === 1)) add({ k: 'text', v: input.trim() });
-  else if (out.length || sure.length) (rest.length <= 4 ? names : sure).slice(0, 15).forEach((v) => add({ k: 'word', v }));
+  // what is left may be names, such as vm-web01 or contoso-deploy. In a long text only words with a digit, a dash or a dot count, and those that stand alone between commas or on a line
+  const word = (w: string) => /[\p{L}\p{N}]{3}/u.test(w) && w.length < 80 && !/^[\d.:/-]+$/.test(w) && !/^(and|the|from|with|also|user|app|host|address|this|that|was|are|has|for)$/i.test(w);
+  const alone = new Set(text.split(/[\n,;|]+/).map((x) => x.trim()).filter((x) => !/\s/.test(x)).map((x) => refang(x).replace(/^["'<([{]+|["'>)\]}.:]+$/g, '')));
+  const names = rest.filter((w) => word(w) && /^\w[\w.-]{2,79}$/.test(w)), marked = names.filter((w) => /[\d_-]|\w\.\w/.test(w)), list = alone.size > 1 && names.every((w) => alone.has(w));
+  if (!out.length && input.trim() && input.trim().length <= 120 && rest.length <= 5 && !list && (!marked.length || rest.length === 1)) add({ k: 'text', v: input.trim() });
+  else if (out.length || marked.length || list) {
+    const sure = (rest.length <= 4 ? names : names.filter((w) => marked.includes(w) || alone.has(w))).slice(0, 150);
+    sure.forEach((v) => add({ k: 'word', v }));
+    rest.filter((w) => word(w) && !sure.includes(w)).forEach((v) => add({ k: 'maybe', v }));
+  }
   return out;
 }
 
@@ -148,18 +156,22 @@ export async function resolveClues(api: Api, clues: Clue[]): Promise<{ found: { 
       if (!all.length && !r.length) notes.push(`Nothing here is called “${c.v}”.`);
     }
   }
-  const words = clues.flatMap((c) => (c.k === 'word' ? [c.v] : []));
-  if (words.length) {
-    const l = words.map((w) => `'${safe(w)}'`), q = (f: string) => encodeURIComponent(f);
+  const words = clues.flatMap((c) => (c.k === 'word' ? [c.v] : [])), maybe = clues.flatMap((c) => (c.k === 'maybe' ? [c.v] : [])), asked = maybe.slice(0, 300);
+  if (words.length || maybe.length) {
+    // Microsoft Graph takes 15 values in one filter
+    const by15 = <T,>(f: (l: string[]) => Promise<T[]>) => Promise.all(Array.from({ length: Math.ceil(words.length / 15) }, (_, i) => f(words.slice(i * 15, i * 15 + 15)))).then((l) => l.flat());
     const [r, sp, u] = await Promise.all([
-      api.rg<Res>(`resources | where name in~ (${l.join(', ')}) | project ${COLS} | take 60`),
-      list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${q(`displayName in (${l.join(',')})`)}&${SP}`),
-      list<DirObj>(api, 'graph', `/v1.0/users?$filter=${q(words.map((w) => `startswith(userPrincipalName,'${safe(w)}@')`).join(' or '))}&$select=id,displayName,userPrincipalName,accountEnabled`),
+      api.rg<Res>(`resources | where name in~ (${[...words, ...asked].map((w) => `'${safe(w)}'`).join(', ')}) | project ${COLS} | take 300`),
+      by15((l) => list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${encodeURIComponent(`displayName in (${l.map((w) => `'${safe(w)}'`).join(',')})`)}&${SP}`)),
+      by15((l) => list<DirObj>(api, 'graph', `/v1.0/users?$filter=${encodeURIComponent(l.map((w) => `startswith(userPrincipalName,'${safe(w)}@')`).join(' or '))}&$select=id,displayName,userPrincipalName,accountEnabled`)),
     ]);
     const dir = [...sp, ...u].map((x) => fromDirectory(x, home)).filter((x) => x !== null), own = r.filter((x) => !(isMi(x) && sp.some((y) => y.id === x.pid)));
     [...dir, ...(await Promise.all(own.map(place)))].forEach((e) => found.push({ e, why: 'You pasted the name' }));
-    const hit = [...r.map((x) => x.name), ...sp.map((x) => x.displayName), ...u.map((x) => x.userPrincipalName!.split('@')[0])].map((x) => x.toLowerCase()), none = words.filter((w) => !hit.includes(w.toLowerCase()) && /[\d_-]|\w\.\w/.test(w));
-    if (none.length) notes.push(`Nothing here is called ${none.join(', ')}.`);
+    const hit = new Set([...r.map((x) => x.name), ...sp.map((x) => x.displayName), ...u.map((x) => x.userPrincipalName!.split('@')[0])].map((x) => x.toLowerCase())), miss = (l: string[]) => l.filter((w) => !hit.has(w.toLowerCase()));
+    const none = miss(words), odd = miss(asked), some = (l: string[]) => (l.length > 12 ? `${l.slice(0, 12).join(', ')} and ${l.length - 12} more` : l.join(', '));
+    if (none.length) notes.push(`Nothing here is called ${some(none)}.`);
+    if (odd.length) notes.push(`These look like ordinary words, so they were only looked up as the exact names of Azure resources, and none matched: ${some(odd)}. If one of them is a person or an app, paste it on its own.`);
+    if (maybe.length > asked.length) notes.push(`${maybe.length - asked.length} more words weren’t looked up. Paste a shorter text to have them checked.`);
   }
   if (lost.length) notes.push(`Couldn’t find ${lost.length > 4 ? `${lost.slice(0, 3).join(', ')} and ${lost.length - 3} more` : lost.join(', ')}. ${lost.length > 1 ? 'They' : 'It'} may be gone, or your account can’t see ${lost.length > 1 ? 'them' : 'it'}.`);
   return { found, notes };
@@ -182,6 +194,22 @@ export async function follow(api: Api, e: Entity): Promise<{ e: Found; why: stri
     const sps = [...own.filter((o) => o['@odata.type'] === '#microsoft.graph.servicePrincipal'), ...(await Promise.all(apps.map((a) => list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${encodeURIComponent(`appId eq '${a.appId}'`)}&${SP}`).then((l) => l[0]))))].filter(Boolean);
     for (const o of new Map(sps.map((x) => [x.id, x])).values()) { const f = fromDirectory(o, home); if (f) out.push({ e: f, why: `${e.name} owns it, and an owner can often add a secret to it` }); }
   }
+  return out;
+}
+export interface Who { kind: Kind; ref: string; name: string; /** an app that Microsoft runs in every tenant, such as Microsoft Graph */ ms?: boolean }
+const MS = new Set(['f8cdef31-a31e-4b4a-93e4-5f571e91255a', '72f988bf-86f1-41af-91ab-2d7cd011db47']);
+/** Who or what is behind bare IDs, by ID. An app can stand in the logs under its object ID or its client ID, and both lead to the same one. */
+export async function whoIs(api: Api, ids: string[]): Promise<Map<string, Who>> {
+  const l = [...new Set(ids.filter(isGuid).map((x) => x.toLowerCase()))].slice(0, 1000), out = new Map<string, Who>();
+  if (!l.length) return out;
+  const put = (id: string, o: DirObj) => { const e = fromDirectory(o); if (e) out.set(id.toLowerCase(), { kind: e.kind, ref: e.ref, name: e.name, ...(MS.has(o.appOwnerOrganizationId ?? '') ? { ms: true } : {}) }); };
+  const r = await api.send<{ value: DirObj[] }>({ plane: 'graph', m: 'POST', u: '/v1.0/directoryObjects/getByIds', b: { ids: l, types: ['user', 'servicePrincipal'] } }).catch(() => null);
+  for (const o of r?.body.value ?? []) put(o.id, o);
+  const left = l.filter((x) => !out.has(x)).slice(0, 60);
+  await Promise.all(Array.from({ length: Math.ceil(left.length / 15) }, async (_, i) => {
+    const some = left.slice(i * 15, i * 15 + 15);
+    for (const o of await list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${encodeURIComponent(`appId in (${some.map((x) => `'${x}'`).join(',')})`)}&${SP}`).catch(() => [])) if (o.appId && some.includes(o.appId.toLowerCase())) put(o.appId, o);
+  }));
   return out;
 }
 /** Names for bare IDs, so nobody has to decide about a number. */
