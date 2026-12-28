@@ -11,6 +11,7 @@ import { getGuard, inScope, startGuard } from '../engine';
 import { QUICK } from '../hunts';
 import { kindName, sure as allYes } from '../report';
 import { decide, startDemo, stopSweep, sweep, useSession } from '../session';
+import { verdict } from '../proof';
 import type { Case } from '../types';
 import { OtherCases } from './gate';
 import { IdentityCard } from './identities';
@@ -31,6 +32,7 @@ export function nextStep(c: Case, s: ReturnType<typeof useSession>): Next | null
   if (hits) return { t: `Look at ${plural(hits, 'result')}`, d: 'Each one says what a real hit looks like and what is often harmless. Your answer decides who ends up on the board.', b: 'Go through them', go: open('/console/hunt'), icon: Crosshair };
   if (suspects) return { t: `Decide about ${plural(suspects, 'name')}`, d: 'Confirm what the attacker holds and clear what they don’t. Only confirmed names get cut.', b: 'Open the board', go: open('/console/board'), icon: Users };
   if (ran.length && !getGuard().on && s.api) return { t: 'Keep watch', d: 'They often come back within minutes. The console reads every cut back once a minute and tells you if something returns.', b: 'Start watching', go: () => (startGuard(s.api!, s.src), void router.push('/console/contain')), icon: Radio };
+  if (ran.length && !['rest', 'done'].includes(verdict(c)?.level ?? '')) return { t: 'Check whether it’s contained', d: 'The console reads the tenant again and looks for what these names can still do. You get a result that you can show.', b: 'Check it', go: open('/console/proof'), icon: ShieldCheck };
   if (ran.length && (!c.lastUpdate || Date.now() - Date.parse(c.lastUpdate) > 60 * 60_000)) return { t: 'Tell people where you stand', d: 'An update is written for you from what the case can back up. Read it, change it, send it.', b: 'Write the update', go: open('/console/report'), icon: FileText };
   return { t: 'Look again, wider', d: 'Agents try many paths at once. Run every hunt over the same window and see what the first sweep didn’t ask.', b: 'Run every hunt', go: open('/console/hunt'), icon: Crosshair };
 }
@@ -90,11 +92,12 @@ export function Paste({ compact }: { compact?: boolean }) {
   );
 }
 function Stages({ c }: { c: Case }) {
-  const s = useSession(), hits = c.findings.filter((f) => f.state === 'hit'), left = new Set(hits.filter((f) => !f.verdict).map((f) => f.hunt)).size, sure = c.entities.filter((e) => e.verdict === 'confirmed').length, open = c.entities.filter((e) => e.verdict === 'suspected').length, ran = c.cuts.filter((k) => k.ran && k.state !== 'undone'), held = ran.filter(allYes).length;
+  const s = useSession(), hits = c.findings.filter((f) => f.state === 'hit'), left = new Set(hits.filter((f) => !f.verdict).map((f) => f.hunt)).size, sure = c.entities.filter((e) => e.verdict === 'confirmed').length, open = c.entities.filter((e) => e.verdict === 'suspected').length, ran = c.cuts.filter((k) => k.ran && k.state !== 'undone'), held = ran.filter(allYes).length, v = verdict(c);
   const rows = [
     { p: '/console/hunt', icon: Crosshair, t: 'Hunt', done: c.findings.length > 0 && !left, d: s.sweep ? `Running, ${s.sweep.done} of ${s.sweep.all}` : !c.findings.length ? 'Not started' : left ? `${plural(left, 'result')} to look at` : `${plural(new Set(c.findings.map((f) => f.hunt)).size, 'hunt')} done, all looked at` },
     { p: '/console/board', icon: Users, t: 'Decide', done: sure > 0 && !open, d: !sure && !open ? 'No names yet' : `${sure} confirmed${open ? `, ${open} to decide` : ''}` },
     { p: '/console/contain', icon: Scissors, t: 'Cut', done: ran.length > 0 && held === ran.length, d: ran.length ? `${held} of ${ran.length} in place and checked` : 'Nothing cut yet' },
+    { p: '/console/proof', icon: ShieldCheck, t: 'Is it contained?', done: v?.level === 'done', d: v ? v.t : 'Not checked yet' },
     { p: '/console/report', icon: FileText, t: 'Report', done: !!c.lastUpdate, d: c.lastUpdate ? `Last update at ${c.lastUpdate.slice(11, 16)} UTC` : 'No update sent yet' },
   ];
   return (

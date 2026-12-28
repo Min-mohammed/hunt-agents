@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { useTheme } from 'next-themes';
 import { Dock, OpenAi } from '#ai';
-import { ArrowLeft, Crosshair, FileText, Fingerprint, Lock, LockOpen, LogOut, Menu, Moon, Radio, Scissors, Sun, Users, Waypoints, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Crosshair, FileText, Fingerprint, Lock, LockOpen, LogOut, Menu, Moon, Radio, Scissors, ShieldCheck, Sun, Users, Waypoints, X, type LucideIcon } from 'lucide-react';
 import { pathOf } from '../../data';
 import { lastRead, toHref } from '../../router';
 import { Brand } from '../../ui/chrome';
@@ -19,6 +19,7 @@ const TABS: { p: string; t: string; icon: LucideIcon }[] = [
 ];
 /** Lines of their own in the side bar. On a phone they open from Contain and from the start page. */
 const MI = { p: '/console/identities', t: 'Managed identities', icon: Fingerprint }, REACH = { p: '/console/reach', t: 'Who can reach what', icon: Waypoints };
+const PROOF = { p: '/console/proof', t: 'Is it contained?', icon: ShieldCheck };
 
 function useCounts() {
   const c = useCase();
@@ -89,7 +90,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
           <ToPlaybook className="mt-2 w-full" />
         </div>
         <CaseBox />
-        {(api || ro) && <nav aria-label="Console" className="flex flex-col gap-0.5">{[...TABS.slice(0, 3), REACH, TABS[3], MI, ...TABS.slice(4)].map(link)}</nav>}
+        {(api || ro) && <nav aria-label="Console" className="flex flex-col gap-0.5">{[...TABS.slice(0, 3), REACH, TABS[3], MI, PROOF, ...TABS.slice(4)].map(link)}</nav>}
         <div className="mt-auto flex flex-col gap-1.5">
           <OpenAi wide />
           <LockButton wide />
@@ -124,7 +125,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
       </div>
       {(api || ro) && <nav aria-label="Console" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-fd-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden">
         {TABS.map((t) => {
-          const on = path === t.p || (path === MI.p && t.p === '/console/contain') || (path === REACH.p && t.p === '/console/board');
+          const on = path === t.p || ([MI.p, PROOF.p].includes(path) && t.p === '/console/contain') || (path === REACH.p && t.p === '/console/board');
           return <a key={t.p} href={toHref(t.p)} aria-current={path === t.p ? 'page' : undefined} className={`relative flex min-h-15 flex-col items-center justify-center gap-1 text-xs font-medium ${on ? 'text-fd-foreground' : 'text-fd-muted-foreground'}`}><t.icon aria-hidden className={`size-5 ${on ? 'text-signal-ink' : ''}`} />{t.t}{(counts[t.p] ?? 0) > 0 && <span className="absolute top-1.5 start-1/2 ms-1.5"><Badge n={counts[t.p]} /></span>}</a>;
         })}
       </nav>}

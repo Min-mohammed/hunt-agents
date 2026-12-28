@@ -250,7 +250,7 @@ export class DemoApi implements Api {
   }
   private async canned(hunt: string, side: 's' | 'x'): Promise<Table> {
     await this.wait(420);
-    if (hunt === 'tables') return { cols: ['DataType'], rows: TABLES.map((t) => ({ DataType: t })) };
+    if (hunt === 'tables' || hunt === 'fresh') return { cols: ['DataType'], rows: TABLES.map((t) => ({ DataType: t })) };
     const t = (data as unknown as Record<string, Table>)[`${hunt}.${side}`];
     return t ? this.shift(t) : { cols: [], rows: [] };
   }

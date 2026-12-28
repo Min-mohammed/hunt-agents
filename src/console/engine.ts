@@ -131,7 +131,7 @@ export async function retry(api: Api, id: string, sent?: () => void) {
   await verify(api, id);
 }
 const target = (c: Cut): Entity | undefined => getCase()?.entities.find((e) => e.id === c.target);
-async function look(api: Api, c: Cut): Promise<Check[]> {
+export async function look(api: Api, c: Cut): Promise<Check[]> {
   if (c.action.startsWith('switch:')) return switchById[c.action.slice(7)].check(api, getCase()!, c);
   const e = target(c);
   return e ? actionById[c.action].check(api, e, c) : [];

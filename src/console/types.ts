@@ -80,6 +80,12 @@ export interface Finding {
 export type EventKind = 'case' | 'hunt' | 'finding' | 'board' | 'cut' | 'change' | 'check' | 'undo' | 'watch' | 'note';
 export interface LogEvent { id: string; at: string; k: EventKind; t: string; d?: string; who: string; bad?: boolean; call?: string; rid?: string }
 export interface Task { id: string; t: string; who: string; done: boolean }
+/** One line of the containment check. shut: read, and closed. open: a way in that is still there. look: a person has to read the rows. blind: couldn't be read. ask: only a person can know. wait: only time settles it */
+export type ProofState = 'shut' | 'open' | 'look' | 'blind' | 'ask' | 'wait';
+export interface ProofLine { id: string; at: 'names' | 'logs' | 'time' | 'people'; s: ProofState; t: string; d?: string; /** the name on the board it is about */ target?: string; /** when a wait is over */ until?: string }
+/** What a person said about a line. It holds only for the line as it stood then, so something new asks again */
+export interface ProofAnswer { sig: string; why: string; who: string; at: string }
+export interface Proof { at: string; who: string; since: string; /** the names that were checked, and everything else that would make this check out of date */ of: string; subs: string[]; logs: string[]; lines: ProofLine[] }
 export interface Workspace { id: string; guid: string; name: string }
 export interface Case {
   v: 1;
@@ -96,6 +102,9 @@ export interface Case {
   log: LogEvent[];
   tasks: Task[];
   cutAt?: string;
+  /** the last containment check, and what people answered to it */
+  proof?: Proof;
+  answers?: Record<string, ProofAnswer>;
   lastUpdate?: string;
   from: string;
   to: string;
