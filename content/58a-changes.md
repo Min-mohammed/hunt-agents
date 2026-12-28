@@ -13,6 +13,7 @@ Clouds change without notice. The older the date, the more reason to check a com
 
 ## 28 December 2026
 
+- **Azure hunts in Defender XDR read another table.** They used `CloudAuditEvents`, which only tenants with Defender for Cloud have. The hunts and scheduled alerts for changes in Azure now read `CloudAppEvents`, and they name who made each change. That table needs [Azure connected to Defender for Cloud Apps](#/prepare/connect-azure-to-defender-for-cloud-apps) first. The two hunts in Kubernetes logs stay on `CloudAuditEvents`, because the other table has no such logs.
 - **Why something is only partly stopped.** On every switch board, a small “Why?” stands beside what the switches don't stop in full. It says what each flipped switch did, why something is left, and what ends it.
 - **Everything in a key vault was read.** [A new page](#/vault) on containing all the secrets, certificates and keys that were in a vault: list them, find out what each one opens, replace them, and check what is still missing.
 

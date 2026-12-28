@@ -8,14 +8,16 @@
   "RESPONDER_ID": "bbbbbbbb-0000-0000-0000-000000000009"
  },
  "rows": {
-  "CloudAuditEvents": [
+  "CloudAppEvents": [
    {
     "Timestamp": "2026-12-20T11:00:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/Microsoft.Authorization/roleAssignments/1",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/Microsoft.Authorization/roleAssignments/1",
     "IPAddress": "198.51.100.23",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/Microsoft.Authorization/roleAssignments/1",
      "status": "Succeeded",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001",
      "principalId": "bbbbbbbb-0000-0000-0000-000000000009"
@@ -23,22 +25,26 @@
    },
    {
     "Timestamp": "2026-12-20T11:01:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/Microsoft.Authorization/roleAssignments/2",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/Microsoft.Authorization/roleAssignments/2",
     "IPAddress": "198.51.100.24",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/Microsoft.Authorization/roleAssignments/2",
      "status": "Succeeded",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001"
     }
    },
    {
     "Timestamp": "2026-12-20T11:02:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Compute/virtualMachines/read",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/v",
+    "Application": "Microsoft Azure",
+    "ActionType": "read",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/v",
     "IPAddress": "203.0.113.10",
     "RawEventData": {
+     "operationName": "Microsoft.Compute/virtualMachines/read",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/v",
      "status": "Succeeded"
     }
    }

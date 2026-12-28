@@ -7,139 +7,215 @@
  },
  "platform": "xdr",
  "rows": {
-  "CloudAuditEvents": [
+  "CloudAppEvents": [
    {
     "Timestamp": "2026-12-20T10:00:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Storage/storageAccounts/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.Storage/storageAccounts/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:01:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete"
+    "Application": "Microsoft Azure",
+    "ActionType": "delete",
+    "RawEventData": {
+     "operationName": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/delete"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:02:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Search/searchServices/regenerateAdminKey/action"
+    "Application": "Microsoft Azure",
+    "ActionType": "action",
+    "RawEventData": {
+     "operationName": "Microsoft.Search/searchServices/regenerateAdminKey/action"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:03:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Web/sites/stop/Action"
+    "Application": "Microsoft Azure",
+    "ActionType": "Action",
+    "RawEventData": {
+     "operationName": "Microsoft.Web/sites/stop/Action"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:04:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Sql/servers/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.Sql/servers/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:05:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Sql/servers/firewallRules/delete"
+    "Application": "Microsoft Azure",
+    "ActionType": "delete",
+    "RawEventData": {
+     "operationName": "Microsoft.Sql/servers/firewallRules/delete"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:06:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.DocumentDB/databaseAccounts/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.DocumentDB/databaseAccounts/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:07:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.ServiceBus/namespaces/authorizationRules/regenerateKeys/action"
+    "Application": "Microsoft Azure",
+    "ActionType": "action",
+    "RawEventData": {
+     "operationName": "Microsoft.ServiceBus/namespaces/authorizationRules/regenerateKeys/action"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:08:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.ContainerRegistry/registries/regenerateCredential/action"
+    "Application": "Microsoft Azure",
+    "ActionType": "action",
+    "RawEventData": {
+     "operationName": "Microsoft.ContainerRegistry/registries/regenerateCredential/action"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:09:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Logic/workflows/regenerateAccessKey/action"
+    "Application": "Microsoft Azure",
+    "ActionType": "action",
+    "RawEventData": {
+     "operationName": "Microsoft.Logic/workflows/regenerateAccessKey/action"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:10:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Storage/storageAccounts/regenerateKey/action"
+    "Application": "Microsoft Azure",
+    "ActionType": "action",
+    "RawEventData": {
+     "operationName": "Microsoft.Storage/storageAccounts/regenerateKey/action"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:11:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.KeyVault/vaults/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.KeyVault/vaults/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:12:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Network/networkSecurityGroups/securityRules/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.Network/networkSecurityGroups/securityRules/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:13:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Compute/virtualMachines/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.Compute/virtualMachines/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:14:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Compute/virtualMachines/extensions/delete"
+    "Application": "Microsoft Azure",
+    "ActionType": "delete",
+    "RawEventData": {
+     "operationName": "Microsoft.Compute/virtualMachines/extensions/delete"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:15:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Compute/virtualMachines/runCommands/delete"
+    "Application": "Microsoft Azure",
+    "ActionType": "delete",
+    "RawEventData": {
+     "operationName": "Microsoft.Compute/virtualMachines/runCommands/delete"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:16:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.ContainerService/managedClusters/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.ContainerService/managedClusters/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:17:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.ServiceBus/namespaces/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.ServiceBus/namespaces/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:18:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.DBforPostgreSQL/flexibleServers/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.DBforPostgreSQL/flexibleServers/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:19:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.ContainerInstance/containerGroups/stop/action"
+    "Application": "Microsoft Azure",
+    "ActionType": "action",
+    "RawEventData": {
+     "operationName": "Microsoft.ContainerInstance/containerGroups/stop/action"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:20:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Web/sites/config/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.Web/sites/config/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:21:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Network/networkInterfaces/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.Network/networkInterfaces/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:22:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.CognitiveServices/accounts/deployments/delete"
+    "Application": "Microsoft Azure",
+    "ActionType": "delete",
+    "RawEventData": {
+     "operationName": "Microsoft.CognitiveServices/accounts/deployments/delete"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:23:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Sql/servers/administrators/write"
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "RawEventData": {
+     "operationName": "Microsoft.Sql/servers/administrators/write"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:24:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Storage/storageAccounts/listKeys/action"
+    "Application": "Microsoft Azure",
+    "ActionType": "action",
+    "RawEventData": {
+     "operationName": "Microsoft.Storage/storageAccounts/listKeys/action"
+    }
    },
    {
     "Timestamp": "2026-12-20T10:25:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Compute/virtualMachines/start/action"
-   }
-  ],
-  "CloudAppEvents": [
+    "Application": "Microsoft Azure",
+    "ActionType": "action",
+    "RawEventData": {
+     "operationName": "Microsoft.Compute/virtualMachines/start/action"
+    }
+   },
    {
     "Timestamp": "2026-12-20T11:00:00Z",
     "ActionType": "Remove eligible member from role.",

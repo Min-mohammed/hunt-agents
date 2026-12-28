@@ -327,7 +327,7 @@ rbac-changes:
   x: x-rbac-changes
   lib: [T5-06]
   look: A role assignment made by an app, or by a user who never made one before.
-  noise: "Pipelines that assign roles during a deployment. People who turn on an eligible role: they come last in the Sentinel version. In the Defender version, a row where `NamesResponder` is true can be your own work or a change made to your account, so read who made it in `Raw`."
+  noise: "Pipelines that assign roles during a deployment. People who turn on an eligible role: they come last in the Sentinel version. In the Defender version, a row where `NamesResponder` is true can be your own work or a change made to your account, so read who made it in `Caller`."
   next: "Remove the assignment, then treat the identity that received it as compromised too. A Global Administrator who took access to every subscription may not show here. Run [the hunt for that](#/s12/hunt-elevate-access)."
 vm-access:
   title: "New local administrators and scripts, put on machines through Azure"
@@ -424,7 +424,7 @@ elevate-access:
   x: x-elevate-access
   lib: [T5-06]
   look: Any row you can't match to a planned change. This is rare in a healthy tenant.
-  noise: "Your own emergency work today. The Defender table may not hold this change, so an empty result there proves nothing."
+  noise: "Your own emergency work today. The Defender version needs the Azure connector in Defender for Cloud Apps, and may still miss this change, so an empty result there proves nothing."
   next: "Remove the [root assignment](#/s12/root). It stays after the directory role is gone."
 trust-changes:
   cat: Users and administrators
@@ -548,7 +548,7 @@ undo-azure:
   x: x-undo-azure
   lib: [T5-06, T5-07]
   look: Anyone except a responder changing roles, rules or locks after the cut. The Sentinel version also lists changes that can open or start a service again.
-  noise: "Pipelines that redeploy the old configuration. Pause them. The Defender version keeps rows that name the responder and marks them with `NamesResponder`. Each can be your own work or a change made to your account, so read who made it in `Raw`."
+  noise: "Pipelines that redeploy the old configuration. Pause them. The Defender version keeps rows that name the responder and marks them with `NamesResponder`. Each can be your own work or a change made to your account, so read who made it in `Caller`."
   next: Reverse the change and treat the actor as compromised. The hunt doesn't know every way back, so look at each resource on your cut list too.
 undo-entra:
   title: "Changes in Entra ID that would undo your cuts"
