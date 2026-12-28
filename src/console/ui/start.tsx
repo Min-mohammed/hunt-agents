@@ -14,6 +14,7 @@ import { decide, startDemo, stopSweep, sweep, useSession } from '../session';
 import type { Case } from '../types';
 import { OtherCases } from './gate';
 import { IdentityCard } from './identities';
+import { ReachCard } from './reach';
 import { Readiness } from './ready';
 import { Bar, Button, Card, Elapsed, KIND_ICON, Title, Verdicts, plural } from './bits';
 
@@ -140,6 +141,7 @@ export function Start() {
         <Hint at="start" />
         <Paste />
         <Stages c={c} />
+        <ReachCard />
         <IdentityCard />
         <div className="pt-6"><Readiness /></div>
         <OtherCases />

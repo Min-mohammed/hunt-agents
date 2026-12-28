@@ -66,8 +66,8 @@ export async function readIdentities(api: Api, what: { hosts?: boolean }): Promi
   return { ids, roles: roles.filter((r) => mine(r.principalId)), groups, policies: policies.filter((v) => mine(v.policy.objectId)), entra: entra.filter((r) => mine(r.principalId)), api: app.rows, apiNames: app.names, hosts, notes };
 }
 
-const TAKEOVER = /^(Global|Privileged Role|Privileged Authentication|Application|Cloud Application|Hybrid Identity|Partner Tier2 Support|Domain Name|External Identity Provider|Security) Administrator$|^Partner Tier2 Support$/;
-const API_TAKEOVER = /^(RoleManagement\.ReadWrite\.(Directory|All)|AppRoleAssignment\.ReadWrite\.All|Application\.ReadWrite\.All|RoleAssignmentSchedule\.ReadWrite\.Directory|RoleEligibilitySchedule\.ReadWrite\.Directory|PrivilegedAccess\..*ReadWrite.*|Privileged(Assignment|Eligibility)Schedule\.ReadWrite.*|UserAuthenticationMethod\.ReadWrite\.All|Policy\.ReadWrite\.(ConditionalAccess|AuthenticationMethod|PermissionGrant)|Domain\.ReadWrite\.All)$/;
+export const TAKEOVER = /^(Global|Privileged Role|Privileged Authentication|Application|Cloud Application|Hybrid Identity|Partner Tier2 Support|Domain Name|External Identity Provider|Security) Administrator$|^Partner Tier2 Support$/;
+export const API_TAKEOVER = /^(RoleManagement\.ReadWrite\.(Directory|All)|AppRoleAssignment\.ReadWrite\.All|Application\.ReadWrite\.All|RoleAssignmentSchedule\.ReadWrite\.Directory|RoleEligibilitySchedule\.ReadWrite\.Directory|PrivilegedAccess\..*ReadWrite.*|Privileged(Assignment|Eligibility)Schedule\.ReadWrite.*|UserAuthenticationMethod\.ReadWrite\.All|Policy\.ReadWrite\.(ConditionalAccess|AuthenticationMethod|PermissionGrant)|Domain\.ReadWrite\.All)$/;
 /** What a Microsoft Graph permission is worth. Only one whose name says that it reads counts as looking. */
 export function weighApi(t: string): [Level, number] {
   if (API_TAKEOVER.test(t)) return ['tenant', 98];
@@ -91,7 +91,7 @@ export function weigh(role: string, scope: string): [Level, number] {
 /** A role that somebody made here can be called “Reader” and still hold any right, so its name alone doesn't make it harmless */
 const made = new Map<string, Promise<boolean>>();
 const isCustom = (api: Api, id: string) => { const g = low(id.split('/').pop()!); if (!made.has(g)) made.set(g, get<{ properties: { type?: string } }>(api, 'arm', `/providers/Microsoft.Authorization/roleDefinitions/${g}?api-version=2022-04-01`).then((r) => r.properties.type === 'CustomRole', (e) => { if (e instanceof ApiError) return true; throw e; })); return made.get(g)!; };
-const LOOKS = /get|list|all|backup|unwrapkey|decrypt|sign/i;
+export const LOOKS = /get|list|all|backup|unwrapkey|decrypt|sign/i;
 /** Turns the raw reading into one entry per identity, the most dangerous first. */
 export async function identities(api: Api, raw: Raw): Promise<Identity[]> {
   const out = new Map<string, Identity>();

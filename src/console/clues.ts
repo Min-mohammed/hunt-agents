@@ -197,7 +197,8 @@ export async function follow(api: Api, e: Entity): Promise<{ e: Found; why: stri
   return out;
 }
 export interface Who { kind: Kind; ref: string; name: string; /** an app that Microsoft runs in every tenant, such as Microsoft Graph */ ms?: boolean }
-const MS = new Set(['f8cdef31-a31e-4b4a-93e4-5f571e91255a', '72f988bf-86f1-41af-91ab-2d7cd011db47']);
+/** The two tenants in which Microsoft keeps the apps that it runs in every tenant */
+export const MS = new Set(['f8cdef31-a31e-4b4a-93e4-5f571e91255a', '72f988bf-86f1-41af-91ab-2d7cd011db47']);
 /** Who or what is behind bare IDs, by ID. An app can stand in the logs under its object ID or its client ID, and both lead to the same one. */
 export async function whoIs(api: Api, ids: string[]): Promise<Map<string, Who>> {
   const l = [...new Set(ids.filter(isGuid).map((x) => x.toLowerCase()))].slice(0, 1000), out = new Map<string, Who>();

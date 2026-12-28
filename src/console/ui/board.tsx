@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CircleAlert, CircleCheck, Crosshair, Trash2, type LucideIcon } from 'lucide-react';
+import { ArrowRight, CircleAlert, CircleCheck, Crosshair, Trash2, Waypoints, type LucideIcon } from 'lucide-react';
 import { Hint } from '#ai';
 import { toHref } from '../../router';
 import { log, removeEntity, useCase } from '../case';
@@ -9,6 +9,7 @@ import { decide, useSession } from '../session';
 import type { Entity } from '../types';
 import { Card, CopyButton, KIND_ICON, Title, Verdicts, ago, plural } from './bits';
 import { Connected, useReadOnly } from './gate';
+import { ReachCard, seeReach } from './reach';
 import { Paste } from './start';
 
 function Name({ e }: { e: Entity }) {
@@ -30,7 +31,7 @@ function Name({ e }: { e: Entity }) {
           {e.facts.map(([k, v]) => <div key={k} className="contents"><dt className="text-fd-muted-foreground">{k}</dt><dd className="[overflow-wrap:anywhere] max-sm:mb-1.5">{v}</dd></div>)}
           <dt className="text-fd-muted-foreground">{e.kind === 'ip' ? 'Address' : e.ref.startsWith('/') ? 'Resource ID' : 'Object ID'}</dt><dd className="font-mono text-[0.8125rem] [overflow-wrap:anywhere]">{e.ref}</dd>
         </dl>
-        <div className="mt-2 -ms-4 flex flex-wrap"><CopyButton look="quiet" label="Copy the ID" text={() => e.ref} />{!ro && <button type="button" onClick={() => (removeEntity(e.id), log('board', `Took ${e.name} off the board`))} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-medium text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground sm:min-h-10"><Trash2 aria-hidden className="size-4" />Take it off</button>}</div>
+        <div className="mt-2 -ms-4 flex flex-wrap">{!ro && e.kind !== 'ip' && <button type="button" onClick={() => seeReach(e)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-medium text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground sm:min-h-10"><Waypoints aria-hidden className="size-4" />See it on the map</button>}<CopyButton look="quiet" label="Copy the ID" text={() => e.ref} />{!ro && <button type="button" onClick={() => (removeEntity(e.id), log('board', `Took ${e.name} off the board`))} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-medium text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground sm:min-h-10"><Trash2 aria-hidden className="size-4" />Take it off</button>}</div>
       </details>
     </li>
   );
@@ -57,6 +58,7 @@ export function Board() {
       <Group title="Not decided yet" sub={ro ? undefined : 'Look at why each one is here, then say what it is.'} icon={CircleAlert} tone="text-amber" items={of('suspected')} />
       <Group title="Compromised" sub={sure.some((e) => e.kind === 'ip') ? 'Addresses feed the hunts. They aren’t cut themselves, because an agent changes them in seconds.' : undefined} icon={Crosshair} tone="text-attack" items={sure} />
       {cut.length > 0 && <a href={toHref('/console/contain')} className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-signal px-5 font-semibold text-on-signal max-sm:w-full">{ro ? 'See what was cut' : `See what ${cut.length === 1 ? 'it' : 'they'} can reach`}<ArrowRight aria-hidden className="size-4.5" /></a>}
+      <ReachCard className="mt-6" />
       <Group title="Fine" icon={CircleCheck} tone="text-ok" items={of('cleared')} />
     </>
   );
