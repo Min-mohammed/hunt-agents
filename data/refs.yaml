@@ -243,6 +243,7 @@ signin-details: {g: Tenant controls, o: Microsoft Learn, t: "Learn about the sig
 mfa-apps: {g: Tenant controls, o: Microsoft Learn, t: "Mandatory multifactor authentication for Azure and admin portals: affected apps and their application IDs", p: "entra:identity/authentication/concept-mandatory-multifactor-authentication.md"}
 pol-deny-effect: {g: Azure control plane, o: Microsoft Learn, t: "Azure Policy deny effect", p: "azure:governance/policy/concepts/effect-deny.md"}
 lib: {g: Hunting tables, o: "This site's author on GitHub, MIT License", t: "agent-driven-intrusion-hunting: Sentinel workbook, Defender XDR hunts and custom detections", u: "https://github.com/Min-mohammed/agent-driven-intrusion-hunting"}
+xdr-azure: {g: Hunting tables, o: Microsoft Learn, t: "Protect your Azure environment with Microsoft Defender for Cloud Apps", u: "https://learn.microsoft.com/en-us/defender-cloud-apps/protect-azure"}
 xdr-audit: {g: Hunting tables, o: Microsoft Learn, t: "CloudAuditEvents", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-cloudauditevents-table"}
 xdr-sentinel: {g: Hunting tables, o: Microsoft Learn, t: "Advanced hunting with Microsoft Sentinel data in the Defender portal", u: "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-microsoft-defender"}
 logic-sec: {g: Azure resources, o: Microsoft Learn, t: "Secure access and data in Azure Logic Apps", p: "azure:logic-apps/set-up-security-permissions.md"}

@@ -10,12 +10,15 @@
   noise: Your own tests of these rules, and a resource whose ordinary name happens to start the same way. Anyone can use the name, so a hit says which tool, and not who.
   next: "Go to [the first 15 minutes](#/first15) with the address and the caller."
   xdr: |
-    CloudAuditEvents
-    | where DataSource == "Azure"
+    CloudAppEvents
+    | where Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             CallerId = coalesce(AccountObjectId, OAuthAppId, AccountId, IPAddress)
     | where UserAgent matches regex @"(?i)(^|[\s/(;\[])art(e)?x([-_/ \d]|$)"
         or ResourceId matches regex @"(?i)/art(e)?x[^/]*(/|$)"
-    | summarize arg_max(Timestamp, ReportId, ResourceId, UserAgent), Operations = make_set(OperationName, 25), Resources = make_set(ResourceId, 50), Calls = count() by IPAddress
-    | project Timestamp, ReportId, IPAddress, UserAgent, ResourceId, Calls, Operations, Resources
+    | summarize arg_max(Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId, UserAgent), Operations = make_set(OperationName, 25), Resources = make_set(ResourceId, 50), Calls = count() by CallerId
+    | project Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, UserAgent, ResourceId, Calls, Operations, Resources
   sentinel: |
     AzureActivity
     | where _ResourceId matches regex @"(?i)/art(e)?x[^/]*(/|$)"
@@ -28,17 +31,20 @@
   tactics: [Execution]
   techniques: [T1651]
   why: Run Command turns one stolen Azure identity into code on every machine it can manage.[^storm2949]
-  look: Three or more machines within the window, from one caller. The Defender XDR version counts for each address. An extension put on a whole scale set counts as one machine. Commands to its instances count one by one.
+  look: Three or more machines within the window, from one caller. An extension put on a whole scale set counts as one machine. Commands to its instances count one by one.
   noise: Patch and monitoring tools. They use the same identity and addresses every day. Exclude them by identity, never by address alone.
   next: "[Scenario 1](#/s1) shows what to cut. The hunt [One identity running commands on many machines](#/s8/hunt-run-fanout) looks back 30 days."
   xdr: |
-    CloudAuditEvents
-    | where DataSource == "Azure"
+    CloudAppEvents
+    | where Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             CallerId = coalesce(AccountObjectId, OAuthAppId, AccountId, IPAddress)
     | where OperationName has_any ("virtualMachines/runCommand/action", "virtualMachines/runCommands/write", "machines/runCommands/write", "virtualMachines/extensions/write", "machines/extensions/write", "virtualMachineScaleSets/extensions/write")
     | extend Machine = tolower(extract(@"(?i)(.*/(?:virtualMachineScaleSets|virtualMachines|machines)/[^/]+)", 1, ResourceId))
-    | summarize arg_max(Timestamp, ReportId, ResourceId), Machines = dcount(Machine), Names = make_set(Machine, 100), Agents = make_set(UserAgent, 5) by IPAddress
+    | summarize arg_max(Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId), Machines = dcount(Machine), Names = make_set(Machine, 100), Addresses = make_set(IPAddress, 10), Agents = make_set(UserAgent, 5) by CallerId
     | where Machines >= 3
-    | project Timestamp, ReportId, IPAddress, ResourceId, Machines, Names, Agents
+    | project Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId, Machines, Names, Addresses, Agents
   sentinel: |
     AzureActivity
     | where OperationNameValue has_any ("virtualMachines/runCommand/action", "virtualMachines/runCommands/write", "machines/runCommands/write", "virtualMachines/extensions/write", "machines/extensions/write", "virtualMachineScaleSets/extensions/write")
@@ -53,22 +59,25 @@
   tactics: [CredentialAccess]
   techniques: [T1552]
   why: A key from Resource Manager works without the identity that fetched it, so it outlives your first cut.
-  look: One caller that lists keys, secrets, cluster credentials, connection strings or publishing passwords of three or more resources. It goes by the usual names of these operations, so a service with a name of its own can slip through. The Defender XDR version counts for each address, and shows the result of each call under `Results` if the log has it.
+  look: One caller that lists keys, secrets, cluster credentials, connection strings or publishing passwords of three or more resources. It goes by the usual names of these operations, so a service with a name of its own can slip through. The Defender XDR version shows the result of each call under `Results` if the log has it.
   noise: The Azure portal lists keys when somebody opens certain pages. Administrators fetch a credential for each cluster they work on. Deployment pipelines do it for the same few resources each time.
   next: "Everything under `Names` needs new keys. [Scenario 7](#/s7) has the order."
   xdr: |
-    CloudAuditEvents
-    | where DataSource == "Azure"
+    CloudAppEvents
+    | where Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             CallerId = coalesce(AccountObjectId, OAuthAppId, AccountId, IPAddress)
     | where OperationName matches regex @"(?i)/(list\w*(keys?|secrets?|credentials?|connectionstrings|sas|tokens?)|sharedkeys|readonlykeys|publishxml|config/list)/action$"
     | extend Target = tolower(ResourceId)
     // one call can write several events, so put them together, and leave out a call that only failed
-    | summarize arg_max(Timestamp, ReportId, ResourceId, UserAgent), Status = tostring(make_set(tostring(RawEventData.status), 5)) by IPAddress, OperationName, Target
+    | summarize arg_max(Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId, UserAgent), Status = tostring(make_set(coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), 5)) by CallerId, OperationName, Target
     | where not(Status contains "fail" and Status !contains "succe")
     // settings and rules inside one service count once
     | extend Service = coalesce(extract(@"^(.*?/providers/[^/]+/[^/]+/[^/]+)", 1, Target), Target)
-    | summarize arg_max(Timestamp, ReportId, ResourceId), Targets = dcount(Service), Names = make_set(Target, 100), Operations = make_set(OperationName, 20), Results = make_set(Status, 10), Agents = make_set(UserAgent, 5) by IPAddress
+    | summarize arg_max(Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId), Targets = dcount(Service), Names = make_set(Target, 100), Operations = make_set(OperationName, 20), Results = make_set(Status, 10), Addresses = make_set(IPAddress, 10), Agents = make_set(UserAgent, 5) by CallerId
     | where Targets >= 3
-    | project Timestamp, ReportId, IPAddress, ResourceId, Targets, Names, Operations, Results, Agents
+    | project Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId, Targets, Names, Operations, Results, Addresses, Agents
   sentinel: |
     AzureActivity
     | where OperationNameValue matches regex @"(?i)/(list\w*(keys?|secrets?|credentials?|connectionstrings|sas|tokens?)|sharedkeys|readonlykeys|publishxml|config/list)/action$"
@@ -93,16 +102,19 @@
     // Owner, User Access Administrator, Role Based Access Control Administrator.
     // elevateAccess names no role, because it always gives User Access Administrator. The last filter leaves out a request that only failed.
     // A request that takes a role away is left out, but only by its type. The same words in a description or a justification must not hide a grant
-    CloudAuditEvents
-    | where DataSource == "Azure" and OperationName in~ ("Microsoft.Authorization/roleAssignments/write", "Microsoft.Authorization/roleAssignmentScheduleRequests/write", "Microsoft.Authorization/roleEligibilityScheduleRequests/write", "Microsoft.Authorization/elevateAccess/action")
-    | extend Raw = tostring(RawEventData), Status = tostring(RawEventData.status)
+    CloudAppEvents
+    | where Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId)
+    | where OperationName in~ ("Microsoft.Authorization/roleAssignments/write", "Microsoft.Authorization/roleAssignmentScheduleRequests/write", "Microsoft.Authorization/roleEligibilityScheduleRequests/write", "Microsoft.Authorization/elevateAccess/action")
+    | extend Raw = tostring(RawEventData), Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status))
     | extend Removals = countof(Raw, @"(?i)RequestType\\?""\s*:\s*\\?""(AdminRemove|SelfDeactivate)\\?""", "regex"), Types = countof(Raw, @"(?i)RequestType\\*""\s*:", "regex")
     | extend Strong = OperationName has "elevateAccess" or (Raw has_any ("8e3af657-a8ff-443c-a75c-2fe8c4bcb635", "18d7d88d-d35e-4fb5-a5c3-7773c20a72d9", "f58310d9-a9f6-439a-9e8d-f62e7b41a168") and not(OperationName contains "ScheduleRequests" and Removals > 0 and Removals == Types))
     | extend StrongTime = iff(Strong, Timestamp, datetime(null))
-    | summarize arg_max(StrongTime, Timestamp, ReportId, IPAddress, UserAgent, Raw), Status = tostring(make_set(Status, 5)) by ResourceId, OperationName
+    | summarize arg_max(StrongTime, Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, UserAgent, Raw), Status = tostring(make_set(Status, 5)) by ResourceId, OperationName
     | where isnotnull(StrongTime)
     | where not(Status contains "fail" and Status !contains "succe")
-    | project Timestamp, ReportId, OperationName, ResourceId, IPAddress, UserAgent, Status, Raw
+    | project Timestamp, ReportId, AccountObjectId, AccountDisplayName, OperationName, ResourceId, IPAddress, UserAgent, Status, Raw
   sentinel: |
     // Owner, User Access Administrator, Role Based Access Control Administrator.
     // The role is in the first event of an operation, and the result in the last one, so both are put together.
@@ -127,11 +139,14 @@
   noise: New pipelines and Kubernetes workloads. Check the issuer and the subject against your own repositories and clusters.
   next: "[Scenario 16](#/s16) covers pipelines and federation."
   xdr: |
-    CloudAuditEvents
-    | where DataSource == "Azure" and OperationName =~ "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write"
-    | summarize arg_max(Timestamp, ReportId, IPAddress, UserAgent, RawEventData), Status = tostring(make_set(tostring(RawEventData.status), 5)) by ResourceId
+    CloudAppEvents
+    | where Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId)
+    | where OperationName =~ "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write"
+    | summarize arg_max(Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, UserAgent, RawEventData), Status = tostring(make_set(coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), 5)) by ResourceId
     | where not(Status contains "fail" and Status !contains "succe")
-    | project Timestamp, ReportId, ResourceId, IPAddress, UserAgent, Status, RawEventData
+    | project Timestamp, ReportId, AccountObjectId, AccountDisplayName, ResourceId, IPAddress, UserAgent, Status, RawEventData
   sentinel: |
     AzureActivity
     | where OperationNameValue =~ "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials/write"
@@ -149,11 +164,14 @@
   noise: Clean-up of retired resources. Ask the caller.
   next: "Put the setting back first. Then find the gap with [Hours when the Activity Log went quiet](#/s8/hunt-log-gap)."
   xdr: |
-    CloudAuditEvents
-    | where DataSource == "Azure"
+    CloudAppEvents
+    | where Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             CallerId = coalesce(AccountObjectId, OAuthAppId, AccountId, IPAddress)
     | where OperationName matches regex @"(?i)(diagnosticSettings|OperationalInsights/workspaces|networkWatchers/flowLogs|SecurityInsights/(alertRules|dataConnectors|onboardingStates))/delete$"
-    | summarize arg_max(Timestamp, ReportId, ResourceId, UserAgent), Removed = make_set(ResourceId, 50) by IPAddress, OperationName
-    | project Timestamp, ReportId, IPAddress, OperationName, ResourceId, UserAgent, Removed
+    | summarize arg_max(Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId, UserAgent), Removed = make_set(ResourceId, 50) by CallerId, OperationName
+    | project Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, OperationName, ResourceId, UserAgent, Removed
   sentinel: |
     AzureActivity
     | where OperationNameValue matches regex @"(?i)(diagnosticSettings|OperationalInsights/workspaces|networkWatchers/flowLogs|SecurityInsights/(alertRules|dataConnectors|onboardingStates))/delete$"
@@ -167,16 +185,19 @@
   techniques: [T1485]
   why: In the Storm-3168 case, deletion took minutes, and the attacker tried to remove the locks on backups.[^storm3168]
   look: Five or more storage accounts, containers, disks, snapshots, vaults, databases, machines, web apps or backups, or any lock, or any resource group. Deleting a group deletes everything in it.[^det-rg-delete] Microsoft's page doesn't say whether the log then gets a row for each resource, so one group is enough for an alert. `Groups` counts the groups, and `Names` shows which ones. Failed attempts count too, so read the results.
-  noise: People and pipelines that clean up by deleting a resource group. Each time, this rule raises an alert, which can mean every day. Run it over 30 days first. If it fires too often, raise the number in `Groups > 0`, or exclude the pipeline's identity in the Sentinel version. The Defender XDR version only knows its address.
+  noise: People and pipelines that clean up by deleting a resource group. Each time, this rule raises an alert, which can mean every day. Run it over 30 days first. If it fires too often, raise the number in `Groups > 0`, or exclude the pipeline's identity.
   next: "Freeze first, ask later: [K6](#/k6), then [scenario 17](#/s17)."
   xdr: |
-    CloudAuditEvents
-    | where DataSource == "Azure"
+    CloudAppEvents
+    | where Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             CallerId = coalesce(AccountObjectId, OAuthAppId, AccountId, IPAddress)
     | where OperationName matches regex @"(?i)(storageAccounts|blobServices/containers|fileServices/shares|disks|snapshots|vaults|servers|managedInstances|databases|cassandraKeyspaces|databaseAccounts|managedClusters|virtualMachines|Web/sites|protectedItems|backupInstances|backups|restorePointCollections|resourceGroups|locks)/delete$"
     | extend Target = tolower(ResourceId), Lock = OperationName has "locks", Group = OperationName endswith "/resourceGroups/delete"
-    | summarize arg_max(Timestamp, ReportId, ResourceId), Deleted = dcountif(Target, not(Lock or Group)), Locks = dcountif(Target, Lock), Groups = dcountif(Target, Group), Names = make_set(Target, 100), Results = make_set(tostring(RawEventData.status), 5), Agents = make_set(UserAgent, 5) by IPAddress
+    | summarize arg_max(Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId), Deleted = dcountif(Target, not(Lock or Group)), Locks = dcountif(Target, Lock), Groups = dcountif(Target, Group), Names = make_set(Target, 100), Results = make_set(coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), 5), Agents = make_set(UserAgent, 5) by CallerId
     | where Deleted >= 5 or Locks > 0 or Groups > 0
-    | project Timestamp, ReportId, IPAddress, ResourceId, Deleted, Locks, Groups, Names, Results, Agents
+    | project Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId, Deleted, Locks, Groups, Names, Results, Agents
   sentinel: |
     AzureActivity
     | where OperationNameValue matches regex @"(?i)(storageAccounts|blobServices/containers|fileServices/shares|disks|snapshots|vaults|servers|managedInstances|databases|cassandraKeyspaces|databaseAccounts|managedClusters|virtualMachines|Web/sites|protectedItems|backupInstances|backups|restorePointCollections|resourceGroups|locks)/delete$"
@@ -222,15 +243,19 @@
   tactics: [Discovery]
   techniques: [T1580]
   why: A validation tells the attacker what would work, and creates nothing that you would notice.
-  look: Fifteen or more validations or what-if runs from one caller. The Defender XDR version counts for each address. If its events carry no operation ID or correlation ID, it counts events, and one run can write several.
+  look: Fifteen or more validations or what-if runs from one caller. If the events of the Defender XDR version carry no operation ID or correlation ID, it counts events, and one run can write several.
   noise: Pipelines validate every template before they deploy it, and then they do deploy.
   next: "[Dry-run deployment sweeps](#/s8/hunt-validate-sweep) shows what was tried."
   xdr: |
-    CloudAuditEvents
-    | where DataSource == "Azure" and OperationName matches regex @"(?i)deployments/(validate|whatIf)/action$"
-    | summarize arg_max(Timestamp, ReportId, ResourceId), Runs = dcount(tolower(strcat(OperationName, "|", ResourceId, "|", coalesce(tostring(RawEventData.operationId), tostring(RawEventData.correlationId), ReportId)))), Scopes = dcount(ResourceId), Agents = make_set(UserAgent, 5) by IPAddress
+    CloudAppEvents
+    | where Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             CallerId = coalesce(AccountObjectId, OAuthAppId, AccountId, IPAddress)
+    | where OperationName matches regex @"(?i)deployments/(validate|whatIf)/action$"
+    | summarize arg_max(Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId), Runs = dcount(tolower(strcat(OperationName, "|", ResourceId, "|", coalesce(tostring(RawEventData.operationId), tostring(RawEventData.correlationId), ReportId)))), Scopes = dcount(ResourceId), Addresses = make_set(IPAddress, 10), Agents = make_set(UserAgent, 5) by CallerId
     | where Runs >= 15
-    | project Timestamp, ReportId, IPAddress, ResourceId, Runs, Scopes, Agents
+    | project Timestamp, ReportId, AccountObjectId, AccountDisplayName, IPAddress, ResourceId, Runs, Scopes, Addresses, Agents
   sentinel: |
     AzureActivity
     | where OperationNameValue matches regex @"(?i)deployments/(validate|whatIf)/action$"

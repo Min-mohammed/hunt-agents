@@ -8,39 +8,45 @@
   "SP_ID": "x"
  },
  "rows": {
-  "CloudAuditEvents": [
+  "CloudAppEvents": [
    {
     "Timestamp": "2026-12-20T09:00:00Z",
-    "OperationName": "Microsoft.Automation/automationAccounts/runbooks/draft/testJob/write",
-    "ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg/providers/Microsoft.Automation/automationAccounts/a",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg/providers/Microsoft.Automation/automationAccounts/a",
     "IPAddress": "198.51.100.1",
-    "DataSource": "Azure",
     "ReportId": "198.51.100.1",
     "RawEventData": {
+     "operationName": "Microsoft.Automation/automationAccounts/runbooks/draft/testJob/write",
+     "resourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg/providers/Microsoft.Automation/automationAccounts/a",
      "status": "Succeeded",
      "operationId": "198.51.100.1"
     }
    },
    {
     "Timestamp": "2026-12-20T09:00:01Z",
-    "OperationName": "Microsoft.Web/sites/slots/publishxml/action",
-    "ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg/providers/Microsoft.Web/sites/a/slots/s",
+    "Application": "Microsoft Azure",
+    "ActionType": "action",
+    "ObjectId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg/providers/Microsoft.Web/sites/a/slots/s",
     "IPAddress": "198.51.100.2",
-    "DataSource": "Azure",
     "ReportId": "198.51.100.2",
     "RawEventData": {
+     "operationName": "Microsoft.Web/sites/slots/publishxml/action",
+     "resourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg/providers/Microsoft.Web/sites/a/slots/s",
      "status": "Succeeded",
      "operationId": "198.51.100.2"
     }
    },
    {
     "Timestamp": "2026-12-20T09:00:02Z",
-    "OperationName": "Microsoft.Automation/automationAccounts/read",
-    "ResourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg/providers/Microsoft.Automation/automationAccounts/a",
+    "Application": "Microsoft Azure",
+    "ActionType": "read",
+    "ObjectId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg/providers/Microsoft.Automation/automationAccounts/a",
     "IPAddress": "198.51.100.3",
-    "DataSource": "Azure",
     "ReportId": "198.51.100.3",
     "RawEventData": {
+     "operationName": "Microsoft.Automation/automationAccounts/read",
+     "resourceId": "/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg/providers/Microsoft.Automation/automationAccounts/a",
      "status": "Succeeded",
      "operationId": "198.51.100.3"
     }

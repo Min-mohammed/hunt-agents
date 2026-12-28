@@ -4,7 +4,7 @@ const lineOf = (code) => code.split('\n').find((l) => l.trim() && !/^\s*(\/\/|#|
 /** By its language and its environment. Where that isn't enough, by what it calls */
 function guess({ env, lang, title, code }) {
   const here = title.match(/^(?:On|At) (?:the|a|each|every|one|any) [^,:]+|^On that controller/)?.[0];
-  if (lang === 'kql') return /^\w*resources\b/i.test(lineOf(code)) ? 'kql-graph' : /\b(CloudAuditEvents|CloudKeyVaultEvents|Device\w+)\b/.test(code) ? 'kql-defender' : 'kql-sentinel';
+  if (lang === 'kql') return /^\w*resources\b/i.test(lineOf(code)) ? 'kql-graph' : /\b(CloudAuditEvents|CloudAppEvents|CloudKeyVaultEvents|Device\w+)\b/.test(code) ? 'kql-defender' : 'kql-sentinel';
   if (lang === 'sql') return env === 'aws' ? 'aws-athena' : env === 'gcp' ? 'gcp-sql' : env === 'azure' ? 'azure-sql' : 'db-here';
   if (lang === 'powershell') return here ? `${/controller/.test(here) ? 'win-dc' : 'win-here'} | ${here[0].toLowerCase()}${here.slice(1)}` : env === 'azure' || /\b\w+-Mg[A-Z]/.test(code) ? 'azure-graph' : env === 'onprem' ? 'win-any' : '';
   if (lang === 'azurecli') return 'azure-bash';

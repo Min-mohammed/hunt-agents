@@ -227,8 +227,9 @@ union isfuzzy=true
 | sort by TimeGenerated asc
 | take 5000
 
-### x-containment-log | Containment actions that the logs actually recorded | Defender XDR (CloudAppEvents, CloudAuditEvents) | Containment evidence
+### x-containment-log | Containment actions that the logs actually recorded | Defender XDR (CloudAppEvents) | Containment evidence
 // It knows most of the cuts on this site, not all. A cut without a row may still have worked.
+// Azure rows need the Azure connector in Defender for Cloud Apps, and start on the day it was connected.
 union isfuzzy=true
     (CloudAppEvents
     | where Timestamp between (hunt_window_start .. hunt_window_end)
@@ -238,8 +239,11 @@ union isfuzzy=true
         or ActionType in~ ("Delete user", "Delete user.")
         or (ActionType has_any ("Update service principal", "Update device") and tostring(RawEventData) has "AccountEnabled")
     | project Timestamp, Plane = "Entra ID", Action = ActionType, PerformedBy = coalesce(AccountDisplayName, AccountId), Target = ObjectName),
-    (CloudAuditEvents
-    | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+    (CloudAppEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
     | where OperationName has_any ("roleAssignments/delete", "accessPolicies/write", "newpassword", "rotateClusterCertificates", "revokeUserDelegationKeys",
         "basicPublishingCredentialsPolicies/write", "virtualMachines/deallocate", "locks/write", "policyAssignments/write",
         "storageAccounts/write", "vaults/write", "databaseAccounts/write", "servers/write", "flexibleServers/write", "firewallRules/delete", "searchServices/write", "namespaces/write",
@@ -247,7 +251,7 @@ union isfuzzy=true
         "virtualMachines/write", "virtualMachines/extensions/delete", "virtualMachines/runCommands/delete", "virtualMachineScaleSets/deallocate/action", "federatedIdentityCredentials/delete",
         "CognitiveServices/accounts/write", "accounts/deployments/delete", "servers/administrators/write", "registrationAssignments/delete")
         or OperationName contains "/regenerate"
-    | project Timestamp, Plane = "Azure", Action = OperationName, PerformedBy = "See the raw event", Target = ResourceId)
+    | project Timestamp, Plane = "Azure", Action = OperationName, PerformedBy = Caller, Target = ResourceId)
 | sort by Timestamp asc
 | take 5000
 

@@ -23,14 +23,14 @@ Most hunts come in two versions, one for Sentinel and one for Defender XDR. Thos
 1. In the Defender portal, open **Investigation & response**, **Hunting**, **Advanced hunting**.
 2. Copy the **Defender XDR** version and run it. The default history is 30 days.
 3. Check that the table can hold data at all. If one of these is missing, an empty result says nothing:
-   - Tables that start with `Cloud`, except `CloudAppEvents`: Microsoft Defender for Cloud.[^xdr-audit]
+   - Tables that start with `Cloud`, except `CloudAppEvents`: Microsoft Defender for Cloud.[^xdr-audit] Only the two hunts in Kubernetes logs still use `CloudAuditEvents`.
    - `CloudKeyVaultEvents`: also Defender for Key Vault on that subscription.[^xdr-kv]
    - `CloudStorageAggregatedEvents`: also the current Defender for Storage plan, switched on for the whole subscription and not only for one storage account.[^xdr-storage]
    - `EntraIdSignInEvents` and `EntraIdSpnSignInEvents`: a Microsoft Entra ID P2 license.[^xdr-signin][^xdr-spn]
    - `OAuthAppInfo`: app governance, [switched on](#/prepare).[^xdr-oauth]
    - Tables that start with `Device`: Microsoft Defender for Endpoint.[^xdr-device]
    - `IdentityDirectoryEvents`: Microsoft Defender for Identity.[^xdr-identity]
-   - `CloudAppEvents`: Microsoft Defender for Cloud Apps, with the Microsoft 365 activities connected.[^xdr-cloudapps]
+   - `CloudAppEvents`: Microsoft Defender for Cloud Apps, with the Microsoft 365 activities connected.[^xdr-cloudapps] The hunts for changes in Azure also need its [Azure connector](#/prepare/connect-azure-to-defender-for-cloud-apps), which somebody has to connect by hand.
 4. To run a query on a schedule, save it as a custom detection. Microsoft recommends that the output has `Timestamp` and `ReportId` from the same event, and a column that names the account, device or mailbox. For Defender for Endpoint tables, add `DeviceId`.[^det-custom]
 
 ---

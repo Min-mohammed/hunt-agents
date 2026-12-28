@@ -1,33 +1,39 @@
-### x-azure-code | Operations that run code on Azure compute, or attach an identity to it | Defender XDR (CloudAuditEvents) | Execution > Cloud Administration Command (T1651)
-// CloudAuditEvents has no documented caller column. Read the caller in RawSample, or uncomment the last filter to keep one identity.
+### x-azure-code | Operations that run code on Azure compute, or attach an identity to it | Defender XDR (CloudAppEvents) | Execution > Cloud Administration Command (T1651)
+// Needs the Azure connector in Defender for Cloud Apps. Uncomment the last filter to keep one identity.
 // Attaching an identity is a write to the machine or the app itself, so ordinary changes to them are listed too. Addresses with nothing but such writes come last.
 let machine_writes = dynamic(["virtualMachines/write", "virtualMachineScaleSets/write", "Microsoft.Web/sites/write", "Microsoft.Web/sites/slots/write"]);
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName has_any ("runCommand/action", "runCommands/write", "extensions/write", "listClusterAdminCredential", "managedClusters/runCommand",
     "publishxml", "automationAccounts/jobs/write", "testJob/write", "userAssignedIdentities/assign", "federatedIdentityCredentials/write")
     or OperationName has_any (machine_writes)
-| extend Status = tostring(RawEventData.status), Raw = tostring(RawEventData)
+| extend Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), Raw = tostring(RawEventData)
 // | where Raw has "{{SP_ID}}"
 | summarize Events = count(), Operations = make_set(OperationName, 20), Statuses = make_set(Status, 5), Resources = make_set(ResourceId, 100),
-            Agents = make_set(UserAgent, 10), RawSample = take_any(Raw), FirstSeen = min(Timestamp), LastSeen = max(Timestamp),
+            Callers = make_set(Caller, 10), Agents = make_set(UserAgent, 10), RawSample = take_any(Raw), FirstSeen = min(Timestamp), LastSeen = max(Timestamp),
             OnlyMachineWrites = countif(not(OperationName has_any (machine_writes))) == 0
     by IPAddress, CountryCode, Isp
 | sort by OnlyMachineWrites asc, LastSeen desc
 | take 100
 
-### x-run-fanout | One address running commands on many machines | Defender XDR (CloudAuditEvents) | Execution > Cloud Administration Command (T1651)
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+### x-run-fanout | One address running commands on many machines | Defender XDR (CloudAppEvents) | Execution > Cloud Administration Command (T1651)
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName has_any ("virtualMachines/runCommand/action", "virtualMachines/runCommands/write", "machines/runCommands/write", "virtualMachines/extensions/write",
     "machines/extensions/write", "virtualMachineScaleSets/extensions/write")
 // The whole resource ID, without the command or extension at its end: each instance of a scale set counts as one machine,
 // and so does an extension that is put on a whole scale set, whatever its size
-| extend Machine = replace_regex(tolower(ResourceId), @"/(runcommands?|extensions)(/[^/]*)?$", ""), Status = tostring(RawEventData.status)
+| extend Machine = replace_regex(tolower(ResourceId), @"/(runcommands?|extensions)(/[^/]*)?$", ""), Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status))
 // One call can write a start row and an end row with the same operation ID
 | extend Call = tolower(strcat(OperationName, "|", ResourceId, "|", coalesce(tostring(RawEventData.operationId), tostring(RawEventData.correlationId), ReportId)))
 | summarize Commands = dcount(Call), Machines = dcount(Machine), MachineList = make_set(Machine, 100), Statuses = make_set(Status, 5),
-            Agents = make_set(UserAgent, 10), RawSample = take_any(tostring(RawEventData)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+            Callers = make_set(Caller, 10), Agents = make_set(UserAgent, 10), RawSample = take_any(tostring(RawEventData)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
     by IPAddress, Isp, bin(Timestamp, 1h)
 | where Machines >= 3 or Commands >= 10
 | sort by Commands desc
@@ -104,31 +110,38 @@ EntraIdSpnSignInEvents
     by AppName, ApplicationId, ServicePrincipalId, OwnerUnknown, AppOwnerTenantId, PrivilegeLevel, AppStatus
 | sort by OwnerUnknown asc, Successes desc
 
-### x-azure-creds | Keys, publishing passwords and connection strings pulled through Resource Manager | Defender XDR (CloudAuditEvents) | Credential Access > Unsecured Credentials (T1552)
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+### x-azure-creds | Keys, publishing passwords and connection strings pulled through Resource Manager | Defender XDR (CloudAppEvents) | Credential Access > Unsecured Credentials (T1552)
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName has_any ("listKeys", "listAccountSas", "listServiceSas", "listConnectionStrings", "listCredentials", "listSecrets",
     "listAdminKeys", "listQueryKeys", "listAuthKeys", "listConnectionKeys", "listStorageAccountKeys", "listCallbackUrl", "readonlykeys", "sharedKeys",
     "regenerateKey", "regenerateKeys", "regenerateAuthKey", "regenerateAuthKeys", "regenerateAccessKey", "regenerateAdminKey", "regenerateCredential",
     "publishxml", "config/list", "basicPublishingCredentialsPolicies/write", "listClusterAdminCredential", "listClusterUserCredential")
-| extend Status = tostring(RawEventData.status)
+| extend Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status))
 // One call can write a start row and an end row with the same operation ID
 | extend Call = tolower(strcat(OperationName, "|", ResourceId, "|", coalesce(tostring(RawEventData.operationId), tostring(RawEventData.correlationId), ReportId)))
 | summarize Pulls = dcount(Call), Resources = dcount(tolower(ResourceId)), ResourceList = make_set(tolower(ResourceId), 100), Operations = make_set(OperationName, 25),
-            Statuses = make_set(Status, 5), Agents = make_set(UserAgent, 10), RawSample = take_any(tostring(RawEventData)),
+            Callers = make_set(Caller, 10), Statuses = make_set(Status, 5), Agents = make_set(UserAgent, 10), RawSample = take_any(tostring(RawEventData)),
             FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
     by IPAddress, CountryCode, Isp, bin(Timestamp, 15m)
 | sort by Resources desc
 
-### x-aks-control | Admin kubeconfig pulls and commands sent to clusters through Azure | Defender XDR (CloudAuditEvents) | Execution > Container Administration Command (T1609)
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+### x-aks-control | Admin kubeconfig pulls and commands sent to clusters through Azure | Defender XDR (CloudAppEvents) | Execution > Container Administration Command (T1609)
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName has "managedClusters" and OperationName has_any ("listClusterAdminCredential", "listClusterUserCredential", "runCommand", "accessProfiles")
-| project Timestamp, OperationName, ResourceId, IPAddress, CountryCode, Isp, UserAgent, Status = tostring(RawEventData.status), Raw = tostring(RawEventData)
+| project Timestamp, Caller, OperationName, ResourceId, IPAddress, CountryCode, Isp, UserAgent, Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), Raw = tostring(RawEventData)
 | sort by Timestamp desc
 | take 100
 
 ### x-aks-audit | Cluster-admin certificate use, exec sessions and token minting | Defender XDR (CloudAuditEvents) | Credential Access > Steal Application Access Token (T1528)
+// CloudAppEvents has no Kubernetes audit events, so this one needs CloudAuditEvents, which Defender for Cloud fills.
 // The Kubernetes audit event sits in RawEventData. Text matching avoids relying on undocumented field names.
 CloudAuditEvents
 | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource has "Kubernetes"
@@ -145,6 +158,7 @@ CloudAuditEvents
 | take 100
 
 ### x-rogue-pods | Pods created with host access | Defender XDR (CloudAuditEvents) | Execution > Deploy Container (T1610)
+// CloudAppEvents has no Kubernetes audit events, so this one needs CloudAuditEvents, which Defender for Cloud fills.
 // Rows with NamesHostAccess or NamesArtex come first. The others only hold the letters artx or artex inside a longer word, which can be chance.
 CloudAuditEvents
 | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource has "Kubernetes"
@@ -187,48 +201,60 @@ CloudStorageAggregatedEvents
 | sort by DataAggregationStartTime asc
 | take 100
 
-### x-validate-sweep | Dry-run deployment sweeps that map what an identity can create | Defender XDR (CloudAuditEvents) | Discovery > Cloud Infrastructure Discovery (T1580)
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+### x-validate-sweep | Dry-run deployment sweeps that map what an identity can create | Defender XDR (CloudAppEvents) | Discovery > Cloud Infrastructure Discovery (T1580)
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName has_any ("deployments/validate", "deployments/whatIf")
 // One call can write a start row and an end row with the same operation ID
 | extend Call = tolower(strcat(OperationName, "|", ResourceId, "|", coalesce(tostring(RawEventData.operationId), tostring(RawEventData.correlationId), ReportId)))
-| summarize Validations = dcount(Call), Resources = make_set(ResourceId, 20), Agents = make_set(UserAgent, 5), RawSample = take_any(tostring(RawEventData)),
+| summarize Validations = dcount(Call), Resources = make_set(ResourceId, 20), Callers = make_set(Caller, 10), Agents = make_set(UserAgent, 5), RawSample = take_any(tostring(RawEventData)),
             FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
     by IPAddress, Isp, bin(Timestamp, 1m)
 | where Validations >= 5
 | extend SecondsActive = datetime_diff("second", LastSeen, FirstSeen)
 | sort by Validations desc
 
-### x-rbac-changes | New Azure role assignments, custom roles, exemptions and removed locks | Defender XDR (CloudAuditEvents) | Persistence > Additional Cloud Roles (T1098.003)
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+### x-rbac-changes | New Azure role assignments, custom roles, exemptions and removed locks | Defender XDR (CloudAppEvents) | Persistence > Additional Cloud Roles (T1098.003)
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName has "Microsoft.Authorization"
 | where OperationName has_any ("roleAssignments", "roleAssignmentScheduleRequests", "roleEligibilityScheduleRequests", "roleDefinitions", "elevateAccess", "policyExemptions", "policyAssignments", "locks")
-// This table has no documented caller column. An event that names the responder can be their own work or a change made to them: read Raw.
+// An event that names the responder can be their own work or a change made to them. Caller says who made it.
 // Those rows come last. If you get exactly 500 rows, some are missing: shorten the window and run it again.
 | extend Raw = tostring(RawEventData)
 | extend NamesResponder = Raw has "{{RESPONDER_ID}}"
-| project Timestamp, OperationName, Status = tostring(RawEventData.status), ResourceId, IPAddress, CountryCode, UserAgent, NamesResponder, Raw
+| project Timestamp, Caller, OperationName, Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), ResourceId, IPAddress, CountryCode, UserAgent, NamesResponder, Raw
 | sort by NamesResponder asc, Timestamp desc
 | take 500
 
-### x-net-opened | Firewall and network rules changed | Defender XDR (CloudAuditEvents) | Defense Impairment > Disable or Modify System Firewall: Cloud Firewall (T1686.001)
-// This version lists changes by people too, not only by apps. The table has no documented caller column: read the caller in Raw.
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+### x-net-opened | Firewall and network rules changed | Defender XDR (CloudAppEvents) | Defense Impairment > Disable or Modify System Firewall: Cloud Firewall (T1686.001)
+// This version lists changes by people too, not only by apps. Caller says who made it.
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName has_any ("firewallRules", "networkSecurityGroups", "networkRuleSets")
     or (OperationName has_any ("storageAccounts/write", "vaults/write") and tostring(RawEventData) has_any ("networkAcls", "publicNetworkAccess", "ipRules"))
-| project Timestamp, OperationName, Status = tostring(RawEventData.status), ResourceId, IPAddress, CountryCode, UserAgent, Raw = tostring(RawEventData)
+| project Timestamp, Caller, OperationName, Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), ResourceId, IPAddress, CountryCode, UserAgent, Raw = tostring(RawEventData)
 | sort by Timestamp desc
 | take 100
 
-### x-log-off | Logging switched off, and hours with no Azure events | Defender XDR (CloudAuditEvents) | Defense Impairment > Disable or Modify Tools: Disable or Modify Cloud Log (T1685.002)
+### x-log-off | Logging switched off, and hours with no Azure events | Defender XDR (CloudAppEvents) | Defense Impairment > Disable or Modify Tools: Disable or Modify Cloud Log (T1685.002)
 // Quiet hours are counted for each subscription. A subscription with no event at all in the window is not listed, and no rows at all can also mean no data.
 // Deleted settings come first, then subscriptions that are still quiet, then the longest gaps.
 let last_hour = bin(min_of(now(), hunt_window_end), 1h);
-let azure_events = CloudAuditEvents
-    | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+let azure_events = CloudAppEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
     | extend SubscriptionId = tolower(extract(@"(?i)^/subscriptions/([^/]+)", 1, ResourceId));
 let hours = azure_events | where isnotempty(SubscriptionId) | summarize Events = count() by SubscriptionId, Hour = bin(Timestamp, 1h);
 union
@@ -245,16 +271,19 @@ union
 | project-away StillQuiet, QuietHours
 | take 100
 
-### x-mass-delete | Azure resources deleted in bulk | Defender XDR (CloudAuditEvents) | Impact > Data Destruction (T1485)
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+### x-mass-delete | Azure resources deleted in bulk | Defender XDR (CloudAppEvents) | Impact > Data Destruction (T1485)
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName endswith "/delete" or OperationName has_any ("purge", "deletedVaults")
-| extend Status = tostring(RawEventData.status)
+| extend Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status))
 // One deletion can write a start row and an end row with the same operation ID
 | extend Call = tolower(strcat(OperationName, "|", ResourceId, "|", coalesce(tostring(RawEventData.operationId), tostring(RawEventData.correlationId), ReportId)))
 | summarize Attempts = dcount(Call), LockDeletes = dcountif(Call, OperationName has "Microsoft.Authorization/locks"), Statuses = make_set(Status, 5),
             Types = make_set(OperationName, 20), Resources = make_set(ResourceId, 250), Agents = make_set(UserAgent, 10),
-            RawSample = take_any(tostring(RawEventData)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+            Callers = make_set(Caller, 10), RawSample = take_any(tostring(RawEventData)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
     by IPAddress, Isp, bin(Timestamp, 10m)
 | where Attempts >= 5 or LockDeletes > 0
 | sort by FirstSeen asc
@@ -324,14 +353,17 @@ CloudAppEvents
 | sort by Timestamp desc
 | take 100
 
-### x-elevate-access | Elevated access and role changes at root scope | Defender XDR (CloudAuditEvents) | Privilege Escalation > Additional Cloud Roles (T1098.003)
-// Defender for Cloud watches subscriptions. An elevation is a tenant-level event and may not appear here, so an empty result proves nothing.
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+### x-elevate-access | Elevated access and role changes at root scope | Defender XDR (CloudAppEvents) | Privilege Escalation > Additional Cloud Roles (T1098.003)
+// An elevation is a tenant-level event. Published examples show it in this table, but Microsoft doesn't promise it, so an empty result proves nothing.
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | extend Raw = tostring(RawEventData)
 | where OperationName has "elevateAccess"
     or (OperationName has "roleAssignments/write" and Raw has_any ("18d7d88d-d35e-4fb5-a5c3-7773c20a72d9", "8e3af657-a8ff-443c-a75c-2fe8c4bcb635"))
-| project Timestamp, OperationName, Status = tostring(RawEventData.status), ResourceId, IPAddress, CountryCode, UserAgent, Raw
+| project Timestamp, Caller, OperationName, Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), ResourceId, IPAddress, CountryCode, UserAgent, Raw
 | sort by Timestamp desc
 | take 100
 
@@ -347,14 +379,17 @@ CloudAppEvents
 | sort by Timestamp desc
 | take 100
 
-### x-ai-keys | AI service keys pulled and models deployed | Defender XDR (CloudAuditEvents) | Impact > Resource Hijacking: Cloud Service Hijacking (T1496.004)
-CloudAuditEvents
-| where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure"
+### x-ai-keys | AI service keys pulled and models deployed | Defender XDR (CloudAppEvents) | Impact > Resource Hijacking: Cloud Service Hijacking (T1496.004)
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName has_any ("Microsoft.CognitiveServices", "Microsoft.MachineLearningServices", "Microsoft.Search")
 | where OperationName has_any ("listKeys", "listAdminKeys", "listQueryKeys", "createQueryKey", "listSecrets", "regenerateKey", "regenerateKeys", "regenerateAdminKey",
     "deployments/write", "accounts/write")
 | summarize Events = count(), Operations = make_set(OperationName, 20), Resources = make_set(ResourceId, 50), Agents = make_set(UserAgent, 10),
-            RawSample = take_any(tostring(RawEventData)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+            Callers = make_set(Caller, 10), RawSample = take_any(tostring(RawEventData)), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
     by IPAddress, CountryCode, Isp
 | sort by LastSeen desc
 
@@ -448,11 +483,14 @@ union isfuzzy=true
     | where Timestamp between (hunt_window_start .. hunt_window_end) and AccountObjectId in~ (suspects)
     | project Timestamp = DataAggregationStartTime, Plane = "Storage", Identity = AccountObjectId, Operation = tostring(OperationNamesList), Target = strcat(StorageAccount, "/", StorageContainer),
               SourceIp = column_ifexists("IPAddress", column_ifexists("IpAddress", "")), Outcome = strcat(SuccessfulOperationsCount, " succeeded, ", FailedOperationsCount, " failed")),
-    (CloudAuditEvents
-    | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure" and tostring(RawEventData) has_any (suspects)
-    | project Timestamp, Plane = "Resource Manager", Identity = "See the raw event", Operation = OperationName, Target = ResourceId, SourceIp = IPAddress, Outcome = tostring(RawEventData.status)),
     (CloudAppEvents
-    | where Timestamp between (hunt_window_start .. hunt_window_end) and (AccountObjectId in~ (suspects) or OAuthAppId =~ suspect_app)
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure" and tostring(RawEventData) has_any (suspects)
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
+    | project Timestamp, Plane = "Resource Manager", Identity = Caller, Operation = OperationName, Target = ResourceId, SourceIp = IPAddress, Outcome = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status))),
+    (CloudAppEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and Application != "Microsoft Azure" and (AccountObjectId in~ (suspects) or OAuthAppId =~ suspect_app)
     | project Timestamp, Plane = Application, Identity = coalesce(AccountObjectId, OAuthAppId), Operation = ActionType, Target = ObjectName, SourceIp = IPAddress, Outcome = "")
 | sort by Timestamp asc
 | take 1000
@@ -480,35 +518,41 @@ union isfuzzy=true
     (CloudStorageAggregatedEvents
     | where DataAggregationStartTime > cut_time and AccountObjectId in~ (suspects)
     | project Timestamp = DataAggregationStartTime, Plane = "Storage", Identity = AccountObjectId, Operation = tostring(OperationNamesList), Target = StorageAccount, SourceIp = column_ifexists("IPAddress", column_ifexists("IpAddress", "")), Outcome = iff(SuccessfulOperationsCount > 0, "Allowed", "Failed, not refused")),
-    (CloudAuditEvents
-    | where Timestamp > cut_time and DataSource == "Azure" and tostring(RawEventData) has_any (suspects)
+    (CloudAppEvents
+    | where Timestamp > cut_time and Application == "Microsoft Azure" and tostring(RawEventData) has_any (suspects)
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
     // The status can be a word or an object with the word in "value"
     | extend Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), SubStatus = tostring(RawEventData.subStatus), Code = tostring(parse_json(tostring(RawEventData.properties)).statusCode)
     | extend Refusal = strcat(Status, " ", SubStatus, " ", Code) has_any ("Forbidden", "Unauthorized", "401", "403")
         and not(tostring(RawEventData) has "RequestDisallowedByPolicy")
     // One operation can write a row when it starts and another when it ends. Count it once, by how it ended
-    | summarize Timestamp = min(Timestamp), Operation = take_any(OperationName), Target = take_any(ResourceId), Done = countif(Status startswith "Succ"),
+    | summarize Timestamp = min(Timestamp), Identity = take_any(Caller), Operation = take_any(OperationName), Target = take_any(ResourceId), Done = countif(Status startswith "Succ"),
                 Refusals = countif(Status startswith "Fail" and Refusal), OtherFailures = countif(Status startswith "Fail" and not(Refusal))
         by OperationNameKey = tolower(OperationName), ResourceKey = tolower(ResourceId), OperationKey = coalesce(tostring(RawEventData.operationId), tostring(RawEventData.correlationId), ReportId), SourceIp = IPAddress
-    | project Timestamp, Plane = "Resource Manager", Identity = "See the raw event", Operation, Target, SourceIp,
+    | project Timestamp, Plane = "Resource Manager", Identity, Operation, Target, SourceIp,
               Outcome = case(Done > 0, "Allowed", OtherFailures > 0, "Failed, not refused", Refusals > 0, "Refused", "Started, no result yet"))
 | summarize Events = count(), FirstSeen = min(Timestamp), LastSeen = max(Timestamp), Operations = make_set(Operation, 20), Targets = make_set(Target, 50)
     by Outcome, Plane, Identity, SourceIp
 | sort by Outcome asc, LastSeen desc
 
-### x-undo-azure | Azure changes that would undo your containment | Defender XDR (CloudAuditEvents) | Defense Impairment > Disable or Modify Tools (T1685)
+### x-undo-azure | Azure changes that would undo your containment | Defender XDR (CloudAppEvents) | Defense Impairment > Disable or Modify Tools (T1685)
 // This knows the most common ways back, not every one. For each cut on your list, look at its resource in the Activity Log too.
 let cut_time = datetime({{CUT_TIME}});
-CloudAuditEvents
-| where Timestamp > cut_time and DataSource == "Azure"
+CloudAppEvents
+| where Timestamp > cut_time and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
 | where OperationName has_any ("roleAssignments/write", "roleAssignmentScheduleRequests/write", "roleEligibilityScheduleRequests/write", "elevateAccess", "locks/delete", "policyAssignments/delete", "policyExemptions/write", "vaults/write",
     "accessPolicies/write", "userAssignedIdentities/assign", "federatedIdentityCredentials/write", "storageAccounts/write", "listKeys",
     "basicPublishingCredentialsPolicies/write", "firewallRules/write", "networkSecurityGroups/write", "networkSecurityGroups/delete", "securityRules", "diagnosticSettings/delete")
-// This table has no documented caller column. An event that names the responder can be their own work or a change made to them: read Raw.
+// An event that names the responder can be their own work or a change made to them. Caller says who made it.
 // Those rows come last. If you get exactly 500 rows, some are missing: add "and Timestamp < datetime(...)" to the first filter and read the time in parts.
 | extend Raw = tostring(RawEventData)
 | extend NamesResponder = Raw has "{{RESPONDER_ID}}"
-| project Timestamp, OperationName, Status = tostring(RawEventData.status), ResourceId, IPAddress, CountryCode, UserAgent, NamesResponder, Raw
+| project Timestamp, Caller, OperationName, Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)), ResourceId, IPAddress, CountryCode, UserAgent, NamesResponder, Raw
 | sort by NamesResponder asc, Timestamp desc
 | take 500
 
@@ -531,6 +575,7 @@ CloudAppEvents
 ### x-client-timeline | Executive timeline of the intrusion for the client deck | Defender XDR (sign-in, Azure, Key Vault and cloud app events) | Client summary (multiple techniques)
 // Sign-ins: one row, the first one, for each identity, address and resource. They include the identity's normal work.
 // "Other change" is an Azure change that this query has no phase for. Read those rows before you delete them.
+// Azure changes need the Azure connector in Defender for Cloud Apps, and start on the day it was connected.
 // Changes in Entra ID are listed only if CloudAppEvents holds them. Microsoft doesn't say that it does: the Sentinel version reads Entra's audit log itself.
 // A change that failed is left out. One without a recorded result is listed, so check it before you call it done.
 // The oldest 10,000 events. If you get that many rows, the end is missing: move HUNT_START forward and run it again.
@@ -551,8 +596,11 @@ union isfuzzy=true
     | where ActionType has_any ("Add service principal credentials", "Certificates and secrets management", "federated identity credential", "member to role", "Add app role assignment",
         "Add delegated permission grant", "Consent to application", "Add owner to")
     | project Timestamp, AttackPhase = "3. Persistence", Action = ActionType, Affected = ObjectName, Indicator = IPAddress),
-    (CloudAuditEvents
-    | where Timestamp between (hunt_window_start .. hunt_window_end) and DataSource == "Azure" and tostring(RawEventData) has_any (suspects)
+    (CloudAppEvents
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure" and tostring(RawEventData) has_any (suspects)
+    | extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+             ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+             Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
     | where coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status)) startswith "Succ"
     | extend AttackPhase = case(
         OperationName has_any ("runCommand", "runCommands", "extensions/write", "jobs/write"), "2. Execution",
@@ -563,7 +611,7 @@ union isfuzzy=true
         OperationName has_any ("firewallRules", "networkSecurityGroups", "storageAccounts/write", "KeyVault/vaults/write"), "5. Defense impairment",
         OperationName endswith "/delete", "7. Impact",
         "Other change")
-    | where not(AttackPhase == "Other change" and ActionType =~ "Read")
+    | where not(AttackPhase == "Other change" and OperationName endswith "/read")
     | project Timestamp, AttackPhase, Action = OperationName, Affected = ResourceId, Indicator = IPAddress),
     (CloudKeyVaultEvents
     | where Timestamp between (hunt_window_start .. hunt_window_end) and AccountObjectId in~ (suspects) and ActivityName in~ ("SecretGet", "KeyGet", "CertificateGet") and HttpStatusCode < 400

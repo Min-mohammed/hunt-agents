@@ -205,9 +205,12 @@ for i in range(12): vault(i, 'list-sp', f'secrets/s{i}/versions', HOME, op='Secr
 
 def azure():
     print('Azure: Defender XDR tables and Sentinel tables')
-    xdr = [dict(Timestamp=r['t'], ReportId=f'r{i}', DataSource='Azure', OperationName=r['op'], ResourceId=r['res'], IPAddress=r['ip'], UserAgent=r['agent'], RawEventData={'status': r['status'], 'properties': r['props'], **({} if r['corr'] == 'none' else {'correlationId': r['corr'], 'operationId': r['opid']})}) for i, r in enumerate(az)]
-    xdr += [dict(xdr[2], DataSource='AWS', IPAddress='192.0.2.99', ResourceId=f'x{i}') for i in range(5)]
-    fill('CloudAuditEvents', dict(Timestamp='datetime', ReportId='string', DataSource='string', ActionType='string', OperationName='string', ResourceId='string', IPAddress='string', UserAgent='string', RawEventData='dynamic', AdditionalFields='dynamic'), xdr)
+    # Every third event has the operation and the resource only under "authorization", as text. Microsoft doesn't publish the form, so the rules have to read both
+    xdr = [dict(Timestamp=r['t'], ReportId=f'r{i}', Application='Microsoft Azure', ActionType='Azure', AccountObjectId=r['who'], AccountDisplayName=r['who'], IPAddress=r['ip'], UserAgent=r['agent'],
+                RawEventData={'status': r['status'], 'properties': r['props'], **({} if r['corr'] == 'none' else {'correlationId': r['corr'], 'operationId': r['opid']}),
+                              **({'authorization': json.dumps({'action': r['op'], 'scope': r['res']})} if i % 3 == 0 else {'operationName': r['op'], 'resourceId': r['res']})}) for i, r in enumerate(az)]
+    xdr += [dict(xdr[2], Application='Amazon Web Services', AccountObjectId='aws', IPAddress='192.0.2.99') for i in range(5)]
+    fill('CloudAppEvents', dict(Timestamp='datetime', ReportId='string', Application='string', ActionType='string', AccountObjectId='string', AccountDisplayName='string', AccountId='string', OAuthAppId='string', ObjectId='string', IPAddress='string', UserAgent='string', RawEventData='dynamic'), xdr)
     # the Activity Log writes operation names in capitals
     fill('AzureActivity', dict(TimeGenerated='datetime', Caller='string', CallerIpAddress='string', OperationNameValue='string', ActivityStatusValue='string', _ResourceId='string', Properties='string', CorrelationId='string', OperationId='string'),
          [dict(TimeGenerated=r['t'], Caller=r['who'], CallerIpAddress=r['ip'], OperationNameValue=r['op'].upper(), ActivityStatusValue=r['status'], _ResourceId=r['res'].lower(), Properties=json.dumps(r['props']), CorrelationId=r['corr'], OperationId=r['opid']) for r in az])

@@ -178,6 +178,24 @@ Logs don't reach back.[^saf-app] If one is off, turn it on now and treat everyth
 | Azure Activity Log | Writes and actions on resources | On, but it generally doesn't record reads[^saf-app] |
 | Azure DevOps auditing | Token, pipeline and service connection use | Yes, and in preview[^saf-app] |
 
+## Connect Azure to Defender for Cloud Apps
+
+The Defender XDR hunts and alerts on this site find changes in Azure in the table `CloudAppEvents`. Many tenants already have that table, because Defender for Cloud Apps fills it.[^xdr-cloudapps] The Azure part is missing until somebody connects it:
+
+1. In the Defender portal, open **Settings**, **Cloud Apps**, **App Connectors**.
+2. Select **Connect an app**, then **Microsoft Azure**, then **Connect Microsoft Azure**. You need the Security Administrator role.
+3. Check that the status says **Connected**.[^xdr-azure]
+
+One connection covers all subscriptions. It collects from that moment on and brings nothing from before, and it only holds what goes through Azure Resource Manager.[^xdr-azure] So connect it today. If an attack is already running, use the Sentinel versions or the Activity Log in the Azure portal for the time before.
+
+Check it a day later. No rows means that the hunts for Azure can't see anything either:
+
+```kql title="Does Defender see your changes in Azure?" risk=readonly
+CloudAppEvents
+| where Timestamp > ago(7d) and Application == "Microsoft Azure"
+| summarize Events = count(), Latest = max(Timestamp), Examples = make_set(ActionType, 10)
+```
+
 ## Turn on app governance
 
 App governance is part of Defender for Cloud Apps. It lists apps with too many permissions, apps that nobody uses, and apps that behave oddly. It can take up to 10 hours before it shows anything,[^app-gov] so it's no help in the first hour. Turn it on today: Defender portal, **Settings**, **Cloud Apps**, **App governance**.

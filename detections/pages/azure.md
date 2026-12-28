@@ -22,7 +22,7 @@ Advanced hunting in the Defender portal covers Azure well. For AWS and Google Cl
 
 | Route | Azure | AWS | Google Cloud |
 | --- | --- | --- | --- |
-| **Defender XDR alone**, with Defender for Cloud | Yes. `CloudAuditEvents`, and `CloudKeyVaultEvents` (preview) for subscriptions with Defender for Key Vault[^xdr-audit][^xdr-kv] | Partly. The table has a value for AWS.[^xdr-audit] The import of CloudTrail is a preview, made to analyze permissions[^det-audit-aws] | Partly, in the same way[^det-audit-gcp] |
+| **Defender XDR alone** | Yes. `CloudAppEvents`, once [Azure is connected](#/prepare/connect-azure-to-defender-for-cloud-apps) to Defender for Cloud Apps,[^xdr-azure] and `CloudKeyVaultEvents` (preview) for subscriptions with Defender for Key Vault[^xdr-kv] | Partly, with Defender for Cloud. Its table `CloudAuditEvents` has a value for AWS.[^xdr-audit] The import of CloudTrail is a preview, made to analyze permissions[^det-audit-aws] | Partly, in the same way[^det-audit-gcp] |
 | **Microsoft Sentinel**, also from advanced hunting | Yes. `AzureActivity` and `AZKVAuditLogs` | **Yes, our choice.** `AWSCloudTrail`[^det-connect-aws] | **Yes, our choice.** `GCPAuditLogs`[^det-connect-gcp] |
 | **The cloud's own tools** | Not needed here | Amazon Athena over the CloudTrail files | Logs Explorer alerts, and SQL in Observability Analytics |
 
@@ -30,9 +30,9 @@ Advanced hunting in the Defender portal covers Azure well. For AWS and Google Cl
 
 **No Sentinel?** The AWS and Google Cloud pages have every rule in the cloud's own language as well.
 
-See what your own tenant holds with this query in advanced hunting. A cloud that is missing from the answer isn't covered by the Defender table.
+`CloudAuditEvents` needs Defender for Cloud, and many tenants don't have it. See what yours holds with this query in advanced hunting. A cloud that is missing from the answer isn't covered by that table. For Azure, use [the check for `CloudAppEvents`](#/prepare/connect-azure-to-defender-for-cloud-apps).
 
-```kql title="Which clouds does Defender XDR see?" risk=readonly
+```kql title="Which clouds does Defender for Cloud log?" risk=readonly
 CloudAuditEvents
 | where Timestamp > ago(7d)
 | summarize Events = count(), Latest = max(Timestamp), Examples = make_set(OperationName, 5) by DataSource
@@ -55,7 +55,7 @@ CloudAuditEvents
 1. In the Defender portal, open **Investigation & response**, **Hunting**, **Advanced hunting**. Paste the **Defender XDR** version and run it.
 2. Select **Create detection rule**. Give it the name and the severity from this page.
 3. Set the frequency to **Every hour**. The first run covers the past 30 days, so ordinary work can raise alerts once. Each later run looks back four hours.[^det-custom]
-4. Map the entities. For most rules here that is the address and the Azure resource, because the table has no column for the caller.
+4. Map the entities: the account in `AccountObjectId`, the address, and the Azure resource.
 5. Leave the automatic actions empty at first. Save.
 
 The queries have no time filter on purpose, because Defender adds one. You need Security Administrator, or the permission **Security settings (manage)**. Security Operator is enough only if role-based access control is off in Defender for Endpoint. If it's on, that role also needs **Manage Security Settings**.[^det-custom]
@@ -93,12 +93,12 @@ You need Microsoft Sentinel Contributor. You can also [open the file in the Azur
 
 - **Reads.** The Azure Activity Log doesn't record most of them, so quiet looking around stays quiet.
 - **Slow attackers.** Each rule counts within a few hours. One secret a day never reaches ten.
-- **Several addresses.** Most Defender XDR versions count for each address, because `CloudAuditEvents` has no column for the caller. An attacker who changes address can stay under the number, and people behind one company address are added together. The Sentinel versions count for each caller.
+- **Several identities.** The rules that count do so for each caller. An attacker who spreads the work over several stolen identities can stay under the number.
 - **Microsoft Entra ID sign-ins.** The [hunts](#/hunts) cover those, and the [workbook](#/sentinel-workbook) shows them together.
 - **Other names.** The name rule is easy to escape. The rest look at what is done, not at what it's called.
 
 ## How they were tested
 
-Every query ran on Microsoft's Kusto emulator with made-up logs. Each had to find the planted attacker and nobody else, with ordinary work and near misses in the same table. Microsoft doesn't list the words that the Defender table uses for the result of a call, or the names of the vault operations in its preview table. The tests assume the words of the Azure logs. If your tenant uses other words, the Defender versions also show refused calls, and the vault rule also counts writing and listing. The vault rule also ran over ThreatDefence's published sample of a real intrusion, and found that attacker and nothing else.[^det-td]
+Every query ran on Microsoft's Kusto emulator with made-up logs. Each had to find the planted attacker and nobody else, with ordinary work and near misses in the same table. Microsoft doesn't publish what an Azure event looks like in `CloudAppEvents`. The field names come from queries that others published, and the queries accept more than one form. Microsoft also doesn't list the words that the table uses for the result of a call, or the names of the vault operations in its preview table. The tests assume the words of the Azure logs. If your tenant uses other words, the Defender versions also show refused calls, and the vault rule also counts writing and listing. The vault rule also ran over ThreatDefence's published sample of a real intrusion, and found that attacker and nothing else.[^det-td]
 
 None of them ran in a real tenant. The import file was compared with Microsoft's published format, and not imported.

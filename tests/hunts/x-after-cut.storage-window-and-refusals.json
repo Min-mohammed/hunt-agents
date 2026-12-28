@@ -15,15 +15,16 @@
   "EntraIdSignInEvents": [],
   "GraphAPIAuditEvents": [],
   "CloudKeyVaultEvents": [],
-  "CloudAppEvents": [],
-  "CloudAuditEvents": [
+  "CloudAppEvents": [
    {
     "Timestamp": "2026-12-20T11:00:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x",
     "IPAddress": "198.51.100.23",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x",
      "status": {
       "value": "Failed"
      },
@@ -35,11 +36,13 @@
    },
    {
     "Timestamp": "2026-12-20T11:00:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/y",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/y",
     "IPAddress": "198.51.100.24",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/y",
      "status": "Failed",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001",
      "subStatus": "Forbidden"
@@ -47,11 +50,13 @@
    },
    {
     "Timestamp": "2026-12-20T11:00:00Z",
-    "DataSource": "Azure",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/z",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/z",
     "IPAddress": "198.51.100.25",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/z",
      "status": "Succeeded",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001"
     }

@@ -111,15 +111,17 @@
     "HttpStatusCode": 500
    }
   ],
-  "CloudAuditEvents": [
+  "CloudAppEvents": [
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x0",
     "ReportId": "r1",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x0",
     "IPAddress": "198.51.100.120",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x0",
      "status": "Failed",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001",
      "subStatus": "Forbidden",
@@ -129,12 +131,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x1",
     "ReportId": "r2",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x1",
     "IPAddress": "198.51.100.121",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x1",
      "status": {
       "value": "Failed",
       "localizedValue": "Failed"
@@ -150,12 +154,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x2",
     "ReportId": "r3",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x2",
     "IPAddress": "198.51.100.122",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x2",
      "status": {
       "value": "Failed",
       "localizedValue": "Failed"
@@ -171,12 +177,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x3",
     "ReportId": "r4",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x3",
     "IPAddress": "198.51.100.123",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x3",
      "status": {
       "value": "Failed",
       "localizedValue": "Failed"
@@ -192,12 +200,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x4",
     "ReportId": "r5",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x4",
     "IPAddress": "198.51.100.124",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x4",
      "status": {
       "value": "Failed",
       "localizedValue": "Failed"
@@ -216,12 +226,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x5",
     "ReportId": "r6",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x5",
     "IPAddress": "198.51.100.125",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x5",
      "status": "Failed",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001",
      "operationId": "op5",
@@ -230,12 +242,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x6",
     "ReportId": "r7",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x6",
     "IPAddress": "198.51.100.126",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x6",
      "status": {
       "value": "Started",
       "localizedValue": "Started"
@@ -251,12 +265,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x7",
     "ReportId": "r8",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x7",
     "IPAddress": "198.51.100.127",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x7",
      "status": {
       "value": "Accepted",
       "localizedValue": "Accepted"
@@ -272,12 +288,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x8",
     "ReportId": "r9",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x8",
     "IPAddress": "198.51.100.128",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x8",
      "status": "Started",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001",
      "subStatus": "",
@@ -287,12 +305,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:01Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x8",
     "ReportId": "r10",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x8",
     "IPAddress": "198.51.100.128",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x8",
      "status": "Succeeded",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001",
      "subStatus": "",
@@ -302,12 +322,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:00Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x9",
     "ReportId": "r11",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x9",
     "IPAddress": "198.51.100.129",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x9",
      "status": "Started",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001",
      "subStatus": "",
@@ -317,12 +339,14 @@
    },
    {
     "Timestamp": "2026-12-20T09:05:01Z",
-    "DataSource": "Azure",
+    "Application": "Microsoft Azure",
+    "ActionType": "write",
+    "ObjectId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x9",
     "ReportId": "r12",
-    "OperationName": "Microsoft.Authorization/roleAssignments/write",
-    "ResourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x9",
     "IPAddress": "198.51.100.129",
     "RawEventData": {
+     "operationName": "Microsoft.Authorization/roleAssignments/write",
+     "resourceId": "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg/providers/x9",
      "status": "Failed",
      "caller": "aaaaaaaa-0000-0000-0000-000000000001",
      "subStatus": "Forbidden",
