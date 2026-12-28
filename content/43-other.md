@@ -58,7 +58,7 @@ rows:
     icon: branch
     v:
       x1: ["no", It needs nobody from outside.]
-      x2: [part, "Only the machines you isolate. If it moves faster than you do, pull [D9](#/d9) as well."]
+      x2: [part, "Only the machines you isolate. If it moves faster than you do, pull D9 as well."]
       x3: [part, "If it spreads through a web site, the stopped sites can't catch it."]
       x4: [part, It no longer reaches the backup system and the hypervisors.]
       x5: ["no", It doesn't need a pipeline.]

@@ -511,11 +511,23 @@ function productsFix(d) {
 }
 /** data/plain.yaml: the home page's words for what an attacker can hold */
 const PLAIN = yaml(read('data/plain.yaml'));
+/** data/why.yaml: why no switch ends it in full, and what does. For exactly those rows where that is so */
+const WHY = yaml(read('data/why.yaml'));
 function matrixFix(d, a) {
   for (const r of d.rows) {
     for (const c of d.cols) if (!r.v[c] || !['stop', 'part', 'new', 'no'].includes(r.v[c][0])) warn('matrix', r.id, c, JSON.stringify(r.v[c]));
+    // these texts are shown as they are, so a link in one would be shown as code
+    for (const c of d.cols) if (/\]\(/.test(r.v[c]?.[1])) warn('matrix, a link in a text without links', a, r.id, c);
+    const w = WHY[a]?.[r.id], ends = d.cols.some((c) => r.v[c][0] === 'stop');
+    if (!w !== ends) warn(ends ? 'data/why.yaml explains a row that a switch stops' : 'no reason in data/why.yaml for', a, r.id);
+    if (w) {
+      const [id, anchor = ''] = w.to[0].split('/');
+      links.push([`why:${a}/${r.id}`, id, anchor]);
+      r.w = { why: w.why, do: w.do, u: target('#/' + w.to[0]), t: w.to[1] };
+    }
     r.p = PLAIN[a]?.[r.id] ?? warn('no plain name in data/plain.yaml for', a, r.id);
   }
+  for (const id of Object.keys(WHY[a] ?? {})) if (!d.rows.some((r) => r.id === id)) warn('data/why.yaml has a row that is gone', a, id);
   for (const id of Object.keys(PLAIN[a] ?? {})) if (!d.rows.some((r) => r.id === id)) warn('data/plain.yaml has a name for a row that is gone', a, id);
   return d;
 }

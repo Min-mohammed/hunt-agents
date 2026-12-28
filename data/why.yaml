@@ -1,0 +1,81 @@
+# The switch board says "partly stopped" beside some things. "Why?" opens the reasons: what each flipped switch does (from the
+# table on the page of the area) and, from here, why nothing on the board ends it in full, and what does.
+# One entry for every row that no switch stops in full. For the others, the board names the switch that does.
+# why: in plain words. do: what ends it. to: the page or step that shows how, and the text of the link
+cloud:
+  ut:
+    why: An access pass is like a day ticket. Microsoft checks it at the door, and most doors never ask whether it was cancelled. So the switches close single doors, and the pass itself lives on.
+    do: Take away the person's rights, and wait until the pass runs out. That is usually 60 to 90 minutes, and up to a day where your company allows it.
+    to: [tokens/work-out-your-hold-time, Work out how long to wait]
+  at:
+    why: The app's password is blocked, but a pass that was handed out before still opens some doors until it runs out. Each switch closes some of those doors, and none closes all.
+    do: Keep the app switched off and its rights removed for at least 90 minutes after its last pass, or up to a day where your company allows longer passes.
+    to: [s2/hold, How long to keep it off]
+  mi:
+    why: Azure gives a machine a pass that lives for about 24 hours, and there is no proven way to cancel it. The switches take away what the pass may open. What you didn't cover, such as rights in Microsoft Graph, stays open.
+    do: Leave the machine's rights off for 25 hours. By then every old pass has run out.
+    to: [s1/hold, Hold for 25 hours]
+  sas:
+    why: A storage key isn't a sign-in, so blocking people and apps doesn't touch it. Closing the network keeps strangers out, but somebody who is already inside your network can still use the copy.
+    do: Renew both keys, and the keys behind the links. Then every copy is worthless.
+    to: [s7/rotate, Renew the keys]
+  cp:
+    why: The attacker has read it and has a copy. A switch can close the vault, but it can't reach into the copy. It opens whatever it was made for, until that place gets a new password.
+    do: List everything that was in the vault, and replace each password, key and certificate at the place that made it.
+    to: [vault, How to contain everything in a vault]
+  pub:
+    why: This password belongs to the website and not to a person. The switches stop the website, but it isn't certain that its upload page stops too. While that page runs, a copied password opens it.
+    do: Turn off this kind of sign-in and reset the password.
+    to: [s4/basic, Turn it off and reset it]
+  dbl:
+    why: The database checks this password itself and never asks Microsoft's sign-in. The switches close the way in from outside. Connections from inside your network, and those that are open already, go on.
+    do: End the open connections, and change the password in the database.
+    to: [s14/sessions, End connections and change the password]
+onprem:
+  tkt:
+    why: A ticket is checked by the server it was made for, and that server doesn't ask again whether the account is still allowed. So a ticket in the attacker's hands is good until it runs out.
+    do: Cut the server that the ticket opens off for 10 hours, or change that server's own password twice.
+    to: [d3/others, The keys that need a change of their own]
+  silver:
+    why: With a server's own key, the attacker writes tickets for that server without asking a domain controller. The switches only close some of the ways to use them.
+    do: Change the password of that server or service account twice. After a single change, it can still accept the old key.
+    to: [d3/others, The keys that need a change of their own]
+  gpo:
+    why: The switch stops the policy from reaching more machines. Those that have already received it did what it said, and the program is still there.
+    do: Find the machines that received it, take them off the network, and set them up again.
+    to: [d5/clean, Clean the machines that already have it]
+  sess:
+    why: The program is already running and needs no sign-in. Closing the ways between machines keeps it where it is, but doesn't end it.
+    do: Take the machine off the network, save the evidence, and set it up again.
+    to: [x2, Take machines off the network]
+other:
+  worm:
+    why: It moves without anybody steering it. Each switch protects only what it covers, and a machine that you missed can start it again.
+    do: Take off every machine that has it, close the ways between all the others, and set the infected ones up again.
+    to: [x2, Take machines off the network]
+  hyp:
+    why: The switches shut the usual ways to the hypervisor. A Hyper-V host still listens to your Windows domain, so whoever rules the domain still rules the host.
+    do: Take the host out of the domain, change its accounts, and check what was changed on it.
+    to: [x4, Protect hypervisors and backups]
+  repo:
+    why: The switch deals with people. Apps that were connected to your code, and keys made for machines, are separate ways in, and nobody has to sign in to use them.
+    do: Look through the connected apps and deploy keys, and remove those you can't explain.
+    to: [x5/people, Keep everyone out of the code]
+  pw:
+    why: These are copies in the attacker's hands. A switch closes one door that a copy opens, and the same copy may open others.
+    do: Make a list of what was copied, and change each one at the place that made it.
+    to: [recover/rotate-in-this-order, What to change first]
+aws:
+  sec:
+    why: The switch stops anybody from reading it again. The attacker has read it already, and the copy opens whatever it was made for.
+    do: Change it at the place that made it, such as the database or the other company's website. Then put the new one into AWS.
+    to: [as2/rotate, Change what the role could read]
+gcp:
+  usr:
+    why: The switches take away rights on the project. The person can still sign in, and rights that were given on a single bucket, secret or account stay.
+    do: Suspend the person in Google's admin console, and look for rights on single items.
+    to: [g1/person, Shut out a person]
+  sec:
+    why: The switch stops anybody from reading it again. The attacker has read it already, and the copy opens whatever it was made for.
+    do: Change it at the place that made it, such as the database or the other company's website. Then store the new one.
+    to: [g4/rotate, Change what was read]

@@ -11,6 +11,11 @@ The date at the end of a page says when it was last compared with its sources: t
 
 Clouds change without notice. The older the date, the more reason to check a command before you rely on it.
 
+## 28 December 2026
+
+- **Why something is only partly stopped.** On every switch board, a small “Why?” stands beside what the switches don't stop in full. It says what each flipped switch did, why something is left, and what ends it.
+- **Everything in a key vault was read.** [A new page](#/vault) on containing all the secrets, certificates and keys that were in a vault: list them, find out what each one opens, replace them, and check what is still missing.
+
 ## 27 December 2026
 
 <!-- only: docs -->

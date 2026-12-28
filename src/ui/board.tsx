@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { Fragment, useId, useState, type CSSProperties } from 'react';
 import { ArrowRight, Building2, Check, Cloud, Minus, Network, RotateCcw } from 'lucide-react';
 import { AREAS, CLOUDS, TOP, pageById, site, type Area, type Effect, type MatrixRow } from '../data';
 import { toHref } from '../router';
@@ -22,11 +22,34 @@ function Breaker({ k, label, off, onFlip, all, className = 'flex' }: { k: string
     </button>
   );
 }
+/** Why a flipped switch leaves something behind: what each one did, and what ends it for good */
+function Reasons({ r, cols, pulled, id }: { r: MatrixRow; cols: string[]; pulled: Set<string>; id: string }) {
+  const did = cols.filter((c) => pulled.has(c) && r.v[c][0] !== 'no'), full = cols.filter((c) => r.v[c][0] === 'stop');
+  const link = 'font-medium text-[#fff383] underline underline-offset-4';
+  return (
+    <div id={id} className="mt-1 mb-2.5 grid gap-2.5 rounded-lg border border-white/12 bg-white/6 p-3 text-[0.8125rem] leading-relaxed">
+      {r.w && <p>{r.w.why}</p>}
+      {did.length > 0 && (
+        <div>
+          <p className="font-medium">What {did.length > 1 ? 'the flipped switches do' : 'the flipped switch does'}</p>
+          <ul className="mt-1 grid gap-1.5">
+            {did.map((c) => <li key={c} className="text-[#e8e6e0]/80"><span className="font-medium text-[#e8e6e0]">{pageById[c].short} ({c.toUpperCase()}):</span> {r.v[c][1]}</li>)}
+          </ul>
+        </div>
+      )}
+      <p>
+        <span className="font-medium">What ends it: </span>
+        {r.w ? <>{r.w.do} <a className={link} href={toHref(r.w.u)}>{r.w.t}</a></> : full.map((c, i) => <span key={c}>{i > 0 && (i === full.length - 1 ? ' or ' : ', ')}<a className={link} href={toHref(pageById[c].path)}>{pageById[c].short} ({c.toUpperCase()})</a></span>)}
+      </p>
+    </div>
+  );
+}
 /** One area's breakers and a readout. Flip one to see what it takes away from the attacker, and what it doesn't. On the home page (intro) it says what it is, and uses plain names. */
 export function Board({ a = 'cloud', intro }: { a?: Area; intro?: boolean }) {
   const { cols, rows } = site.boards[a], every = AREAS[a].all;
   const [pulled, setPulled] = useState(new Set<string>());
   const [last, setLast] = useState<string | undefined>();
+  const [open, setOpen] = useState<string | undefined>(), uid = useId();
   const all = cols.every((c) => pulled.has(c));
   const flip = (k: string) => {
     const n = new Set(pulled);
@@ -36,7 +59,7 @@ export function Board({ a = 'cloud', intro }: { a?: Area; intro?: boolean }) {
   };
   const pullAll = () => (setPulled(new Set(all ? [] : cols)), setLast(all ? undefined : (every ?? cols.at(-1))));
   const state = rows.map((r) => ({ ...r, e: best(r, pulled) }));
-  const live = state.filter((r) => r.e !== 'stop').length, info = pageById[all && every ? every : (last ?? AREAS[a].page)];
+  const live = state.filter((r) => r.e !== 'stop').length, asks = (e: Effect) => e === 'part' || e === 'new' || (e === 'no' && all), info = pageById[all && every ? every : (last ?? AREAS[a].page)];
   return (
     <div className={`not-prose rounded-[22px] border border-black/25 bg-linear-to-b from-(--body-top) to-(--body-bot) p-3 shadow-[0_1px_0_0_rgb(255_255_255/0.14)_inset,0_18px_40px_-18px_rgb(0_0_0/0.55)] sm:p-4 ${intro ? '' : 'my-7'}`}>
       <div className="grid gap-4 @container lg:gap-5">
@@ -51,13 +74,18 @@ export function Board({ a = 'cloud', intro }: { a?: Area; intro?: boolean }) {
             <p className="text-sm font-medium">What the attacker can use</p>
             <p aria-live="polite" className="num font-mono text-[0.8125rem] text-[#fff383]">{live === rows.length ? `all ${live} work` : live ? `${live} of ${rows.length} not fully stopped` : 'all stopped'}</p>
           </div>
-          <ul className="grid gap-x-6 sm:grid-cols-2">
+          <ul className="grid grid-flow-row-dense items-start gap-x-6 sm:grid-cols-2">
             {state.map((r) => (
-              <li key={r.id} title={intro ? `${r.t}. ${r.s}` : r.s} className="flex min-h-7.5 items-center gap-2.5 text-[0.8125rem] leading-tight">
-                <span aria-hidden className={`size-2 shrink-0 rounded-full transition-all duration-300 ${r.e === 'no' ? 'bg-[#ff8068] shadow-[0_0_9px_1px_#ff806888]' : r.e === 'new' ? 'bg-[#ff8068]/60' : r.e === 'part' ? 'bg-[#ffb56b]' : 'ring-1 ring-white/35 ring-inset'}`} />
-                <span className={`min-w-0 flex-1 transition-opacity duration-300 ${r.e === 'stop' ? 'line-through decoration-[#fff383] decoration-2 opacity-55' : ''}`}>{intro ? r.p : r.t}</span>
-                <span className={`shrink-0 font-mono text-xs ${r.e === 'stop' ? 'text-[#fff383]' : r.e === 'part' ? 'text-[#ffb56b]' : 'text-[#ff9c88]'}`}>{WORD[r.e]}</span>
-              </li>
+              <Fragment key={r.id}>
+                <li title={intro ? `${r.t}. ${r.s}` : r.s} className="flex min-h-7.5 items-center gap-2.5 text-[0.8125rem] leading-tight">
+                  <span aria-hidden className={`size-2 shrink-0 rounded-full transition-all duration-300 ${r.e === 'no' ? 'bg-[#ff8068] shadow-[0_0_9px_1px_#ff806888]' : r.e === 'new' ? 'bg-[#ff8068]/60' : r.e === 'part' ? 'bg-[#ffb56b]' : 'ring-1 ring-white/35 ring-inset'}`} />
+                  <span className={`min-w-0 flex-1 transition-opacity duration-300 ${r.e === 'stop' ? 'line-through decoration-[#fff383] decoration-2 opacity-55' : ''}`}>{intro ? r.p : r.t}</span>
+                  <span className={`shrink-0 font-mono text-xs ${r.e === 'stop' ? 'text-[#fff383]' : r.e === 'part' ? 'text-[#ffb56b]' : 'text-[#ff9c88]'}`}>{WORD[r.e]}</span>
+                  {asks(r.e) && <button type="button" aria-expanded={open === r.id} aria-controls={open === r.id ? `${uid}-${r.id}` : undefined} aria-label={`Why? ${intro ? r.p : r.t}: ${WORD[r.e]}`} onClick={() => setOpen(open === r.id ? undefined : r.id)} className="-my-1 shrink-0 cursor-pointer py-2 text-xs font-medium underline decoration-white/40 underline-offset-4 hover:decoration-current">Why?</button>}
+                </li>
+                {/* across both columns: the next thing in the list moves up beside this one */}
+                {open === r.id && asks(r.e) && <li className="sm:col-span-2"><Reasons r={r} cols={cols} pulled={pulled} id={`${uid}-${r.id}`} /></li>}
+              </Fragment>
             ))}
           </ul>
         </div>

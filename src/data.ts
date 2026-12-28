@@ -59,7 +59,7 @@ export type Area = 'cloud' | 'aws' | 'gcp' | 'onprem' | 'other';
 /** Where the reader works: the tabs above every page */
 export type Env = 'azure' | 'aws' | 'gcp' | 'onprem' | 'other';
 /** t and s are the expert's names for what an attacker holds, p is the plain one */
-export interface MatrixRow { id: string; t: string; s: string; p: string; icon: string; v: Record<string, [Effect, string]> }
+export interface MatrixRow { id: string; t: string; s: string; p: string; icon: string; v: Record<string, [Effect, string]>; /** Only where no switch stops it in full: why that is, what does end it, and the page that shows how */ w?: { why: string; do: string; u: string; t: string } }
 export interface SiteData { name: string; url: string; title: string; tagline: string; description: string; library: string; repo: string; /** Without a name, the pages only say the role */ author: { role: string; name?: string; link?: string }; /** Where feedback goes: the address of the function in inbox/. Empty means GitHub */ feedback: string; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; places: Record<string, PlaceToRun>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
 
 export const site = siteJson as unknown as SiteData;
