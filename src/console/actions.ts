@@ -3,7 +3,7 @@ import { readIdentities } from './identities';
 import type { Call, Case, Change, Check, Cut, Entity, Kind, Row } from './types';
 
 /** What an action works out before anything happens. The reader approves this, not a promise. */
-export interface Plan { t: string; feels: string; lands: string; leaves?: string; warn?: string[]; changes: Change[] }
+export interface Plan { t: string; feels: string; lands: string; leaves?: string; warn?: string[]; changes: Change[]; /** what couldn’t be read, so nobody knows whether it is still open */ gaps?: string[]; /** what was found open and has no change here, because it has to be closed by hand */ hand?: string[] }
 export interface Action {
   id: string;
   kinds: Kind[];
@@ -124,7 +124,7 @@ const azure: Action = {
     }
     const viaGroup = changes.filter((c) => c.off).length;
     return {
-      t: `Remove ${e.name}'s Azure roles`, changes,
+      t: `Remove ${e.name}'s Azure roles`, changes, gaps: notes,
       feels: e.kind === 'user' ? 'This person can’t work in Azure any more.' : `Everything that runs as ${e.name} loses its access to Azure.`,
       lands: `Up to 10 minutes. This also stops tokens that were already stolen.${azureLands(rows)}`,
       leaves: `Vaults with their own access list, and secrets already copied.${e.kind === 'user' ? ' Azure roles this person can switch on (PIM).' : ''}`,
@@ -168,7 +168,7 @@ const vaults: Action = {
     const notes: string[] = [], groups = await groupsOf(api, e.ref, notes), rows = await vaultAccess(api, [e.ref, ...groups.map((g) => g.id)]);
     const via = (r: VaultRow) => groups.find((g) => g.id.toLowerCase() === r.policy.objectId.toLowerCase()), n = rows.filter(via).length;
     return {
-      t: `Take ${e.name} off vault access lists`,
+      t: `Take ${e.name} off vault access lists`, gaps: notes,
       changes: rows.map((r) => {
         const b = { properties: { accessPolicies: [r.policy] } }, g = via(r);
         return { id: g ? `${r.name}-${g.id}` : r.name, who: r.policy.objectId, t: g ? `Key vault ${r.name}, through the group ${g.displayName}. Everyone in the group loses it` : `Key vault ${r.name}`, was: mayDo(r.policy) || 'On the list', now: 'Not on the list', call: { plane: 'arm', m: 'PUT', u: `${r.id}/accessPolicies/remove?api-version=${V.kv}`, b }, undo: [{ plane: 'arm', m: 'PUT', u: `${r.id}/accessPolicies/add?api-version=${V.kv}`, b }], ...(g ? { off: true } : {}) };
@@ -212,7 +212,7 @@ const directory: Action = {
     ]);
     const direct = (r: DirRole) => !r.memberType || r.memberType === 'Direct', eligible = all.filter(direct), far = all.length - eligible.length;
     return {
-      t: `Remove ${e.name}'s administrator roles`,
+      t: `Remove ${e.name}'s administrator roles`, gaps: notes, hand: far ? [`${far === 1 ? 'One administrator role' : `${far} administrator roles`} that it can switch on through a group or a wider scope`] : [],
       changes: [
         ...active.map((r) => dropDirRole(r)),
         ...held.map(({ r, g }): Change => ({ ...dropDirRole(r, `${r.roleDefinition?.displayName ?? 'Role'}${dirScope(r)}, held by the group ${g}. Everyone in the group loses it`), off: true })),
@@ -250,7 +250,7 @@ const userStop: Action = {
     const flip = (accountEnabled: boolean) => ({ plane: 'graph' as const, m: 'PATCH' as const, u: `/v1.0/users/${e.ref}`, b: { accountEnabled } });
     const guest = /#EXT#/i.test(u.userPrincipalName); // signs in through another tenant, whose sessions this one can't end
     return {
-      t: `Lock out ${e.name}`,
+      t: `Lock out ${e.name}`, gaps: u.onPremisesSyncEnabled ? ['The account comes from Active Directory, which can’t be read from here. If it is still on there, the next sync can turn it back on here'] : [],
       changes: [
         ...(u.accountEnabled ? [{ id: 'off', who: e.ref, t: `Account ${u.userPrincipalName}`, was: 'Enabled', now: 'Disabled', call: flip(false), undo: [flip(true)] }] : []),
         ...(guest ? [] : [{ id: 'sessions', always: true, who: e.ref, t: 'Browser cookies and refresh tokens', was: 'Valid', now: 'Refused', call: { plane: 'graph' as const, m: 'POST' as const, u: `/v1.0/users/${e.ref}/revokeSignInSessions` } }]),
@@ -334,7 +334,7 @@ const appCreds: Action = {
     const secrets = (base: string, l: Cred[], where: string): Change[] => l.map((c) => ({ id: c.keyId, who: e.ref, t: `Secret ${c.displayName || c.keyId.slice(0, 8)}${where}${until(c)}`, was: 'Works', now: 'Deleted', call: { plane: 'graph', m: 'POST', u: `${base}/removePassword`, b: { keyId: c.keyId } } }));
     const certs = (base: string, l: Cred[], where: string): Change[] => (l.length ? [{ id: 'certs' + where, who: e.ref, t: `${l.length} certificate${l.length > 1 ? 's' : ''}${where}`, was: l.map((c) => `${c.displayName || c.keyId.slice(0, 8)}${c.usage === 'Sign' ? ' (signing certificate)' : ''}`).join(', '), now: 'Deleted', call: { plane: 'graph', m: 'PATCH', u: base, b: { keyCredentials: [] } } }] : []);
     return {
-      t: `Delete every way ${e.name} can sign in`,
+      t: `Delete every way ${e.name} can sign in`, gaps: [...notes, ...(app ? [] : ['The app is registered in another tenant, so its own secrets can’t be read from here'])],
       changes: [
         ...(app ? [...secrets(`/v1.0/applications/${app.id}`, app.passwordCredentials, ''), ...certs(`/v1.0/applications/${app.id}`, app.keyCredentials, '')] : []),
         ...secrets(`/v1.0/servicePrincipals/${sp.id}`, sp.passwordCredentials, ' on the enterprise app'), ...certs(`/v1.0/servicePrincipals/${sp.id}`, sp.keyCredentials, ' on the enterprise app'),
@@ -367,21 +367,21 @@ const hostsOf = (api: Api, id: string, rid: string) =>
 const miDetach: Action = {
   id: 'mi-detach', seq: true, kinds: ['mi'], phase: 4, t: 'Detach it from machines and apps', auto: true, page: ['s1', 'mint'],
   async plan(api, e) {
-    const rid = miId(e), own = !rid || !/userAssignedIdentities/i.test(rid), changes: Change[] = [], warn: string[] = [];
+    const rid = miId(e), own = !rid || !/userAssignedIdentities/i.test(rid), changes: Change[] = [], warn: string[] = [], hand: string[] = [];
     if (own) warn.push('This is the machine’s own identity. Switching it off deletes it for good, and Azure keeps honoring its tokens until they run out. Remove its roles instead.');
     else {
       const hosts = await hostsOf(api, e.ref, rid);
       for (const h of hosts) {
         const keys = Object.keys(h.identity.userAssignedIdentities ?? {}), mine = keys.find((x) => x.toLowerCase() === rid.toLowerCase()), v = PATCHABLE[h.type.toLowerCase()];
         if (!mine) continue;
-        if (!v) { warn.push(`${h.name} (${h.type.split('/').pop()}) also uses it. Detach it there by hand.`); continue; }
+        if (!v) { warn.push(`${h.name} (${h.type.split('/').pop()}) also uses it. Detach it there by hand.`); hand.push(`${h.name} (${h.type.split('/').pop()})`); continue; }
         const sys = /SystemAssigned/i.test(h.identity.type), type = keys.length > 1 ? h.identity.type : sys ? 'SystemAssigned' : 'None', u = `${h.id}?api-version=${v}`;
         if (SCALE_SET.test(h.type)) warn.push(`${h.name} is a scale set. With manual upgrades, machines that are already running don’t follow until you update them: az vmss update-instances. That also brings them everything else in the scale set’s settings, and can restart them. If the attacker changed the image or added an extension, it spreads that to every machine you update. So check those settings and save evidence first. Then update them, and check on one of them that it can’t get a token. Removing the identity’s roles doesn’t depend on any of this.`);
         changes.push({ id: h.id.toLowerCase(), t: `${h.name} in ${h.id.split('/')[4]}`, was: 'Can ask for its tokens', now: 'Detached', call: { plane: 'arm', m: 'PATCH', u, b: { identity: { type, ...(type.includes('UserAssigned') ? { userAssignedIdentities: { [mine]: null } } : {}) } } }, undo: [{ plane: 'arm', m: 'PATCH', u, b: { identity: { type: h.identity.type, userAssignedIdentities: { [mine]: {} } } } }] });
       }
       changes.push({ id: 'revoke', always: true, t: 'Ask Azure to revoke tokens issued so far (preview)', was: 'Valid for about a day', now: 'Revoked, if the preview does what it says', call: { plane: 'arm', m: 'POST', u: `${rid}/revokeTokens?api-version=2023-07-31-preview` } });
     }
-    return { t: `Stop new tokens for ${e.name}`, changes, warn, feels: 'The workloads on these machines and apps lose their Azure sign-in.', lands: 'Minutes, for new tokens', leaves: 'Tokens that are already out live for about 24 hours. Only removing roles stops those.' };
+    return { t: `Stop new tokens for ${e.name}`, changes, warn, hand, feels: 'The workloads on these machines and apps lose their Azure sign-in.', lands: 'Minutes, for new tokens', leaves: 'Tokens that are already out live for about 24 hours. Only removing roles stops those.' };
   },
   async check(api, e, cut) {
     const rid = miId(e), on = (h: Host | undefined) => Object.keys(h?.identity?.userAssignedIdentities ?? {}).some((x) => x.toLowerCase() === rid?.toLowerCase());
@@ -522,7 +522,7 @@ const webStop: Action = {
       }
       changes.push({ id: s.name + '-pw', always: true, t: `Publishing password of ${s.name}`, was: 'Known to the attacker', now: 'Replaced', call: post('newpassword') });
     }
-    return { t: `Stop the app ${e.name}`, changes, feels: `Everyone who uses ${e.name}, and pipelines that deploy with a publishing profile.`, lands: 'About a minute', leaves: 'Secrets in its settings, and its managed identity token. Kudu can keep running while the app is stopped, for anyone with an Azure role on the app, so remove those roles too.', warn: [...notes, 'The old publishing password can’t be brought back. Pipelines need the new one.'] };
+    return { t: `Stop the app ${e.name}`, changes, gaps: notes, feels: `Everyone who uses ${e.name}, and pipelines that deploy with a publishing profile.`, lands: 'About a minute', leaves: 'Secrets in its settings, and its managed identity token. Kudu can keep running while the app is stopped, for anyone with an Azure role on the app, so remove those roles too.', warn: [...notes, 'The old publishing password can’t be brought back. Pipelines need the new one.'] };
   },
   async check(api, e, cut) {
     const notes: string[] = [], slots = await softly(notes, 'Its slots', list<{ id: string; name: string }>(api, 'arm', `${e.ref}/slots?api-version=${V.web}`), []), l: Check[] = [];

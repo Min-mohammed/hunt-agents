@@ -14,6 +14,7 @@ import type { Call, Case, Change, Cut } from '../types';
 import { Bar, Button, Card, Throw, Title, ago, plural, utc } from './bits';
 import { Connected, useReadOnly } from './gate';
 import { IdentityCard } from './identities';
+import { ProofCard } from './proof';
 import { Rights } from './ready';
 import { Jobs, StepLink, jobs } from './tasks';
 import { UnlockDialog } from './unlock';
@@ -261,6 +262,7 @@ export function Contain() {
         <NoRights />
         {ran && <Result c={c} cuts={c.cuts} />}
         {!ro && ran && <Watch />}
+        {(ran || c.proof) && <ProofCard />}
         {s.planning && <Card className="p-5"><Bar done={s.planning.done} all={s.planning.all} label="Reading what they can reach" /><p className="mt-3 text-sm text-fd-muted-foreground">Roles, vaults, groups, permissions, machines and secrets. This only reads.</p></Card>}
         {err && <p role="alert" className="rounded-xl border border-attack/50 p-4 leading-relaxed text-attack">{err} <button type="button" className="cursor-pointer font-semibold underline underline-offset-4" onClick={() => void plan()}>Try again</button></p>}
       </div>
@@ -269,6 +271,7 @@ export function Contain() {
         <Card className="p-6 text-center sm:p-10"><Scissors aria-hidden className="mx-auto size-7 text-fd-muted-foreground" /><h2 className="mt-3 text-lg font-semibold">Nobody is confirmed yet</h2><p className="mx-auto mt-1.5 max-w-[46ch] leading-relaxed text-fd-muted-foreground">Mark somebody or something as compromised on the board, and this page works out everything they can reach.</p><a href={toHref('/console/board')} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-signal px-5 font-semibold text-on-signal">Open the board<ArrowRight aria-hidden className="size-4" /></a></Card>
       )}
       <Hint at="contain" />
+      {!ran && !c.proof && sure.length > 0 && <ProofCard className="mt-4" />}
       <IdentityCard className={sure.length ? 'mt-4' : 'mt-3'} />
       {[1, 2, 3, 4, 5, 6].map((p) => {
         const l = shown.filter((k) => phaseOf(k) === p).sort((a, b) => a.t.localeCompare(b.t));

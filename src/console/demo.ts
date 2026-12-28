@@ -162,6 +162,7 @@ export class DemoApi implements Api {
     if (/^\/subscriptions$/i.test(path)) return { value: [{ subscriptionId: SUB, displayName: 'Contoso Production', state: 'Enabled' }, { subscriptionId: DEV, displayName: 'Contoso Development', state: 'Enabled' }] };
     let m: RegExpExecArray | null;
     if ((m = /\/roleDefinitions\/([^/]+)$/i.exec(path))) { const r = Object.values(ROLE).find((x) => x[0] === m![1]); return r ? { properties: { roleName: r[1] } } : this.none(); }
+    if (/^\/subscriptions\/[^/]+\/providers\/Microsoft\.Authorization\/roleEligibilityScheduleInstances$/i.test(path)) return { value: [] };
     if (/\/roleAssignments\/[^/]+$/i.test(path)) {
       const i = w.ras.findIndex((r) => eq(r.id, path));
       if (c.m === 'PUT') { const r = { id: path, properties: { ...b.properties, scope: path.split('/providers/Microsoft.Authorization/')[0] } }; if (i < 0) w.ras.push(r); return r; }
@@ -225,7 +226,7 @@ export class DemoApi implements Api {
   }
   private async canned(hunt: string, side: 's' | 'x'): Promise<Table> {
     await this.wait(420);
-    if (hunt === 'tables') return { cols: ['DataType'], rows: TABLES.map((t) => ({ DataType: t })) };
+    if (hunt === 'tables' || hunt === 'fresh') return { cols: ['DataType'], rows: TABLES.map((t) => ({ DataType: t })) };
     const t = (data as unknown as Record<string, Table>)[`${hunt}.${side}`];
     return t ? this.shift(t) : { cols: [], rows: [] };
   }

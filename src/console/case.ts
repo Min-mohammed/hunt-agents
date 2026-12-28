@@ -235,6 +235,8 @@ export function mergeCase(a: Case, b: Case): Case {
     findings: by(a.findings, b.findings, (x) => x.hunt + x.src, (x, y) => (y.at > x.at ? { ...y, verdict: y.verdict ?? x.verdict } : { ...x, verdict: x.verdict ?? y.verdict })),
     cuts: by(a.cuts, b.cuts, (x) => x.action + x.target, (x, y) => ((y.ran ?? '') > (x.ran ?? '') ? y : x)),
     log: by(a.log, b.log, (x) => x.id, (x) => x).sort((x, y) => (x.at < y.at ? -1 : 1)),
+    proof: [a.proof, b.proof].filter((x) => x !== undefined).sort((x, y) => (x.at < y.at ? 1 : -1))[0],
+    answers: Object.fromEntries([...Object.entries(a.answers ?? {}), ...Object.entries(b.answers ?? {})].sort(([, x], [, y]) => (x.at < y.at ? -1 : 1))),
     tasks: by(a.tasks, b.tasks, (x) => x.id, (x, y) => ({ ...x, done: x.done || y.done })),
   };
 }

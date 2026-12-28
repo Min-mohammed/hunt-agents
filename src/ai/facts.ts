@@ -181,7 +181,7 @@ function onScreen(): string {
   const { path, anchor } = currentLoc(), f = path === '/console/hunt' && anchor ? getCase()?.findings.filter((x) => x.hunt === anchor) : undefined;
   if (f?.length) return `the result “${HUNTS[anchor].t}”${f.some((x) => x.state === 'hit') ? ` (${f.filter((x) => x.state === 'hit').map(handle).join(' and ')})` : ''}`;
   const page = Object.values(pageById).find((p) => p.path === path)?.title ?? site.hunts.find((h) => h.path === path)?.t;
-  return page ? `the playbook page “${page}”` : ({ '/console/hunt': 'the list of results', '/console/board': 'the board', '/console/contain': 'the Contain page with the planned and finished cuts', '/console/identities': 'the list of managed identities', '/console/report': 'the report' }[path] ?? 'the start page');
+  return page ? `the playbook page “${page}”` : ({ '/console/hunt': 'the list of results', '/console/board': 'the board', '/console/contain': 'the Contain page with the planned and finished cuts', '/console/proof': 'the page “Is it contained?” with the last containment check', '/console/identities': 'the list of managed identities', '/console/report': 'the report' }[path] ?? 'the start page');
 }
 /** Everything that is known, in the order in which it matters, cut to what the AI can read at once */
 export function caseText(room: number, mark: string): string {

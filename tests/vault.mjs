@@ -13,6 +13,11 @@ const was = JSON.parse(fs.readFileSync(LIST, 'utf8'));
 ok(JSON.stringify(now) === JSON.stringify(was.scripts), `every script is the text that passed on ${was.date}`, Object.keys({ ...now, ...was.scripts }).filter((k) => now[k] !== was.scripts[k]));
 ok(/^RUN=no /m.test(md), 'the one that switches things off starts with a practice run');
 
+// The script on "Check that they're really out", in the same way. Its test: tests/still-open/. Then: node tests/vault.mjs --tested-open
+const OPEN = root + '/tests/still-open/tested.json', open = fs.readFileSync(root + '/content/51-prove.md', 'utf8').match(/^```azurecli [^\n]*title="What can this name still do\?"\n([\s\S]*?)^```$/m)?.[1] ?? '', sum = crypto.createHash('sha256').update(open).digest('hex');
+if (process.argv.includes('--tested-open')) { fs.writeFileSync(OPEN, JSON.stringify({ date: new Date().toISOString().slice(0, 10), script: sum }, null, 1) + '\n'); console.log('written'); process.exit(); }
+ok(sum === JSON.parse(fs.readFileSync(OPEN, 'utf8')).script, 'the script that says what a name can still do is the text that passed');
+
 const { boards, pages } = JSON.parse(fs.readFileSync(root + '/src/gen/site.json', 'utf8')), rows = Object.entries(boards).flatMap(([a, b]) => b.rows.map((r) => ({ a, cols: b.cols, ...r })));
 const ends = (r) => r.cols.some((c) => r.v[c][0] === 'stop'), name = (r) => `${r.a}: ${r.id}`;
 ok(rows.every((r) => ends(r) !== !!r.w), 'what no switch stops in full has a reason, and only that', rows.filter((r) => ends(r) === !!r.w).map(name));

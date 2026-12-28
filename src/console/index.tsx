@@ -6,12 +6,13 @@ import { Connect } from './ui/connect';
 import { Contain } from './ui/contain';
 import { Hunt } from './ui/hunt';
 import { Identities } from './ui/identities';
+import { ProofPage } from './ui/proof';
 import { Report } from './ui/report';
 export { Door, DoorNote, HeaderDoor } from './ui/door';
 import { Shell } from './ui/shell';
 import { Start } from './ui/start';
 
-const SCREENS: Record<string, [string, () => ReactNode]> = { '/console': ['Console', Start], '/console/connect': ['Connect', Connect], '/console/hunt': ['Hunt', Hunt], '/console/board': ['Board', Board], '/console/contain': ['Contain', Contain], '/console/identities': ['Managed identities', Identities], '/console/report': ['Report', Report] };
+const SCREENS: Record<string, [string, () => ReactNode]> = { '/console': ['Console', Start], '/console/connect': ['Connect', Connect], '/console/hunt': ['Hunt', Hunt], '/console/board': ['Board', Board], '/console/contain': ['Contain', Contain], '/console/proof': ['Is it contained?', ProofPage], '/console/identities': ['Managed identities', Identities], '/console/report': ['Report', Report] };
 export const consoleTitle = (path: string) => SCREENS[path]?.[0];
 void boot();
 addEventListener('beforeunload', (e) => { if (getSession().cutting || (getGuard().on && getSession().api?.kind === 'live')) e.preventDefault(); });

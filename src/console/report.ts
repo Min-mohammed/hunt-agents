@@ -1,6 +1,7 @@
 import { HUNTS } from './hunts';
 import { MANY } from './actions';
 import { live } from './case';
+import { GROUPS, answerTo, linesOf, target, verdict, word } from './proof';
 import type { Case, Cut } from './types';
 
 const t = (iso: string) => iso.slice(0, 16).replace('T', ' ');
@@ -37,6 +38,12 @@ export function statusUpdate(c: Case, by: string, nextInMinutes = 60): string {
 export const timelineCsv = (c: Case) => ['Time (UTC),Who,Kind,What,Detail,Request,Request ID', ...c.log.map((e) => [e.at.slice(0, 19).replace('T', ' '), e.who, e.k, e.t, e.d ?? '', e.call ?? '', e.rid ?? ''].map(cell).join(','))].join('\r\n');
 export const indicatorsCsv = (c: Case) => ['Type,Value,Name,Verdict,Why,First seen in the case (UTC)', ...c.entities.map((e) => [KIND[e.kind], e.ref, e.name, e.verdict, e.why.join('; '), t(e.added)].map(cell).join(','))].join('\r\n');
 const md = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const proofMd = (c: Case): string[] => {
+  const v = verdict(c), p = c.proof;
+  if (!v || !p) return [];
+  return ['## Is it contained?', '', `**${v.t}.** ${v.d}`, '', `Checked at ${t(p.at)} UTC by ${p.who}. Subscriptions: ${p.subs.join(', ') || 'none'}. Logs: ${p.logs.join(', ') || 'none'}.`, '', '| What | Name | Result | Detail |', '| --- | --- | --- | --- |',
+    ...GROUPS.flatMap(([k]) => linesOf(c).filter((l) => l.at === k)).map((l) => { const a = answerTo(c, l); return `| ${md(l.t)} | ${md(target(c, l)?.name ?? '')} | ${word(l)}${a ? ', settled by a person' : ''} | ${md([l.d, a && `${a.who}: ${a.why}`].filter(Boolean).join('. '))} |`; }), ''];
+};
 export function reportMarkdown(c: Case): string {
   const hits = c.findings.filter((f) => f.verdict === 'real'), blind = c.findings.filter((f) => f.state === 'blind' || f.state === 'error');
   return [
@@ -45,6 +52,7 @@ export function reportMarkdown(c: Case): string {
     '## What the hunts showed', '', ...(hits.length ? hits.map((f) => `- **${HUNTS[f.hunt].t}** (${f.src === 'sentinel' ? 'Sentinel' : 'Defender XDR'}): ${f.n} rows`) : ['Nothing marked as real.']), '',
     ...(blind.length ? ['Not checked, because the data isn’t there or the query failed:', '', ...blind.map((f) => `- ${HUNTS[f.hunt].t} (${f.src === 'sentinel' ? 'Sentinel' : 'Defender XDR'}): ${md(f.note ?? '')}`), ''] : []),
     '## What was changed', '', '| Cut | State | Changes | Checked |', '| --- | --- | --- | --- |', ...c.cuts.filter((x) => x.ran).map((x) => `| ${md(x.t)} | ${x.state} | ${live(x).length} | ${checked(x)} |`), '',
+    ...proofMd(c),
     '## Timeline', '', '| Time (UTC) | Who | What | Detail |', '| --- | --- | --- | --- |', ...c.log.map((e) => `| ${e.at.slice(0, 19).replace('T', ' ')} | ${md(e.who)} | ${md(e.t)} | ${md(e.d ?? '')} |`), '',
   ].join('\n');
 }
