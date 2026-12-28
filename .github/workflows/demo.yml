@@ -1,0 +1,46 @@
+# Puts the console on a test address of its own, next to the site and never on it. It runs only on the branch console-demo.
+# To take it away: Azure portal, the static web app, Environments, "demo", Delete. Then delete the branch.
+name: Console on a test address
+on:
+  push:
+    branches: [console-demo]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    concurrency: { group: console-demo }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:ai
+      # One page, with the same headers as the site, and a request to search engines to leave it out
+      - run: |
+          mkdir demo-site
+          cp dist-ai/index.html demo-site/index.html
+          printf 'User-agent: *\nDisallow: /\n' > demo-site/robots.txt
+          cat > demo-site/staticwebapp.config.json <<'JSON'
+          { "globalHeaders": { "Content-Security-Policy": "frame-ancestors 'none'", "Strict-Transport-Security": "max-age=31536000", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow" } }
+          JSON
+      - id: send
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          action: upload
+          app_location: demo-site
+          skip_app_build: true
+          # without this name it would replace the site itself
+          deployment_environment: demo
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+      - name: Compare the test address with this build, and check that the site has no console
+        env: { URL: '${{ steps.send.outputs.static_web_app_url }}' }
+        run: |
+          echo "Address: $URL"
+          case "$URL" in *-demo.*) ;; *) echo "::error::This isn't the test address"; exit 1;; esac
+          for try in 1 2 3 4 5 6 7 8; do curl -fsSL -D headers.txt -o page.html "${URL%/}/" && cmp -s page.html demo-site/index.html && break; sleep 15; done
+          cmp page.html demo-site/index.html
+          for h in 'x-robots-tag: noindex' "content-security-policy:.*frame-ancestors 'none'" 'referrer-policy: no-referrer'; do grep -iE "^$h" headers.txt; done
+          curl -fsSL -o site.html https://huntartex.com/
+          if grep -q 'console/connect' site.html; then echo "::error::The site has the console on it"; exit 1; fi
