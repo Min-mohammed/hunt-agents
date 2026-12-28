@@ -13,7 +13,7 @@ These act on Entra ID, Microsoft 365 and Azure. They don't reach a domain contro
 :::
 
 > [!IMPORTANT]
-> No switch, and no combination of switches, takes back a secret that was already copied. Keys, connection strings and passwords die only when you change them at the system that issued them.
+> No switch, and no combination of switches, takes back a secret that was already copied. Keys, connection strings and passwords die only when you change them at the system that issued them. If the attacker opened a key vault, [this is how to do that for everything in it](#/vault).
 
 ## What each switch stops
 
@@ -221,6 +221,7 @@ Start with the [checks that hold for every switch](#/kill/before-you-pull-one). 
 | Resources are being deleted right now | [Scenario 17, steps 1 and 2](#/s17/evict), then [K6](#/k6) | A delete lock takes seconds |
 | Web shells or tunnels on more machines than you can clean | [K7](#/k7) | Stopped machines can't be used |
 | One subscription is lost, and the business can live without it | [K5](#/k5), [K7](#/k7), then [K8](#/k8) | Cancelling first would take away your own ability to rotate and close |
+| The attacker has read a key vault | [Everything in a key vault was read](#/vault), not a switch | A closed vault doesn't take back a copy |
 | The access came through a partner or guest | [K9](#/k9) | Your session revocation doesn't reach users from other tenants[^revoke-api] |
 | The attacker holds Global Administrator or root access | [K10](#/k10) | Anything smaller can be undone by them |
 

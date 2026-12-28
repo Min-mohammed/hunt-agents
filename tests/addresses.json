@@ -1,6 +1,7 @@
 {
   "pages": {
     "/playbook": "five-rules-that-decide-whether-containment-holds why-speed-changes-the-plan attack-scenarios kill-switches what-this-playbook-has-and-hasnt-been-tested-against",
+    "/key-vault-contents": "contain close list hunt-kv-reads open change certs keys off prove-it prevent references",
     "/playbook/first-15-minutes": "build-your-cut-list the-order-that-works call-for-help-early tell-management-now-not-later when-to-stop-scoping-and-use-a-kill-switch things-that-look-like-containment-but-arent",
     "/playbook/tokens": "user-tokens-and-cookies application-and-workload-tokens keys-signatures-and-passwords work-out-your-hold-time who-can-still-get-a-token-after-each-control",
     "/playbook/prepare": "roles-you-need check-your-way-back-in connect save-the-state-before-you-change-it turn-on-the-logs-you-will-need turn-on-app-governance",

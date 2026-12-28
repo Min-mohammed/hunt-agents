@@ -55,7 +55,7 @@ You can only take away what you can see. If your account doesn't see a subscript
 - **Roles in Entra ID stay.** If "Remove Azure roles" is ticked, the script lists the ones given directly to each user, app or identity, so that you can [remove them](#/s3/role). It doesn't look for roles that come from a group or that somebody can still activate. Permissions of a machine's or web app's identity stay too, unless you list that identity itself.
 - **An Azure role granted just now can be missed.** The search the script uses runs a little behind.[^arg-lag] Do another practice run later.
 - **A stopped web app may still have its admin site.** The Kudu project's own page, from 2017, says that Stop leaves that site running.[^kudu-stop] [Close its network](#/s4/scm) too.
-- **Stolen copies still work until you change them.** A secret read from a vault dies only at the system that issued it. See [rotate what was read](#/s1/rotate).
+- **Stolen copies still work until you change them.** A secret read from a vault dies only at the system that issued it. See [everything in a key vault was read](#/vault).
 - **Tokens that were already issued run on.** Hold before you give anything its rights back: 25 hours if a managed identity, a machine or a web app is in the list, and at least 90 minutes otherwise. Some tokens live longer: see [how long tokens live](#/tokens).
 - **Guests keep their sessions.** They sign in at their own organization, so disabling them here is what counts. See [K2, step 3](#/k2/guests).
 

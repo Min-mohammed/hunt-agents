@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-28",
+ "scripts": {
+  "List everything in the vault, without opening anything": "f8665bbee22f8ae8741a7bd43a3adb2b2964553115286080a5add941c041fe47",
+  "Say what each secret opens, without showing it": "84af10750d4b70512f76aad017c4a3ed7ad0bf814160988d370f089b5ed71b4e",
+  "Store the new value as a new version": "64ce7c00a334781b04d2442c2442a5a1a4e8d193f8a239500d9a01ae8960468b",
+  "Does this certificate keep its old key when it's renewed?": "52462f2edcc24edd72295a13a8c8342fc8616de368f064b5118ef9e5c3475681",
+  "Make a new version with a new key": "1f3d5080d4e95eede5f892a828d0a921af686d2863d8c86981ab341802bcb754",
+  "Make a new version of a key": "d68131df5b9a43c568225aea6234871fc6a54fd68919675b637907ac23d3a02a",
+  "Switch off every version that has been replaced": "5589b4c353c1ee0fbab9a954b1f57efba3ecdc221ccab578a565083ab92d0b18",
+  "Undo: switch every one of them on again": "e98d7adc176102e7d04662e1b379c88f3531d4dd1b59b65a66be4cf2694af899"
+ }
+}

@@ -53,7 +53,7 @@ function partsOf(e: Env): Record<StepId, Part[]> {
     stop: [
       { items: pick(e, slot('first15'), slot('how'), slot('works'), slot('tokens')) },
       { t: 'Kill switches', hub, items: [...pick(e, 'kill', hub), ...switches] },
-      { t: 'Other ways to stop them', items: pick(e, 'lists', 'services', 'policies') },
+      { t: 'Other ways to stop them', items: pick(e, 'lists', 'vault', 'services', 'policies') },
     ].filter((p) => p.items.length),
     recover: [{ items: pick(e, slot('prove'), 'sweep', 'recover') }],
     about: [{ items: pick(e, 'author', 'limits', 'changes', 'feedback', 'references', 'source', 'disclaimer', 'notices') }],

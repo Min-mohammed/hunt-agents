@@ -19,7 +19,7 @@ Whoever has one of these can read or replace the ones below it. So start at the 
 | 2 | Federation certificate and directory sync identity | Either one can create an administrator | [Scenario 15](#/s15) |
 | 3 | krbtgt and domain administrators, if a domain controller was reached | Forged tickets outlive password changes | [D3](#/d3) and [D1](#/d1) |
 | 4 | Deployment identities, pipeline secrets and access tokens | They write to production | [Scenario 16](#/s16/rotate) |
-| 5 | Secrets in Key Vault, at the system that issued them | A new version in the vault changes nothing on its own | [Scenario 1](#/s1/rotate) |
+| 5 | Secrets in Key Vault, at the system that issued them | A new version in the vault changes nothing on its own | [Everything in a key vault was read](#/vault) |
 | 6 | Storage keys, database passwords and service keys | They open one service each, so they come after everything that can open several | [Close one service at a time](#/services) |
 | 7 | Machine keys of web servers | Whoever has them can run commands on the server again | [Scenario 21](#/s21/keys) |
 | 8 | User passwords and sign-in methods | After the systems that check them are clean | [Scenario 11](#/s11/reset) |
