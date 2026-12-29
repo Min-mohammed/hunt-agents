@@ -18,6 +18,11 @@ const OPEN = root + '/tests/still-open/tested.json', open = fs.readFileSync(root
 if (process.argv.includes('--tested-open')) { fs.writeFileSync(OPEN, JSON.stringify({ date: new Date().toISOString().slice(0, 10), script: sum }, null, 1) + '\n'); console.log('written'); process.exit(); }
 ok(sum === JSON.parse(fs.readFileSync(OPEN, 'utf8')).script, 'the script that says what a name can still do is the text that passed');
 
+// The scripts of the page about Data Factory, in the same way. Their test: tests/factory/. Then: node tests/vault.mjs --tested-factory
+const FACTORY = root + '/tests/factory/tested.json', fnow = Object.fromEntries([...fs.readFileSync(root + '/content/27a-s22.md', 'utf8').matchAll(/^```azurecli [^\n]*title="([^"]+)"\n([\s\S]*?)^```$/gm)].map((m) => [m[1], crypto.createHash('sha256').update(m[2]).digest('hex')]));
+if (process.argv.includes('--tested-factory')) { fs.writeFileSync(FACTORY, JSON.stringify({ date: new Date().toISOString().slice(0, 10), scripts: fnow }, null, 1) + '\n'); console.log('written'); process.exit(); }
+ok(JSON.stringify(fnow) === JSON.stringify(JSON.parse(fs.readFileSync(FACTORY, 'utf8')).scripts), 'the scripts for Data Factory are the text that passed');
+
 const { boards, pages } = JSON.parse(fs.readFileSync(root + '/src/gen/site.json', 'utf8')), rows = Object.entries(boards).flatMap(([a, b]) => b.rows.map((r) => ({ a, cols: b.cols, ...r })));
 const ends = (r) => r.cols.some((c) => r.v[c][0] === 'stop'), name = (r) => `${r.a}: ${r.id}`;
 ok(rows.every((r) => ends(r) !== !!r.w), 'what no switch stops in full has a reason, and only that', rows.filter((r) => ends(r) === !!r.w).map(name));

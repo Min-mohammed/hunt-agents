@@ -11,6 +11,10 @@ The date at the end of a page says when it was last compared with its sources: t
 
 Clouds change without notice. The older the date, the more reason to check a command before you rely on it.
 
+## 29 December 2026
+
+- **Azure Data Factory.** [A new page](#/s22) on data pipelines that are turned against you: how it works, three new hunts, and scripts that save a factory, stop it, and renew the keys of its agents in your network. No public report shows ARTEX doing this so far, and the page says so. Data Factory is also in [Attacks by product](#/products) and [Close one service at a time](#/services).
+
 ## 28 December 2026
 
 - **Azure hunts in Defender XDR read another table.** They used `CloudAuditEvents`, which only tenants with Defender for Cloud have. The hunts and scheduled alerts for changes in Azure now read `CloudAppEvents`, and they name who made each change. That table needs [Azure connected to Defender for Cloud Apps](#/prepare/connect-azure-to-defender-for-cloud-apps) first. The two hunts in Kubernetes logs stay on `CloudAuditEvents`, because the other table has no such logs.

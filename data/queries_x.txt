@@ -824,3 +824,41 @@ union
 | project-away ByWorker
 | sort by FromWebServer desc, Timestamp desc
 | take 100
+
+### x-adf-changes | Data Factory: pipelines, connections, triggers and runtime keys changed or used | Defender XDR (CloudAppEvents) | Exfiltration > Transfer Data to Cloud Account (T1537)
+// Needs the Azure connector in Defender for Cloud Apps
+CloudAppEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end) and Application == "Microsoft Azure"
+| extend OperationName = coalesce(tostring(RawEventData.operationName.value), tostring(RawEventData.operationName), tostring(parse_json(tostring(RawEventData.authorization)).action)),
+         ResourceId = coalesce(tostring(RawEventData.resourceId), tostring(parse_json(tostring(RawEventData.authorization)).scope), ObjectId),
+         Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
+| where OperationName has "Microsoft.DataFactory/factories" or (OperationName has "diagnosticSettings" and ResourceId has "Microsoft.DataFactory/factories")
+| extend Operation = tolower(OperationName), Target = tolower(ResourceId), Status = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status))
+| extend What = iff(Operation has "diagnosticsettings", strcat("diagnosticsettings/", tostring(split(Operation, "/")[-1])), replace_string(Operation, "microsoft.datafactory/factories/", ""))
+| where What endswith "write" or What endswith "delete" or What has_any ("createrun", "sandbox", "triggers/start", "adfcdcs/start", "listauthkeys", "regenerateauthkey", "linkedintegrationruntime", "createexpressshirinstalllink", "getgithubaccesstoken")
+| extend Factory = extract(@"/factories/([^/]+)", 1, Target), Item = extract(@"/factories/[^/]+/(.+)$", 1, Target)
+// One call can write a start row and an end row with the same operation ID
+| summarize Statuses = make_set(Status, 5), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by Caller, IPAddress, Isp, Factory, What, Item, Call = coalesce(tostring(RawEventData.operationId), tostring(RawEventData.correlationId), ReportId)
+| summarize Changes = count(), Connections = countif(What == "linkedservices/write"), Pipelines = countif(What in ("pipelines/write", "dataflows/write")),
+            Starts = countif(What has_any ("createrun", "sandbox", "triggers/start", "triggers/write", "adfcdcs")), RuntimeKeys = countif(What has_any ("listauthkeys", "regenerateauthkey", "linkedintegrationruntime", "createexpressshirinstalllink")),
+            LogSettings = countif(What startswith "diagnosticsettings"), Operations = make_set(What, 30), Items = make_set(Item, 50), Statuses = make_set(tostring(Statuses), 5), FirstSeen = min(FirstSeen), LastSeen = max(LastSeen)
+    by Caller, IPAddress, Isp, Factory, Hour = bin(FirstSeen, 1h)
+| extend Signs = toint(Connections > 0) + toint(Pipelines > 0) + toint(Starts > 0) + toint(RuntimeKeys > 0) + toint(LogSettings > 0)
+| project-away Hour
+| sort by Signs desc, FirstSeen asc
+| take 100
+
+### x-adf-runtime | The Data Factory integration runtime on a server: shells, backups of its passwords, new keys | Defender XDR (DeviceProcessEvents) | Credential Access > Credentials from Password Stores (T1555)
+DeviceProcessEvents
+| where Timestamp between (hunt_window_start .. hunt_window_end)
+| extend Sign = case(
+    FileName =~ "dmgcmd.exe" and ProcessCommandLine matches regex @"(?i)\s-(gbf|GenerateBackupFile)\b", "Backup file with the stored passwords",
+    FileName =~ "dmgcmd.exe" and ProcessCommandLine matches regex @"(?i)\s-(rn|RegisterNewNode|k|Key)\b", "Joined with a key",
+    FileName =~ "dmgcmd.exe" and ProcessCommandLine matches regex @"(?i)\s-(era|EnableRemoteAccess|erac|EnableRemoteAccessInContainer|elma|EnableLocalMachineAccess)\b", "Opened to the network or to itself",
+    InitiatingProcessFileName in~ ("diahost.exe", "diawp.exe") and FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe", "rundll32.exe", "regsvr32.exe", "certutil.exe", "curl.exe", "bitsadmin.exe", "whoami.exe", "net.exe", "nltest.exe"), "Shell or tool started by the runtime",
+    FileName !in~ ("diahost.exe", "diawp.exe") and ProcessCommandLine has_any ("diahost", "diawp") and ProcessCommandLine has_any ("dump", "procdump", "procdump64", "minidump", "-ma"), "Copy of the runtime's memory",
+    "")
+| where Sign != ""
+| project Timestamp, Sign, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName
+| sort by Timestamp asc

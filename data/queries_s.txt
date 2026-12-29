@@ -565,3 +565,40 @@ GCPAuditLogs
 | summarize Worked = countif(isnull(Code) or Code == 0), Refused = countif(Code in (7, 16)), FailedNotRefused = countif(Code > 0 and Code !in (7, 16)), LastWorked = maxif(coalesce(Timestamp, TimeGenerated), isnull(Code) or Code == 0), Methods = make_set_if(MethodName, isnull(Code) or Code == 0, 30)
     by Why, PrincipalEmail, CallerIp, ProjectId
 | sort by Worked desc, FailedNotRefused desc
+
+### adf-changes | Data Factory: pipelines, connections, triggers and runtime keys changed or used | Sentinel (AzureActivity) | Exfiltration > Transfer Data to Cloud Account (T1537)
+AzureActivity
+| where TimeGenerated between (hunt_window_start .. hunt_window_end)
+| where OperationNameValue has "Microsoft.DataFactory/factories" or (OperationNameValue has "diagnosticSettings" and _ResourceId has "Microsoft.DataFactory/factories")
+| extend Operation = tolower(OperationNameValue), Target = tolower(_ResourceId)
+| extend What = iff(Operation has "diagnosticsettings", strcat("diagnosticsettings/", tostring(split(Operation, "/")[-1])), replace_string(Operation, "microsoft.datafactory/factories/", ""))
+| where What endswith "write" or What endswith "delete" or What has_any ("createrun", "sandbox", "triggers/start", "adfcdcs/start", "listauthkeys", "regenerateauthkey", "linkedintegrationruntime", "createexpressshirinstalllink", "getgithubaccesstoken")
+| extend Factory = extract(@"/factories/([^/]+)", 1, Target), Item = extract(@"/factories/[^/]+/(.+)$", 1, Target)
+// One call can write a start row and an end row with the same operation ID
+| summarize Statuses = make_set(ActivityStatusValue, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Caller, CallerIpAddress, Factory, What, Item, Call = coalesce(OperationId, CorrelationId)
+| summarize Changes = count(), Connections = countif(What == "linkedservices/write"), Pipelines = countif(What in ("pipelines/write", "dataflows/write")),
+            Starts = countif(What has_any ("createrun", "sandbox", "triggers/start", "triggers/write", "adfcdcs")), RuntimeKeys = countif(What has_any ("listauthkeys", "regenerateauthkey", "linkedintegrationruntime", "createexpressshirinstalllink")),
+            LogSettings = countif(What startswith "diagnosticsettings"), Operations = make_set(What, 30), Items = make_set(Item, 50), Statuses = make_set(tostring(Statuses), 5), FirstSeen = min(FirstSeen), LastSeen = max(LastSeen)
+    by Caller, CallerIpAddress, Factory, Hour = bin(FirstSeen, 1h)
+| extend Signs = toint(Connections > 0) + toint(Pipelines > 0) + toint(Starts > 0) + toint(RuntimeKeys > 0) + toint(LogSettings > 0)
+| project-away Hour
+| sort by Signs desc, FirstSeen asc
+
+### adf-runs | Data Factory: steps that are new, with what they called and wrote | Sentinel (ADFActivityRun) | Exfiltration > Transfer Data to Cloud Account (T1537)
+let steps = union isfuzzy=true (ADFActivityRun | extend Debug = false), (ADFSandboxActivityRun | extend Debug = true)
+    | where TimeGenerated between ((hunt_window_start - 14d) .. hunt_window_end)
+    | where ActivityType in~ ("Copy", "WebActivity", "WebHook", "Custom", "AzureFunctionActivity", "ExecuteDataFlow", "Script", "Lookup", "ExecuteSSISPackage", "DatabricksNotebook")
+    // A run writes a row for each state. The last one has the result
+    | summarize arg_max(TimeGenerated, *) by ActivityRunId
+    | extend Addresses = tostring(array_sort_asc(set_union(extract_all(@"https?://([A-Za-z0-9._-]+)", tolower(Input)), dynamic([])))), Out = parse_json(Output)
+    | extend Step = strcat(tolower(_ResourceId), "|", PipelineName, "|", ActivityName, "|", ActivityType, "|", Addresses);
+steps
+| where TimeGenerated >= hunt_window_start
+| join kind=leftanti (steps | where TimeGenerated < hunt_window_start) on Step
+| extend GB = todouble(Out.dataWritten) / 1e9, Destination = tostring(Out.executionDetails[0].sink.type), Origin = tostring(Out.executionDetails[0].source.type),
+         Secret = Addresses contains ".vault." and isnotempty(tostring(Out.value))
+| summarize Runs = count(), GigabytesWritten = round(sum(GB), 2), SecretInLog = countif(Secret) > 0, DebugRuns = countif(Debug), Origins = make_set_if(Origin, isnotempty(Origin), 5), Destinations = make_set_if(Destination, isnotempty(Destination), 5),
+            Runtimes = make_set(EffectiveIntegrationRuntime, 5), Statuses = make_set(Status, 5), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Factory = tostring(split(_ResourceId, "/")[-1]), PipelineName, ActivityName, ActivityType, Addresses
+| sort by SecretInLog desc, GigabytesWritten desc, FirstSeen asc

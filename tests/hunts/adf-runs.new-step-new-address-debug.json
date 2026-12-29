@@ -1,0 +1,160 @@
+{
+ "about": "A new copy step, a known step that calls a new address, and a debug run that read a secret come back. Steps that ran before don't.",
+ "query": "adf-runs",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "ADFActivityRun": [
+   {
+    "TimeGenerated": "2026-12-15T01:00:00Z",
+    "ActivityRunId": "o1",
+    "PipelineName": "nightly",
+    "ActivityName": "load",
+    "ActivityType": "Copy",
+    "Input": "{\"source\": {\"type\": \"x\"}}",
+    "Output": "{\"dataRead\": 5000000000.0, \"dataWritten\": 5000000000.0, \"executionDetails\": [{\"source\": {\"type\": \"AzureSqlDatabase\"}, \"sink\": {\"type\": \"AzureBlobFS\"}}]}",
+    "Status": "Succeeded",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   },
+   {
+    "TimeGenerated": "2026-12-20T01:00:00Z",
+    "ActivityRunId": "o2",
+    "PipelineName": "nightly",
+    "ActivityName": "load",
+    "ActivityType": "Copy",
+    "Input": "{\"source\": {\"type\": \"x\"}}",
+    "Output": "{\"dataRead\": 5000000000.0, \"dataWritten\": 5000000000.0, \"executionDetails\": [{\"source\": {\"type\": \"AzureSqlDatabase\"}, \"sink\": {\"type\": \"AzureBlobFS\"}}]}",
+    "Status": "Succeeded",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   },
+   {
+    "TimeGenerated": "2026-12-20T02:00:00Z",
+    "ActivityRunId": "n1",
+    "PipelineName": "nightly",
+    "ActivityName": "load2",
+    "ActivityType": "Copy",
+    "Input": "{}",
+    "Output": "{}",
+    "Status": "InProgress",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   },
+   {
+    "TimeGenerated": "2026-12-20T02:30:00Z",
+    "ActivityRunId": "n1",
+    "PipelineName": "nightly",
+    "ActivityName": "load2",
+    "ActivityType": "Copy",
+    "Input": "{}",
+    "Output": "{\"dataRead\": 48000000000.0, \"dataWritten\": 48000000000.0, \"executionDetails\": [{\"source\": {\"type\": \"AzureSqlDatabase\"}, \"sink\": {\"type\": \"SftpSink\"}}]}",
+    "Status": "Succeeded",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   },
+   {
+    "TimeGenerated": "2026-12-15T01:00:00Z",
+    "ActivityRunId": "w1",
+    "PipelineName": "notify",
+    "ActivityName": "call",
+    "ActivityType": "WebActivity",
+    "Input": "{\"url\": \"https://hooks.contoso.com/a\"}",
+    "Output": "{}",
+    "Status": "Succeeded",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   },
+   {
+    "TimeGenerated": "2026-12-20T03:00:00Z",
+    "ActivityRunId": "w2",
+    "PipelineName": "notify",
+    "ActivityName": "call",
+    "ActivityType": "WebActivity",
+    "Input": "{\"url\": \"https://evil.example/a\"}",
+    "Output": "{}",
+    "Status": "Succeeded",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   },
+   {
+    "TimeGenerated": "2026-12-20T03:05:00Z",
+    "ActivityRunId": "w3",
+    "PipelineName": "notify",
+    "ActivityName": "call",
+    "ActivityType": "WebActivity",
+    "Input": "{\"url\": \"https://HOOKS.contoso.com/b\"}",
+    "Output": "{}",
+    "Status": "Succeeded",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   },
+   {
+    "TimeGenerated": "2026-12-20T03:10:00Z",
+    "ActivityRunId": "e1",
+    "PipelineName": "nightly",
+    "ActivityName": "pause",
+    "ActivityType": "Wait",
+    "Input": "{}",
+    "Output": "{}",
+    "Status": "Succeeded",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   },
+   {
+    "TimeGenerated": "2026-12-22T03:10:00Z",
+    "ActivityRunId": "l1",
+    "PipelineName": "late",
+    "ActivityName": "late",
+    "ActivityType": "Copy",
+    "Input": "{}",
+    "Output": "{\"dataRead\": 1, \"dataWritten\": 1, \"executionDetails\": [{\"source\": {\"type\": \"AzureSqlDatabase\"}, \"sink\": {\"type\": \"AzureBlobFS\"}}]}",
+    "Status": "Succeeded",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   }
+  ],
+  "ADFSandboxActivityRun": [
+   {
+    "TimeGenerated": "2026-12-20T04:00:00Z",
+    "ActivityRunId": "s1",
+    "PipelineName": "tmp",
+    "ActivityName": "get",
+    "ActivityType": "WebActivity",
+    "Input": "{\"url\": \"https://kv-app.vault.azure.net/secrets/db\"}",
+    "Output": "{\"value\": \"made-up\"}",
+    "Status": "Succeeded",
+    "_ResourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "EffectiveIntegrationRuntime": "AutoResolve"
+   }
+  ]
+ },
+ "expect": {
+  "count": 3,
+  "contains": [
+   {
+    "ActivityName": "load2",
+    "GigabytesWritten": 48.0,
+    "Runs": 1
+   },
+   {
+    "ActivityName": "get",
+    "SecretInLog": true,
+    "DebugRuns": 1
+   }
+  ],
+  "absent": [
+   {
+    "ActivityName": "load"
+   },
+   {
+    "ActivityName": "pause"
+   },
+   {
+    "ActivityName": "late"
+   }
+  ]
+ }
+}

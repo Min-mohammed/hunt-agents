@@ -1,0 +1,231 @@
+{
+ "about": "The same day in Defender's table, with names in capitals and in small letters, and the operation as text or as an object.",
+ "query": "x-adf-changes",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "CloudAppEvents": [
+   {
+    "Timestamp": "2026-12-20T02:01:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "evil",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r0",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/linkedservices/ls_new",
+    "RawEventData": {
+     "operationName": {
+      "value": "MICROSOFT.DATAFACTORY/FACTORIES/LINKEDSERVICES/WRITE"
+     },
+     "resourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/linkedservices/ls_new",
+     "status": "Start",
+     "operationId": "1"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T02:01:01Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "evil",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r1",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/linkedservices/ls_new",
+    "RawEventData": {
+     "operationName": "Microsoft.DataFactory/Factories/Linkedservices/Write",
+     "resourceId": "/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.DATAFACTORY/FACTORIES/ADF-PROD/LINKEDSERVICES/LS_NEW",
+     "status": "Success",
+     "operationId": "1"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T02:02:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "evil",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r2",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/pipelines/nightly",
+    "RawEventData": {
+     "operationName": "MICROSOFT.DATAFACTORY/FACTORIES/PIPELINES/WRITE",
+     "resourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/pipelines/nightly",
+     "status": "Success",
+     "operationId": "2"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T02:03:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "evil",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r3",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/pipelines/nightly",
+    "RawEventData": {
+     "operationName": {
+      "value": "Microsoft.DataFactory/Factories/Pipelines/Createrun/Action"
+     },
+     "resourceId": "/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.DATAFACTORY/FACTORIES/ADF-PROD/PIPELINES/NIGHTLY",
+     "status": "Success",
+     "operationId": "3"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T02:04:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "evil",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r4",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/integrationruntimes/shir",
+    "RawEventData": {
+     "operationName": "MICROSOFT.DATAFACTORY/FACTORIES/INTEGRATIONRUNTIMES/LISTAUTHKEYS/ACTION",
+     "resourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/integrationruntimes/shir",
+     "status": "Success",
+     "operationId": "4"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T02:05:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "evil",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r5",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "RawEventData": {
+     "operationName": "Microsoft.Insights/Diagnosticsettings/Delete",
+     "resourceId": "/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.DATAFACTORY/FACTORIES/ADF-PROD",
+     "status": "Success",
+     "operationId": "5"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:00:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "dev",
+    "IPAddress": "203.0.113.5",
+    "Isp": "x",
+    "ReportId": "r6",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/datasets/d",
+    "RawEventData": {
+     "operationName": {
+      "value": "MICROSOFT.DATAFACTORY/FACTORIES/DATASETS/WRITE"
+     },
+     "resourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod/datasets/d",
+     "status": "Success",
+     "operationId": "6"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:10:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "viewer",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r7",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "RawEventData": {
+     "operationName": "Microsoft.DataFactory/Factories/Querypipelineruns/Action",
+     "resourceId": "/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.DATAFACTORY/FACTORIES/ADF-PROD",
+     "status": "Success",
+     "operationId": "7"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:11:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "viewer",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r8",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "RawEventData": {
+     "operationName": "MICROSOFT.DATAFACTORY/FACTORIES/GETDATAPLANEACCESS/ACTION",
+     "resourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+     "status": "Success",
+     "operationId": "8"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:12:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "viewer",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r9",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "RawEventData": {
+     "operationName": {
+      "value": "Microsoft.DataFactory/Factories/Triggers/Stop/Action"
+     },
+     "resourceId": "/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.DATAFACTORY/FACTORIES/ADF-PROD",
+     "status": "Success",
+     "operationId": "9"
+    }
+   },
+   {
+    "Timestamp": "2026-12-20T09:13:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "other",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r10",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv",
+    "RawEventData": {
+     "operationName": "MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE",
+     "resourceId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.keyvault/vaults/kv",
+     "status": "Success",
+     "operationId": "10"
+    }
+   },
+   {
+    "Timestamp": "2026-12-18T09:00:00Z",
+    "Application": "Microsoft Azure",
+    "AccountDisplayName": "early",
+    "IPAddress": "198.51.100.24",
+    "Isp": "x",
+    "ReportId": "r11",
+    "ObjectId": "/subscriptions/s/resourcegroups/rg/providers/microsoft.datafactory/factories/adf-prod",
+    "RawEventData": {
+     "operationName": "Microsoft.DataFactory/Factories/Pipelines/Write",
+     "resourceId": "/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.DATAFACTORY/FACTORIES/ADF-PROD",
+     "status": "Success",
+     "operationId": "11"
+    }
+   }
+  ]
+ },
+ "expect": {
+  "count": 2,
+  "contains": [
+   {
+    "Factory": "adf-prod",
+    "Changes": 5,
+    "Connections": 1,
+    "Pipelines": 1,
+    "Starts": 1,
+    "RuntimeKeys": 1,
+    "LogSettings": 1,
+    "Signs": 5,
+    "Caller": "evil"
+   },
+   {
+    "Caller": "dev"
+   }
+  ],
+  "absent": [
+   {
+    "Caller": "viewer"
+   },
+   {
+    "Caller": "other"
+   },
+   {
+    "Caller": "early"
+   }
+  ]
+ }
+}

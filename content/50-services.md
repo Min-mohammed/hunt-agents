@@ -243,6 +243,19 @@ Use this page when you know which service they're in, but not how they got there
     az eventgrid topic key regenerate --resource-group "{{RG}}" --name "<topic>" --key-name key1 -o none
     az eventgrid topic key regenerate --resource-group "{{RG}}" --name "<topic>" --key-name key2 -o none
   left: Subscriptions that send events to an address the attacker added.
+- n: Data Factory
+  icon: gear
+  cat: Integration
+  page: s22
+  net: |-
+    ADF_ID=$(az resource show --resource-group "{{RG}}" --name "<factory>" --resource-type Microsoft.DataFactory/factories --query id -o tsv)
+    [ -n "$ADF_ID" ] && az rest --method patch --url "https://management.azure.com$ADF_ID?api-version=2018-06-01" --body '{"properties":{"publicNetworkAccess":"Disabled"}}' --query "properties.publicNetworkAccess" -o tsv
+  keys: |-
+    ADF_ID=$(az resource show --resource-group "{{RG}}" --name "<factory>" --resource-type Microsoft.DataFactory/factories --query id -o tsv)
+    for K in authKey1 authKey2; do
+      [ -n "$ADF_ID" ] && az rest --method post --url "https://management.azure.com$ADF_ID/integrationRuntimes/<runtime>/regenerateAuthKey?api-version=2018-06-01" --body "{\"keyName\":\"$K\"}" >/dev/null && echo "renewed $K" || echo "FAILED $K"
+    done
+  left: Almost everything, until you also stop it. The first command covers self-hosted runtimes only, and pipelines on Azure's own runtime can still send data out.[^adf-link] [Scenario 22, step 3](#/s22/stop) stops the triggers and the runs. The factory's identity and its stored connections keep their rights until you take them away.
 - n: App Configuration
   icon: file
   cat: Integration
@@ -321,4 +334,4 @@ az resource show --ids "<resource-id>" --query "properties.{public:publicNetwork
 3. **Does it have an identity?** Then it can reach other services. Strip that identity with [scenario 1, step 2](#/s1/strip).
 
 > [!NOTE]
-> Not checked here: Azure Databricks, Azure Machine Learning, Synapse and Data Factory. Their full command sets need extra CLI extensions that weren't available when these commands were checked.
+> Not checked here: Azure Databricks, Azure Machine Learning and Synapse. Their full command sets need extra CLI extensions that weren't available when these commands were checked.

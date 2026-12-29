@@ -315,6 +315,19 @@ arc-ext: {g: Azure resources, o: Microsoft Learn, t: "Azure Arc-enabled servers:
 adf-rest: {g: Azure resources, o: Azure REST API specs, t: "Microsoft.DataFactory 2018-06-01", u: "https://github.com/Azure/azure-rest-api-specs/blob/main/specification/datafactory/resource-manager/Microsoft.DataFactory/DataFactory/stable/2018-06-01/openapi.json"}
 adf-link: {g: Azure resources, o: Microsoft Learn, t: "Azure Private Link for Azure Data Factory", p: "azure:data-factory/data-factory-private-link.md"}
 adf-cancel: {g: Azure resources, o: Microsoft Learn, t: "Pipeline Runs - Cancel (Data Factory REST API)", u: "https://learn.microsoft.com/en-us/rest/api/datafactory/pipeline-runs/cancel"}
+adf-identity: {g: Azure resources, o: Microsoft Learn, t: "Managed identity for Azure Data Factory", p: "azure:data-factory/data-factory-service-identity.md"}
+adf-shir: {g: Azure resources, o: Microsoft Learn, t: "Create and configure a self-hosted integration runtime", p: "azure:data-factory/create-self-hosted-integration-runtime.md"}
+adf-roles: {g: Azure resources, o: Microsoft Learn, t: "Roles and permissions for Azure Data Factory", p: "azure:data-factory/concepts-roles-permissions.md"}
+adf-web: {g: Azure resources, o: Microsoft Learn, t: "Web activity in Azure Data Factory", p: "azure:data-factory/control-flow-web-activity.md"}
+adf-kv: {g: Azure resources, o: Microsoft Learn, t: "Use Azure Key Vault secrets in pipeline activities", p: "azure:data-factory/how-to-use-azure-key-vault-secrets-pipeline-activities.md"}
+adf-debug: {g: Azure resources, o: Microsoft Learn, t: "Iterative development and debugging with Azure Data Factory", p: "azure:data-factory/iterative-development-debugging.md"}
+adf-tables: {g: Hunting tables, o: Microsoft Learn, t: "Data Factory monitoring data reference", p: "azure:data-factory/monitor-data-factory-reference.md"}
+adf-monitor: {g: Hunting tables, o: Microsoft Learn, t: "Monitor Azure Data Factory", p: "azure:data-factory/monitor-data-factory.md"}
+adf-visual: {g: Azure resources, o: Microsoft Learn, t: "Visually monitor Azure Data Factory", p: "azure:data-factory/monitor-visually.md"}
+adf-git: {g: Azure resources, o: Microsoft Learn, t: "Source control in Azure Data Factory", p: "azure:data-factory/source-control.md"}
+adf-outbound: {g: Azure resources, o: Microsoft Learn, t: "Outbound network rules using Azure Policy (preview)", p: "azure:data-factory/configure-outbound-allow-list-azure-policy.md"}
+adf-formind: {g: Independent testing, o: "Formind (Luc Romain and Alexandre Souleau)", t: "Exploiting Azure Data Factory to reach on-premise assets (tested in 2022)", u: "https://www.formind.fr/wp-content/uploads/2024/04/Exploiting-Azure-Data-Factory-to-reach-on-premise-assets.pdf"}
+adf-orca: {g: Independent testing, o: Orca Security, t: "SynLapse: critical Azure Synapse Analytics service vulnerability (2022, fixed)", u: "https://orca.security/resources/blog/synlapse-critical-azure-synapse-analytics-service-vulnerability/"}
 mde-adv: {g: Microsoft 365, o: Microsoft Learn, t: "Configure advanced features in Defender for Endpoint", u: "https://learn.microsoft.com/en-us/defender-endpoint/advanced-features"}
 edisc: {g: Microsoft 365, o: Microsoft Learn, t: "Assign permissions in eDiscovery", u: "https://learn.microsoft.com/en-us/purview/edisc-permissions"}
 edisc-admin: {g: Microsoft 365, o: Microsoft Learn, t: "Get-eDiscoveryCaseAdmin", u: "https://learn.microsoft.com/powershell/module/exchange/Get-eDiscoveryCaseAdmin"}
