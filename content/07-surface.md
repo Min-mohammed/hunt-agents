@@ -58,4 +58,5 @@ Containment works when it breaks step 4. That means every credential collected i
 
 - No public report describes ARTEX stealing browser cookies or Primary Refresh Tokens from a device. Session token replay against Azure DevOps has been reported.[^todyl] [Scenario 11](#/s11) covers both.
 - Microsoft's Storm-3168 post doesn't name ARTEX.[^storm3168] It is here because it shows the same machine-paced style ending in destruction.
+- No public report that we know of shows ARTEX inside Azure Data Factory. Microsoft's guidance for these attacks names it as something to check.[^ms-contain-learn] [Scenario 22](#/s22) covers it.
 - Attribution changes. Read the linked report before you name an actor to a client.

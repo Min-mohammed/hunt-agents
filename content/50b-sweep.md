@@ -149,7 +149,7 @@ azcmagent config list
 :::
 
 :::step factory | Check Data Factory | 30 min | Pipelines that copy your data out on a schedule | disruptive
-A factory has its own identity, stored connections, and agents inside your network. Skip this if you have none.
+A factory has its own identity, stored connections, and agents inside your network. Skip this if you have none. This step finds and stops all of them. If one was changed by the attacker, go on with [scenario 22](#/s22), which takes a single factory apart.
 
 ```azurecli risk=readonly title="Every factory, with its triggers and integration runtimes"
 pages() {   # every page of a list, one line for each item. Fails if a page is missing
@@ -200,7 +200,7 @@ done < factories.txt
 > [!WARNING]
 > This doesn't close the factory. The public access setting covers self-hosted runtimes only. Pipelines on Azure's own runtime still run and can still send data out.[^adf-link] A self-hosted runtime that has no private endpoint to the factory can lose its connection.
 
-Stopping a trigger prevents new runs. Don't count on it to end a copy that is under way. In the Data Factory studio, open **Monitor**, **Pipeline runs**, and cancel what is in progress.[^adf-cancel]
+Stopping a trigger prevents new runs. Don't count on it to end a copy that is under way. [Scenario 22, step 3](#/s22/stop) has a script that cancels the runs of one factory. By hand, open **Monitor**, **Pipeline runs** in the Data Factory studio, and cancel what is in progress.[^adf-cancel]
 
 Then read the pipelines for a destination you don't own. Replace the keys of each self-hosted runtime with `regenerateAuthKey`,[^adf-rest] strip the factory's identity as in [scenario 1, step 2](#/s1/strip), and rotate every credential in its linked services.
 :::

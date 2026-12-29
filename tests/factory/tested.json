@@ -1,0 +1,10 @@
+{
+ "date": "2026-12-29",
+ "scripts": {
+  "Save one factory with its runs, and list everything it reaches": "4d8d6ffa6b839a5647519c64d0723d8457469c5b97db61eb45f51aadd9e94d62",
+  "Stop the triggers and change captures of one factory, and cancel its runs": "eb2d68d9dd59c9920f187e27d04b327d8b5207fc6871437d627a2992a5fe5add",
+  "Start one trigger or change capture again": "6ec084880cc5384d5d02b6c3ce0551eeced751fe86b209d754901c4cfb7d6d66",
+  "Remove a server that isn't yours from a runtime": "73a7125ac9133ee31e98552455871c0fdff3eaa7277d12b2e14edf1f76f3ae79",
+  "Renew both keys of every self-hosted runtime, and close the public side": "a3df96e5f78d5c9fdd4465bf093974e742d80086fe7ff507133283d6acfb235d"
+ }
+}

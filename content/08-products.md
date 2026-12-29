@@ -142,6 +142,29 @@ groups:
             scenario: s19
             hunts: [db-shell]
         contain: s14
+      - prod: Data Factory
+        icon: gear
+        want: "The factory's identity, the stored connections to your databases and storage, and the agent that it runs inside your network. No public report shows ARTEX doing this yet. Microsoft's guidance for these attacks tells you to check it.[^ms-contain-learn]"
+        paths:
+          - t: A changed pipeline copies your data out
+            how: "Any role that can edit the factory, such as Data Factory Contributor, can add a destination and a pipeline, or change one that already runs. The factory opens your data with its own stored connections, so the attacker never needs the passwords.[^adf-roles]"
+            see: "`linkedservices/write` and `pipelines/write` under `Microsoft.DataFactory/factories` in the activity log, then a `Copy` run in `ADFActivityRun` with a large `dataWritten`. That table stays empty without a diagnostic setting."
+            mitre: [T1537, T1078.004]
+            scenario: s22
+            hunts: [adf-changes, adf-runs]
+          - t: A web request in a pipeline uses the factory's identity
+            how: "A web step in a pipeline can call any address and sign the request with the factory's managed identity.[^adf-web] That way it can read a key vault, and unless *Secure output* is on, the secret stands in the run history in plain text.[^adf-kv]"
+            see: "A `WebActivity` run that calls a vault or Resource Manager for the first time, and a `SecretGet` by the factory's identity in the vault's log."
+            mitre: [T1528, T1555.006]
+            scenario: s22
+            hunts: [adf-runs, kv-reads]
+          - t: The runtime's key opens a way into your network
+            how: "Whoever can call `listAuthKeys` can join a server of their own to the self-hosted runtime, and each server gets a copy of the stored passwords.[^adf-shir] Researchers also used the factory's file connection to read and write on other servers in the network.[^adf-formind]"
+            see: "`integrationruntimes/listauthkeys/action` in the activity log, a server in the runtime's list that nobody knows, or a shell started by the runtime's service."
+            mitre: [T1552, T1021.002]
+            scenario: s22
+            hunts: [adf-changes, adf-runtime, list-keys]
+        contain: s22
       - prod: AI and machine-learning services
         icon: brain
         want: "Service keys, model deployments and the datastore credentials behind them, and free use of your paid capacity."

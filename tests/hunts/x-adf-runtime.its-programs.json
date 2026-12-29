@@ -1,0 +1,97 @@
+{
+ "about": "A password backup, a new key, a shell under the worker and a memory copy are found. The runtime's own work isn't.",
+ "query": "x-adf-runtime",
+ "platform": "xdr",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "DeviceProcessEvents": [
+   {
+    "Timestamp": "2026-12-20T01:00:00Z",
+    "DeviceName": "shir01",
+    "AccountName": "svc",
+    "FileName": "dmgcmd.exe",
+    "ProcessCommandLine": "dmgcmd.exe -gbf C:\\t\\b.ibp pw",
+    "InitiatingProcessFileName": "cmd.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T01:01:00Z",
+    "DeviceName": "shir01",
+    "AccountName": "svc",
+    "FileName": "dmgcmd.exe",
+    "ProcessCommandLine": "dmgcmd.exe -Key IR@made-up",
+    "InitiatingProcessFileName": "powershell.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T01:02:00Z",
+    "DeviceName": "shir01",
+    "AccountName": "svc",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c whoami",
+    "InitiatingProcessFileName": "diawp.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T01:03:00Z",
+    "DeviceName": "shir01",
+    "AccountName": "svc",
+    "FileName": "procdump64.exe",
+    "ProcessCommandLine": "procdump64.exe -ma diahost.exe o.dmp",
+    "InitiatingProcessFileName": "cmd.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T01:03:30Z",
+    "DeviceName": "shir01",
+    "AccountName": "svc",
+    "FileName": "dmgcmd.exe",
+    "ProcessCommandLine": "dmgcmd.exe -EnableRemoteAccess 8060",
+    "InitiatingProcessFileName": "cmd.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T01:04:00Z",
+    "DeviceName": "shir01",
+    "AccountName": "svc",
+    "FileName": "diawp.exe",
+    "ProcessCommandLine": "diawp.exe -k 12",
+    "InitiatingProcessFileName": "diahost.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T01:05:00Z",
+    "DeviceName": "shir01",
+    "AccountName": "svc",
+    "FileName": "dmgcmd.exe",
+    "ProcessCommandLine": "dmgcmd.exe -Restart",
+    "InitiatingProcessFileName": "cmd.exe"
+   },
+   {
+    "Timestamp": "2026-12-20T01:06:00Z",
+    "DeviceName": "shir01",
+    "AccountName": "svc",
+    "FileName": "cmd.exe",
+    "ProcessCommandLine": "cmd.exe /c dir",
+    "InitiatingProcessFileName": "explorer.exe"
+   }
+  ]
+ },
+ "expect": {
+  "count": 5,
+  "contains": [
+   {
+    "Sign": "Backup file with the stored passwords"
+   },
+   {
+    "Sign": "Joined with a key"
+   },
+   {
+    "Sign": "Shell or tool started by the runtime"
+   },
+   {
+    "Sign": "Copy of the runtime's memory"
+   },
+   {
+    "Sign": "Opened to the network or to itself"
+   }
+  ]
+ }
+}

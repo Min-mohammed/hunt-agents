@@ -105,7 +105,7 @@ These matter during an incident, and the documentation is silent or unclear. Eac
 
 - Alibaba Cloud, Oracle Cloud and others. AWS, Google Cloud and on-premises have pages, hunts and kill switches here.
 - Microsoft 365 content, such as mail, Teams and SharePoint, beyond the checks in [What they left behind](#/sweep).
-- Azure Databricks, Machine Learning and Synapse commands. Data Factory has one step, in [What they left behind](#/sweep/factory).
+- Azure Databricks, Machine Learning and Synapse commands.
 - Restoring a whole Active Directory from backup. [Get back to normal](#/recover/if-no-domain-controller-can-be-trusted) has the points that you can't repair on the day, and a link to Microsoft's guide.
 - Domains on Samba or other directories, and Windows versions that get no more updates.
 - Legal, privacy and notification duties.

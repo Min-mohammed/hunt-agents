@@ -114,6 +114,30 @@ list-keys:
   look: One caller listing keys on many resources within minutes, from a new address.
   noise: The Azure portal lists storage keys when someone opens certain pages. That is one resource at a time.
   next: Being listed is enough. Rotate every key on every resource in the list.
+adf-changes:
+  title: "Who changed or started a data pipeline (Data Factory)"
+  cat: Commands and changes in Azure
+  s: adf-changes
+  x: x-adf-changes
+  look: "One caller who adds a connection and a pipeline and starts it within the hour. `RuntimeKeys` above zero means that somebody fetched or renewed the key that lets a server join."
+  noise: "Developers and release pipelines do this every working day. Look for a new caller, a new address, or a time when nobody works. Opening the studio alone doesn't show up here."
+  next: "[Save the factory](#/s22/save), look at the addresses in it, then stop it."
+adf-runs:
+  title: "Data pipelines that sent data somewhere new"
+  cat: Key vaults, files and databases
+  s: adf-runs
+  x: "Defender XDR has no table for Data Factory runs. In a workspace that is connected to the Defender portal, run the Sentinel version there. It needs a diagnostic setting on the factory."
+  look: "A step that never ran in the 14 days before, with many gigabytes written, or one that calls an address you don't know. `SecretInLog` means that a secret from a key vault may stand in the log in plain text."
+  noise: "New projects. The table shows the kind of destination of a copy and not its address, so look that up in the saved factory."
+  next: "[Stop the runs](#/s22/stop), then find out who made the pipeline with the hunt for changes."
+adf-runtime:
+  title: "The data pipeline agent on your server started a shell or gave up its passwords"
+  cat: Commands and changes in Azure
+  s: "Sentinel gets this from Defender for Endpoint. If its tables are connected to your workspace, run the Defender version there and replace Timestamp with TimeGenerated."
+  x: x-adf-runtime
+  look: "A backup of the stored passwords that nobody planned, a server that joins with another key, or a shell under `diahost.exe` or `diawp.exe`."
+  noise: "Setting up a second server uses the same program, `dmgcmd.exe`. Your data team knows when that was."
+  next: "[Cut off the runtime](#/s22/runtime) and isolate the server, then change every password that the factory used."
 foreign-apps:
   title: "Other companies' apps that sign in to your tenant"
   cat: Applications
