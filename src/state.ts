@@ -103,12 +103,16 @@ export function useParamValues() {
   const set = params.use();
   const ready = useHydrated();
   if (!ready) return EMPTY as Record<string, string>;
-  if (merged.from !== set) merged = { from: set, value: { ...autoValues(), ...Object.fromEntries(Object.entries(set).filter(([, v]) => v)) } };
+  if (merged.from !== set) merged = { from: set, value: { ...autoValues(), ...Object.fromEntries(Object.entries(set).flatMap(([k, v]) => { const x = typeof v === 'string' ? harmless(v) : ''; return x ? [[k, x]] : []; })) } };
   return merged.value;
 }
 export const useParamInput = params.use;
-/** Quotes and shell characters never belong in these values, and would change the command around them. */
-export const setParam = (k: string, v: string) => params.set({ ...params.get(), [k]: v.replace(/["'`$\\;|&<>\u0000-\u001f]/g, '').trimStart().slice(0, 300) });
+/**
+ * Quotes and shell characters never belong in these values, and would change the command around them.
+ * PowerShell takes the curly quotes of a word processor for real ones, so those go too, and so do signs that nobody sees.
+ */
+export const harmless = (v: string) => v.replace(/["'`$\\;|&<>\u0000-\u001f\u007f-\u009f\u2018-\u201f\u2028-\u202e\u2066-\u2069]/g, '').trimStart().slice(0, 300);
+export const setParam = (k: string, v: string) => params.set({ ...params.get(), [k]: harmless(v) });
 export const clearParams = () => params.set({});
 export const useParamCount = () => Object.values(params.use()).filter(Boolean).length;
 

@@ -11,6 +11,10 @@ The date at the end of a page says when it was last compared with its sources: t
 
 Clouds change without notice. The older the date, the more reason to check a command before you rely on it.
 
+## 30 December 2026
+
+- **Curly quotes in incident details.** A name with a curly quote (“ or ’) in it, such as one copied from a document, could end the quoted text in a PowerShell command and run what came after it. Every quote is now taken out of a value before it goes into a script. If you copied a script with such a name in it, copy it again.
+
 ## 29 December 2026
 
 - **Azure Data Factory.** [A new page](#/s22) on data pipelines that are turned against you: how it works, three new hunts, and scripts that save a factory, stop it, and renew the keys of its agents in your network. No public report shows ARTEX doing this so far, and the page says so. Data Factory is also in [Attacks by product](#/products) and [Close one service at a time](#/services).

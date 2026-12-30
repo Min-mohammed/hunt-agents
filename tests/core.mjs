@@ -294,6 +294,24 @@ ok(/another tenant/.test(openFile(JSON.stringify({ ...file, tenant: 'x' }), 'x.j
   C.setCase(mine);
 }
 ok(R.timelineCsv({ ...mine, log: [{ id: '1', at: '2026-01-01T00:00:00Z', k: 'note', t: '=HYPERLINK("http://x")', who: '+1' }] }).includes(`"'=HYPERLINK(`), 'a cell that starts like a formula is made harmless');
+{ // a file from somebody else, or a name that the attacker chose, stays a text
+  const kv = '/subscriptions/aaaaaaaa-0000-4000-8000-000000000001/resourceGroups/rg-app/providers/Microsoft.KeyVault/vaults/kv', ent = (kind, ref, o = {}) => ({ id: C.entityId(kind, ref), kind, ref, name: 'n', verdict: 'confirmed', why: ['w'], facts: [], added: mine.opened, ...o });
+  const put = (o) => { C.setCase(C.newCase(DEMO_ME, true)); return openFile(JSON.stringify({ ...mine, entities: [], findings: [], cuts: [], log: [], tasks: [], proof: undefined, ...o }), 'x.json'); };
+  const good = [ent('user', MI), ent('ip', '198.51.100.24'), ent('vault', kv), ent('mi', APP, { facts: [['Resource', kv.replace('KeyVault/vaults/kv', 'ManagedIdentity/userAssignedIdentities/id')]] })], evil = "x') or true or ('a' in~ ('a";
+  ok(/nothing new in it\.$/.test(put({ entities: good })) && c().entities.length === 4, 'names that are what they say come in', c().entities);
+  for (const x of [ent('user', evil), ent('mi', MI, { facts: [['Resource', `/subscriptions/${evil}`]] }), ent('vault', `${kv}/../../x`), ent('vault', `${kv}?x=1`), ent('vault', `${kv}'`), ent('ip', '1.2.3.4 or'), { ...ent('user', MI), id: `user:${APP}` }, ent('user', MI, { name: { a: 1 } }), ent('user', MI, { verdict: 'x' }), ent('app', MI, { appId: evil }), ent('constructor', MI), null])
+    ok(/1 entry wasn’t in order and was left out\.$/.test(put({ entities: [x] })) && !c().entities.length, `a name in a file that isn’t in order stays out: ${JSON.stringify(x)?.slice(0, 110)}`, c().entities);
+  put({ log: [{ id: '1', at: mine.opened, k: 'note', t: { a: 1 }, who: 'x' }, { id: '2', at: mine.opened, k: 'odd', t: 'x', who: 'x' }], findings: [{ hunt: 'mint-ops', src: 'x' }], tasks: [{ id: 1 }], cutAt: "2026') evil", opened: 5 });
+  ok(c().log.length === 1 && !c().findings.length && !c().tasks.length && c().cutAt === undefined && typeof c().opened === 'string', 'so do events, results, tasks and times', c());
+  const k = { id: 'x', action: 'gone', target: 'x', t: 'T', ran: '2030-01-01T00:00:00Z', changes: [] }; ok(/1 entry/.test(put({ cuts: [k] })) && !c().cuts.length && /damaged/.test(put({ cuts: [{ ...k, action: 'app-stop', t: {} }] })), 'a cut of an unknown kind stays out, and one that can’t be shown makes the file damaged');
+  C.setCase(mine);
+  const asked = [], spy = { me: DEMO_ME, rg: async (q) => (asked.push(q), []), send: async () => ({ body: { value: [] } }) };
+  for (const f of [A.azureRoles, A.vaultAccess]) ok(await f(spy, [MI, evil]).then(() => false, (e) => /isn’t an object ID/.test(e.message)) && !asked.length, 'nothing but an ID gets into a query about rights, and it says so', asked);
+  const bad = '![p](https://evil.example/p.png) [x](https://evil.example) <img src=x> a\\|b `c`\r\n# h', md = R.reportMarkdown({ ...mine, name: bad, tenantName: bad, entities: [ent('user', MI, { name: bad, why: [bad] })], log: [{ id: '1', at: mine.opened, k: 'note', t: bad, d: bad, who: bad }] });
+  ok(!/(?<!\\)\[|(?<!\\)\]|<|(?<!\\)`|^# h/m.test(md) && md.includes('a\\\\\\|b') && md.split('\n').filter((l) => /evil/.test(l) && l.startsWith('| user')).every((l) => l.replace(/\\./g, '').split('|').length === 6), 'a name can’t put a link, a picture or a column into the report', md.split('\n').filter((l) => /evil/.test(l)));
+  const row = (who) => R.timelineCsv({ ...mine, log: [{ id: '1', at: mine.opened, k: 'note', t: 'x', who }] }).split('\r\n').slice(1).join('\r\n'); ok(['\t=1+1', ' =1+1', '\r=1+1', '＝1+1', '@x', '-1'].every((x) => row(x).includes(`,"'${x}"`)) && row('Kim = Lee').includes(',"Kim = Lee"'), 'nor a formula into a spreadsheet, however it is written');
+  const { harmless } = await v.ssrLoadModule('/src/state.ts'); ok(harmless('vm” (calc) “x') === 'vm (calc) x' && harmless('a’b‘c‚d‛e„f‟g\u2028h\u202ei\u0085j') === 'abcdefghij' && harmless('vm-web01 (köln)') === 'vm-web01 (köln)', 'curly quotes, which PowerShell takes for real ones, don’t get into a script');
+}
 const can = await checkReady(api); ok(can.length === 9 && can.every((x) => x.ok), 'the practice account can do everything', can);
 
 console.log('\nwhat failed is never called clean');
