@@ -5,7 +5,8 @@ import { GROUPS, answerTo, linesOf, target, verdict, word } from './proof';
 import type { Case, Cut } from './types';
 
 const t = (iso: string) => iso.slice(0, 16).replace('T', ' ');
-const cell = (s: string) => `"${String(s).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
+/** A spreadsheet runs a cell that begins like a formula, also behind a space or a tab, or written with the wide signs of an Asian keyboard. */
+const cell = (s: string) => `"${String(s).replace(/"/g, '""').replace(/^(?=\s*[=+\-@\uff1d\uff0b\uff0d\uff20]|[\t\r\n])/, "'")}"`;
 const KIND = { user: 'user account', app: 'app', mi: 'managed identity', ip: 'address', vm: 'virtual machine', vault: 'key vault', storage: 'storage account', webapp: 'web app', resource: 'Azure resource' } as const;
 export const kindName = (k: keyof typeof KIND) => KIND[k];
 const join = (l: string[]) => (l.length < 2 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
@@ -37,17 +38,18 @@ export function statusUpdate(c: Case, by: string, nextInMinutes = 60): string {
 }
 export const timelineCsv = (c: Case) => ['Time (UTC),Who,Kind,What,Detail,Request,Request ID', ...c.log.map((e) => [e.at.slice(0, 19).replace('T', ' '), e.who, e.k, e.t, e.d ?? '', e.call ?? '', e.rid ?? ''].map(cell).join(','))].join('\r\n');
 export const indicatorsCsv = (c: Case) => ['Type,Value,Name,Verdict,Why,First seen in the case (UTC)', ...c.entities.map((e) => [KIND[e.kind], e.ref, e.name, e.verdict, e.why.join('; '), t(e.added)].map(cell).join(','))].join('\r\n');
-const md = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+/** Whoever is in the tenant chooses the names in it. In a report they are words, and never a link, a picture or a piece of a web page. */
+const md = (s: string) => String(s).replace(/[\\`|[\]]/g, '\\$&').replace(/&(?=#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/[\s\u0085]+/g, ' ');
 const proofMd = (c: Case): string[] => {
   const v = verdict(c), p = c.proof;
   if (!v || !p) return [];
-  return ['## Is it contained?', '', `**${v.t}.** ${v.d}`, '', `Checked at ${t(p.at)} UTC by ${p.who}. Subscriptions: ${p.subs.join(', ') || 'none'}. Logs: ${p.logs.join(', ') || 'none'}.`, '', '| What | Name | Result | Detail |', '| --- | --- | --- | --- |',
+  return ['## Is it contained?', '', `**${md(v.t)}.** ${md(v.d)}`, '', `Checked at ${t(p.at)} UTC by ${md(p.who)}. Subscriptions: ${md(p.subs.join(', ')) || 'none'}. Logs: ${md(p.logs.join(', ')) || 'none'}.`, '', '| What | Name | Result | Detail |', '| --- | --- | --- | --- |',
     ...GROUPS.flatMap(([k]) => linesOf(c).filter((l) => l.at === k)).map((l) => { const a = answerTo(c, l); return `| ${md(l.t)} | ${md(target(c, l)?.name ?? '')} | ${word(l)}${a ? ', settled by a person' : ''} | ${md([l.d, a && `${a.who}: ${a.why}`].filter(Boolean).join('. '))} |`; }), ''];
 };
 export function reportMarkdown(c: Case): string {
   const hits = c.findings.filter((f) => f.verdict === 'real'), blind = c.findings.filter((f) => f.state === 'blind' || f.state === 'error');
   return [
-    `# ${c.name}`, '', `Tenant: ${c.tenantName}. Opened ${t(c.opened)} UTC.${c.cutAt ? ` Access cut from ${t(c.cutAt)} UTC.` : ''}${c.demo ? ' **Practice case with made-up data.**' : ''}`, '',
+    `# ${md(c.name)}`, '', `Tenant: ${md(c.tenantName)}. Opened ${t(c.opened)} UTC.${c.cutAt ? ` Access cut from ${t(c.cutAt)} UTC.` : ''}${c.demo ? ' **Practice case with made-up data.**' : ''}`, '',
     '## Compromised or suspected', '', '| Kind | Name | Verdict | Why |', '| --- | --- | --- | --- |', ...c.entities.map((e) => `| ${KIND[e.kind]} | ${md(e.name)} | ${e.caution && e.verdict === 'suspected' ? 'cut to be safe' : e.verdict} | ${md(e.why.join('; '))} |`), '',
     '## What the hunts showed', '', ...(hits.length ? hits.map((f) => `- **${HUNTS[f.hunt].t}** (${f.src === 'sentinel' ? 'Sentinel' : 'Defender XDR'}): ${f.n} rows`) : ['Nothing marked as real.']), '',
     ...(blind.length ? ['Not checked, because the data isn’t there or the query failed:', '', ...blind.map((f) => `- ${HUNTS[f.hunt].t} (${f.src === 'sentinel' ? 'Sentinel' : 'Defender XDR'}): ${md(f.note ?? '')}`), ''] : []),

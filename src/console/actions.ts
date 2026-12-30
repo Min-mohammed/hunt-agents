@@ -1,4 +1,5 @@
 import { ApiError, explain, get, list, subNames, type Api } from './api';
+import { isGuid } from './clues';
 import { readIdentities } from './identities';
 import type { Call, Case, Change, Check, Cut, Entity, Kind, Row } from './types';
 
@@ -54,10 +55,16 @@ export async function roleName(api: Api, id: string) {
   if (!roleNames.has(g)) roleNames.set(g, await soft(get<{ properties: { roleName: string } }>(api, 'arm', `/providers/Microsoft.Authorization/roleDefinitions/${g}?api-version=${V.ra}`).then((r) => r.properties.roleName), 'Custom role'));
   return roleNames.get(g)!;
 }
-export const azureRoles = (api: Api, ids: string[]) =>
+/** IDs for a query. A case file can hold anything in place of one, and a sign too many would change what the query asks. So it stops here, and never comes back as “nothing found”. */
+const idList = (ids: string[]) => {
+  const odd = ids.find((i) => !isGuid(i));
+  if (odd !== undefined) throw new Error(`“${String(odd).slice(0, 60)}” isn’t an object ID, so nothing was looked up. Take this name off the board and add it again.`);
+  return ids.map((i) => `'${i}'`).join(', ');
+};
+export const azureRoles = async (api: Api, ids: string[]) =>
   api.rg<RoleRow>(`authorizationresources
 | where type =~ 'microsoft.authorization/roleassignments'
-| where tostring(properties.principalId) in~ (${ids.map((i) => `'${i}'`).join(', ')})
+| where tostring(properties.principalId) in~ (${idList(ids)})
 | project id, principalId = tostring(properties.principalId), scope = tostring(properties.scope), role = tostring(properties.roleDefinitionId), properties`);
 /** Roles set at the root or on a management group can be removed only by somebody with rights up there, which most responders lack until they elevate. */
 export const above = (scope: string) => scope === '/' || /^\/providers\/Microsoft\.Management\/managementGroups\//i.test(scope);
@@ -155,11 +162,11 @@ export const vaultPolicies = (api: Api) =>
 | project id, name, policy
 | order by id asc, tostring(policy.objectId) asc`);
 const mayDo = (p: Policy) => Object.entries(p.permissions ?? {}).filter(([, v]) => v?.length).map(([k, v]) => `${k}: ${v.join(', ')}`).join('; ');
-export const vaultAccess = (api: Api, ids: string[]) =>
+export const vaultAccess = async (api: Api, ids: string[]) =>
   api.rg<VaultRow>(`resources
 | where type =~ 'microsoft.keyvault/vaults'
 | mv-expand policy = properties.accessPolicies limit 2000
-| where tostring(policy.objectId) in~ (${ids.map((i) => `'${i}'`).join(', ')})
+| where tostring(policy.objectId) in~ (${idList(ids)})
 | project id, name, policy
 | order by id asc, tostring(policy.objectId) asc`);
 const vaults: Action = {
@@ -359,10 +366,10 @@ interface Host extends Row { id: string; name: string; type: string; identity: {
 const PATCHABLE: Record<string, string> = { 'microsoft.compute/virtualmachines': V.vm, 'microsoft.compute/virtualmachinescalesets': V.vm, 'microsoft.web/sites': V.web };
 const SCALE_SET = /\/virtualMachineScaleSets(\/|$)/i;
 const miId = (e: Entity) => e.facts.find(([k]) => k === 'Resource')?.[1];
-const hostsOf = (api: Api, id: string, rid: string) =>
+const hostsOf = async (api: Api, id: string, rid: string) =>
   api.rg<Host>(`resources
 | where isnotnull(identity.userAssignedIdentities)
-| where tostring(identity.userAssignedIdentities) contains '${id}' or tostring(identity.userAssignedIdentities) contains '${last(rid)}'
+| where tostring(identity.userAssignedIdentities) contains ${idList([id])} or tostring(identity.userAssignedIdentities) contains '${last(rid).replace(/['\\\s]/g, '')}'
 | project id, name, type, identity`).then((l) => l.filter((h) => Object.keys(h.identity.userAssignedIdentities ?? {}).some((x) => x.toLowerCase() === rid.toLowerCase())));
 const miDetach: Action = {
   id: 'mi-detach', seq: true, kinds: ['mi'], phase: 4, t: 'Detach it from machines and apps', auto: true, page: ['s1', 'mint'],
