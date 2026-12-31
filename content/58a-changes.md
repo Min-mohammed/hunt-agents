@@ -11,6 +11,12 @@ The date at the end of a page says when it was last compared with its sources: t
 
 Clouds change without notice. The older the date, the more reason to check a command before you rely on it.
 
+## 31 December 2026
+
+- **How to recognize ARTEX.** [A new page](#/recognize) with the names it goes by, the habits it can't hide, and searches for Splunk, Elastic, Sigma and the log files of a Linux web server.
+- **Common questions.** [Short answers](#/questions) to what people ask about ARTEX: whether it is malware, who made it, whether blocking addresses helps, and what to do when its name is in your logs.
+- **What to do in your role.** [A short list for each job](#/roles), from a small business without an IT department to developers, managers and factories.
+
 ## 30 December 2026
 
 - **Curly quotes in incident details.** A name with a curly quote (“ or ’) in it, such as one copied from a document, could end the quoted text in a PowerShell command and run what came after it. Every quote is now taken out of a value before it goes into a script. If you copied a script with such a name in it, copy it again.

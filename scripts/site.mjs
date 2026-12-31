@@ -34,6 +34,9 @@ fs.writeFileSync(path.join(out, 'staticwebapp.config.json'), JSON.stringify({
   routes: [
     { route: '/playbook*', headers: { 'Content-Security-Policy': playbook } },
     ...FILES.map((f) => ({ route: `/detections/${f}`, headers: { 'Access-Control-Allow-Origin': '*' } })),
+    // the name of these files changes with their content, so a browser never has to ask for them twice
+    { route: '/assets/*', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
+    { route: '/llms.txt', headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
     // pages that went away on purpose, and where their readers go now
     ...Object.entries(GONE).map(([from, to]) => ({ route: from.endsWith('/') ? from.slice(0, -1) : `${from}*`, redirect: to, statusCode: 301 })),
   ],

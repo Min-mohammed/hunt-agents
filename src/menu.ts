@@ -40,14 +40,14 @@ function partsOf(e: Env): Record<StepId, Part[]> {
   const switches = site.pages.filter((p) => p.group === AREAS[area].group && p.id !== hub).map(entry);
   return {
     learn: [
-      { items: pick(e, 'artex', 'run', slot('surface'), slot('products')) },
+      { items: pick(e, 'artex', 'questions', 'run', slot('surface'), slot('products')) },
       kinds.length > 1
         ? { t: 'Attacks', hub: 'scenarios', items: pick(e, 'scenarios'), folds: kinds.map((k) => ({ t: k, hub: 'scenarios', items: attacks.filter((p) => kindOf(p, e) === k).map(entry) })) }
         : { t: 'Attacks', hub: 'scenarios', items: [...pick(e, 'scenarios'), ...attacks.map(entry)] },
     ],
-    ready: [{ items: pick(e, 'before', slot('prepare')) }],
+    ready: [{ items: pick(e, 'before', 'roles', slot('prepare')) }],
     find: [
-      { items: pick(e, 'hunts', slot('detections'), 'sentinel-workbook') },
+      { items: pick(e, 'hunts', 'recognize', slot('detections'), 'sentinel-workbook') },
       { t: 'Hunts by topic', hub: 'hunts', items: [], folds: topics.map((c) => ({ t: c, hub: 'hunts', items: hunts.filter((h) => h.cat === c).map((h) => ({ t: h.t, u: h.path })) })) },
     ],
     stop: [

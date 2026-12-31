@@ -3,7 +3,7 @@
   "url": "https://huntartex.com",
   "title": "Hunt ARTEX: stop AI agents that attack Azure, AWS and Google Cloud",
   "tagline": "Stop the AI agents that break into your systems",
-  "description": "How attackers who work with AI agents break in, how to find them, and how to shut them out. For Microsoft's cloud, AWS, Google Cloud and your own network, step by step and in plain words.",
+  "description": "Find, contain and remove ARTEX, the hacking tool run by AI agents. Free step-by-step guides, hunting queries and kill switches for Azure, AWS, Google Cloud and your own network.",
   "library": "https://github.com/Min-mohammed/agent-driven-intrusion-hunting",
   "repo": "https://github.com/Min-mohammed/hunt-agents",
   "author": {
@@ -11,7 +11,8 @@
   },
   "console": false,
   "public": false,
-  "updated": "2026-12-28",
+  "updated": "2026-12-31",
   "checked": "2026-12-26",
+  "indexnow": "1b21de86308ea9b568197f95623fd9e1",
   "feedback": "https://hunt-inbox-w4buzvdpppztk.azurewebsites.net/api/feedback"
 }

@@ -289,6 +289,11 @@ places:
 
 # Where the rules in scripts/places.mjs would be wrong: page, then the title or file of the script. "none" shows nothing
 at:
+  recognize:
+    "On the Linux web server: visitors that call themselves ARTEX": linux-here | on the web server
+    "Splunk: visitors that call themselves ARTEX": none
+    "Elastic (ES|QL): visitors that call themselves ARTEX": none
+    "Sigma: visitors that call themselves ARTEX": none
   s5:
     Block it for the whole machine: win-here | on the web server
     "Refuse the web user, leave root's agents alone": linux-here | on the web server

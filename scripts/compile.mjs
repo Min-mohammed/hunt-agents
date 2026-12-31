@@ -7,6 +7,7 @@ import YAML from 'yaml';
 import MarkdownIt from 'markdown-it';
 import { createHighlighter } from 'shiki';
 import { places } from './places.mjs';
+import { dater } from './dates.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -676,6 +677,7 @@ function pageMd(p) {
     .replace(/\(#\/([\w-]+)(?:\/([\w-]+))?\)/g, (m, id, a) => `(${absolute(urlOf[id] || '/')}${a ? '#' + a : ''})`)
     .replace(/\(#(params|log)\)/g, `(${absolute(p.path)})`)
     .replace(/\s?\[\^([\w-]+)\]/g, (m, k) => {
+      if (!refs[k]) return m; // [^a-z] in a search pattern isn't a source
       let i = used.indexOf(k);
       if (i < 0) i = used.push(k) - 1;
       return ` [${i + 1}]`;
@@ -701,14 +703,17 @@ const huntUrl = (id) => '/hunts/' + id;
 /** 2026-12-26 becomes 26 December 2026 */
 const day = (d) => { const t = new Date(d); return isNaN(t) ? warn('not a date', d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 
+// The day on which each page came and the day of its last change, for search engines. A build for the console has other texts, so it leaves them alone
+const dated = dater(path.join(ROOT, 'data/dates.json'), { keep: process.env.CONSOLE === '1', warn });
 for (const p of pages) {
+  const md = pageMd(p);
   const blocks = JSON.parse(JSON.stringify(p.blocks), (k, v) => (k === 'raw' ? undefined : v));
   write(`pages/${p.id}.json`, {
     id: p.id, path: p.path, title: p.title, desc: p.desc, descText: p.descText, tab: p.tab, group: p.group, toc: p.toc, blocks,
     refs: p.refs.map(refOut), hunts: Object.fromEntries(p.hunts.map((id) => [id, huntOut(hunts[id])])),
-    words: p.words, checked: day(p.checked ?? site.checked), meta: { tech: p.tech, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives },
+    words: p.words, checked: day(p.checked ?? site.checked), dates: dated.of(p.id, md), meta: { tech: p.tech, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives },
   });
-  write(`md/${p.id}.md`, pageMd(p));
+  write(`md/${p.id}.md`, md);
 }
 // the console runs the same queries, so it gets them as plain text
 write('kql.json', Object.fromEntries(Object.values(hunts).map((h) => [h.id, { t: h.t, cat: h.cat, m: h.m, look: plain(h.look), noise: plain(h.noise), next: plain(h.next), s: h.s.raw ?? null, x: h.x.raw ?? null, pages: h.pages }])));
@@ -721,10 +726,11 @@ for (const [id, h] of Object.entries(hunts)) {
     id: 'hunt-' + id, path: huntUrl(id), title: h.t, desc: h.look, descText: plain(h.look), tab: 'find', group: h.cat,
     toc: [{ title: 'The query', url: '#hunt-' + id, depth: 2 }, ...(h.pages.length ? [{ title: 'Where it fits', url: '#where-it-fits', depth: 2 }] : []), { title: 'Related hunts', url: '#related', depth: 2 }],
     blocks: [{ k: 'hunt', id, solo: true }, { k: 'huntmeta', pages: h.pages.map((p) => ({ u: urlOf[p], t: byId[p].title, d: byId[p].descText })), related }],
-    refs: [], hunts: { [id]: huntOut(h) }, checked: day(huntDefs[id].checked ?? site.checked), words: wordsFor(countWords(h.t, [h.look, h.noise, h.next].map(plain).join(' ')), 4), meta: { mitre: h.m },
+    refs: [], hunts: { [id]: huntOut(h) }, checked: day(huntDefs[id].checked ?? site.checked), dates: dated.of('hunt-' + id, huntMd(id, 1)), words: wordsFor(countWords(h.t, [h.look, h.noise, h.next].map(plain).join(' ')), 4), meta: { mitre: h.m },
   });
   write(`md/hunt-${id}.md`, huntMd(id, 1) + `\nSource: ${absolute(huntUrl(id))}\n`);
 }
+dated.save();
 const usedList = Object.keys(refs).filter((k) => usedRefs.has(k));
 write('site.json', {
   ...site,

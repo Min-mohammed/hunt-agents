@@ -49,6 +49,8 @@ export interface PageData {
   words: string[];
   /** The day on which somebody last compared this page with its sources */
   checked: string;
+  /** The day on which it came, and the day of its last change (data/dates.json) */
+  dates: [string, string];
   meta: Partial<Record<'tech' | 'stolen' | 'cut' | 'seen' | 'mitre' | 'blast' | 'time' | 'undo' | 'who' | 'survives', string>>;
 }
 export interface PageInfo { id: string; path: string; title: string; nav: string; desc: string; tab: string; group: string; env: Env[]; slot?: string; short?: string; stolen?: string; cut?: string; seen?: string; mitre?: string; blast?: string; time?: string; undo?: string; who?: string; survives?: string; steps: number; hunts: number; waiting?: string[]; held?: boolean }
