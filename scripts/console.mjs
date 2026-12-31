@@ -32,7 +32,8 @@ if (ai) {
   swap('</body>', `  ${app}\n  </body>`);
   swap('<div id="app"><noscript>', `<div id="app"><div id="first">${text}</div><noscript>`);
   // somebody who comes for another page, or back from signing in, shouldn't see the home page first
-  swap('</head>', `  ${head({ ...home, type: 'website' })}\n    <script>if (/^#\\/.|[#&](code|error)=/.test(location.hash)) document.documentElement.dataset.elsewhere = ''</script>\n    <style>[data-elsewhere] #first { display: none }</style>\n  </head>`);
+  // this file loads nothing from anywhere, so no picture for the home screen of a phone either
+  swap('</head>', `  ${head({ ...home, type: 'website' }).replace(/ *<link rel="apple-touch-icon"[^>]*>\n/, '')}\n    <script>if (/^#\\/.|[#&](code|error)=/.test(location.hash)) document.documentElement.dataset.elsewhere = ''</script>\n    <style>[data-elsewhere] #first { display: none }</style>\n  </head>`);
 } else swap('<title>Hunt ARTEX</title>', '<title>Hunt ARTEX Console</title>');
 
 // Only the scripts in this file may run, and the page may talk to Microsoft and to nobody else. The browser enforces both.

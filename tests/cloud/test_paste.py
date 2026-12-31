@@ -11,12 +11,12 @@ SCRIPTS = sorted(p.stem for p in (ROOT / "shell").glob("*.sh"))
 def test_paste(name, aws, gcp):
     cloud = aws if name.startswith("aws") else gcp
     ran = cloud.run(name)
-    assert ran.code != 0 or name in ("aws-require-imdsv2", "aws-close-public", "gcp-strip-roles", "gcp-close-buckets", "gcp-close-secrets", "gcp-cut-api-keys", "aws-save-state", "gcp-save-state"), ran
+    assert ran.code != 0 or name.endswith("-first-check") or name in ("aws-require-imdsv2", "aws-close-public", "gcp-strip-roles", "gcp-close-buckets", "gcp-close-secrets", "gcp-cut-api-keys", "aws-save-state", "gcp-save-state"), ran
     out = paste(fill(name, {}, cloud.values), cloud.dir, {**cloud.env(), "PS1": "", "PS2": ""})
     assert "still-42-here" in out
     for bad in ("syntax error", "event not found", "command not found", "unexpected"):
         assert bad not in out, out
-    said = [l for l in ran.text.splitlines() if re.match(r"STOPPED|Practice|There is nothing|Copy the folder", l)]
+    said = [l for l in ran.text.splitlines() if re.match(r"STOPPED|Practice|There is nothing|Copy the folder|(Nothing|Something) (here )?carries", l)]
     assert said and all(l in out for l in said), (said, out)
 
 
