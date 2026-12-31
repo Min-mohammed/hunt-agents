@@ -9,7 +9,7 @@ checked: 2026-12-31
 desc: The names it goes by, the habits it can't hide, and searches for Splunk, Elastic, Sigma and plain log files, for everybody who doesn't use Microsoft's tools.
 ---
 
-There are two ways to find it. Its **names** are quick to search for, and a hit is nearly certain. But an attacker can change them. Its **habits** are harder to search for and harder to hide. Start with the names. **You'd rather have it done for you?** The [first check](#/check) is a script for each system, with nothing to fill in.
+Hunting ARTEX works in two ways. Its **names** are quick to search for, and a hit is nearly certain. But an attacker can change them. Its **habits** are harder to search for and harder to hide. Start with the names. **You'd rather have it done for you?** The [first check](#/check) is a script for each system, with nothing to fill in.
 
 ## The names it goes by
 

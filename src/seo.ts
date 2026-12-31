@@ -16,7 +16,7 @@ const SEARCHED: Record<string, string> = {
   before: 'How to prepare for ARTEX and other AI agent attacks: checklist',
   run: 'An ARTEX attack on Azure, minute by minute',
   scenarios: 'ARTEX attack scenarios, step by step: Azure, AWS, Google Cloud',
-  hunts: 'ARTEX hunting queries: KQL for Sentinel and Defender XDR',
+  hunts: 'Hunting ARTEX: KQL queries for Sentinel and Defender XDR',
   detections: 'ARTEX detection rules for Azure: Sentinel and Defender XDR',
   'aws-detections': 'ARTEX detection rules for AWS: Sentinel and Athena',
   'gcp-detections': 'ARTEX detection rules for Google Cloud',
