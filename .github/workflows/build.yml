@@ -95,14 +95,21 @@ jobs:
           # the playbook's own policy, word for word as it was built
           curl -fsSL -D headers.txt -o /dev/null "${URL%/}/playbook/"
           grep -iqF "content-security-policy: $(jq -r '.routes[0].headers["Content-Security-Policy"]' site/staticwebapp.config.json)" headers.txt || { echo "::error::The playbook's own policy is missing"; exit 1; }
-      # IndexNow: Bing and the search engines that share it hear about new and changed pages. Google finds them through the site map
+      # IndexNow: Bing and the search engines that share it hear about new and changed pages. Google finds them through the site map.
+      # Started by hand ("Run workflow"), it names every page again. Do that when this step has failed
       - name: Tell search engines which pages changed
+        env: { EVENT: '${{ github.event_name }}' }
         run: |
+          [ "$EVENT" = workflow_dispatch ] && echo "<urlset></urlset>" > before.xml
           map=$(sed -n 's/^Sitemap: //p' site/robots.txt); url=${map%/sitemap.xml}
           key=$(find site -maxdepth 1 -regextype posix-extended -regex 'site/[0-9a-f]{32}\.txt' -printf '%f\n' | head -1); key=${key%.txt}
           [ -n "$key" ] && [ -s before.xml ] || { echo "Nothing to tell"; exit 0; }
           grep '<loc>' site/sitemap.xml | grep -vxFf <(grep '<loc>' before.xml) | sed -E 's/.*<loc>([^<]*)<.*/\1/' > changed.txt || true
           [ -s changed.txt ] || { echo "No page changed"; exit 0; }
           jq -Rn --arg host "${url#https://}" --arg key "$key" --arg at "$url/$key.txt" '{host: $host, key: $key, keyLocation: $at, urlList: [inputs]}' changed.txt > message.json
-          code=$(curl -s -o answer.txt -w '%{http_code}' -H 'Content-Type: application/json; charset=utf-8' --data @message.json https://api.indexnow.org/indexnow) || true
-          case "$code" in 200|202) echo "Sent $(wc -l < changed.txt) pages";; *) echo "::warning::IndexNow answered $code: $(head -c 300 answer.txt)";; esac
+          for try in 1 2 3 4; do
+            code=$(curl -s -o answer.txt -w '%{http_code}' -H 'Content-Type: application/json; charset=utf-8' --data @message.json https://api.indexnow.org/indexnow) || true
+            case "$code" in 200|202) echo "Sent $(wc -l < changed.txt) pages"; exit 0;; esac
+            [ $try = 4 ] || sleep 45 # a new key takes a moment to be checked
+          done
+          echo "::warning::IndexNow answered $code: $(head -c 300 answer.txt)"
