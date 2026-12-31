@@ -1,0 +1,11 @@
+# Sources of the pages "Common questions", "How to recognize ARTEX" and "What to do in your role". Same fields as refs.yaml
+q-psa: {g: ARTEX reporting, o: FBI, t: "Public service announcement I-120526-PSA on ARTEX (5 December 2026)", u: "https://www.ic3.gov/PSA/2026/PSA261205"}
+q-countershift: {g: ARTEX reporting, o: FBI, t: "Countershift 01: Defend at Machine Speed - Slow an Automated Attack (15 December 2026)", u: "https://www.ic3.gov/CSA/2026/261215.pdf"}
+q-ncsc: {g: ARTEX reporting, o: "National Cyber Security Centre, UK", t: "Familiar weaknesses, exploited faster: defending against agentic cyber attacks (24 November 2026)", u: "https://www.ncsc.gov.uk/blogs/familiar-weaknesses-exploited-faster-defending-against-agentic-cyber-attacks"}
+q-vulncheck: {g: ARTEX reporting, o: VulnCheck, t: "Hunting for ARTEX (December 2026)", u: "https://www.vulncheck.com/blog/hunting-for-artex"}
+q-csa: {g: ARTEX reporting, o: Cloud Security Alliance, t: "Trojanized Offensive AI Tooling: The ARTEX Docker Backdoor (6 November 2026)", u: "https://labs.cloudsecurityalliance.org/research/csa-research-note-trojanized-offensive-ai-tooling-20261106-c/"}
+q-antifox: {g: ARTEX reporting, o: BleepingComputer, t: "Hackers use AntiFox AI agents in AWS credential-theft attacks (11 November 2026)", u: "https://www.bleepingcomputer.com/news/security/hackers-use-antifox-ai-agents-in-aws-credential-theft-attacks/"}
+q-serdia: {g: ARTEX reporting, o: Microsoft Security Blog, t: "Agentic offensive framework used in software supply chain attack affecting hundreds (14 December 2026, only tentatively tied to ARTEX)", u: "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/"}
+q-elastic: {g: ARTEX reporting, o: Elastic, t: "Prebuilt rule: Potential Agentic Offensive Frameworks User Agent", u: "https://www.elastic.co/guide/en/security/current/potential-agentic-offensive-frameworks-user-agent.html"}
+q-td-iocs: {g: ARTEX reporting, o: ThreatDefence, t: "Agentic Attack Detections: list of indicators, each with its first source", u: "https://github.com/ThreatDefence/agentic-attack-detections/blob/main/iocs/indicators.csv"}
+q-gdpr: {g: Law, o: European Union, t: "General Data Protection Regulation, article 33 (notice to the authority)", u: "https://gdpr-info.eu/art-33-gdpr/"}

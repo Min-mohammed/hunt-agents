@@ -56,6 +56,18 @@ if (!withConsole) {
   if (!config.public) none(files.filter(([, t]) => new RegExp(`com(/|%2F)${new URL(config.repo).pathname.slice(1).replace('/', '(/|%2F)')}`, 'i').test(t)).map(([f]) => f), 'none leads to the repository, which visitors can’t open');
   none(files.filter(([, t]) => /\bDART\b/.test(t)).map(([f]) => f), 'and none names Microsoft’s response team');
 }
+// what search engines show, and how they know that something is new
+none(pages.filter((x) => x.title.length > 65 && x.title.endsWith(`| ${site.name}`)).map((x) => x.p), 'the name of the site only takes room in a title where there is some');
+const today = new Date().toISOString().slice(0, 10), map = [...fs.readFileSync(web + '/sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>(\d{4}-\d\d-\d\d)<\/lastmod>/g)];
+ok(map.length === listed.length && map.every((m) => m[2] >= '2026-12-25' && m[2] <= today), 'the site map says when each page last changed', map.length);
+const graph = (x) => JSON.parse(x.facts)['@graph'];
+none(map.filter(([, u, d]) => u !== site.url + '/' && graph(by[u.slice(site.url.length)])[0].dateModified !== d).map((m) => m[1]), 'and so does the page itself');
+const faq = graph(by['/playbook/questions/'])[0];
+ok(faq['@type'] === 'FAQPage' && faq.mainEntity.length > 10 && faq.mainEntity.every((q) => q.name.endsWith('?') && q.acceptedAnswer.text.length > 60 && !/[<>\u0001]/.test(q.acceptedAnswer.text)), 'the common questions come with their answers', faq.mainEntity);
+const llms = fs.readFileSync(web + '/llms.txt', 'utf8'), told = [...llms.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
+none(told.filter((u) => !listed.includes(u)), `the guide for AI assistants only names pages that are there (${told.length})`);
+ok(told.length > 100 && new Set(told).size === told.length && !/undefined|\u0001/.test(llms), 'each of them once');
+if (config.indexnow) ok(/^[0-9a-f]{32}$/.test(config.indexnow) && fs.readFileSync(`${web}/${config.indexnow}.txt`, 'utf8') === config.indexnow, 'the key for IndexNow is where it has to be');
 ok(/noindex/.test(fs.readFileSync(web + '/404.html', 'utf8')), 'the page for a wrong address stays out of the results');
 ok(fs.readFileSync(web + '/robots.txt', 'utf8').includes(`Sitemap: ${site.url}/sitemap.xml`), 'robots.txt names the site map');
 ok(fs.readFileSync(root + '/dist-docs/index.html', 'utf8').includes(`<link rel="canonical" href="${site.url}/" />`), 'the playbook in one file points to the live site');

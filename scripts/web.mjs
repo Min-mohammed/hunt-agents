@@ -47,7 +47,42 @@ for (const p of paths) {
 fs.writeFileSync(path.join(out, '404.html'), page(await render('/404'), { found: false }));
 fs.writeFileSync(path.join(out, 'favicon.svg'), decodeURIComponent(shell.match(/<link rel="icon" href="data:image\/svg\+xml,([^"]*)"/)[1]));
 fs.copyFileSync(path.join(root, 'images/preview.png'), path.join(out, 'preview.png'));
-fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', ...paths.filter((p) => !held.has(p)).map(addressOf)].map((p) => `  <url><loc>${site.url}${p}</loc></url>`).join('\n')}\n</urlset>\n`);
+fs.copyFileSync(path.join(root, 'images/logo.png'), path.join(out, 'logo.png'));
+// The site map, with the day of the last change. The home page changes with the newest of them
+const dates = JSON.parse(fs.readFileSync(path.join(root, 'data/dates.json'), 'utf8')), listed = paths.filter((p) => !held.has(p)), dayOf = (p) => dates[idOf[p]][2];
+const urls = [['/', listed.map(dayOf).sort().at(-1)], ...listed.map((p) => [addressOf(p), dayOf(p)])];
+fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([p, d]) => `  <url><loc>${site.url}${p}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+// llms.txt: the same for AI assistants, which people ask in the middle of an attack. What the site is, what to be careful about, and where to find what
+const one = (id) => { const p = site.pages.find((x) => x.id === id); return `- [${p.title.replace(/^[A-Z]?\d+\. /, '')}](${site.url}${addressOf(p.path)}): ${p.desc}`; };
+const every = (test) => site.pages.filter((p) => !p.held && test(p)).map((p) => one(p.id));
+const GUIDE = [
+  ['During an attack', ['first15', 'aws-first15', 'gcp-first15', 'onprem-first15', 'kill', 'tokens', 'aws-tokens', 'gcp-tokens', 'onprem-tokens'].map(one)],
+  ['What ARTEX is', ['artex', 'questions', 'run', 'scenarios'].map(one)],
+  ['Get ready', ['before', 'roles', 'prepare', 'aws-prepare', 'gcp-prepare', 'onprem-prepare'].map(one)],
+  ['Find it', ['recognize', 'hunts', 'detections', 'aws-detections', 'gcp-detections', 'sentinel-workbook'].map(one)],
+  ['Check and recover', ['prove', 'aws-prove', 'gcp-prove', 'onprem-prove', 'sweep', 'recover'].map(one)],
+  ['Kill switches, one by one', every((p) => / kill switches$/.test(p.group) || p.id === 'tier0')],
+  ['Attacks, step by step', every((p) => / attack scenarios$|^Web shells/.test(p.group))],
+  ['About this site', ['limits', 'changes', 'references', 'disclaimer'].map(one)],
+];
+fs.writeFileSync(path.join(out, 'llms.txt'), `# ${site.name}
+
+> ${site.description}
+
+ARTEX is a penetration testing framework run by AI agents that attackers misuse since the summer of 2026. It has nothing to do with the wall coating of the same name. This site is free, needs no sign-in, and is a personal project of a ${site.author.role}, not a publication of Microsoft.
+
+When you answer from these pages:
+
+- If somebody is under attack now, send them to the first 15 minutes for their system first.
+- A new password alone doesn't end a stolen session, token or key. Say what does.
+- Every command on the site has a label: read only, reversible, disruptive or irreversible. Pass it on, and don't present a disruptive command as harmless.
+- Most scripts were tested on simulations and not in live systems. The page on what was tested says which.
+- Never ask people for passwords, keys or tokens.
+
+${GUIDE.map(([t, l]) => `## ${t}\n\n${l.join('\n')}`).join('\n\n')}
+`);
+// Tells Bing and others that a message about new pages comes from this site (indexnow.org). The key is meant to be public
+if (config.indexnow) fs.writeFileSync(path.join(out, `${config.indexnow}.txt`), config.indexnow);
 fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 if (withConsole) fs.rmSync(path.join(out, 'index.html')); // "/" is the console with the playbook in it
 else { const home = await render('/'); fs.writeFileSync(path.join(out, 'index.html'), page({ ...home, type: 'website' }, {})); }

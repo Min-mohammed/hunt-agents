@@ -11,7 +11,9 @@ export const hashesOf = (html) => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)
 export function head({ title, description, url, facts, type = 'article' }) {
   return [
     url ? `<link rel="canonical" href="${esc(url)}" />` : '<meta name="robots" content="noindex" />',
+    '<link rel="apple-touch-icon" href="/logo.png" />',
     ...(url ? [
+      '<meta name="robots" content="max-snippet:-1, max-image-preview:large" />',
       `<meta property="og:type" content="${type}" />`, `<meta property="og:site_name" content="${esc(site.name)}" />`, `<meta property="og:title" content="${esc(title)}" />`, `<meta property="og:description" content="${esc(description)}" />`, `<meta property="og:url" content="${esc(url)}" />`,
       `<meta property="og:image" content="${site.url}/preview.png" />`, '<meta property="og:image:width" content="1200" />', '<meta property="og:image:height" content="630" />', `<meta property="og:image:alt" content="${esc(site.name)}: ${esc(site.tagline)}" />`, '<meta name="twitter:card" content="summary_large_image" />',
       `<script type="application/ld+json">${JSON.stringify(facts).replaceAll('<', '\\u003c')}</script>`,
