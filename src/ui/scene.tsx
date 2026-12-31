@@ -285,7 +285,7 @@ export function Scene({ d, autoPlay = false }: { d: SceneData; autoPlay?: boolea
               {Object.entries(d.loot).map(([k, l]) => {
                 const s = lootState(k);
                 return (
-                  <li key={k} className={`rounded-md border px-2 py-1 text-[0.8125rem] leading-tight transition-colors duration-300 ${s === 'held' ? 'border-attack/50 bg-attack/10 text-attack' : s === 'lost' ? 'border-transparent bg-signal text-on-signal line-through decoration-2' : 'border-dashed text-fd-muted-foreground opacity-60'}`}>
+                  <li key={k} className={`rounded-md border px-2 py-1 text-[0.8125rem] leading-tight transition-colors duration-300 ${s === 'held' ? 'border-attack/50 bg-attack/10 text-attack' : s === 'lost' ? 'border-transparent bg-signal text-on-signal line-through decoration-2' : 'border-dashed text-fd-muted-foreground opacity-80'}`}>
                     {l.t}
                     <span className="sr-only">: {s === 'lost' ? 'cut off' : s}</span>
                   </li>
@@ -299,7 +299,7 @@ export function Scene({ d, autoPlay = false }: { d: SceneData; autoPlay?: boolea
       <details className="group border-t">
         <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-fd-muted-foreground select-none hover:text-fd-foreground sm:px-5">Read it as text</summary>
         <ol className="ms-9 list-decimal space-y-2 pe-5 pb-5 text-sm leading-relaxed marker:text-fd-muted-foreground">
-          {d.steps.map((s, n) => <li key={n}><strong className="font-semibold">{s.t}.</strong> {s.d}{s.log && <> <code className="font-mono text-xs text-fd-muted-foreground">{s.log.s}: {s.log.v}</code></>}</li>)}
+          {d.steps.map((s, n) => <li key={n}><strong className="font-semibold">{s.t}.</strong> {s.d}{s.log && <> <code translate="no" className="font-mono text-xs text-fd-muted-foreground">{s.log.s}: {s.log.v}</code></>}</li>)}
         </ol>
         {cuts.length > 0 && (
           <div className="px-5 pb-5 text-sm">

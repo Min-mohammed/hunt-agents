@@ -13,6 +13,11 @@ Clouds change without notice. The older the date, the more reason to check a com
 
 ## 31 December 2026
 
+- **Was ARTEX here?** A first check for people without a suspect and without a security product: for [Azure and Microsoft 365](#/check) in the browser, and one script each for [AWS](#/aws-check), [Google Cloud](#/gcp-check), and [Windows and Linux](#/onprem-check). There is nothing to fill in, and nothing changes.
+- **Remove ARTEX.** [A new page](#/remove) on what there is to take out, in which order, and which traces it leaves on computers.
+- **The cut list starts empty.** In [the first 15 minutes](#/first15/build-your-cut-list) for Azure, two boxes were ticked from the start. Whoever didn't see that got steps for things that weren't stolen.
+- **Help in more countries.** [Who to call](#/first15/call-for-help-early) now has the lists of response teams for Europe and for the rest of the world, and the police.
+- **Easier to use.** Pages that a browser translates no longer go blank. Printed pages use the whole sheet. A script that you copy tells you which values are still empty. The search knows more everyday words, such as “uninstall”, “am I hacked” and “police”.
 - **How to recognize ARTEX.** [A new page](#/recognize) with the names it goes by, the habits it can't hide, and searches for Splunk, Elastic, Sigma and the log files of a Linux web server.
 - **Common questions.** [Short answers](#/questions) to what people ask about ARTEX: whether it is malware, who made it, whether blocking addresses helps, and what to do when its name is in your logs.
 - **What to do in your role.** [A short list for each job](#/roles), from a small business without an IT department to developers, managers and factories.

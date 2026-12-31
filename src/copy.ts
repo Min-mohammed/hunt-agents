@@ -14,12 +14,15 @@ function legacyCopy(text: string) {
   was?.focus?.({ preventScroll: true });
   if (!ok) throw new Error('Copy was refused');
 }
+/** Tells ui/copied.tsx what was copied, so that it can say which values are still missing in it */
+export const tell = (text: string) => void dispatchEvent(new CustomEvent('huntagents:copied', { detail: text }));
 export async function copyText(text: string) {
   try {
     if (!navigator.clipboard?.writeText) throw new Error('No clipboard');
     await navigator.clipboard.writeText(text);
   } catch {
     legacyCopy(text);
+    tell(text);
   }
 }
 /** Give the copy buttons of the component library the same fallback. */
@@ -32,6 +35,7 @@ export function patchClipboard() {
     } catch {
       legacyCopy(text);
     }
+    tell(text);
   };
   try {
     if (c) Object.defineProperty(c, 'writeText', { value: writeText, configurable: true });

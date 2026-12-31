@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { load } from '#pages';
-import { download } from '../copy';
+import { download, tell } from '../copy';
 import { site } from '../data';
 import { forWindows } from '../lists/lists';
 import { scriptKit, scripts, type ScriptFile } from '../lists/scripts';
@@ -9,8 +9,11 @@ import { zip } from '../lists/zip';
 import { openPanel, PARAMS, useParamValues } from '../state';
 
 /** Claude's viewer shows a page in a frame. It saves a .zip and refuses a .ps1. */
-export const saveScript = (name: string, text: string) =>
-  window.self === window.top ? download(name, forWindows(text), 'text/plain') : download(name.replace(/ps1$/, 'zip'), zip({ [name]: forWindows(text) }), 'application/zip');
+export const saveScript = (name: string, text: string) => {
+  if (window.self === window.top) download(name, forWindows(text), 'text/plain');
+  else download(name.replace(/ps1$/, 'zip'), zip({ [name]: forWindows(text) }), 'application/zip');
+  tell(text);
+};
 
 const NEEDS = ['AD_ADMIN', 'AD_BREAKGLASS', 'RESPONDER_IP'];
 /** Every script file of the playbook in one .zip, with the reader's values in it. */

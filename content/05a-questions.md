@@ -39,7 +39,7 @@ In some break-ins it took less than three hours to reach accounts with special r
 
 ## How do I know whether it was in my systems?
 
-Search for its names first, because that's quick. Then search for what it does, because the names can be changed. [How to recognize ARTEX](#/recognize) has both, also for Splunk, Elastic and plain log files. The [hunts](#/hunts) are for Microsoft Sentinel and Defender XDR. An empty answer is a good sign, but it doesn't prove that nobody was there.
+Start with the first check. It needs no suspect and no security product, and there is one for [Azure](#/check), [AWS](#/aws-check), [Google Cloud](#/gcp-check) and [Windows and Linux](#/onprem-check). It looks for the names. Then search for what it does, because the names can be changed. [How to recognize ARTEX](#/recognize) has both, also for Splunk, Elastic and plain log files. The [hunts](#/hunts) are for Microsoft Sentinel and Defender XDR. An empty answer is a good sign, but it doesn't prove that nobody was there.
 
 ## I found the name in my logs. What now?
 

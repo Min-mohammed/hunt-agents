@@ -45,6 +45,8 @@ Most hunts come in two versions, one for Sentinel and one for Defender XDR. Thos
 
 ## Start here
 
+**You have nothing yet, only a worry?** Do the first check for [Azure and Microsoft 365](#/check), [AWS](#/aws-check), [Google Cloud](#/gcp-check) or [Windows and Linux](#/onprem-check). It needs no suspect.
+
 When you have an address, an app ID or an account, run these three first.
 
 {{query:footprint}}

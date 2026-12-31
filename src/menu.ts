@@ -8,9 +8,9 @@ export type StepId = 'learn' | 'ready' | 'find' | 'stop' | 'recover' | 'about';
 export const STEPS: { id: StepId; n?: number; t: string; s: string; d: string }[] = [
   { id: 'learn', n: 1, t: 'Learn how they attack', s: 'Learn', d: 'What these AI agents are, which doors they use, and what they take.' },
   { id: 'ready', n: 2, t: 'Get ready', s: 'Get ready', d: 'What to set up on a quiet day, so that a bad day goes better.' },
-  { id: 'find', n: 3, t: 'Find the attacker', s: 'Find', d: 'Ready-made searches that show whether they’ve been in your systems.' },
+  { id: 'find', n: 3, t: 'Find the attacker', s: 'Find', d: 'A first check, and ready-made searches that show whether they’ve been in your systems.' },
   { id: 'stop', n: 4, t: 'Stop the attacker', s: 'Stop', d: 'Shut them out, from a single account to everything at once.' },
-  { id: 'recover', n: 5, t: 'Check and recover', s: 'Recover', d: 'Make sure they’re really out, then open up again step by step.' },
+  { id: 'recover', n: 5, t: 'Check and recover', s: 'Recover', d: 'Take out what they left, make sure they’re really out, then open up again step by step.' },
   { id: 'about', t: 'About this site', s: 'About', d: 'Who built it, what was tested, where the facts come from, and the code.' },
 ];
 export const stepById = Object.fromEntries(STEPS.map((x) => [x.id, x])) as Record<StepId, (typeof STEPS)[number]>;
@@ -47,7 +47,7 @@ function partsOf(e: Env): Record<StepId, Part[]> {
     ],
     ready: [{ items: pick(e, 'before', 'roles', slot('prepare')) }],
     find: [
-      { items: pick(e, 'hunts', 'recognize', slot('detections'), 'sentinel-workbook') },
+      { items: pick(e, slot('check'), 'recognize', 'hunts', slot('detections'), 'sentinel-workbook') },
       { t: 'Hunts by topic', hub: 'hunts', items: [], folds: topics.map((c) => ({ t: c, hub: 'hunts', items: hunts.filter((h) => h.cat === c).map((h) => ({ t: h.t, u: h.path })) })) },
     ],
     stop: [
@@ -55,7 +55,7 @@ function partsOf(e: Env): Record<StepId, Part[]> {
       { t: 'Kill switches', hub, items: [...pick(e, 'kill', hub), ...switches] },
       { t: 'Other ways to stop them', items: pick(e, 'lists', 'vault', 'services', 'policies') },
     ].filter((p) => p.items.length),
-    recover: [{ items: pick(e, slot('prove'), 'sweep', 'recover') }],
+    recover: [{ items: pick(e, 'remove', slot('prove'), 'sweep', 'recover') }],
     about: [{ items: pick(e, 'author', 'limits', 'changes', 'feedback', 'references', 'source', 'disclaimer', 'notices') }],
   };
 }

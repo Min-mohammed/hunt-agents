@@ -17,7 +17,7 @@ const WAYS: { v: Way; t: string; d: string; icon: LucideIcon }[] = [
   { v: 'other', t: 'Something else', d: 'Any service that speaks the OpenAI format, such as OpenRouter.', icon: Plug },
 ];
 const field = 'mt-1.5 h-12 w-full rounded-xl border bg-fd-background px-3 text-base outline-hidden focus-visible:ring-2 focus-visible:ring-fd-ring sm:h-11 sm:text-sm';
-const Line = ({ t }: { t: string }) => <div className="mt-2 flex items-start gap-1 rounded-xl border bg-fd-background ps-3"><code className="min-w-0 flex-1 py-3 font-mono text-[0.8125rem] leading-relaxed [overflow-wrap:anywhere]">{t}</code><CopyButton look="quiet" label="Copy" text={() => t} /></div>;
+const Line = ({ t }: { t: string }) => <div className="mt-2 flex items-start gap-1 rounded-xl border bg-fd-background ps-3"><code translate="no" className="min-w-0 flex-1 py-3 font-mono text-[0.8125rem] leading-relaxed [overflow-wrap:anywhere]">{t}</code><CopyButton look="quiet" label="Copy" text={() => t} /></div>;
 function Toggle({ on, onChange, t, d }: { on: boolean; onChange: (on: boolean) => void; t: string; d: string }) {
   return <label className="flex cursor-pointer items-start gap-3 py-3"><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="mt-1 size-4.5 shrink-0 accent-(--signal-ink)" /><span><span className="font-medium">{t}</span><span className="mt-0.5 block text-sm leading-relaxed text-fd-muted-foreground">{d}</span></span></label>;
 }

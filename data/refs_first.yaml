@@ -1,0 +1,10 @@
+# Sources of the pages "Was ARTEX here?" and "Remove ARTEX". Same fields as refs.yaml
+r-huntress: {g: ARTEX reporting, o: Huntress, t: "Fast (Loud) and Furious: ARTEX Intrusions Leave Behind a Noisy Trail (7 December 2026)", u: "https://www.huntress.com/blog/detecting-artex-intrusions"}
+r-sophos: {g: ARTEX reporting, o: Sophos, t: "Access granted: Backstage at an ARTEX financial campaign (an operator's server found in November 2026)", u: "https://sophos.com/en-us/blog/backstage-at-an-artex-financial-campaign"}
+r-underdefense: {g: ARTEX reporting, o: UnderDefense, t: "What the CISA alert on ARTEX means, with a list of its traces", u: "https://underdefense.com/blog/ai-cyberattacks-cisa-artex-alert/"}
+r-entra-download: {g: Tenant controls, o: Microsoft Learn, t: "How to download logs in Microsoft Entra ID", u: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-download-logs"}
+r-entra-filter: {g: Tenant controls, o: Microsoft Learn, t: "Customize and filter identity activity logs", u: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-customize-filter-logs"}
+r-entra-days: {g: Tenant controls, o: Microsoft Learn, t: "Microsoft Entra data retention", u: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention"}
+r-entra-names: {g: Tenant controls, o: Microsoft Learn, t: "Microsoft Entra audit log activity reference", u: "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities"}
+r-first: {g: Help, o: FIRST, t: "Response teams around the world, by country", u: "https://www.first.org/members/map"}
+r-enisa: {g: Help, o: European Union Agency for Cybersecurity, t: "Inventory of response teams in Europe", u: "https://www.enisa.europa.eu/topics/incident-management/csirt-inventory"}

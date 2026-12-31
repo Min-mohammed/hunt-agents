@@ -50,6 +50,7 @@ The row at the top of every page does that. When you change it, the menu changes
 - **The numbered circles** are steps. Click a circle when the step is done. The site notes the time for your report, under **Steps done** at the top of the screen.
 - **Values with a yellow mark**, such as the name of an account, are yours to fill in. Do it once, under [Incident details](#params), and every command on the site uses them.
 - **Small raised numbers** lead to the source.
+- **On paper.** Press Ctrl+P, or Cmd+P on a Mac, to print a page or to save it as a PDF. Do that with the first 15 minutes before you need them, because an attack can take the network down too.
 
 Every command has a label that says what it does to your systems:
 
@@ -86,6 +87,9 @@ The **console** is the second way, for Microsoft's cloud only. You sign in with 
 | You are | Read these |
 | --- | --- |
 | Under attack right now | The first 15 minutes, for [Azure](#/first15), [AWS](#/aws-first15), [Google Cloud](#/gcp-first15) or [your own network](#/onprem-first15) |
+| Worried that somebody was here | The first check, for [Azure and Microsoft 365](#/check), [AWS](#/aws-check), [Google Cloud](#/gcp-check) or [Windows and Linux](#/onprem-check). You need no suspect |
+| Sure that they were here | [Remove ARTEX](#/remove) |
+| Running a small business, with nobody for IT | [What to do in your role](#/roles). It's a short list |
 | A manager | [Before an attack](#/before), then what to [tell management](#/first15/tell-management-now-not-later) during one |
 | Somebody who looks after the systems | [Before an attack](#/before), then **Set up your access and tools** in the menu |
 | Somebody who watches the alerts | [All hunts](#/hunts), then [all attacks, step by step](#/scenarios) |

@@ -169,15 +169,30 @@ a[data-was] { border-radius: 4px; outline: 2px solid var(--signal-ink); outline-
   html { scroll-behavior: auto; }
 }
 
-/* ---------- print ---------- */
+/* ---------- print, for a page on paper next to the keyboard, or a PDF for somebody without access ---------- */
 @media print {
-  :root, .dark { --color-fd-background: #fff; --color-fd-foreground: #000; --color-fd-card: #fff; --color-fd-muted-foreground: #333; --color-fd-border: #999; --signal-ink: #000; --attack: #000; --stage: #fff; --node: #fff; }
-  #nd-sidebar, #nd-subnav, #nd-toc, .no-print, nav, [data-toc-popover] { display: none !important; }
+  :root, .dark, .light { --color-fd-background: #fff; --color-fd-foreground: #000; --color-fd-card: #fff; --color-fd-card-foreground: #000; --color-fd-popover: #fff; --color-fd-secondary: #eee; --color-fd-secondary-foreground: #000; --color-fd-muted: #eee; --color-fd-muted-foreground: #333; --color-fd-border: #999; --signal: #ddd; --signal-ink: #000; --on-signal: #000; --attack: #000; --ok: #000; --amber: #000; --sky: #000; --stage: #fff; --node: #fff; color-scheme: light !important; }
+  @page { margin: 14mm; }
+  #nd-sidebar, #nd-subnav, #nd-toc, .no-print, nav, [data-toc-popover], #nd-page-panel > header, #nd-page-panel > div:not(:has(#nd-page)), figure button { display: none !important; }
   .print-only { display: block !important; }
-  .shiki pre, .shiki code { white-space: pre-wrap !important; word-break: break-word; }
-  .shiki code span { color: #000 !important; }
-  .shiki [role='region'], .shiki > div { max-height: none !important; overflow: visible !important; }
+  /* the grid of the layout keeps a column for the menu, which pushes the text to the right and off the paper */
+  html, body { overflow: visible !important; }
+  div:has(> #nd-page-panel), #nd-page-panel, div:has(> #nd-page), #nd-page { display: block !important; position: static !important; width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; transform: none !important; }
+  #nd-page > * { position: static !important; }
+  #nd-page > * + * { margin-block-start: 0.75rem; }
+  figure.shiki, .shiki > div, .shiki [role='region'] { max-height: none !important; overflow: visible !important; }
+  figure.shiki pre, figure.shiki code { display: block !important; width: 100% !important; min-width: 0 !important; white-space: normal !important; }
+  figure.shiki code .line { display: block; min-height: 1lh; white-space: pre-wrap !important; overflow-wrap: anywhere; padding-inline: calc(0.5rem + 2ch) 0.5rem !important; text-indent: -2ch; }
+  figure.shiki code span { color: #000 !important; }
+  .param { background: none; outline: 1px solid #666; }
+  .tablewrap { overflow: visible !important; }
+  .tablewrap table { font-size: 0.75rem; }
+  .tablewrap :is(th, td) { min-width: 0 !important; overflow-wrap: break-word; }
+  .tablewrap code { overflow-wrap: anywhere; }
   figure, .step { break-inside: auto; }
+  h1, h2, h3, h4, summary { break-after: avoid; }
+  tr, li { break-inside: avoid; }
+  [data-where] summary > span:last-child { display: none; }
   a[target='_blank']::after { content: ' (' attr(href) ')'; font-size: 0.75em; word-break: break-all; }
   sup a::after { content: none !important; }
 }

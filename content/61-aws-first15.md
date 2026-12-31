@@ -35,7 +35,7 @@ Work from a clean computer, with a role that the attacker never touched. Talk to
 | A secret that was read | [A5](#/a5/secrets) | Change it at the system that issued it |
 | Accounts nobody made in your app's sign-up | [A6](#/a6) | [A2](#/a2) for the role the pool hands out |
 | A bill for AI models | [A7](#/a7) | [A1](#/a1) for the key behind it |
-| Only an alert, and no name | The two hunts [on the AWS switches page](#/aws/find-it-first) | The row above that fits what they find |
+| Only an alert, or only a worry | [The first check](#/aws-check), one script with nothing to fill in. Then the two hunts [on the AWS switches page](#/aws/find-it-first) | The row above that fits what they find |
 
 Do you have only the name of the user? This lists its keys:
 

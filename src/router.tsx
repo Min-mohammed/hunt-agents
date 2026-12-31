@@ -71,7 +71,7 @@ function placeOf(a: HTMLAnchorElement): From | undefined {
   const body = a.closest('[data-body]');
   if (!body || a.closest('h2, h3')) return;
   const href = a.getAttribute('href')!, step = a.closest('section.step');
-  const head = step?.querySelector('h3[id]') ?? [...body.querySelectorAll('h2[id], h3[id]')].filter((h) => h.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1);
+  const head = step?.querySelector(':is(h2, h3)[id]') ?? [...body.querySelectorAll('h2[id], h3[id]')].filter((h) => h.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1);
   let prev = loc.from;
   for (let f = prev, i = 0; f; f = f.prev) if (++i === 8) { prev = structuredClone(prev); let last = prev!; for (let k = 0; k < 6; k++) last = last.prev!; last.prev = undefined; break; }
   return { path: loc.path, anchor: head?.id ?? '', label: (step?.getAttribute('aria-label') ?? head?.textContent ?? '').trim(), href, nth: [...body.querySelectorAll('a')].filter((x) => x.getAttribute('href') === href).indexOf(a), top: a.getBoundingClientRect().top, y: scrollY, prev };

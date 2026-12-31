@@ -35,7 +35,7 @@ Work from a clean computer, with an account that the attacker never touched. Tal
 | A public bucket | [G4](#/g4/buckets) | Treat everything in it as read. Public reads are in no audit log[^gcp-r-storage-log] |
 | A secret that was read | [G4](#/g4/secrets) | [Change it](#/g4/rotate) where it is used |
 | A bill for Gemini, or a leaked API key | [G5](#/g5/cut) | [G1](#/g1) if the calls came from a service account |
-| Only an alert, and no name | [The hunts](#/hunts) | The row above that fits what they find |
+| Only an alert, or only a worry | [The first check](#/gcp-check), one script with nothing to fill in. Then [the hunts](#/hunts) | The row above that fits what they find |
 
 ## The order that works
 

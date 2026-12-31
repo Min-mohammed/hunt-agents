@@ -32,42 +32,44 @@ function persisted<T>(key: string, initial: T) {
 
 // ---------- incident parameters ----------
 export interface Param { k: string; label: string; hint: string; /** where somebody new finds it */ find?: string; type?: 'guid' | 'time' }
-export const PARAM_GROUPS: { title: string; items: Param[] }[] = [
-  { title: 'Scope', items: [
-    { k: 'TENANT_ID', label: 'Tenant ID', hint: 'GUID', find: 'Entra admin center, page Overview', type: 'guid' },
-    { k: 'SUB_ID', label: 'Subscription ID', hint: 'GUID', find: 'Azure portal, search for Subscriptions', type: 'guid' },
+const ID = '1a2b3c4d-5e6f-…, 36 characters';
+/** env: where these values are used. Without it, everywhere */
+export const PARAM_GROUPS: { title: string; env?: string[]; items: Param[] }[] = [
+  { title: 'Which cloud account', env: ['azure', 'onprem'], items: [
+    { k: 'TENANT_ID', label: 'Tenant ID', hint: ID, find: 'Entra admin center, page Overview', type: 'guid' },
+    { k: 'SUB_ID', label: 'Subscription ID', hint: ID, find: 'Azure portal, search for Subscriptions', type: 'guid' },
     { k: 'RG', label: 'Resource group', hint: 'rg-app-prod', find: 'Azure portal, on the page of the resource, at the top' },
   ] },
-  { title: 'Suspect identities', items: [
+  { title: 'Accounts and apps that look wrong', env: ['azure', 'onprem'], items: [
     { k: 'USER_UPN', label: 'User sign-in name', hint: 'name@contoso.com', find: 'Entra admin center, Users, then the person' },
-    { k: 'USER_ID', label: 'User object ID', hint: 'GUID', find: 'Entra admin center, Users, then the person: Object ID', type: 'guid' },
-    { k: 'APP_ID', label: 'Application (client) ID', hint: 'GUID', find: 'Entra admin center, Enterprise apps, then the app: Application ID', type: 'guid' },
-    { k: 'SP_ID', label: 'Service principal object ID', hint: 'GUID, not the client ID', find: 'Entra admin center, Enterprise apps, then the app: Object ID. The one under App registrations is another number', type: 'guid' },
-    { k: 'MI_ID', label: 'Managed identity object ID', hint: 'GUID, also called principal ID', find: 'Azure portal, the resource, Identity: Object (principal) ID', type: 'guid' },
+    { k: 'USER_ID', label: 'User object ID', hint: ID, find: 'Entra admin center, Users, then the person: Object ID', type: 'guid' },
+    { k: 'APP_ID', label: 'Application (client) ID', hint: ID, find: 'Entra admin center, Enterprise apps, then the app: Application ID', type: 'guid' },
+    { k: 'SP_ID', label: 'Service principal object ID', hint: ID, find: 'Entra admin center, Enterprise apps, then the app: Object ID. The one under App registrations is another number', type: 'guid' },
+    { k: 'MI_ID', label: 'Managed identity object ID', hint: ID, find: 'Azure portal, the resource, Identity: Object (principal) ID', type: 'guid' },
     { k: 'UAMI_ID', label: 'User-assigned identity resource ID', hint: '/subscriptions/…/userAssignedIdentities/…', find: 'Azure portal, Managed Identities, then the identity, Properties: the long ID that starts with /subscriptions' },
     { k: 'ATTACKER_IP', label: 'Attacker address', hint: '198.51.100.24', find: 'In the alert, or in the sign-in log beside the bad sign-in' },
   ] },
-  { title: 'Resources', items: [
+  { title: 'Machines, vaults and other resources', env: ['azure'], items: [
     { k: 'VM', label: 'Virtual machine', hint: 'vm-web01', find: 'Azure portal, search for Virtual machines' },
     { k: 'KV', label: 'Key vault', hint: 'kv-app-prod', find: 'Azure portal, search for Key vaults' },
     { k: 'SA', label: 'Storage account', hint: 'stappprod', find: 'Azure portal, search for Storage accounts' },
     { k: 'WEBAPP', label: 'Web app', hint: 'app-portal', find: 'Azure portal, search for App Services' },
     { k: 'AKS', label: 'AKS cluster', hint: 'aks-prod', find: 'Azure portal, search for Kubernetes services' },
   ] },
-  { title: 'Response team', items: [
-    { k: 'RESPONDER_ID', label: 'Your object ID', hint: 'GUID of the responder account', find: 'Entra admin center, Users, then yourself: Object ID', type: 'guid' },
-    { k: 'BREAKGLASS_1', label: 'Emergency account 1', hint: 'Object ID', find: 'Entra admin center, Users, then the account: Object ID', type: 'guid' },
-    { k: 'BREAKGLASS_2', label: 'Emergency account 2', hint: 'Object ID', find: 'Entra admin center, Users, then the account: Object ID', type: 'guid' },
+  { title: 'Your own team', env: ['azure', 'onprem'], items: [
+    { k: 'RESPONDER_ID', label: 'Your object ID', hint: ID, find: 'Entra admin center, Users, then yourself: Object ID', type: 'guid' },
+    { k: 'BREAKGLASS_1', label: 'Emergency account 1', hint: ID, find: 'Entra admin center, Users, then the account: Object ID', type: 'guid' },
+    { k: 'BREAKGLASS_2', label: 'Emergency account 2', hint: ID, find: 'Entra admin center, Users, then the account: Object ID', type: 'guid' },
     { k: 'IR_EGRESS', label: 'Your outbound address', hint: '203.0.113.10/32', find: 'The address that your office or VPN has on the internet. Ask your network team' },
     { k: 'KNOWN_EGRESS_IP', label: 'Known good address', hint: '203.0.113.20', find: 'An address of yours that has to stay in. Ask your network team' },
     { k: 'QUARANTINE_MG', label: 'Quarantine management group', hint: 'ir-quarantine' },
   ] },
-  { title: 'On-premises', items: [
+  { title: 'On-premises', env: ['onprem'], items: [
     { k: 'AD_ADMIN', label: 'Your domain account', hint: 'The one you work with, such as ir-admin', find: 'You choose it. D1 makes it for you' },
     { k: 'AD_BREAKGLASS', label: 'Emergency domain administrator', hint: 'Its account name', find: 'You choose it. D1 makes it for you' },
     { k: 'RESPONDER_IP', label: 'Address you work from', hint: '10.0.0.5', find: 'Type ipconfig in a command window of your computer: IPv4 Address' },
   ] },
-  { title: 'AWS', items: [
+  { title: 'AWS', env: ['aws'], items: [
     { k: 'AWS_ACCOUNT', label: 'Account number', hint: '12 digits', find: 'AWS console, the menu with your name, top right' },
     { k: 'AWS_REGION', label: 'Region', hint: 'us-east-1', find: 'AWS console, beside your name, top right. It has to be the region where the machine or secret is' },
     { k: 'AWS_RESPONDER_ROLE', label: 'Your role in that account', hint: 'arn:aws:iam::…:role/…', find: 'AWS console, IAM, Roles, then the role you work with: ARN' },
@@ -77,7 +79,7 @@ export const PARAM_GROUPS: { title: string; items: Param[] }[] = [
     { k: 'AWS_BUCKET', label: 'Bucket', hint: 'Its name', find: 'AWS console, S3' },
     { k: 'AWS_USER_POOL', label: 'Cognito user pool', hint: 'us-east-1_…', find: 'AWS console, Cognito, User pools: User pool ID' },
   ] },
-  { title: 'Google Cloud', items: [
+  { title: 'Google Cloud', env: ['gcp'], items: [
     { k: 'GCP_PROJECT', label: 'Project ID', hint: 'shop-prod', find: 'Google Cloud console, the project list at the top left: ID, not the name' },
     { k: 'GCP_ACCOUNT', label: 'Suspect account', hint: 'name@project.iam.gserviceaccount.com', find: 'Google Cloud console, IAM & Admin, Service Accounts: Email' },
     { k: 'GCP_ZONE', label: 'Zone', hint: 'us-central1-a', find: 'Google Cloud console, Compute Engine, VM instances: Zone' },
@@ -132,7 +134,8 @@ export const toggleCheck = (id: string) => checks.set({ ...checks.get(), [id]: !
 export const clearChecks = () => (checks.set({}), stolen.set(STOLEN));
 
 // ---------- what was stolen, for the cut list ----------
-const STOLEN = ['mi', 'vault'];
+/** Nothing is ticked at first: a list for an attack that isn't the reader's own would send them the wrong way. */
+const STOLEN: string[] = [];
 const stolen = persisted<string[]>('stolen', STOLEN);
 export const useStolen = stolen.use;
 export const setStolen = stolen.set;

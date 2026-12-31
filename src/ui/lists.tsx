@@ -77,12 +77,12 @@ function Script({ text, title, name }: { text: string; title: string; name: stri
   }, [text]);
   return (
     <div data-script={name}>
-      <CodeBlock title={title} viewportProps={{ className: 'max-h-[min(24rem,55dvh)]', tabIndex: 0, 'aria-label': title }}><Pre><code>{lines}</code></Pre></CodeBlock>
+      <CodeBlock title={title} viewportProps={{ className: 'max-h-[min(24rem,55dvh)]', tabIndex: 0, 'aria-label': title }}><Pre><code translate="no">{lines}</code></Pre></CodeBlock>
       <Rate id={`lists/from-list-${name}`} what="script" className="-mt-1 px-1" />
     </div>
   );
 }
-const Line = ({ text }: { text: string }) => <CodeBlock><Pre><code>{text.split('\n').map((l, i) => [<span key={i} className="line">{l}</span>, '\n'])}</code></Pre></CodeBlock>;
+const Line = ({ text }: { text: string }) => <CodeBlock><Pre><code translate="no">{text.split('\n').map((l, i) => [<span key={i} className="line">{l}</span>, '\n'])}</code></Pre></CodeBlock>;
 
 // ---------- the tool ----------
 export function FromList() {
@@ -238,13 +238,13 @@ export function FromList() {
                 <li><p>Extract the .zip{items.length ? '' : ', put your list.csv beside the script'}, and open PowerShell in that folder. Look first:</p><Line text={'Unblock-File .\\*.ps1\n.\\contain-from-list.ps1 -Path .\\list.csv'} /></li>
                 <li><p>Read what it would do. Then make the changes:</p><Line text={'.\\contain-from-list.ps1 -Path .\\list.csv -Run'} /></li>
               </ol>
-              <p className="mt-3 mb-4 text-sm leading-relaxed text-fd-muted-foreground">If the file has only IDs or names, say what they are: <code className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.8125rem]">-Type vault</code>. It can be user, app, identity, vm, webapp, vault, storage or other.</p>
+              <p className="mt-3 mb-4 text-sm leading-relaxed text-fd-muted-foreground">If the file has only IDs or names, say what they are: <code translate="no" className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.8125rem]">-Type vault</code>. It can be user, app, identity, vm, webapp, vault, storage or other.</p>
               <Script text={file} name="file" title="contain-from-list.ps1" />
             </>
           )}
           {m.way === 'undo' && (
             <>
-              <p className="mb-3 text-[0.9375rem] leading-relaxed">Before each change that can be undone, the script writes down how to put it back, in a file that ends in <code className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.8125rem]">-undo.jsonl</code>. This reads the newest of those files and puts back that run, the last change first. Every run has its own file. To put back an earlier run, change the line that starts with <code className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.8125rem]">$File =</code> to the name of that file, in quotes. Changes that failed are skipped. Run it in the same folder. It restores what was there: an owner, a role or an address that the attacker added comes back too, so read the practice run first. It can’t bring back sessions, passwords, keys, secrets, certificates or federated credentials, and it only prints the command for an account that was disabled in Active Directory. The .zip in “Use a .csv file” has it as a script too.</p>
+              <p className="mb-3 text-[0.9375rem] leading-relaxed">Before each change that can be undone, the script writes down how to put it back, in a file that ends in <code translate="no" className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.8125rem]">-undo.jsonl</code>. This reads the newest of those files and puts back that run, the last change first. Every run has its own file. To put back an earlier run, change the line that starts with <code translate="no" className="rounded bg-fd-muted px-1 py-0.5 font-mono text-[0.8125rem]">$File =</code> to the name of that file, in quotes. Changes that failed are skipped. Run it in the same folder. It restores what was there: an owner, a role or an address that the attacker added comes back too, so read the practice run first. It can’t bring back sessions, passwords, keys, secrets, certificates or federated credentials, and it only prints the command for an account that was disabled in Active Directory. The .zip in “Use a .csv file” has it as a script too.</p>
               <div className="mb-3 flex flex-wrap items-center gap-2">{mode}<Copy text={undo} className={strong}>Copy the undo</Copy></div>
               <Script text={undo} name="undo" title={m.run ? 'Undo the newest run here: makes the changes' : 'Undo the newest run here: practice run'} />
             </>

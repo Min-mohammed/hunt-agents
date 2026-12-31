@@ -14,6 +14,7 @@ export IAM_SIMULATE=~/iam-tools GOOGLE_DISCOVERY=~/google-apis      # one JSON f
 echo '127.0.0.1 123456789012.localhost' | sudo tee -a /etc/hosts    # S3 keeps an account's settings at such a name
 venv/bin/shellcheck -s bash -e SC2329 shell/*.sh
 venv/bin/pytest -n 4 tests/cloud
+node tests/first-check/linux.mjs                                    # the first check for Linux, in Docker, on Ubuntu and AlmaLinux
 node tests/cloud.mjs --tested                                       # keeps the text that passed
 ```
 

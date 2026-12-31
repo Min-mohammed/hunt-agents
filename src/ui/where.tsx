@@ -29,6 +29,7 @@ export function Where({ id, on, go, c, inside }: { id?: string; on?: string; go?
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl px-3.5 py-2 hover:bg-fd-accent [&::-webkit-details-marker]:hidden">
         <MonitorPlay aria-hidden className="size-4.5 shrink-0 text-signal-ink" />
         <span className="min-w-0 flex-1"><span className="text-fd-muted-foreground">Where to run it: </span><span className="font-medium">{p.t.replace('{where}', on ?? '')}</span></span>
+        {ready && empty.length + names.length > 0 && <span className="shrink-0 rounded-full border border-signal-ink/50 px-2 text-[0.8125rem] leading-6 font-medium text-signal-ink">{empty.length + names.length} to fill in</span>}
         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-signal-ink"><span className="max-sm:sr-only">Show me how</span><ChevronDown aria-hidden className="size-4 transition-transform group-open/where:rotate-180" /></span>
       </summary>
       <div className="border-t px-3.5 py-3.5">
@@ -41,7 +42,7 @@ export function Where({ id, on, go, c, inside }: { id?: string; on?: string; go?
               <button type="button" onClick={() => openPanel('params', empty[0])} className="cursor-pointer font-medium text-signal-ink underline underline-offset-4">Fill in and see where to find it</button>
             </li>
           )}
-          {names.length > 0 && <li className={li}>Put your own names in place of {names.slice(0, 5).map((n, i) => [i > 0 && ', ', <code key={n} className="font-mono text-[0.85em]">{n}</code>])}{names.length > 5 && ' and the others in angle brackets'}. The brackets go away too. Do that in a plain text editor, such as Notepad, and never in Word.</li>}
+          {names.length > 0 && <li className={li}>Put your own names in place of {names.slice(0, 5).map((n, i) => [i > 0 && ', ', <code translate="no" key={n} className="font-mono text-[0.85em]">{n}</code>])}{names.length > 5 && ' and the others in angle brackets'}. The brackets go away too. Do that in a plain text editor, such as Notepad, and never in Word.</li>}
           <li className={li}>Copy {query ? 'the search' : 'all of it'} with the button in its top right corner. <Html as="span" h={p.paste} className="md" /></li>
           {go && <Html as="li" h={HOW[go]} className={`md ${li}`} />}
         </ol>

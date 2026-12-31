@@ -1,5 +1,5 @@
 import { useSpaciousLayout } from 'fumadocs-ui/layouts/spacious';
-import { ArrowRight, ArrowUpRight, BookOpen, Compass, Search, ShieldCheck, Siren, UserRound, Wand2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Compass, Eraser, Search, ShieldCheck, Siren, UserRound, Wand2 } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Door, DoorNote, HeaderDoor } from '#console';
 import { ENVS, pageById, pathOf, placeOf, site, urgentOf } from './data';
@@ -29,7 +29,7 @@ function Header({ className }: ComponentProps<'header'>) {
           <a href={toHref(urgent.path)} className={`${link} gap-1.5 text-attack hover:text-attack max-lg:hidden`}><Siren aria-hidden className="size-4" />Under attack?</a>
         </nav>
         {slots.searchTrigger && <><slots.searchTrigger.sm hideIfDisabled className="size-10 p-2 text-fd-muted-foreground xl:hidden" /><slots.searchTrigger.full hideIfDisabled className="me-1 h-9 w-52 rounded-lg ps-2.5 max-xl:hidden" /></>}
-        <span className="flex items-center max-lg:hidden"><Tools compact /></span>
+        <span className="flex items-center max-lg:hidden"><Tools compact used /></span>
         <span className="ms-1 empty:hidden"><HeaderDoor /></span>
         {slots.themeSwitch && <slots.themeSwitch className="ms-1.5 max-md:hidden" />}
         <span className="md:hidden"><MenuButton /></span>
@@ -37,12 +37,13 @@ function Header({ className }: ComponentProps<'header'>) {
     </header>
   );
 }
-/** The three moments in which somebody opens this page. Who is new here has the button above. */
+/** The four moments in which somebody opens this page. Who is new here has the button above. */
 function Needs() {
   const e = useChosen();
   const items = [
     { icon: Siren, look: 'text-attack', t: 'We’re under attack', d: placeOf(e, 'first15') ? 'The first 15 minutes, in the right order' : 'What to shut, and with which switch', u: urgentOf(e).path },
-    { icon: Search, look: 'text-signal-ink', t: 'Something looks wrong', d: 'Ready-made searches for your logs', u: pathOf('hunts', 'start-here') },
+    { icon: Search, look: 'text-signal-ink', t: 'Something looks wrong', d: 'Check whether they were here', u: placeOf(e, 'check')?.path ?? pathOf('recognize') },
+    { icon: Eraser, look: 'text-signal-ink', t: 'They were here', d: 'What to take out, and in which order', u: pathOf('remove') },
     { icon: ShieldCheck, look: 'text-signal-ink', t: 'Nothing has happened yet', d: 'Get ready, so that a bad day goes better', u: pathOf('before') },
   ];
   return (
@@ -110,7 +111,7 @@ export function Home() {
   return (
     <Frame env={e} header={Header} home>
       <div className="bg-fd-background [grid-area:main]">
-        <div id="nd-page" className={`pb-20 ${WIDTH}`}>
+        <main id="nd-page" className={`pb-20 ${WIDTH}`}>
           <section aria-label="Where your systems are" className="mt-5 flex flex-col gap-x-4 gap-y-2 xl:flex-row xl:items-center">
             <h2 className="shrink-0 text-sm font-medium">Where do your systems run?</h2>
             <EnvSwitch on={e} onChange={setEnvChoice} className="sm:w-fit xl:shrink-0" />
@@ -136,7 +137,7 @@ export function Home() {
           </section>
           {CONSOLE && <TwoWays />}
           <Maker />
-        </div>
+        </main>
         <footer id="about" className="border-t bg-fd-card">
           <div className={`py-8 text-sm leading-relaxed text-fd-muted-foreground ${WIDTH}`}>
             <p className="max-w-[90ch] text-fd-foreground"><strong className="font-semibold">Use at your own risk.</strong> You and your organization are solely responsible for anything you run from this site, including every query, script and command. The author accepts no responsibility or liability. <a className="font-medium underline underline-offset-4" href={toHref(pathOf('disclaimer'))}>Read the disclaimer</a></p>

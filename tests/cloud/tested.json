@@ -1,11 +1,12 @@
 {
- "date": "2026-12-26",
+ "date": "2026-12-31",
  "files": {
   "aws-close-public.sh": "aada1b1b271506ab1026cc5eba49b2be52899db91213cbb42ec16afe3225ee57",
   "aws-close-secrets.sh": "308d04172144d73a4782808558c7fc354e90c160568664f8ec8d701b0df6e174",
   "aws-close-signup.sh": "3def01bd2b9fc2cfd7251c9b67ac7f256f1194938cfaa5a8fd4f9b83d308b86a",
   "aws-cut-key.sh": "80589bebd7dda66b5a6aed9515e61dac17293be96fddd697a90e341013ea6848",
   "aws-cut-role.sh": "8d7e9dd5c3fc59c02f8404f6da1d97bd048b3a6756b480a417e69fcecd099478",
+  "aws-first-check.sh": "334913c14bd95cd2b1c0b9e00ee26a1a890776310532d924fbac7f91f4c7c1b0",
   "aws-freeze-account.sh": "8f08dc304c0158fd3bdd4d8bcb657b538f115ddc135499040f90ca60afd63e43",
   "aws-isolate-instance.sh": "4a78588c1934c547f1786dfee00ef2d316aae3ef79533ed90ee434a3f97b927f",
   "aws-replay.sh": "8d508d9f7d0b7b02fecbcdda1f0da28aa77b2fd29c66018a84e6cf4afc407365",
@@ -17,11 +18,13 @@
   "gcp-close-secrets.sh": "be4e6b767935cff8513957c8683067cc8b4e9b9d69bfc8106bfd246e024203bd",
   "gcp-cut-api-keys.sh": "ba3ca7d1639b49956812fe34a05abdfe05aeb71432e6f80609c61b1776158cde",
   "gcp-cut-service-account.sh": "842788d8582731232f3d30c38bb4f8f0815cf1c90cd15b6970b5371c4945dcef",
+  "gcp-first-check.sh": "03a4c2ec7f293cc982a30f3fb52ca7f48a267e88911fb9c26c5962e2f53f501a",
   "gcp-isolate-vm.sh": "8da5779bd88515f645a00c94faa36c20385eaf0b3b75793978255405308ea83a",
   "gcp-replay.sh": "7cff1ab604e50a0b91f7208f392e5fe3726d78c10ff97979577a89947e95fa69",
   "gcp-save-state.sh": "5bf8548c1020c4985c015dde045ded79c2564c7cd430cd470922ca4812b547e0",
   "gcp-strip-roles.sh": "42b9e73b6dca3c892b35f3ec7fc03971d4fccd6456c80dea6e25feda3881f1be",
-  "gcp-trace-account.sh": "fa2d0c12af5837e0ffe27c27a3b0c6e486911887f7586b9ad1a9099a6a61804f"
+  "gcp-trace-account.sh": "fa2d0c12af5837e0ffe27c27a3b0c6e486911887f7586b9ad1a9099a6a61804f",
+  "linux-first-check.sh": "5615c3012c415380cfccec2f82ceb0d17b972ee8185185473b0d6dcf2c9083f8"
  },
  "short": {
   "45c-a3.md: Who are you, and who may take your role?": "ef9c57a1b25b8a8c736c72b412c3323b3faf8be6d60d2454ff780650c8b3baca",

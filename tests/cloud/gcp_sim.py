@@ -98,6 +98,7 @@ class World:
         self.vms, self.firewalls, self.disks, self.snapshots = {}, {}, {}, {}
         self.buckets, self.secrets, self.apikeys, self.logs, self.hmac = {}, {}, {}, [], {}
         self.masks = []
+        self.projects = [PROJECT]             # what "gcloud projects list" shows
         self.used = set()                     # API keys that had traffic in the last 7 days
         self.project_metadata = {"ssh-keys": "eve:ssh-ed25519 AAAA eve"}
         self.unreachable = []                 # zones that Google can't reach. It still answers 200, with a warning in the list
@@ -208,6 +209,8 @@ def project(x):
     if x not in (PROJECT, NUMBER): raise Err(403, "PERMISSION_DENIED", f"The caller does not have permission on {x}")
 @on("cloudresourcemanager", "cloudresourcemanager.projects.get", "resourcemanager.projects.get")
 def _(p, q, b): project(p["projectId"]); return {"projectNumber": NUMBER, "projectId": PROJECT, "lifecycleState": "ACTIVE", "name": "Shop", "createTime": STAMP, "parent": {"type": "organization", "id": "999"}}
+@on("cloudresourcemanager", "cloudresourcemanager.projects.list", "resourcemanager.projects.get")
+def _(p, q, b): return {"projects": [{"projectNumber": NUMBER, "projectId": x, "lifecycleState": "ACTIVE", "name": x, "createTime": STAMP} for x in W.projects]}
 @on("cloudresourcemanager", "cloudresourcemanager.projects.getAncestry", "resourcemanager.projects.get")
 def _(p, q, b): project(p["projectId"]); return {"ancestor": [{"resourceId": {"type": "project", "id": PROJECT}}, {"resourceId": {"type": "organization", "id": "999"}}]}
 def get_policy(on, b):
@@ -456,7 +459,12 @@ def _(p, q, b):
     def of(e):
         a = e["protoPayload"]["authenticationInfo"]
         return {a.get("principalEmail")} | {d["firstPartyPrincipal"]["principalEmail"] for d in a.get("serviceAccountDelegationInfo", [])}
-    rows = [e for e in W.logs if of(e) & who and e["timestamp"] >= since]
+    tests = re.findall(r'protoPayload\.([\w.]+)=~"([^"]+)"', f)      # field=~"pattern", one or the other
+    def value(e, path):
+        v = e["protoPayload"]
+        for k in path.split("."): v = (v or {}).get(k)
+        return v or ""
+    rows = [e for e in W.logs if (any(re.search(r, value(e, k)) for k, r in tests) if tests else of(e) & who) and e["timestamp"] >= since]
     rows.sort(key=lambda e: e["timestamp"], reverse="desc" in b.get("orderBy", ""))
     at, n = int(b.get("pageToken") or 0), min(b.get("pageSize") or 50, 50)
     return {"entries": rows[at:at + n], **({"nextPageToken": str(at + n)} if at + n < len(rows) else {})}

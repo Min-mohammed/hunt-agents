@@ -294,6 +294,7 @@ at:
     "Splunk: visitors that call themselves ARTEX": none
     "Elastic (ES|QL): visitors that call themselves ARTEX": none
     "Sigma: visitors that call themselves ARTEX": none
+  onprem-check: {machine-first-check.ps1: win-here | on the computer that you want to check, linux-first-check.sh: linux-here | on the server that you want to check}
   s5:
     Block it for the whole machine: win-here | on the web server
     "Refuse the web user, leave root's agents alone": linux-here | on the web server

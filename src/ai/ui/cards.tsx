@@ -75,7 +75,7 @@ function Query({ c }: { c: CardOf<'query'> }) {
       <div className="px-4 py-4">
         {c.why && <p className="leading-relaxed text-fd-muted-foreground">{c.why}</p>}
         <p className="mt-2 text-sm text-fd-muted-foreground">Written by the AI for {c.src === 'sentinel' ? 'Sentinel' : 'Defender XDR'}, and not tested. Read it first.</p>
-        {text === null ? <pre className="mt-2 max-h-72 overflow-auto rounded-xl border bg-fd-background p-3 font-mono text-[0.8125rem] leading-relaxed">{c.kql}</pre>
+        {text === null ? <pre translate="no" className="mt-2 max-h-72 overflow-auto rounded-xl border bg-fd-background p-3 font-mono text-[0.8125rem] leading-relaxed">{c.kql}</pre>
           : <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} aria-label="The query" spellCheck={false} autoCapitalize="off" autoCorrect="off" className="mt-2 w-full resize-y rounded-xl border bg-fd-background p-3 font-mono text-base leading-relaxed outline-hidden focus-visible:ring-2 focus-visible:ring-fd-ring sm:text-[0.8125rem]" />}
         {c.stop && <p role="alert" className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-attack"><CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />This can’t run. {c.stop}.</p>}
         {c.notes.map((n) => <p key={n} className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-amber"><TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />{n}</p>)}
