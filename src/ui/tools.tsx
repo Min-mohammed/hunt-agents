@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import { CodeBlock } from 'fumadocs-ui/components/codeblock';
 import { ArrowRight, Boxes, Check, Clipboard, Crosshair, Eye, FileUp, Power, Search, Server, ShieldBan, ShieldCheck, Siren, Swords, Target, X } from 'lucide-react';
@@ -42,6 +42,7 @@ export function StartBox({ a: e = 'azure' }: { a?: Env }) {
   const items = [
     first && { icon: Target, t: 'I know what was stolen', d: azure ? 'Tick it, and get a list of what to shut in which order' : 'Find it in the table, and shut it in the right order', u: azure ? pathOf('first15', 'build-your-cut-list') : `${first.path}#start-from-what-you-know` },
     { icon: Crosshair, t: azure ? 'I have an address, an app or an alert' : 'I have an address or an alert', d: 'Search your logs for everything it touched', u: pathOf('hunts', 'start-here') },
+    { icon: Search, t: 'I only have a bad feeling', d: 'Check whether they were here. You need no suspect', u: placeOf(e, 'check')?.path ?? pathOf('recognize') },
     { icon: Swords, t: 'I want to know which attack this is', d: `Compare it with ${n} known attacks, step by step`, u: pathOf('scenarios') },
     known && { icon: Boxes, t: 'I only know which product was hit', d: 'Every way in, product by product', u: known.path },
     { icon: Power, t: 'I can’t tell what they have', d: 'Shut out a whole group at once, with a kill switch', u: pageById[AREAS[area].page].path },
@@ -62,6 +63,12 @@ export function StartBox({ a: e = 'azure' }: { a?: Env }) {
 }
 
 // ---------- scenario and switch lists ----------
+/** true: no heading stands above the list, so the names of its groups are the first level below the title */
+export const First = createContext(false);
+function Group({ children }: { children: ReactNode }) {
+  const As = useContext(First) ? 'h2' : 'h3';
+  return <As className="mb-2.5 text-base font-semibold">{children}</As>;
+}
 /** A label and what it says, for the lists below */
 const Fact = ({ t, children }: { t: string; children: ReactNode }) => <span className="block"><span className="font-medium text-fd-foreground">{t}: </span>{children}</span>;
 export function ScenarioTable({ a }: { a?: Env }) {
@@ -84,7 +91,7 @@ export function ScenarioTable({ a }: { a?: Env }) {
       {kinds.length > 1 && <Chips label="Show" items={['All', ...kinds]} value={shown} onChange={setKind} />}
       {kinds.filter((k) => shown === 'All' || k === shown).map((k) => (
         <section key={k} className="mt-5">
-          {k && <h3 className="mb-2 font-semibold">{k}</h3>}
+          {k && <Group>{k}</Group>}
           <ul className="divide-y overflow-hidden rounded-2xl border bg-fd-card">{all.filter((p) => kindOf(p, e) === k).map(row)}</ul>
         </section>
       ))}
@@ -122,7 +129,7 @@ export function HuntIndex() {
       <p aria-live="polite" className="num mt-3 text-sm text-fd-muted-foreground">{list.length} of {here.length} hunts for {ENVS[e].say ?? ENVS[e].t}. The row at the top of the page switches to the others.</p>
       {cats.filter((c) => list.some((h) => h.cat === c)).map((c) => (
         <section key={c} className="mt-5">
-          <h3 className="mb-2 font-semibold">{c}</h3>
+          <Group>{c}</Group>
           <ul className="divide-y overflow-hidden rounded-xl border bg-fd-card">
             {list.filter((h) => h.cat === c).map((h) => (
               <li key={h.id}>
@@ -171,7 +178,7 @@ export function Targets({ d }: { d: TargetData }) {
     <div className="not-prose my-7 space-y-7">
       {d.groups.map((g) => (
         <section key={g.name}>
-          <h3 className="mb-2.5 font-semibold">{g.name}</h3>
+          <Group>{g.name}</Group>
           <Accordions multiple>
             {g.items.map((i) => (
               <Accordion key={i.t} value={i.t} title={<span className="flex items-center gap-3"><Icon name={i.icon} className="size-4.5 shrink-0 text-attack" />{i.t}</span>}>
@@ -366,7 +373,7 @@ export function Products({ d }: { d: ProductData }) {
     <div className="not-prose my-7 space-y-8">
       {d.groups.map((g) => (
         <section key={g.name}>
-          <h3 className="mb-2.5 font-semibold">{g.name}</h3>
+          <Group>{g.name}</Group>
           <Accordions multiple>
             {g.items.map((it) => (
               <Accordion key={it.prod} value={it.prod} title={<span className="flex items-center gap-3"><Icon name={it.icon} className="size-4.5 shrink-0 text-attack" />{it.prod}</span>}>

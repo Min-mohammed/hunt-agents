@@ -8,14 +8,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 const root = import.meta.dirname + '/..', LIST = root + '/tests/onprem-tested.json';
-const PAGES = ['41-onprem', '42a-d1', '42b-d2', '42c-d3', '42d-d4', '42e-d5', '42f-d6', '42g-d7', '42h-d8', '42i-d9', '42j-d10', '42k-tier0', '82-onprem-tokens', '83-onprem-prepare', '88-onprem-prove', '44a-x1', '44c-x3', '44d-x4', '30-s21'];
+const PAGES = ['41-onprem', '42a-d1', '42b-d2', '42c-d3', '42d-d4', '42e-d5', '42f-d6', '42g-d7', '42h-d8', '42i-d9', '42j-d10', '42k-tier0', '82-onprem-tokens', '83-onprem-prepare', '87-onprem-check', '88-onprem-prove', '44a-x1', '44c-x3', '44d-x4', '30-s21'];
 // these can't run on the Windows Server 2022 of the test domain
 const ELSEWHERE = { 'New-Snapshot': 'not run, needs VMware PowerCLI', 'Set-NetworkAdapter': 'not run, needs VMware PowerCLI', 'Set-LapsADPasswordExpirationTime': 'ran on Windows Server 2025, which has Windows LAPS', systemctl: 'ran on Ubuntu 26.04' };
 // corrected after the last run on Windows. The new part only ran against stand-ins that answer as Windows had answered. The page says so beside the script, and so does
 // the README in the download, in these words: "One thing in this script is newer than its last run on Windows: ...". Take a line out when the new text has run there
 const LATER = {};
 // these change nothing, whatever you set
-const LOOK = ['onprem-ready', 'ad-list-admins', 'ad-list-users', 'gpo-list-code', 'gpo-list-editors', 'dc-list-agents', 'ca-list-issued', 'iis-look', 'iis-check-updates', 'ad-save-state', 'ad-replay'];
+const LOOK = ['onprem-ready', 'ad-list-admins', 'ad-list-users', 'gpo-list-code', 'gpo-list-editors', 'dc-list-agents', 'ca-list-issued', 'iis-look', 'iis-check-updates', 'ad-save-state', 'ad-replay', 'machine-first-check'];
 let bad = 0, n = 0;
 const ok = (c, t, info) => { n++; if (!c) { bad++; console.log('  FAIL', t, info === undefined ? '' : JSON.stringify(info).slice(0, 900)); } else console.log('  ok  ', t); };
 const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');
@@ -28,6 +28,7 @@ for (const p of PAGES) {
     if (m[1] || m[2]) { step = (m[1] || m[2]).toLowerCase(); continue; }
     const file = (m[4].match(/file=([\w-]+\.ps1)/) || [])[1], risk = (m[4].match(/risk=(\w+)/) || [])[1];
     if (file) { (risks[file] ||= new Set()).add(risk); continue; }
+    if (/file=/.test(m[4])) continue;      // a script for Linux, which tests/cloud.mjs looks after
     if (!risk) continue;      // a few lines out of a script, shown as an example
     let k = `${id}/${step}`; for (let i = 2; steps[k]; i++) k = `${id}/${step}#${i}`;
     steps[k] = { shell: m[3], text: m[5], why: Object.entries(ELSEWHERE).find(([w]) => m[5].includes(w))?.[1] };

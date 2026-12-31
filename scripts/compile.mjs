@@ -44,7 +44,7 @@ for (const r of Object.values(refs)) {
 // ---------- code highlighting ----------
 const LANG = { kql: 'kusto', azurecli: 'bash', powershell: 'powershell', bash: 'bash', json: 'json', yaml: 'yaml', sql: 'sql', xml: 'xml', text: 'text' };
 const THEMES = { light: 'vitesse-light', dark: 'vesper' };
-const CODE_BG = { light: '#f1f1ee', dark: '#1a1a18' };
+const CODE_BG = { light: '#e8e8e4', dark: '#1a1a18' };
 const hl = await createHighlighter({ themes: Object.values(THEMES), langs: [...new Set(Object.values(LANG))].filter((l) => l !== 'text') });
 
 const hex = (c) => {

@@ -17,7 +17,7 @@ import { FeedbackPage, Rate } from './feedback';
 import { FromList } from './lists';
 import { saveScript, ScriptKit } from './scripts';
 import { Steps } from './steps';
-import { HoldCalc, HuntIndex, KillTable, Planner, Products, RefList, ScenarioTable, Services, StartBox, Targets } from './tools';
+import { First, HoldCalc, HuntIndex, KillTable, Planner, Products, RefList, ScenarioTable, Services, StartBox, Targets } from './tools';
 import { Where } from './where';
 import { WordList } from './words';
 
@@ -32,7 +32,8 @@ export function Html({ h, as: Tag = 'div', className }: { h: string; as?: 'div' 
     () =>
       h
         .replace(/\u0001([A-Z_0-9]+)\u0002/g, (_, k) => escape(values[k] || `<${k}>`))
-        .replace(/ href="(\/[^"]*)"/g, (_, u) => ` href="${toHref(u)}"`),
+        .replace(/ href="(\/[^"]*)"/g, (_, u) => ` href="${toHref(u)}"`)
+        .replaceAll('<code>', '<code translate="no">'), // a browser that translates the page must leave commands and names alone
     [h, values],
   );
   return <Tag className={className} dangerouslySetInnerHTML={{ __html: html }} />;
@@ -42,7 +43,7 @@ export function CodeLines({ c }: { c: Tokens }) {
   const values = useParamValues();
   return (
     <Pre>
-      <code>
+      <code translate="no">
         {c.map((line, i) => {
           const spans: ReactNode[] = [];
           for (let j = 0; j < line.length; j += 2) {
@@ -141,8 +142,9 @@ function TabGroup({ items, page }: { items: { t: string; v: string; b: Block[] }
   );
 }
 
-function Step({ b, page }: { b: Extract<Block, { k: 'step' }>; page: PageData }) {
-  const id = `${page.id}/${b.id}`;
+/** top: no heading stands above the steps, so theirs are the first level below the title */
+function Step({ b, page, top }: { b: Extract<Block, { k: 'step' }>; page: PageData; top?: boolean }) {
+  const As = top ? 'h2' : 'h3', id = `${page.id}/${b.id}`;
   const entry = useLog().find((e) => e.id === id);
   const toggle = () => toggleLog({ id, path: `${page.path}#${b.id}`, page: page.title, step: b.pt });
   return (
@@ -158,9 +160,9 @@ function Step({ b, page }: { b: Extract<Block, { k: 'step' }>; page: PageData })
           {entry ? <Check className="size-4" /> : b.n}
         </button>
         <div className="min-w-0 flex-1">
-          <h3 id={b.id} className="m-0! text-lg leading-8 font-semibold text-balance">
+          <As id={b.id} className="m-0! text-lg leading-8 font-semibold text-balance">
             <a href={`#${b.id}`} data-card=""><Html as="span" h={b.t} /></a>
-          </h3>
+          </As>
           <div className="not-prose mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fd-muted-foreground">
             <span className="inline-flex items-center gap-1.5"><Clock aria-hidden className="size-3.5" />{b.time}</span>
             <span className="inline-flex items-start gap-1.5"><ShieldBan aria-hidden className="mt-[3px] size-3.5 shrink-0" /><span><span className="sr-only">Stops: </span><Html as="span" h={b.stops} /></span></span>
@@ -207,6 +209,7 @@ const COMPONENTS: Record<string, ComponentType<{ a?: never }>> = {
 
 export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {
   return blocks.map((b, i) => {
+    const first = !blocks.slice(0, i).some((x) => x.k === 'H');
     switch (b.k) {
       case 'h': return <Html key={i} h={b.h} className="md my-5" />;
       case 'H': return <Heading key={i} d={b.d} id={b.id} h={b.h} path={page.path} />;
@@ -216,19 +219,19 @@ export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {
         return <Callout key={i} type={c.type} title={c.t}><Blocks blocks={b.b} page={page} /></Callout>;
       }
       case 'tabs': return <TabGroup key={i} items={b.i} page={page} />;
-      case 'step': return <Step key={i} b={b} page={page} />;
+      case 'step': return <Step key={i} b={b} page={page} top={first} />;
       case 'hunt': return <HuntCard key={i} hunt={page.hunts[b.id]} solo={b.solo} />;
       case 'huntmeta': return <HuntMeta key={i} pages={b.pages} related={b.related} />;
       case 'tasks': return <Tasks key={i} items={b.i} />;
       case 'scene': return <Scene key={i} d={b.d} />;
       case 'run': return <Run key={i} d={b.d} />;
-      case 'targets': return <Targets key={i} d={b.d} />;
+      case 'targets': return <First key={i} value={first}><Targets d={b.d} /></First>;
       case 'services': return <Services key={i} d={b.d} />;
-      case 'products': return <Products key={i} d={b.d} />;
+      case 'products': return <First key={i} value={first}><Products d={b.d} /></First>;
       case 'words': return <WordList key={i} d={b.d} />;
       case 'comp': {
         const C = COMPONENTS[b.n];
-        return C ? <C key={i} a={b.a as never | undefined} /> : null;
+        return C ? <First key={i} value={first}><C a={b.a as never | undefined} /></First> : null;
       }
     }
   });

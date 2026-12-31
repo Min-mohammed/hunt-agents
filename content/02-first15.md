@@ -58,7 +58,10 @@ Call before you need it. Use a phone, not the tenant's email or Teams.
 | United Kingdom | [gov.uk/report-cyber](https://www.gov.uk/report-cyber) sends you to the right authority |
 | Saudi Arabia | National Cybersecurity Authority: 936, is@nca.gov.sa, [nca.gov.sa](https://nca.gov.sa/en/report-incident) |
 | Australia | ASD's ACSC, day and night: 1300 292 371, [cyber.gov.au](https://www.cyber.gov.au/report-a-cyber-security-incident) |
-| Anywhere else | Your national CERT, and your data protection authority if personal data is involved |
+| European Union | The response team of your country. ENISA keeps [the list](https://www.enisa.europa.eu/topics/incident-management/csirt-inventory)[^r-enisa] |
+| Anywhere else | The response team of your country, often called CERT or CSIRT. FIRST keeps [a map of them](https://www.first.org/members/map)[^r-first] |
+| Police | The office near you. Ask for cybercrime. In the United States, the [FBI's field office](https://www.fbi.gov/contact-us/field-offices) or [ic3.gov](https://www.ic3.gov/)[^q-psa] |
+| Your data protection authority | If data about people is involved |
 
 Reporting deadlines can be as short as hours. Your lawyers decide which ones apply.
 

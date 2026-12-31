@@ -20,7 +20,7 @@ import { PageWords } from './ui/words';
 
 // ---------- the menu ----------
 /** The name first. The code that other pages call it by stands at the end of the line. */
-const item = ({ t, u, code }: Entry): PageTree.Item => ({ type: 'page', url: u, name: code ? <><span className="min-w-0 flex-1">{t}</span>{' '}<span className="num shrink-0 font-mono text-xs opacity-75">{code}</span></> : t });
+const item = ({ t, u, code }: Entry): PageTree.Item => ({ type: 'page', url: u, name: code ? <><span className="min-w-0 flex-1">{t}</span>{' '}<span className="num shrink-0 font-mono text-xs">{code}</span></> : t });
 const parts = (list: Part[], id: string): PageTree.Node[] => list.flatMap((p) => [
   ...(p.t ? [{ type: 'separator', name: p.t } satisfies PageTree.Separator] : []),
   ...p.items.map(item),
@@ -222,11 +222,15 @@ export function DocPage({ page }: { page: PageData }) {
   );
 }
 export function NotFound() {
+  const env = useEnv();
   return (
     <DocsPage breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
       <DocsTitle>This page doesn’t exist</DocsTitle>
       <DocsDescription>The address may be mistyped, or the page was renamed.</DocsDescription>
-      <p>Go to the <a href={toHref('/')} className="font-medium underline underline-offset-4">home page</a>, look for it in the menu, or type a word into the search.</p>
+      <p>Type a word into the search at the top, look for it in the menu, or start with one of these.</p>
+      <ul className="mt-4 divide-y overflow-hidden rounded-2xl border bg-fd-card">
+        {[['We’re under attack', urgentOf(env).path], ['Something looks wrong', placeOf(env, 'check')?.path ?? pathOf('hunts')], ['Remove ARTEX', pathOf('remove')], ['New here? Start with this', pathOf('start')], ['Home page', '/']].map(([t, u]) => <li key={t}><a href={toHref(u)} className="flex items-center justify-between gap-4 px-4 py-3.5 font-medium hover:bg-fd-accent">{t}<ArrowRight aria-hidden className="size-4 shrink-0 text-fd-muted-foreground" /></a></li>)}
+      </ul>
     </DocsPage>
   );
 }

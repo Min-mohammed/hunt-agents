@@ -31,7 +31,7 @@ Work from a clean machine. Assume that the attacker reads mail and chat, and lis
 | One infected workstation or server | [Isolate it](#/x2) | [Switch off every account](#/tier0/accounts) that signed in there |
 | A domain controller, certificate authority or sync server | [Cut off a tier 0 machine](#/tier0) | [D10](#/d10), if they were on a controller |
 | An account from another company or domain | [D8](#/d8/close) | Call the other side |
-| Only an alert, and no name | [The hunts](#/hunts) | The row above that fits what they find |
+| Only an alert, or only a worry | [The first check](#/onprem-check), with nothing to fill in. Then [the hunts](#/hunts) | The row above that fits what they find |
 
 ## The order that works
 

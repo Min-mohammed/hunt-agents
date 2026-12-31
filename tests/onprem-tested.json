@@ -1,6 +1,6 @@
 {
  "on": "Windows Server 2022, 10.0.20348",
- "date": "2026-12-26",
+ "date": "2026-12-31",
  "later": {},
  "files": {
   "ad-disable-accounts.ps1": "fd3ebc46d2dfb0b431b9bdc3d0fb87a9da91444d5c064876541ccb1ebdd52bfc",
@@ -32,6 +32,7 @@
   "iis-save-evidence.ps1": "ca7b23ad9733a109c07bd3cf09b262950d90217e790a23f03524b67b0e257d7c",
   "iis-stop-sites.ps1": "af71a583057ede20c279561036e96014164cbe2a851649525ac6c6a31f7d1320",
   "machine-close.ps1": "3fcdf38783699ac8d49286910481ccf572eb9d6a76ad35366423c7aff28b7c13",
+  "machine-first-check.ps1": "f00fe79831ac7179b6280088f61d4ad27259fa343eaf15e3e1cc58d704531087",
   "onprem-ready.ps1": "722d1283ab27414f75afda7df2dffcc15f38e09c283572ffe54c22bd4cbc6688"
  },
  "steps": {

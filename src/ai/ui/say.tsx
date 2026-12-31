@@ -43,7 +43,7 @@ export function Text({ children, odd = [], onQuery }: { children: string; odd?: 
   const line = (t: string, n: number): ReactNode[] => t.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\][]{1,80}\](?!\())/g).flatMap((x, i): ReactNode[] => {
     const key = `${n}-${i}-`;
     if (/^\*\*.+\*\*$/.test(x)) return [<strong key={key} className="font-semibold text-fd-foreground">{words(x.slice(2, -2), key)}</strong>];
-    if (/^`.+`$/.test(x)) return [<code key={key} className="rounded bg-fd-muted px-1 py-px font-mono text-[0.9em] [overflow-wrap:anywhere]">{words(x.slice(1, -1), key)}</code>];
+    if (/^`.+`$/.test(x)) return [<code translate="no" key={key} className="rounded bg-fd-muted px-1 py-px font-mono text-[0.9em] [overflow-wrap:anywhere]">{words(x.slice(1, -1), key)}</code>];
     const refs = /^\[/.test(x) ? [...x.matchAll(REF)].map((m) => m[0]) : [];
     if (refs.length) return refs.map((r, j) => <Chip key={key + j} at={r} on={at?.[0] === n && at[1] === r} onPick={(v) => setAt(at?.[0] === n && at[1] === v ? null : [n, v])} />);
     return words(x, key);
@@ -56,7 +56,7 @@ export function Text({ children, odd = [], onQuery }: { children: string; odd?: 
       const kql = /```\s*(kql|kusto)/i.test(l), body: string[] = [];
       for (i++; i < src.length && !/^\s*```/.test(src[i]); i++) body.push(src[i]);
       i++;
-      parts.push(<div key={key}><pre className="overflow-x-auto rounded-xl border bg-fd-background p-3 font-mono text-[0.8125rem] leading-relaxed">{body.join('\n')}</pre><div className="mt-1 -ms-3 flex flex-wrap"><CopyButton look="quiet" text={() => body.join('\n')} />{kql && onQuery && <button type="button" onClick={() => onQuery(body.join('\n'))} className="min-h-11 cursor-pointer rounded-xl px-3 text-sm font-medium text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground sm:min-h-10">Check it, so I can run it</button>}</div></div>);
+      parts.push(<div key={key}><pre translate="no" className="overflow-x-auto rounded-xl border bg-fd-background p-3 font-mono text-[0.8125rem] leading-relaxed">{body.join('\n')}</pre><div className="mt-1 -ms-3 flex flex-wrap"><CopyButton look="quiet" text={() => body.join('\n')} />{kql && onQuery && <button type="button" onClick={() => onQuery(body.join('\n'))} className="min-h-11 cursor-pointer rounded-xl px-3 text-sm font-medium text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground sm:min-h-10">Check it, so I can run it</button>}</div></div>);
     } else if (!l.trim()) { i++; continue; } else if (/^\s*(?:[-*•]|\d+[.)])\s+/.test(l)) {
       const num = /^\s*\d/.test(l), items: string[] = [];
       for (; i < src.length && (/^\s*(?:[-*•]|\d+[.)])\s+/.test(src[i]) || (/^\s{2,}\S/.test(src[i]) && items.length)); i++) if (/^\s*(?:[-*•]|\d+[.)])\s+/.test(src[i])) items.push(src[i].replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '')); else items[items.length - 1] += ' ' + src[i].trim();

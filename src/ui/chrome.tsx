@@ -18,12 +18,13 @@ function Tool({ name, label, icon, count, compact }: { name: string; label: stri
     </button>
   );
 }
-export function Tools({ compact }: { compact?: boolean }) {
-  const params = useParamCount(), log = useLog().length;
+/** used: only the ones that hold something, for the home page, where two pictures without a word would say nothing to somebody new */
+export function Tools({ compact, used }: { compact?: boolean; used?: boolean }) {
+  const ready = useHydrated(), params = useParamCount(), log = useLog().length;
   return (
     <>
-      <Tool name="params" label="Incident details" icon={<SlidersHorizontal aria-hidden />} count={params} compact={compact} />
-      <Tool name="log" label="Steps done" icon={<ClipboardList aria-hidden />} count={log} compact={compact} />
+      {(!used || (ready && params > 0)) && <Tool name="params" label="Incident details" icon={<SlidersHorizontal aria-hidden />} count={params} compact={compact} />}
+      {(!used || (ready && log > 0)) && <Tool name="log" label="Steps done" icon={<ClipboardList aria-hidden />} count={log} compact={compact} />}
     </>
   );
 }

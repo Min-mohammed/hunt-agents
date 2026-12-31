@@ -10,7 +10,7 @@ const best = (r: MatrixRow, pulled: Set<string>) => [...pulled].filter((c) => r.
 
 function Breaker({ k, label, off, onFlip, all, className = 'flex' }: { k: string; label: string; off: boolean; onFlip: () => void; all?: boolean; className?: string }) {
   return (
-    <button type="button" aria-pressed={off} aria-label={`${label}, ${k.toUpperCase()}`} onClick={onFlip} className={`group cursor-pointer flex-col items-center gap-2 rounded-lg pb-1 text-center outline-offset-4 ${className}`}>
+    <button type="button" aria-pressed={off} onClick={onFlip} className={`group cursor-pointer flex-col items-center gap-2 rounded-lg pb-1 text-center outline-offset-4 ${className}`}>
       <span className={`-mb-0.5 font-mono text-[0.6875rem] leading-none ${off ? 'text-signal-ink' : 'text-(--engrave)'}`}>{k.toUpperCase()}</span>
       <span className={`relative block h-19 w-11 rounded-[9px] bg-(--slot) p-1 shadow-[0_2px_5px_rgb(0_0_0/0.5)_inset,0_1px_0_rgb(255_255_255/0.12)] ${all ? 'ring-2 ring-signal' : ''}`}>
         <span aria-hidden className={`hazard absolute inset-x-1 top-1 h-8 rounded-[6px] transition-opacity duration-150 ${off ? 'opacity-100' : 'opacity-0'}`} />

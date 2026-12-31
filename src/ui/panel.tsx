@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Tabs } from '@base-ui/react/tabs';
-import { Check, ClipboardList, Copy, Download, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ClipboardList, Copy, Download, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { copyText, download } from '../copy';
-import { toHref } from '../router';
+import { getPage } from '../data';
+import { toHref, usePathname } from '../router';
 import { PARAM_GROUPS, autoValues, clearChecks, clearLog, clearParams, openPanel, setParam, toggleLog, useLog, usePanel, useParamCount, useParamInput, type LogEntry, type Param } from '../state';
+import { useChosen } from './envs';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 function problem(p: Param, v: string) {
   if (!v) return '';
-  if (p.type === 'guid' && !GUID.test(v)) return 'This isn’t a complete GUID';
+  if (p.type === 'guid' && !GUID.test(v)) return 'This isn’t complete. It has 36 characters, such as 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
   if (p.type === 'time' && (!TIME.test(v) || isNaN(Date.parse(v.replace(' ', 'T') + 'Z')))) return 'Write it as 2026-12-31 23:59:59';
   return '';
 }
@@ -35,17 +37,31 @@ function Field({ p, focus }: { p: Param; focus: boolean }) {
     </div>
   );
 }
+const GROUP = 'space-y-4', TITLE = 'mb-3 font-semibold';
+/** The values that the open page uses come first, then those of the reader's own place. Forty empty fields at once would only frighten somebody who needs three. */
 function Params({ focus }: { focus?: string }) {
-  const n = useParamCount();
+  const n = useParamCount(), path = usePathname(), env = useChosen(), page = getPage(path);
+  const used = useMemo(() => new Set(page ? [...JSON.stringify([page.blocks, page.hunts]).matchAll(/(?:\u0001|\\u0001)([A-Z_0-9]+)(?:\u0002|\\u0002)/g)].map((m) => m[1]) : []), [page]);
+  const here = PARAM_GROUPS.flatMap((g) => g.items).filter((p) => used.has(p.k)), rest = PARAM_GROUPS.map((g) => ({ ...g, items: g.items.filter((p) => !used.has(p.k)) })).filter((g) => g.items.length);
+  const mine = here.length ? [] : rest.filter((g) => !g.env || g.env.includes(env)), more = rest.filter((g) => !mine.includes(g));
+  const [open, setOpen] = useState(false), shown = open || more.some((g) => g.items.some((p) => p.k === focus));
+  const group = (g: (typeof PARAM_GROUPS)[number]) => (
+    <fieldset key={g.title} className={GROUP}>
+      <legend className={TITLE}>{g.title}</legend>
+      {g.items.map((p) => <Field key={p.k} p={p} focus={focus === p.k} />)}
+    </fieldset>
+  );
   return (
     <div className="space-y-7">
       <p className="leading-relaxed text-fd-muted-foreground">Fill in what you know, once. Every command and search on this site then shows your own names in place of the empty ones. You don’t need all of them. They stay in this browser and are never sent anywhere.</p>
-      {PARAM_GROUPS.map((g) => (
-        <fieldset key={g.title} className="space-y-4">
-          <legend className="mb-3 font-semibold">{g.title}</legend>
-          {g.items.map((p) => <Field key={p.k} p={p} focus={focus === p.k} />)}
-        </fieldset>
-      ))}
+      {here.length > 0 && group({ title: 'Used on this page', items: here })}
+      {mine.map(group)}
+      {more.length > 0 && (
+        <div className="border-t pt-2">
+          <button type="button" aria-expanded={shown} onClick={() => setOpen(!shown)} className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-start font-semibold">{here.length ? 'Used on other pages' : 'For your other systems'}<ChevronDown aria-hidden className={`size-4 shrink-0 text-fd-muted-foreground transition-transform ${shown ? 'rotate-180' : ''}`} /></button>
+          {shown && <div className="mt-4 space-y-7">{more.map(group)}</div>}
+        </div>
+      )}
       <button type="button" className={btn} disabled={!n} onClick={clearParams}><Trash2 aria-hidden className="size-4" />Clear all values</button>
     </div>
   );
