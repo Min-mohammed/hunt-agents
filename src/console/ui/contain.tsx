@@ -52,7 +52,7 @@ const DOT = { waiting: Hourglass, running: Loader, done: Check, gone: Check, fai
 const raw = (l: Call[]) => l.map((u) => say(u) + (u.b === undefined ? '' : '\n' + JSON.stringify(u.b, null, 2))).join('\n\n');
 const PRE = 'mt-1.5 max-h-60 overflow-auto rounded-lg border bg-fd-background p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]';
 /** What undo would send. A case file can hold another undo than the cut it shows, so for those it stands open on the screen. */
-const UndoRequests = ({ l }: { l: Call[] }) => <><p className="mt-2 text-xs text-amber">Undo would send this:</p><pre className={PRE}>{raw(l)}</pre></>;
+const UndoRequests = ({ l }: { l: Call[] }) => <><p className="mt-2 text-xs text-amber">Undo would send this:</p><pre translate="no" className={PRE}>{raw(l)}</pre></>;
 function ChangeRow({ cut, ch }: { cut: Cut; ch: Change }) {
   const ro = useReadOnly(), r = cut.results[ch.id], I = r && DOT[r.s], ran = !!cut.ran && cut.state !== 'undone';
   return (
@@ -62,7 +62,7 @@ function ChangeRow({ cut, ch }: { cut: Cut; ch: Change }) {
       <div className={`min-w-0 flex-1 ${ch.off ? 'opacity-55' : ''}`}>
         <p className="leading-snug font-medium [overflow-wrap:anywhere]">{ch.t}</p>
         <p className="mt-0.5 text-sm leading-relaxed text-fd-muted-foreground [overflow-wrap:anywhere]">{ch.was} <ArrowRight aria-label="becomes" className="mx-0.5 inline size-3.5" /> <span className="text-fd-foreground">{ch.now}</span>{!ch.undo && <span className="text-amber">. Can’t be undone</span>}</p>
-        <details className="mt-1"><summary className="cursor-pointer py-2 text-xs text-fd-muted-foreground underline-offset-4 hover:underline sm:pointer-fine:py-0.5">The request</summary><pre className={PRE}>{raw([ch.call])}</pre></details>
+        <details className="mt-1"><summary className="cursor-pointer py-2 text-xs text-fd-muted-foreground underline-offset-4 hover:underline sm:pointer-fine:py-0.5">The request</summary><pre translate="no" className={PRE}>{raw([ch.call])}</pre></details>
         {cut.file && undoable(cut).includes(ch) && <UndoRequests l={ch.undo!} />}
         {r?.e && <p className="mt-1 text-sm leading-relaxed text-attack">{r.e}</p>}
       </div>

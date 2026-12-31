@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, CircleCheck, Crosshair, EyeOff, Lock, Play, RotateCw, type LucideIcon } from 'lucide-react';
 import { Hint } from '#ai';
 import { currentLoc, router, toHref, useLoc } from '../../router';
@@ -65,7 +65,7 @@ function Rows({ t, who }: { t: Table; who: Map<string, Who> }) {
 }
 function One({ g, open }: { g: Group; open: Group[] }) {
   const c = useCase()!, s = useSession(), ro = !s.api, h = HUNTS[g.id], hits = g.f.filter((x) => x.state === 'hit');
-  const [side, setSide] = useState<Finding['src']>(hits[0]?.src ?? g.f[0].src), [picked, setPicked] = useState(new Set<string>()), [busy, setBusy] = useState(''), [notes, setNotes] = useState<string[]>([]);
+  const [side, setSide] = useState<Finding['src']>(hits[0]?.src ?? g.f[0].src), [picked, setPicked] = useState(new Set<string>()), [busy, setBusy] = useState(''), [notes, setNotes] = useState<string[]>([]), [asked, setAsked] = useState(false), pick = useRef<HTMLElement>(null);
   const f = g.f.find((x) => x.src === side) ?? g.f[0], [who, setWho] = useState<Map<string, Who>>(new Map()), all = useMemo(() => offer(hits.flatMap((x) => x.names), who), [g.f, who]);
   const at = open.findIndex((x) => x.id === g.id), next = open.find((x, i) => i > at && x.id !== g.id) ?? open.find((x) => x.id !== g.id);
   // the directory says who is behind every ID in the result, in any column, with one look-up
@@ -78,7 +78,10 @@ function One({ g, open }: { g: Group; open: Group[] }) {
   const known = (n: Finding['names'][number]) => c.entities.find((e) => e.id === entityId(n.kind, n.ref) || (e.kind === n.kind || (n.kind === 'app' && e.kind === 'mi')) && (e.ref.toLowerCase() === n.ref.toLowerCase() || e.name.toLowerCase() === n.ref.toLowerCase()));
   const flip = (x: Offer) => { const p = new Set(picked), on = chosen(x); x.refs.forEach((r) => p.delete(r)); if (!on) p.add(x.ref); setPicked(p); };
   const mine = all.filter((x) => !shut(x) && chosen(x)), n = mine.length;
+  // without a name nothing can be cut, so the first Yes asks for one. The second goes on without
+  const nameless = !n && all.some((x) => !shut(x)) && !all.some((x) => known(x)?.verdict === 'confirmed');
   const decide = async (verdict: NonNullable<Finding['verdict']>) => {
+    if (verdict === 'real' && nameless && !asked) { setAsked(true); pick.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
     setBusy(verdict); setNotes([]);
     let left: string[] = [];
     try {
@@ -113,7 +116,7 @@ function One({ g, open }: { g: Group; open: Group[] }) {
       {f.table && f.table.rows.length > 0 ? <Rows t={f.table} who={who} /> : <p className="rounded-xl border bg-fd-card px-4 py-3 text-fd-muted-foreground">{f.state === 'none' ? foundNothing([f]) : f.note}</p>}
       {f.state === 'hit' && f.note && <p className="mt-2 text-sm text-amber">{f.note}</p>}
       {all.length > 0 && (
-        <section className="mt-8">
+        <section ref={pick} className={`mt-8 ${asked && nameless ? '-mx-3 rounded-2xl p-3 ring-2 ring-signal-ink' : ''}`}>
           <h2 className="text-lg font-semibold">{ro ? 'Names in this result' : 'Who belongs to the attacker?'}</h2>
           {!ro && <p className="mt-1 text-fd-muted-foreground">Tap the names they are using or have taken over. They go on the board with your answer. A name with a lock can’t be cut, so it can’t be picked.</p>}
           <ul className="mt-3 flex flex-wrap gap-2">
@@ -135,11 +138,11 @@ function One({ g, open }: { g: Group; open: Group[] }) {
       <div aria-live="polite">{notes.map((x) => <p key={x} className="mt-4 rounded-xl bg-fd-muted px-3.5 py-2.5 text-sm leading-relaxed">{x}</p>)}{notes.length > 0 && next && <Button className="mt-3" onClick={() => void router.push(`/console/hunt#${next.id}`)}>Next result<ArrowRight aria-hidden className="size-4" /></Button>}</div>
       {!ro && hits.length > 0 && (
         <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-20 mt-8 -mx-4 border-t bg-fd-background/95 px-4 py-3 backdrop-blur-sm sm:-mx-8 sm:px-8 md:bottom-0">
-          <p className="mb-2 text-sm font-medium">{g.verdict ? `You said: ${g.verdict === 'real' ? 'it’s the attacker' : g.verdict === 'harmless' ? 'harmless' : 'not sure'}. Change your mind?` : 'Is this the attacker?'}</p>
+          <p aria-live="polite" className="mb-2 text-sm font-medium">{asked && nameless ? 'Who is it? Tap the names above that belong to the attacker. Without a name, nothing can be cut.' : g.verdict ? `You said: ${g.verdict === 'real' ? 'it’s the attacker' : g.verdict === 'harmless' ? 'harmless' : 'not sure'}. Change your mind?` : 'Is this the attacker?'}</p>
           <div className="grid grid-cols-[auto_auto_1fr] gap-2 sm:flex">
             <Button big disabled={!!busy} className="px-3.5 whitespace-nowrap max-[380px]:px-2.5 max-[380px]:text-sm sm:px-5" onClick={() => void decide('harmless')}>Harmless</Button>
             <Button big disabled={!!busy} className="px-3.5 whitespace-nowrap max-[380px]:px-2.5 max-[380px]:text-sm sm:px-5" onClick={() => void decide('unsure')}>Not sure</Button>
-            <Button big look="main" disabled={!!busy} className="px-2 whitespace-nowrap max-[380px]:text-sm sm:px-6" onClick={() => void decide('real')}>{busy === 'real' ? 'Adding' : n ? `Yes, add ${n}` : 'Yes'}</Button>
+            <Button big look="main" disabled={!!busy} className="px-2 whitespace-nowrap max-[380px]:text-sm sm:px-6" onClick={() => void decide('real')}>{busy === 'real' ? 'Adding' : n ? `Yes, add ${n}` : asked && nameless ? 'Yes, no name' : 'Yes'}</Button>
           </div>
         </div>
       )}
