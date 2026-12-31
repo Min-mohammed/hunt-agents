@@ -1,6 +1,6 @@
 diff --git a/check/text/onprem/machine-first-check.ps1 b/check/text/onprem/machine-first-check.ps1
 new file mode 100644
-index 0000000..961645b
+index 0000000..7ba46ff
 --- /dev/null
 +++ b/check/text/onprem/machine-first-check.ps1
 @@ -0,0 +1,74 @@
@@ -41,7 +41,7 @@ index 0000000..961645b
 +Show-Hit 'files and folders' ($files | Where-Object { $_.Name -match $name } | ForEach-Object { "$(Get-Stamp $_.CreationTime)  $($_.FullName)" })
 +Show-Hit 'files that start with zz and a number, which it has used. Your own can too' ($files | Where-Object { $_.Name -match '^zz\d' } | ForEach-Object { "$(Get-Stamp $_.CreationTime)  $($_.FullName)" })
 +$ps = @(Get-Try 'the PowerShell log' { Get-Log 'Windows PowerShell' 400, 600 }) + @(Get-Try 'the log of PowerShell scripts' { Get-Log 'Microsoft-Windows-PowerShell/Operational' 4104 })
-+Show-Hit 'commands in the PowerShell logs' ($ps | ForEach-Object { $t = $_.Text -join ' '; if ($t -match $words -and $t -notlike "*$own*") { $at = [regex]::Match($t, $words).Index; "$(Get-Stamp $_.At)  $($t.Substring([Math]::Max(0, $at - 60)))" } } | Select-Object -Unique)
++Show-Hit 'commands in the PowerShell logs' ($ps | ForEach-Object { $t = $_.Text -join ' ' -replace '\s+EngineVersion=[\s\S]*'; if ($t -match $words -and $t -notmatch "$own|arte\?x\|") { $at = [regex]::Match($t, $words).Index; "$(Get-Stamp $_.At)  $($t.Substring([Math]::Max(0, $at - 60)))" } } | Select-Object -Unique)
 +Show-Hit 'jobs of SQL Server with a name such as zz201_136494' (Get-Try 'the application log' { Get-Log 'Application' 208 | ForEach-Object { $t = $_.Text -join ' '; if ($t -match '\bzz\d+_') { "$(Get-Stamp $_.At)  $t" } } })
 +if (-not $found.Names) { '  nothing' }
 +

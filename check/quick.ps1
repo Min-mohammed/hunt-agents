@@ -8,7 +8,8 @@ $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'; 
 function Go($T, [scriptblock] $Do) { "`n================ $T"; $w = [Diagnostics.Stopwatch]::StartNew(); & $Do; "---------------- $([int] $w.Elapsed.TotalSeconds) seconds" }
 $text = Get-Content -LiteralPath $file -Raw
 Go 'quiet, as a file' { powershell.exe -NoProfile -ExecutionPolicy Bypass -File $file 2>&1 | ForEach-Object { "$_" } }
-Go 'quiet, once more. It must not find its own first run' { powershell.exe -NoProfile -ExecutionPolicy Bypass -File $file 2>&1 | ForEach-Object { "$_" } | Select-Object -First 12 }
+Go 'quiet, once more, called from another command. It must not find its own runs' { 1..2 | ForEach-Object { powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& '$file'" 2>&1 | ForEach-Object { "$_" } | Select-Object -First 8 } }
+"parts of a script in the log: $(@(Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-PowerShell/Operational'; Id = 4104 } | Where-Object { $_.Properties[1].Value -gt 1 -and $_.Properties[2].Value -like '*antifox*' }).Count)"
 
 # what an attack could leave
 New-Service -Name 'artx-svc' -BinaryPathName 'C:\Windows\System32\cmd.exe /c exit' | Out-Null
