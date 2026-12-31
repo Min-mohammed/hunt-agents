@@ -24,14 +24,14 @@ New-EventLog -LogName Application -Source SQLSERVERAGENT -ErrorAction SilentlyCo
 $d = 'C:\inetpub\logs\LogFiles\W3SVC1'; [void] [IO.Directory]::CreateDirectory($d); [void] [IO.Directory]::CreateDirectory('C:\inetpub\wwwroot\up'); Set-Content 'C:\inetpub\wwwroot\up\img.aspx' 'x'
 Set-Content "$d\u_ex261230.log" "#Software: Microsoft Internet Information Services 10.0", "#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken",
     '2026-12-30 10:00:00 10.0.0.4 GET / - 443 - 198.51.100.24 artex-auth-pentest - 404 0 2 15', '2026-12-30 10:00:01 10.0.0.4 GET /login - 443 - 198.51.100.24 artex-auth-pentest - 200 0 0 15', '2026-12-30 10:00:02 10.0.0.4 GET /artex-paint - 443 - 203.0.113.9 Mozilla/5.0+(Windows+NT+10.0) - 200 0 0 15', '2026-12-30 10:00:03 10.0.0.4 GET / - 443 - 203.0.113.7 norma/0.9 - 403 0 0 15', '2026-12-30 10:00:04 10.0.0.4 GET / - 443 - 203.0.113.8 Mozilla/5.0+ARTeX - 500 0 0 15'
-Copy-Item C:\Windows\System32\PING.EXE C:\Users\Public\artex-worker.exe; Start-Process C:\Users\Public\artex-worker.exe -ArgumentList '-t 127.0.0.1' -WindowStyle Hidden
-Start-Sleep 3
-function State { (@(Get-Service | ForEach-Object { "$($_.Name) $($_.Status)" }) + @(Get-ScheduledTask | ForEach-Object { "$($_.TaskPath)$($_.TaskName) $($_.State)" }) + @(Get-LocalUser | ForEach-Object { "$($_.Name) $($_.Enabled)" }) + @(Get-ChildItem C:\inetpub, C:\Users\Public -Recurse -Force | ForEach-Object { "$($_.FullName) $($_.Length) $($_.LastWriteTime.Ticks)" })) -join "`n" }
+Set-Content C:\Users\Public\artx2.ps1 'Start-Sleep 90'; Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File C:\Users\Public\artx2.ps1' -WindowStyle Hidden
+Start-Sleep 15
+function State { (@(Get-CimInstance Win32_Service | ForEach-Object { "$($_.Name) $($_.StartMode) $($_.PathName)" }) + @(Get-ScheduledTask | ForEach-Object { "$($_.TaskPath)$($_.TaskName) $($_.State)" }) + @(Get-LocalUser | ForEach-Object { "$($_.Name) $($_.Enabled)" }) + @(Get-ChildItem C:\inetpub, C:\Users\Public -Recurse -Force -File | ForEach-Object { "$($_.FullName) $($_.Length) $($_.LastWriteTime.Ticks)" })) -join "`n" }
 $was = State
 Go 'with traces, as a file' { powershell.exe -NoProfile -ExecutionPolicy Bypass -File $file 2>&1 | ForEach-Object { "$_" } }
 Go 'with traces, as pasted text' { $text | powershell.exe -NoProfile -Command - 2>&1 | ForEach-Object { "$_" } | Select-Object -Last 14 }
 "nothing changed: $($was -eq (State))"
-Compare-Object ($was -split "`n") ((State) -split "`n") | Select-Object -First 5 | ForEach-Object { "  $($_.SideIndicator) $($_.InputObject)" }
+Compare-Object ($was -split "`n") ((State) -split "`n") | ForEach-Object { "  $($_.SideIndicator) $($_.InputObject)" }
 Go 'without administrator rights' {
     $c = New-Object Management.Automation.PSCredential("$env:COMPUTERNAME\reader", $pw); Copy-Item $file C:\Users\Public\check.ps1; icacls C:\Users\Public\check.ps1 /grant '*S-1-5-32-545:R' | Out-Null
     $p = Start-Process powershell.exe -Credential $c -WorkingDirectory C:\Users\Public -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command "& C:\Users\Public\check.ps1 *> C:\Users\Public\Documents\out.txt"' -PassThru -Wait; Get-Content C:\Users\Public\Documents\out.txt
