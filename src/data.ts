@@ -36,6 +36,7 @@ export type Block =
   | { k: 'targets'; d: TargetData }
   | { k: 'services'; d: ServiceData[] }
   | { k: 'products'; d: ProductData }
+  | { k: 'iocs'; d: import('./iocs').IocData }
   | { k: 'words'; d: { id: string; t: string; w: string[] }[] }
   | { k: 'comp'; n: string; a?: string };
 /** Something that people can send feedback on: its name, what it's called, and the page it's on */

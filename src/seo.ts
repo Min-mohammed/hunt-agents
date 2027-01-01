@@ -7,6 +7,7 @@ const SEARCHED: Record<string, string> = {
   artex: 'What is ARTEX? How the AI hacking tool attacks',
   questions: 'ARTEX questions and answers: malware, maker, detection, blocking',
   recognize: 'How to detect ARTEX: user agents, habits, Splunk, Elastic, Sigma',
+  iocs: 'ARTEX IOCs: IPs, hashes, domains and user agents, as KQL',
   check: 'Was ARTEX here? How to check Azure and Microsoft 365',
   'aws-check': 'Was ARTEX here? How to check an AWS account',
   'gcp-check': 'Was ARTEX here? How to check Google Cloud',

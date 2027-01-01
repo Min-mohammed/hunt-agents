@@ -1,0 +1,24 @@
+# Sources of the page "Indicators (IOCs)" that other pages don't use. The sources of each value are in data/iocs.json. Same fields as refs.yaml
+i-flash: {g: ARTEX reporting, o: FBI, t: "FLASH 20261113-001 with addresses of ARTEX attackers (13 November 2026)", u: "https://www.ic3.gov/CSA/2026/261113.pdf"}
+i-rl: {g: ARTEX reporting, o: ReversingLabs, t: "Threat Researcher's Notebook: Detection strategies for ARTEX and related forks", u: "https://www.reversinglabs.com/blog/threat-researchers-notebook-detection-strategies-for-artex-and-related-forks"}
+i-talos: {g: ARTEX reporting, o: Cisco Talos, t: "Indicators for ARTEX and beyond (13 November 2026)", u: "https://github.com/Cisco-Talos/IOCs/blob/main/2026/11/artex-and-beyond.txt"}
+i-uat: {g: Other AI agents, o: Cisco Talos, t: "Indicators for UAT-10147, which integrates agentic AI (August 2026)", u: "https://github.com/Cisco-Talos/IOCs/blob/main/2026/08/UAT-10147%20integrates%20agentic%20AI.txt"}
+i-cyberstrike: {g: Other AI agents, o: Microsoft Security Blog, t: "Threat actors use AI-assisted framework to target Linux systems: CyberStrike (1 December 2026)", u: "https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/"}
+i-cairn: {g: Other AI agents, o: Unit 42, t: "Cairn framework: AI autonomous attacks (12 November 2026)", u: "https://unit42.paloaltonetworks.com/cairn-framework-ai-autonomous-attacks/"}
+i-cairn-z: {g: Other AI agents, o: Zscaler, t: "China-nexus threat actor weaponizes Cairn in large-scale AI-assisted attack (9 December 2026)", u: "https://www.zscaler.com/blogs/security-research/china-nexus-threat-actor-weaponizes-cairn-large-scale-ai-assisted-attack"}
+i-carbonato: {g: Other AI agents, o: ThreatDown, t: "Carbonato, a botnet that runs Hermes agents", u: "https://www.threatdown.com/blog/carbonato"}
+i-thai: {g: Other AI agents, o: Hunt.io, t: "Thailand's ministry of finance targeted with the Hermes AI agent (July 2026)", u: "https://hunt.io/blog/thailand-ministry-finance-targeted-with-hermes-ai-agent"}
+i-gambit: {g: Other AI agents, o: Gambit Security, t: "Autonomous AI agents against online retailers (22 September 2026)", u: "https://gambit.security/blog-posts/autonomous-ai-agents-online-retailers-25-a-company"}
+i-villager: {g: Other AI agents, o: Straiker, t: "Cyberspike Villager: Cobalt Strike's AI-native successor (11 September 2025)", u: "https://www.straiker.ai/blog/cyberspike-villager-cobalt-strike-ai-native-successor"}
+i-clpz: {g: Other AI agents, o: ThreatDefence, t: "Agentic Attack Detections: CLPZ", u: "https://github.com/ThreatDefence/agentic-attack-detections/tree/main/frameworks/clpz"}
+i-limits: {g: Microsoft Sentinel, o: Microsoft, t: "Scheduled analytics rules in Microsoft Sentinel: the length of a query", u: "https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview"}
+i-cc: {g: Collections of indicators, o: Cipher Cortex, t: "artex-iocs (MIT License)", u: "https://github.com/CipherCortex/artex-iocs"}
+i-td: {g: Collections of indicators, o: ThreatDefence, t: "agentic-attack-detections (MIT License)", u: "https://github.com/ThreatDefence/agentic-attack-detections"}
+i-ati: {g: Collections of indicators, o: Dale Sapalonah, t: "artex-threat-intel (CC BY 4.0)", u: "https://github.com/dale-sapalonah/artex-threat-intel"}
+i-ts: {g: Collections of indicators, o: TeroSec, t: "artex-iocs (CC BY 4.0)", u: "https://github.com/terosec/artex-iocs"}
+i-audit: {g: Collections of indicators, o: Saied Atef, t: "agentic-ioc-audit (MIT License)", u: "https://github.com/saiedatef/agentic-ioc-audit"}
+i-wiz: {g: Collections of indicators, o: Wiz, t: "Research indicators: agentic attacks in the wild, and Black October", u: "https://github.com/wiz-sec-public/wiz-research-iocs"}
+i-u42: {g: Collections of indicators, o: Unit 42, t: "Timely threat intelligence", u: "https://github.com/PaloAltoNetworks/Unit42-timely-threat-intel"}
+i-awn: {g: Collections of indicators, o: Arctic Wolf, t: "wolf-tools, alerts on AntiFox", u: "https://github.com/rtkwlf/wolf-tools/tree/main/pack_alerts"}
+i-cisa: {g: Collections of indicators, o: CISA, t: "Sigma rule for ARTEX, 261455", u: "https://github.com/cisagov/Detection_Rules/blob/develop/Sigma_Rules/2026/ARTEX/CISA_SIGMA_261455_r1v1_ARTEX_TLP_CLEAR"}
+i-dn: {g: Collections of indicators, o: Defensive Networks, t: "ARTEX IOC feed (not for commercial use, so nothing is copied from it)", u: "https://github.com/Defensive-Networks/ARTEX_IOC_FEED"}

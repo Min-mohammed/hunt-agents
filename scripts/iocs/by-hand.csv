@@ -1,0 +1,129 @@
+type,value,framework,confidence,publisher,url,reported,seen,note
+ip,2.26.80.51,cyberstrikeai,high,Microsoft,https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike,2026-12-01,,Server with the attacker's CyberStrikeAI screen
+domain,internet-money.xyz,cyberstrikeai,high,Microsoft,https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike,2026-12-01,,Domain of the CyberStrikeAI attacker
+ip,78.47.123.137,cyberstrikeai,high,Microsoft,https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike,2026-12-01,,"Server for downloads and relayed traffic of the CyberStrikeAI attacker"
+sha256,9c70b61a4c0da2dd6d8c998a52c7b60c9d4005e2e36e658e94af9f18fb4f13f1,cyberstrikeai,high,Microsoft,https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike,2026-12-01,,PHP web shell left by the CyberStrikeAI attacker
+ip,150.242.254.199,cyberstrikeai,high,Unit 42,https://unit42.paloaltonetworks.com/autonomous-ai-agent-threat-campaigns,2026-11-24,,Attacker's server that broken-into machines connected back to
+ip,204.194.54.240,cyberstrikeai,high,Unit 42,https://unit42.paloaltonetworks.com/autonomous-ai-agent-threat-campaigns,2026-11-24,,Attacker's control server that also ran CyberStrikeAI
+ip,206.123.152.217,cyberstrikeai,high,Unit 42,https://unit42.paloaltonetworks.com/autonomous-ai-agent-threat-campaigns,2026-11-24,,Attacker's server that broken-into machines connected back to
+ip,38.253.224.12,cyberstrikeai,high,Unit 42,https://unit42.paloaltonetworks.com/autonomous-ai-agent-threat-campaigns,2026-11-24,,Relay server of the attacker
+url,webhook.site/72f421ea-5576-4a4a-8c55-a2a79c19c8b8,cyberstrikeai,high,Unit 42,https://unit42.paloaltonetworks.com/autonomous-ai-agent-threat-campaigns,2026-11-24,,Inbox on a public service where the attacker collected stolen data
+url,pastebin.com/raw/swqSMxYs,cyberstrikeai,high,Unit 42,https://unit42.paloaltonetworks.com/autonomous-ai-agent-threat-campaigns,2026-11-24,,Text on a public service that the attacker's commands loaded
+ip,154.44.31.4,cairn,high,Unit 42,https://unit42.paloaltonetworks.com/cairn-framework-ai-autonomous-attacks,2026-11-12,,Server that ran Cairn for the attacker
+ip,82.29.129.54,cairn,high,Unit 42,https://unit42.paloaltonetworks.com/cairn-framework-ai-autonomous-attacks,2026-11-12,,Server for the attacker's tools and outgoing traffic
+sha256,5cbd8c7c0e461950b4c5570f190abb92b957ed57b88a6ac7bbf2a2280f5b1a87,cairn,high,Zscaler,https://www.zscaler.com/blogs/security-research/china-nexus-threat-actor-weaponizes-cairn-large-scale-ai-assisted-attack,2026-12-09,,SNOWLIGHT malware used next to Cairn
+sha256,8d7ac70542daeb27de4dd74ab606ccae3365fe619fbec42924f6d7ba44f50363,cairn,high,Zscaler,https://www.zscaler.com/blogs/security-research/china-nexus-threat-actor-weaponizes-cairn-large-scale-ai-assisted-attack,2026-12-09,,VShell remote control tool used next to Cairn
+ip,170.205.30.211,cairn,high,Zscaler,https://www.zscaler.com/blogs/security-research/china-nexus-threat-actor-weaponizes-cairn-large-scale-ai-assisted-attack,2026-12-09,,Server that ran Cairn for the attacker
+ip,170.205.31.53,cairn,high,Zscaler,https://www.zscaler.com/blogs/security-research/china-nexus-threat-actor-weaponizes-cairn-large-scale-ai-assisted-attack,2026-12-09,,Server that handed out the malware and controlled it
+domain,asdqwe.faoiai68.xyz,cairn,high,Zscaler,https://www.zscaler.com/blogs/security-research/china-nexus-threat-actor-weaponizes-cairn-large-scale-ai-assisted-attack,2026-12-09,,Domain that handed out the malware and controlled it
+md5,40127d53ee0554fa997240fc37860a79,villager,medium,Straiker,https://www.straiker.ai/blog/cyberspike-villager-cobalt-strike-ai-native-successor,2025-09-11,,Installer of Cyberspike Studio 1.1.7
+domain,cyberspike.top,villager,medium,Straiker,https://www.straiker.ai/blog/cyberspike-villager-cobalt-strike-ai-native-successor,2025-09-11,,Website of the makers of Villager. A connection to it means the tool was used or looked at
+domain,gpus.dev.cyberspike.top,villager,medium,Straiker,https://www.straiker.ai/blog/cyberspike-villager-cobalt-strike-ai-native-successor,2025-09-11,,Server that Villager asks for its AI model
+domain,gitlab.cyberspike.top,villager,medium,Straiker,https://www.straiker.ai/blog/cyberspike-villager-cobalt-strike-ai-native-successor,2025-09-11,,Server that Villager gets its Kali Linux machines from
+ip,111.173.106.69,villager,low,Straiker,https://www.straiker.ai/blog/cyberspike-villager-cobalt-strike-ai-native-successor,2025-09-11,,Address of cyberspike.top in 2025
+file,Cyberspike_Setup_1.1.7.msi,villager,medium,Straiker,https://www.straiker.ai/blog/cyberspike-villager-cobalt-strike-ai-native-successor,2025-09-11,,Installer of Cyberspike Studio 1.1.7
+image,gitlab.cyberspike.top:5050/aszl/diamond-shovel/al-1s/kali-image:main,villager,medium,Straiker,https://www.straiker.ai/blog/cyberspike-villager-cobalt-strike-ai-native-successor,2025-09-11,,Kali Linux container that Villager starts
+ip,103.125.233.55,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-11-07,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,103.31.210.168,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-10,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,107.170.5.164,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-12,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,107.175.209.73,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-02,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,13.143.63.250,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-11,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,13.208.246.26,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-14,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,130.12.6.88,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-11-24,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,144.31.221.127,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-07,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,147.90.205.97,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-12,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,154.64.246.87,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-06,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,156.146.38.167,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-11-04,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,156.243.226.127,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-14,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,167.99.154.239,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-11,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,168.144.161.93,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-10,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,18.162.45.98,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-08,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,18.166.15.165,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-07,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,191.217.210.48,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-10,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,193.29.139.210,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-10-29,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,210.0.244.5,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-06,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,43.198.207.208,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-07,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,43.198.88.220,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-07,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,5.255.125.94,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-08,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,5.83.129.153,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-11-17,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,5.83.129.90,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-11-17,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,51.17.164.127,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-15,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,64.188.91.99,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-15,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,66.42.81.86,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-11-26,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,68.115.218.87,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-11-25,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,69.33.88.36,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-11,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,77.239.124.140,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-15,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,8.218.73.74,artex,high,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-08,Attacked the decoy servers of VulnCheck with an ARTEX or ScopeWeaver marker in its requests
+ip,103.190.214.174,artex,medium,VulnCheck,https://www.vulncheck.com/blog/hunting-for-artex,2026-12-13,2026-12-15,"Broke into a decoy server of VulnCheck, which calls it possible ARTEX"
+ip,123.58.219.171,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-21,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,157.22.17.102,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,157.22.17.136,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,157.22.17.73,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,157.22.75.153,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,193.142.39.18,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,193.163.92.127,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,193.202.15.109,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,193.202.15.201,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,212.119.47.57,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,45.147.9.57,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,45.61.188.134,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-21,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,59.24.42.101,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-25,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,77.81.65.250,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,"Looked for open Docker servers on decoys during the ARTEX activity. The report lists it, but not with an ARTEX name"
+ip,138.199.6.200,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-22,"Behaved like ARTEX on a decoy server, without an ARTEX name"
+ip,138.36.94.136,artex,low,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,Opened the front page of a decoy server two seconds before another ARTEX suspect
+ip,168.196.236.73,artex,medium,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-24,Asked decoy servers for files with passwords and settings
+ip,185.213.154.217,artex,medium,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-25,Asked Docker and Elasticsearch decoys for data
+ip,193.32.127.186,artex,medium,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-25,"Tried to start containers on decoys, and passwords for databases and remote screens"
+ip,23.234.104.193,artex,medium,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-18,Asked decoy servers for files with passwords
+ip,37.202.86.86,artex,medium,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-27,Used an ARTEX name against a decoy server
+ip,82.158.193.13,artex,medium,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-25,Tried to take over Docker decoys and to leave a web shell
+ip,82.26.177.31,artex,medium,James Brine,https://jamesbrine.com.au/intel/artex,2026-12-27,2026-12-14,"Asked decoy servers for passwords, database copies and keys of AI tools"
+ip,102.220.160.201,artex,high,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,Scanned from the address block that an ARTEX attack on AWS used
+ip,102.220.161.102,artex,high,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,Scanned from the address block that an ARTEX attack on AWS used
+ip,102.220.161.139,artex,high,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,Scanned from the address block that an ARTEX attack on AWS used
+ip,102.220.161.64,artex,high,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,Scanned from the address block that an ARTEX attack on AWS used
+ip,102.220.163.155,artex,high,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,Scanned from the address block that an ARTEX attack on AWS used
+ip,102.220.160.55,artex,high,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,Sent mail for phishing from the address block that an ARTEX attack on AWS used
+ip,102.220.161.87,artex,high,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,Sent mail for phishing from the address block that an ARTEX attack on AWS used
+ip,102.220.163.65,artex,high,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,Sent mail for phishing from the address block that an ARTEX attack on AWS used
+ip,102.220.160.24,artex,medium,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,In the address block that an ARTEX attack on AWS used. Its purpose is unknown
+range,102.220.160.0/22,artex,high,Exaforce,https://www.exaforce.com/blogs/silent-claimant-artex-aws-data-exfiltration,,2026-10-31,"The address block that an ARTEX attack on AWS used from start to end (1,024 addresses)"
+ip,43.246.208.207,hermes,high,Hunt.io,https://hunt.io/blog/thailand-ministry-finance-targeted-with-hermes-ai-agent,,2026-07-13,Attacker's server with the tools for the attack on the Thai finance ministry
+ip,103.97.0.57,hermes,medium,Hunt.io,https://hunt.io/blog/thailand-ministry-finance-targeted-with-hermes-ai-agent,,2026-07-13,Address that the attacker signed in to that server from
+ip,118.107.222.232,hermes,medium,Hunt.io,https://hunt.io/blog/thailand-ministry-finance-targeted-with-hermes-ai-agent,,,Shares a certificate with the attacker's server
+ip,202.181.27.115,hermes,high,Hunt.io,https://hunt.io/blog/thailand-ministry-finance-targeted-with-hermes-ai-agent,,2026-07-13,Second control server of the same attacker
+ip,96.44.157.145,artex,high,Hunt.io,https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers,,2026-11-26,"Attacker's server with ARTEX, used against aerospace and defense suppliers"
+ip,203.25.119.71,hermes,high,Hunt.io,https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers,,2026-10-14,"Attacker's server with a Hermes agent, used against aerospace and defense suppliers"
+ip,130.94.114.30,artex,medium,Hunt.io,https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers,,2026-10-29,Attacker's server that an AI assistant searched from
+ip,128.14.226.191,artex,medium,Hunt.io,https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers,,2026-10-28,Address of the attacker's own browser
+ip,185.220.236.52,artex,high,Hunt.io,https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers,,,Address that the attacker opened the ARTEX screen from
+ip,198.44.51.39,artex,high,Hunt.io,https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers,,,"Second server of the attacker, which sent ARTEX to the first one"
+ip,198.44.58.7,artex,high,Hunt.io,https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers,,,Address that the attacker worked on the ARTEX server from
+ip,82.26.171.177,artex,low,Hunt.io,https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers,,,Residential proxy that the attacker used
+ip,64.94.85.174,unnamed,medium,Hunt.io,https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers,,,Attacker's server that looked for open AI services. No AI agent is named for it
+ip,38.60.157.51,artex,high,Lupovis,https://www.lupovis.io/blog/ai-pentest-console-south-korean-university-global-admin,,2026-11-20,"Attacker's server with ARTEX, used against a South Korean university"
+ip,18.237.52.142,artex,high,Chainstack,https://chainstack.com/security-incident-nov-2026,,2026-10-29,Used stolen machine identities and read secrets at Chainstack
+ip,187.15.134.80,artex,high,Chainstack,https://chainstack.com/security-incident-nov-2026,,2026-10-29,Used stolen cloud credentials at Chainstack
+ip,187.15.134.77,artex,high,Chainstack,https://chainstack.com/security-incident-nov-2026,,2026-10-31,Used stolen access at Chainstack
+ip,187.15.134.45,artex,high,Chainstack,https://chainstack.com/security-incident-nov-2026,,2026-10-31,Read secrets and created keys at Chainstack
+ip,185.242.233.68,artex,high,Chainstack,https://chainstack.com/security-incident-nov-2026,,2026-11-02,Attacker's server for tunnels and callbacks in the attack on Chainstack
+ip,31.77.170.54,artex,high,Etugen,https://etugen.io/blog/artex-autonomous-swarm-financial-igaming,,2026-12-23,"Attacker's server with ARTEX, used against betting sites"
+ip,43.135.46.124,artex,medium,Etugen,https://etugen.io/blog/artex-autonomous-swarm-financial-igaming,,,Server with the same proxy names as the attacker's ARTEX
+ip,45.145.12.217,artex,high,Etugen,https://etugen.io/blog/artex-autonomous-swarm-financial-igaming,,2026-12-15,Address that the attacks on betting sites came from
+ip,85.239.144.120,artex,high,Flare,https://flare.io/learn/resources/blog/lola-ai-agent-storm-3358-artex-driven-bank-intrusions,,2026-12-10,Server of the group that attacked banks with ARTEX
+ip,207.5.195.93,artex,medium,Eye Security,https://labs.eye.security/how-we-defended-against-an-ai-driven-attack,,,Server that ran ARTEX in similar attacks
+ip,45.79.183.61,hermes,high,ThreatDown,https://www.threatdown.com/blog/carbonato,,,"Control server of the Carbonato botnet, which runs Hermes agents"
+ip,91.99.195.164,hermes,high,ThreatDown,https://www.threatdown.com/blog/carbonato,,,Earlier control server of the Carbonato botnet
+ip,213.136.83.197,hermes,high,ThreatDown,https://www.threatdown.com/blog/carbonato,,2026-09-03,Gave the agents of the Carbonato botnet their AI model
+ip,190.211.124.187,hermes,high,ThreatDown,https://www.threatdown.com/blog/carbonato,,,End of the tunnels of the Carbonato botnet
+ip,85.209.49.57,artex,low,Microsoft,https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds,2026-12-14,2026-12-03,Address of a software maker's real update server at the time it was abused. Microsoft says it is no sign of an attack by itself
+ip,85.202.161.25,artex,high,Sophos,https://www.sophos.com/en-us/blog/backstage-at-an-artex-financial-campaign,,2026-11-11,Attacker's main server in an ARTEX campaign against finance firms
+ip,45.249.89.172,artex,high,Sophos,https://www.sophos.com/en-us/blog/backstage-at-an-artex-financial-campaign,,2026-11-11,Attacker's second server in the same campaign
+ip,213.111.150.229,artex,high,Accenture,https://accenture.github.io/cyber-intelligence/artex-intrusion,,2026-10-31,"Main address of an attack with ScopeWeaver, a copy of ARTEX"
+ip,45.12.3.80,artex,low,Accenture,https://accenture.github.io/cyber-intelligence/artex-intrusion,,,Tor exit that the attacker used. Many other people use it too
+ip,91.203.144.194,artex,low,Accenture,https://accenture.github.io/cyber-intelligence/artex-intrusion,,,Tor exit that the attacker used. Many other people use it too
+ip,185.254.196.141,artex,medium,Accenture,https://accenture.github.io/cyber-intelligence/artex-intrusion,,,Searched and failed to sign in during the attack. An anonymizing service or a cloud server
+ip,20.44.210.140,artex,medium,Accenture,https://accenture.github.io/cyber-intelligence/artex-intrusion,,,Searched and failed to sign in during the attack. An anonymizing service or a cloud server
+ip,8.211.12.141,artex,medium,Accenture,https://accenture.github.io/cyber-intelligence/artex-intrusion,,,Searched and failed to sign in during the attack. An anonymizing service or a cloud server
+ip,4.152.9.111,artex,medium,Accenture,https://accenture.github.io/cyber-intelligence/artex-intrusion,,,Searched and failed to sign in during the attack. An anonymizing service or a cloud server
+ip,149.255.35.138,artex,medium,FBI,https://www.ic3.gov/PSA/2026/PSA261205,2026-12-05,,

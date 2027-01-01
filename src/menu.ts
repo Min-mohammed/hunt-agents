@@ -47,7 +47,7 @@ function partsOf(e: Env): Record<StepId, Part[]> {
     ],
     ready: [{ items: pick(e, 'before', 'roles', slot('prepare')) }],
     find: [
-      { items: pick(e, slot('check'), 'recognize', 'hunts', slot('detections'), 'sentinel-workbook') },
+      { items: pick(e, slot('check'), 'recognize', 'iocs', 'hunts', slot('detections'), 'sentinel-workbook') },
       { t: 'Hunts by topic', hub: 'hunts', items: [], folds: topics.map((c) => ({ t: c, hub: 'hunts', items: hunts.filter((h) => h.cat === c).map((h) => ({ t: h.t, u: h.path })) })) },
     ],
     stop: [

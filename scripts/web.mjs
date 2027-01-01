@@ -59,7 +59,7 @@ const GUIDE = [
   ['During an attack', ['first15', 'aws-first15', 'gcp-first15', 'onprem-first15', 'kill', 'tokens', 'aws-tokens', 'gcp-tokens', 'onprem-tokens'].map(one)],
   ['What ARTEX is', ['artex', 'questions', 'run', 'scenarios'].map(one)],
   ['Get ready', ['before', 'roles', 'prepare', 'aws-prepare', 'gcp-prepare', 'onprem-prepare'].map(one)],
-  ['Find it', ['check', 'aws-check', 'gcp-check', 'onprem-check', 'recognize', 'hunts', 'detections', 'aws-detections', 'gcp-detections', 'sentinel-workbook'].map(one)],
+  ['Find it', ['check', 'aws-check', 'gcp-check', 'onprem-check', 'recognize', 'iocs', 'hunts', 'detections', 'aws-detections', 'gcp-detections', 'sentinel-workbook'].map(one)],
   ['Check and recover', ['remove', 'prove', 'aws-prove', 'gcp-prove', 'onprem-prove', 'sweep', 'recover'].map(one)],
   ['Kill switches, one by one', every((p) => / kill switches$/.test(p.group) || p.id === 'tier0')],
   ['Attacks, step by step', every((p) => / attack scenarios$|^Web shells/.test(p.group))],

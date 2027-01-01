@@ -14,6 +14,7 @@ import { Run } from './run';
 import { Areas, Board, Matrix } from './board';
 import { KvStrip, SpeedChart } from './charts';
 import { FeedbackPage, Rate } from './feedback';
+import { Iocs } from './iocs';
 import { FromList } from './lists';
 import { saveScript, ScriptKit } from './scripts';
 import { Steps } from './steps';
@@ -228,6 +229,7 @@ export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {
       case 'targets': return <First key={i} value={first}><Targets d={b.d} /></First>;
       case 'services': return <Services key={i} d={b.d} />;
       case 'products': return <First key={i} value={first}><Products d={b.d} /></First>;
+      case 'iocs': return <Iocs key={i} d={b.d} />;
       case 'words': return <WordList key={i} d={b.d} />;
       case 'comp': {
         const C = COMPONENTS[b.n];
