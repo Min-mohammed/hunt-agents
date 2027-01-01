@@ -55,7 +55,7 @@ rows:
       k8: [part, "Changes are refused. Reads and deletes still work if the role is there."]
       k9: ["no", This person belongs to your own tenant.]
   - id: sec
-    t: App secret or certificate
+    t: Client secret or certificate
     s: "Or a federated credential"
     icon: app
     v:

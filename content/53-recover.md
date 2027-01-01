@@ -111,7 +111,7 @@ A deleted app, service principal or user can be restored for 30 days.[^entra-bac
 
 These five changes break the most steps across the scenarios:
 
-1. **No long-lived app secrets.** Use managed identities or federation, and block new secrets with an app management policy.[^app-policy]
+1. **No long-lived client secrets.** Use managed identities or federation, and block new secrets with an app management policy.[^app-policy]
 2. **Public access off** on vaults, storage and databases.
 3. **No permanent administrator rights.** Activate Azure and Entra roles for hours, with approval and phishing-resistant sign-in.
 4. **One identity per workload**, with rights on the one resource it needs.

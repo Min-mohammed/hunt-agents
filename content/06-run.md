@@ -70,7 +70,7 @@ All times come from the published write-up.[^mizan2] More than 2,700 alerts fire
 ## Six lessons that shaped this playbook
 
 1. **An identity with no roles ended a branch.** At 19:20 the agents held four valid managed identity tokens and got nothing from them.[^mizan2] Role removal gives you the same result after the fact.
-2. **One secret, two places.** The deployment app's secret was in the vault and in a file on the web server.[^mizan2] Fixing one would not have stopped the run. Use the simulator: cuts 1 and 2 only work together.
+2. **One secret, two places.** The deployment app's client secret was in the vault and in a file on the web server.[^mizan2] Fixing one would not have stopped the run. Use the simulator: cuts 1 and 2 only work together.
 3. **A closed vault network would not have helped.** The read came from the web server, which was allowed to reach the vault. Network rules stop replay from outside. They don't stop an attacker who is inside.
 4. **Run Command is domain administrator in disguise.** Virtual Machine Contributor over a domain controller gave SYSTEM on it.[^mizan2]
 5. **Trusted networks undo MFA.** The same password failed from outside and passed from inside four minutes later.[^mizan2]
@@ -78,7 +78,7 @@ All times come from the published write-up.[^mizan2] More than 2,700 alerts fire
 
 ## A second record, from a real victim
 
-The run above is a lab. ThreatDefence published an anonymised sample from a real Azure intrusion with ARTEX-style probes.[^real-sp] The attacker found a storage key, downloaded infrastructure state files, and took a deployment app's secret out of them. Days later they came back with that secret and read Key Vault.
+The run above is a lab. ThreatDefence published an anonymised sample from a real Azure intrusion with ARTEX-style probes.[^real-sp] The attacker found a storage key, downloaded infrastructure state files, and took a deployment app's client secret out of them. Days later they came back with that secret and read Key Vault.
 
 Each mark below is one real Key Vault call from that sample.
 
