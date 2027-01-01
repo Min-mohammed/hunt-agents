@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { ClipboardList, SlidersHorizontal } from 'lucide-react';
 import { site } from '../data';
-import { openPanel, useHydrated, useLog, useParamCount } from '../state';
+import { openPanel, useHydrated, useLog, useOwn, useParamCount } from '../state';
 import { Mark } from './icons';
 
 export function Brand() {
@@ -20,7 +20,7 @@ function Tool({ name, label, icon, count, compact }: { name: string; label: stri
 }
 /** used: only the ones that hold something, for the home page, where two pictures without a word would say nothing to somebody new */
 export function Tools({ compact, used }: { compact?: boolean; used?: boolean }) {
-  const ready = useHydrated(), params = useParamCount(), log = useLog().length;
+  const ready = useHydrated(), params = useParamCount() + (useOwn().length ? 1 : 0), log = useLog().length;
   return (
     <>
       {(!used || (ready && params > 0)) && <Tool name="params" label="Incident details" icon={<SlidersHorizontal aria-hidden />} count={params} compact={compact} />}

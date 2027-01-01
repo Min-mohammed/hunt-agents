@@ -35,6 +35,15 @@ DeviceNetworkEvents
 
 A scheduled rule in Sentinel can't be longer than 10,000 characters.[^i-limits] The page tells you when a list is too long for one. Then take fewer values, or upload the .csv as a watchlist.
 
+## Search for your own indicators
+
+You have a list of your own, from a report, a partner or the police? [Upload the .csv file, or paste everything into one box](#own). The page finds the addresses, domains, links, hashes, accounts, files and IDs in it and says what each one is. Change the type where it's wrong. Then:
+
+- **Addresses and IDs** go into every search on this site that takes a list of them, such as [the sweep for known addresses](#/hunts/hunt-ioc-sweep).
+- **Everything** goes into one search for Defender or Sentinel, ready to copy.
+
+The list stays in your browser and is never sent anywhere. Scripts that block or switch something off don't use it.
+
 ## How old is too old
 
 This is our own rule of thumb. It counts from the day something was last seen, or else from the day it was reported.

@@ -7,7 +7,7 @@ group: Find the attacker
 desc: Every search for hunting ARTEX and other AI agents, in one place. Copy one, run it in Microsoft Sentinel or Defender XDR, and see whether they were here.
 ---
 
-Hunting means looking through your logs for traces of an attacker before any alarm goes off. Most hunts here come in two versions, one for Sentinel and one for Defender XDR. Those for AWS, Google Cloud, GitHub, Okta and hypervisors, and a few others, are for Sentinel only, and a few are for Defender XDR only. Each one says what a real hit looks like, what is usually harmless, and where to go next. Set your time window and suspects once in the [incident details](#params), and every query fills itself in.
+Hunting means looking through your logs for traces of an attacker before any alarm goes off. Most hunts here come in two versions, one for Sentinel and one for Defender XDR. Those for AWS, Google Cloud, GitHub, Okta and hypervisors, and a few others, are for Sentinel only, and a few are for Defender XDR only. Each one says what a real hit looks like, what is usually harmless, and where to go next. Set your time window and suspects once in the [incident details](#params), and every query fills itself in. If you have a list of addresses, domains or hashes, [upload or paste it](#own).
 
 ## Run a hunt
 

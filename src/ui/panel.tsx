@@ -5,8 +5,9 @@ import { Check, ChevronDown, ClipboardList, Copy, Download, SlidersHorizontal, T
 import { copyText, download } from '../copy';
 import { getPage } from '../data';
 import { toHref, usePathname } from '../router';
-import { PARAM_GROUPS, autoValues, clearChecks, clearLog, clearParams, openPanel, setParam, toggleLog, useLog, usePanel, useParamCount, useParamInput, type LogEntry, type Param } from '../state';
+import { PARAM_GROUPS, autoValues, clearChecks, clearDetails, clearLog, useOwn, useParamLists, openPanel, setParam, toggleLog, useLog, usePanel, useParamCount, useParamInput, type LogEntry, type Param } from '../state';
 import { useChosen } from './envs';
+import { OwnIocs } from './own';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIME = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
@@ -19,7 +20,7 @@ function problem(p: Param, v: string) {
 const btn = 'inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors hover:bg-fd-accent disabled:pointer-events-none disabled:opacity-50';
 
 function Field({ p, focus }: { p: Param; focus: boolean }) {
-  const value = useParamInput()[p.k] ?? '', auto = autoValues()[p.k];
+  const value = useParamInput()[p.k] ?? '', auto = autoValues()[p.k], more = useParamLists()[p.k]?.filter((v) => v !== value).length ?? 0;
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!focus) return;
@@ -27,7 +28,7 @@ function Field({ p, focus }: { p: Param; focus: boolean }) {
     return () => clearTimeout(t);
   }, [focus]);
   const wrong = problem(p, value);
-  const id = `param-${p.k}`, note = wrong || (auto && !value ? 'Used until you change it' : p.find ?? '');
+  const id = `param-${p.k}`, note = wrong || (more ? `Searches also get ${more === 1 ? 'one' : more.toLocaleString('en-US')} from your indicators below. Scripts get only this one` : auto && !value ? 'Used until you change it' : p.find ?? '');
   return (
     <div className="text-sm">
       <label htmlFor={id} className="font-medium">{p.label}</label>
@@ -40,7 +41,7 @@ function Field({ p, focus }: { p: Param; focus: boolean }) {
 const GROUP = 'space-y-4', TITLE = 'mb-3 font-semibold';
 /** The values that the open page uses come first, then those of the reader's own place. Forty empty fields at once would only frighten somebody who needs three. */
 function Params({ focus }: { focus?: string }) {
-  const n = useParamCount(), path = usePathname(), env = useChosen(), page = getPage(path);
+  const n = useParamCount(), own = useOwn().length, path = usePathname(), env = useChosen(), page = getPage(path);
   const used = useMemo(() => new Set(page ? [...JSON.stringify([page.blocks, page.hunts]).matchAll(/(?:\u0001|\\u0001)([A-Z_0-9]+)(?:\u0002|\\u0002)/g)].map((m) => m[1]) : []), [page]);
   const here = PARAM_GROUPS.flatMap((g) => g.items).filter((p) => used.has(p.k)), rest = PARAM_GROUPS.map((g) => ({ ...g, items: g.items.filter((p) => !used.has(p.k)) })).filter((g) => g.items.length);
   const mine = here.length ? [] : rest.filter((g) => !g.env || g.env.includes(env)), more = rest.filter((g) => !mine.includes(g));
@@ -55,6 +56,7 @@ function Params({ focus }: { focus?: string }) {
     <div className="space-y-7">
       <p className="leading-relaxed text-fd-muted-foreground">Fill in what you know, once. Every command and search on this site then shows your own names in place of the empty ones. You don’t need all of them. They stay in this browser and are never sent anywhere.</p>
       {here.length > 0 && group({ title: 'Used on this page', items: here })}
+      <OwnIocs focus={focus === 'iocs'} />
       {mine.map(group)}
       {more.length > 0 && (
         <div className="border-t pt-2">
@@ -62,7 +64,7 @@ function Params({ focus }: { focus?: string }) {
           {shown && <div className="mt-4 space-y-7">{more.map(group)}</div>}
         </div>
       )}
-      <button type="button" className={btn} disabled={!n} onClick={clearParams}><Trash2 aria-hidden className="size-4" />Clear all values</button>
+      <button type="button" className={btn} disabled={!n && !own} onClick={clearDetails}><Trash2 aria-hidden className="size-4" />Clear all values</button>
     </div>
   );
 }
@@ -126,7 +128,7 @@ export function Panel() {
               </Tabs.List>
               <Dialog.Close aria-label="Close" className="grid size-10 cursor-pointer place-items-center rounded-lg text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground"><X aria-hidden className="size-4.5" /></Dialog.Close>
             </div>
-            <Tabs.Panel value="params" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 outline-hidden sm:p-6"><Params focus={focus} /></Tabs.Panel>
+            <Tabs.Panel value="params" className="[overflow-anchor:none] min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 outline-hidden sm:p-6"><Params focus={focus} /></Tabs.Panel>
             <Tabs.Panel value="log" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 outline-hidden sm:p-6"><Log /></Tabs.Panel>
           </Tabs.Root>
         </Dialog.Popup>

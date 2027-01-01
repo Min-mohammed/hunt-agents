@@ -1,7 +1,8 @@
 import { ChevronDown, MonitorPlay } from 'lucide-react';
 import { site, type CodeData, type Tokens } from '../data';
 import { toHref } from '../router';
-import { openPanel, PARAMS, useHydrated, useParamValues } from '../state';
+import { inList } from '../own';
+import { openPanel, PARAMS, useHydrated, useParamLists, useParamValues } from '../state';
 import { Html } from './blocks';
 
 const HOW: Record<string, string> = {
@@ -17,12 +18,15 @@ export function gaps(c: Tokens) {
   return { params: [...new Set([...t.matchAll(/\u0001([A-Z_0-9]+)\u0002/g)].map((m) => m[1]))], names: [...new Set([...code.matchAll(/<[a-z][\w -]*>/g)].map((m) => m[0]))] };
 }
 
+/** True if a search takes this value only in places where a whole list fits */
+const onlyInLists = (c: Tokens, k: string) => text(c).split('\n').every((l) => [...l.matchAll(new RegExp(`\u0001${k}\u0002`, 'g'))].every((m) => inList(l.slice(0, m.index))));
+
 /** Above every script and query: the window it belongs in and, one press away, every step for somebody who has never opened that window. */
 export function Where({ id, on, go, c, inside }: { id?: string; on?: string; go?: CodeData['go']; c: Tokens; inside?: boolean }) {
-  const values = useParamValues(), ready = useHydrated();
+  const values = useParamValues(), lists = useParamLists(), ready = useHydrated();
   const p = id && site.places[id];
   if (!p) return null;
-  const { params, names } = gaps(c), empty = ready ? params.filter((k) => !values[k]) : params, query = id.startsWith('kql') || /-(athena|sql|logs)$/.test(id) || id === 'db-here';
+  const { params, names } = gaps(c), empty = ready ? params.filter((k) => !values[k] && !(id.startsWith('kql') && lists[k] && onlyInLists(c, k))) : params, query = id.startsWith('kql') || /-(athena|sql|logs)$/.test(id) || id === 'db-here';
   const li = 'ps-1 marker:font-semibold marker:text-fd-muted-foreground';
   return (
     <details data-where={id} className={`not-prose group/where rounded-xl border bg-fd-card text-[0.9375rem] leading-relaxed ${inside ? 'm-2 sm:m-3' : 'mt-6 -mb-3'}`}>

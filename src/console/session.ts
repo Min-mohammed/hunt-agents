@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { LiveApi, explain, get, list, type Api } from './api';
 import { router } from '../router';
-import { clearParams } from '../state';
+import { clearDetails } from '../state';
 import { cameFrom, finishSignIn, loadSetup, returning, token } from './auth';
 import { addEntity, edit, entityId, getCase, lastDays, leavePractice, loadCase, log, newCase, openCase, putFinding, setCase, setVerdict, setWho } from './case';
 import { follow } from './clues';
@@ -51,7 +51,7 @@ export function protectNow() {
 }
 export async function startDemo() {
   disarm();
-  clearParams();
+  clearDetails();
   const api = new DemoApi();
   setWho('You');
   setCase({ ...newCase(DEMO_ME, true), emergency: [{ id: 'aaaaaaaa-0000-4000-8000-000000001001', name: 'emergency1@contoso.onmicrosoft.com' }, { id: 'aaaaaaaa-0000-4000-8000-000000001002', name: 'emergency2@contoso.onmicrosoft.com' }] });
@@ -114,7 +114,7 @@ export async function boot() {
     const own = (await list<{ id: string }>(api, 'graph', `/v1.0/servicePrincipals?$filter=${encodeURIComponent(`appId eq '${me.appId}'`)}&$select=id`).catch(() => []))[0]?.id;
     if (getCase()?.tenant !== org.id) {
       // every tenant has its own case. The one that was open stays in this browser
-      clearParams();
+      clearDetails();
       if (!(await openCase(org.id))) setCase(newCase({ ...api.me, tenant: org.id }, false));
     }
     setSession({ api, own, state: 'ready', error: undefined });
@@ -133,7 +133,7 @@ export function disconnect() {
   stopGuard();
   disarm();
   setSession({ api: null, own: undefined, src: null, state: 'off', sweep: undefined, planning: undefined, can: undefined, lost: undefined, mi: undefined, miError: undefined });
-  if (getCase()?.demo) clearParams(), void leavePractice();
+  if (getCase()?.demo) clearDetails(), void leavePractice();
 }
 export const hasSetup = () => loadSetup();
 export const stopSweep = () => void (stop = true);

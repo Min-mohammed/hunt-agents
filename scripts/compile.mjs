@@ -238,13 +238,13 @@ function cite(h) {
   });
 }
 function target(u) {
-  if (u === '#params' || u === '#log') return u;
+  if (u === '#params' || u === '#log' || u === '#own') return u;
   const m = u.match(/^#\/([\w-]+)(?:\/([\w-]+))?$/);
   if (!m) return warn(cur.id, 'odd link', u), u;
   links.push([cur.id, m[1], m[2]]);
   return (urlOf[m[1]] || '/') + (m[2] ? '#' + m[2] : '');
 }
-const linkfix = (h) => h.replace(/<a href="([^"]+)"/g, (m, u) => (/^https?:/.test(u) ? `<a href="${u}" target="_blank" rel="noreferrer noopener"` : /^#ref-/.test(u) ? m : u === '#params' || u === '#log' ? `<a href="${u}" data-panel="${u.slice(1)}"` : `<a href="${target(u)}"`));
+const linkfix = (h) => h.replace(/<a href="([^"]+)"/g, (m, u) => (/^https?:/.test(u) ? `<a href="${u}" target="_blank" rel="noreferrer noopener"` : /^#ref-/.test(u) ? m : u === '#own' ? `<a href="${u}" data-panel="params" data-focus="iocs"` : u === '#params' || u === '#log' ? `<a href="${u}" data-panel="${u.slice(1)}"` : `<a href="${target(u)}"`));
 const params = (h) => h.replace(/\{\{([A-Z_0-9]+)\}\}/g, '\u0001$1\u0002');
 const tables = (h) => h.replace(/<table>/g, '<div class="tablewrap"><table>').replace(/<\/table>/g, '</table></div>');
 /** "K5. Cut every app off" and "12. They become the top administrator", without the code and ready for the middle of a sentence */

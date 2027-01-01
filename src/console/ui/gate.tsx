@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronDown, FolderClosed, Lock } from 'lucide-react';
-import { clearParams } from '../../state';
+import { clearDetails } from '../../state';
 import { router, toHref } from '../../router';
 import { dropCase, keptCases, openCase, useCase, type Kept } from '../case';
 import { startDemo, useSession } from '../session';
@@ -35,7 +35,7 @@ export function OtherCases({ className = '' }: { className?: string }) {
   const read = () => void keptCases().then(setL);
   useEffect(read, [c?.tenant, c?.id]);
   if (!l.length || api?.kind === 'demo') return null;
-  const open = async (k: Kept) => { clearParams(); if (await openCase(k.tenant)) void router.push('/console/report'); else read(); };
+  const open = async (k: Kept) => { clearDetails(); if (await openCase(k.tenant)) void router.push('/console/report'); else read(); };
   return (
     <details className={`group rounded-2xl border bg-fd-card ${className}`}>
       <summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden"><FolderClosed aria-hidden className="size-4.5 text-fd-muted-foreground" /><span className="flex-1">{plural(l.length, c ? 'case of another tenant' : 'saved case', c ? 'cases of other tenants' : 'saved cases')} in this browser</span><ChevronDown aria-hidden className="size-4 text-fd-muted-foreground transition-transform group-open:rotate-180" /></summary>
