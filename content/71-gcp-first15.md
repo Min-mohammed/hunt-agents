@@ -47,7 +47,7 @@ Work from a clean computer, with an account that the attacker never touched. Tal
 | 4. Follow it | [The trace](#/g1/trace), then G1 for each account it became | Those tokens live on after move 2 |
 | 5. Close what needs no account | [G5](#/g5/cut) for API keys, [G4](#/g4/buckets) for public buckets | No cut before this one touches them |
 | 6. Isolate machines | [G3](#/g3/isolate) with `AFTER=suspend`, theirs first | A shell doesn't care about roles |
-| 7. Check, then change secrets | [Check that they're really out](#/gcp-prove) | New values are safe only when nobody can read them |
+| 7. Check, then change secrets | [Verify containment](#/gcp-prove) | New values are safe only when nobody can read them |
 
 Moves 2 to 6 belong in the same few minutes.
 

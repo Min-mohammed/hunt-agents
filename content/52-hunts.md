@@ -1,15 +1,35 @@
 ---
 id: hunts
 path: /hunts
-title: "Hunting ARTEX: ready-made searches for your logs"
-nav: All hunts
+title: "Hunting ARTEX: KQL queries for Sentinel and Defender XDR"
+nav: Hunting queries
+also: All hunts
 group: Find the attacker
-desc: Every search for hunting ARTEX and other AI agents, in one place. Copy one, run it in Microsoft Sentinel or Defender XDR, and see whether they were here.
+desc: Every KQL query for hunting ARTEX and other AI agents, by topic. Copy one, run it in Microsoft Sentinel or Defender XDR, and see whether they were here.
 ---
 
-Hunting means looking through your logs for traces of an attacker before any alarm goes off. Most hunts here come in two versions, one for Sentinel and one for Defender XDR. Those for AWS, Google Cloud, GitHub, Okta and hypervisors, and a few others, are for Sentinel only, and a few are for Defender XDR only. Each one says what a real hit looks like, what is usually harmless, and where to go next. Set your time window and suspects once in the [incident details](#params), and every query fills itself in. If you have a list of addresses, domains or hashes, [upload or paste it](#own).
+Pick a topic, or search for a word, a table or a technique. Set your time window and suspects once in the [incident details](#params), and every query fills itself in. If you have a list of addresses, domains or hashes, [upload or paste it](#own).
+
+## All hunts
+
+:::huntindex
+:::
+
+## Start here
+
+**You have nothing yet, only a worry?** Do the first check for [Azure and Microsoft 365](#/check), [AWS](#/aws-check), [Google Cloud](#/gcp-check) or [Windows and Linux](#/onprem-check). It needs no suspect.
+
+When you have an address, an app ID or an account, run these three first.
+
+{{query:footprint}}
+
+{{query:ioc-sweep}}
+
+{{query:client-timeline}}
 
 ## Run a hunt
+
+Most queries come in two versions, one for Microsoft Sentinel and one for Defender XDR. Those for AWS, Google Cloud, GitHub, Okta and hypervisors, and a few others, are for Sentinel only, and a few are for Defender XDR only. Each one says what a real hit looks like, what is usually harmless, and where to go next.
 
 #### [Microsoft Sentinel](#tab/sentinel)
 
@@ -37,23 +57,6 @@ Hunting means looking through your logs for traces of an attacker before any ala
 
 > [!TIP]
 > If a Sentinel workspace is connected to the Defender portal, you can run the Sentinel version in Advanced hunting too.[^xdr-sentinel] That is the easiest way to get both sets of tables in one query.
-
-## All hunts
-
-:::huntindex
-:::
-
-## Start here
-
-**You have nothing yet, only a worry?** Do the first check for [Azure and Microsoft 365](#/check), [AWS](#/aws-check), [Google Cloud](#/gcp-check) or [Windows and Linux](#/onprem-check). It needs no suspect.
-
-When you have an address, an app ID or an account, run these three first.
-
-{{query:footprint}}
-
-{{query:ioc-sweep}}
-
-{{query:client-timeline}}
 
 ## Scope with Resource Graph
 

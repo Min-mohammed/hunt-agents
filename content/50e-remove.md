@@ -30,10 +30,10 @@ desc: What there is to remove, in which order, what it leaves on computers and i
 
 | Your systems | 2. Shut every way in | 3. Take out what they left | 5. Check |
 | --- | --- | --- | --- |
-| Azure and Microsoft 365 | [The first 15 minutes](#/first15), then [the switches](#/cloud) | [Look for what they left behind](#/sweep) | [Azure](#/prove) |
-| AWS | [The first 15 minutes](#/aws-first15), then [the switches](#/aws) | [New users, roles and trust](#/as11) | [AWS](#/aws-prove) |
+| Azure and Microsoft 365 | [The first 15 minutes](#/first15), then [the switches](#/cloud) | [Sweep for persistence](#/sweep) | [Azure](#/prove) |
+| AWS | [The first 15 minutes](#/aws-first15), then [the switches](#/aws) | [New users, roles and trust policies](#/as11) | [AWS](#/aws-prove) |
 | Google Cloud | [The first 15 minutes](#/gcp-first15), then [the switches](#/gcp) | [New accounts, keys and owners](#/gs11) | [Google Cloud](#/gcp-prove) |
-| Windows and Linux servers | [The first 15 minutes](#/onprem-first15), then [the switches](#/onprem) | [Tunnels, tasks and other leftovers](#/s20), and [pages on a web server](#/s18) | [Your own network](#/onprem-prove) |
+| Windows and Linux servers | [The first 15 minutes](#/onprem-first15), then [the switches](#/onprem) | [Tunnels, tasks and other footholds](#/s20), and [pages on a web server](#/s18) | [Your own network](#/onprem-prove) |
 | VPN, Okta, GitHub, hypervisors | [The switches](#/other) | The page of each one | On the same page |
 
 Step 4 is the same everywhere: start with the administrators, and work down. [The order, and why](#/recover/rotate-in-this-order)

@@ -19,7 +19,7 @@ import { Iocs } from './iocs';
 import { FromList } from './lists';
 import { saveScript, ScriptKit } from './scripts';
 import { Steps } from './steps';
-import { First, HoldCalc, HuntIndex, KillTable, Planner, Products, RefList, ScenarioTable, Services, StartBox, Targets } from './tools';
+import { First, HoldCalc, HuntIndex, KillTable, Planner, Products, RefList, ScenarioTable, Services, StartBox, Switches, Targets } from './tools';
 import { Where } from './where';
 import { WordList } from './words';
 
@@ -214,7 +214,7 @@ function Heading({ d, id, h, path }: { d: number; id: string; h: string; path: s
 }
 
 const COMPONENTS: Record<string, ComponentType<{ a?: never }>> = {
-  startbox: StartBox, speedchart: SpeedChart, scenariotable: ScenarioTable, killtable: KillTable, planner: Planner, holdcalc: HoldCalc, kvstrip: KvStrip, board: Board, matrix: Matrix, areas: Areas, huntindex: HuntIndex, reflist: RefList, fromlist: FromList, scriptkit: ScriptKit, feedback: FeedbackPage, steps: Steps,
+  startbox: StartBox, speedchart: SpeedChart, scenariotable: ScenarioTable, killtable: KillTable, switches: Switches, planner: Planner, holdcalc: HoldCalc, kvstrip: KvStrip, board: Board, matrix: Matrix, areas: Areas, huntindex: HuntIndex, reflist: RefList, fromlist: FromList, scriptkit: ScriptKit, feedback: FeedbackPage, steps: Steps,
 };
 
 export function Blocks({ blocks, page }: { blocks: Block[]; page: PageData }) {

@@ -58,10 +58,10 @@ npm run dev        # live reload at http://localhost:8400/
 
 | Folder | Holds |
 | --- | --- |
-| `content/`, `data/` | The playbook's pages, queries and sources. `data/words.yaml` has the explained words, and `data/plain.yaml` the plain names on the kill switch boards |
+| `content/`, `data/` | The playbook's pages, queries and sources. `data/words.yaml` has the glossary. Names of pages, switches and hunts are the real technical terms. A name that changes goes into `also`, so that the search still knows it |
 | `scripts/web.mjs`, `src/seo.ts` | Every page of the playbook at an address of its own, with its text in the HTML, for search engines and links. The site map, titles and descriptions come from here. Your own copy or domain needs its address under `url` in `site.config.json` |
 | `inbox/`, `scripts/inbox.sh` | The inbox for feedback: a small Azure function, and the script that sets it up and shows what people sent. Its address stands under `feedback` in `site.config.json`. Without one, the feedback links lead to GitHub |
-| `src/menu.ts` | The menu. A new page needs a place in it, and `npm test` says so if it has none |
+| `src/menu.ts` | The menu: one list of at most eight lines for each step. Attacks, switches and hunts are one line each, and the page behind it lists them. A new page needs a place in it, and `npm test` says so if it has none |
 | `shell/` | The scripts for AWS and Google Cloud, one file each. How to test them is in [`tests/cloud/README.md`](tests/cloud/README.md) |
 | `scripts/iocs/`, `data/iocs.json` | The published indicators. `collect.py` puts them together from clones of the public collections, `by-hand.csv` holds what was read on a page, and `checked.csv` what was compared with its original. [`tests/iocs/run.py`](tests/iocs/run.py) runs the KQL of that page on the emulator |
 | `tests/hunts/` | Cases for the hunts, which run on Microsoft's Kusto emulator. How to run them is in [`tests/hunts/README.md`](tests/hunts/README.md) |

@@ -13,6 +13,8 @@ Clouds change without notice. The older the date, the more reason to check a com
 
 ## 1 January 2027
 
+- **A shorter menu.** Every step opens one list of at most eight pages. The hunting queries, the attack scenarios and the kill switches are one line each, and their own pages list them.
+- **Technical names.** Attacks, kill switches and hunting queries now carry the names that the trade uses, such as [Leaked client secret](#/s2) or [Kerberoasting to DCSync](#/os1). The search still finds them by their old names, and every address, script and query stayed as it was.
 - **Your own indicators.** [Upload a .csv file or paste a mixed list](#own) under Incident details, in place of typing one address. The page finds the indicators in it, you can correct the type of each one, and the searches are filled with all of them.
 - **Indicators (IOCs).** [A new page](#/iocs) with the addresses, file hashes, domains, user agents and names that reports on attacks with ARTEX and other AI agents have published. Each one has its source, its age and how sure the source is. Copy them as lists for KQL, or with a ready search for Defender or Sentinel.
 
@@ -33,14 +35,14 @@ Clouds change without notice. The older the date, the more reason to check a com
 
 ## 29 December 2026
 
-- **Azure Data Factory.** [A new page](#/s22) on data pipelines that are turned against you: how it works, three new hunts, and scripts that save a factory, stop it, and renew the keys of its agents in your network. No public report shows ARTEX doing this so far, and the page says so. Data Factory is also in [Attacks by product](#/products) and [Close one service at a time](#/services).
+- **Azure Data Factory.** [A new page](#/s22) on data pipelines that are turned against you: how it works, three new hunts, and scripts that save a factory, stop it, and renew the keys of its agents in your network. No public report shows ARTEX doing this so far, and the page says so. Data Factory is also in [Attacks by product](#/products) and [Contain one Azure service](#/services).
 
 ## 28 December 2026
 
 - **Azure hunts in Defender XDR read another table.** They used `CloudAuditEvents`, which only tenants with Defender for Cloud have. The hunts and scheduled alerts for changes in Azure now read `CloudAppEvents`, and they name who made each change. That table needs [Azure connected to Defender for Cloud Apps](#/prepare/connect-azure-to-defender-for-cloud-apps) first. The two hunts in Kubernetes logs stay on `CloudAuditEvents`, because the other table has no such logs.
 - **Why something is only partly stopped.** On every switch board, a small “Why?” stands beside what the switches don't stop in full. It says what each flipped switch did, why something is left, and what ends it.
-- **Everything in a key vault was read.** [A new page](#/vault) on containing all the secrets, certificates and keys that were in a vault: list them, find out what each one opens, replace them, and check what is still missing.
-- **Is it contained?** [Check that they're really out](#/prove) now starts with how to answer that question, and with a read-only script that lists what one person, app or managed identity can still do.
+- **Compromised key vault.** [A new page](#/vault) on containing all the secrets, certificates and keys that were in a vault: list them, find out what each one opens, replace them, and check what is still missing.
+- **Is it contained?** [Verify containment](#/prove) now starts with how to answer that question, and with a read-only script that lists what one person, app or managed identity can still do.
 <!-- only: console -->
 - **The console checks the containment.** The new page “Is it contained?” reads the tenant again, says what is closed, what is open and what it couldn't see, and saves a page for the customer. It only reads, and it also works for cuts that were made by hand.
 <!-- /only -->
@@ -55,7 +57,7 @@ Clouds change without notice. The older the date, the more reason to check a com
   - The console's own app stays protected after you name an emergency account. Until now it could be cut like any other app, and the console would have signed itself out.
   - If the page closes in the middle of a cut, the console says afterwards what was sent, what is unknown and what was never sent, and you can finish the cut. What was sent can be undone, where an undo exists.
   - [Block every sign-in](#/k1) could make its policy twice when Microsoft answered with an error, and undo switched only one off. Now it makes one, and undo reads back whether the block is really off. If you used this switch before, look under Conditional Access for a second policy called “IR-01 Block all user sign-ins”.
-  - [Sign everyone out](#/k2) stopped at about 11,000 people and still said that it had worked. Now it reaches everyone in tenants of up to 20,000 people, and above that it signs nobody out and sends you to the script.
+  - [Revoke every user session](#/k2) stopped at about 11,000 people and still said that it had worked. Now it reaches everyone in tenants of up to 20,000 people, and above that it signs nobody out and sends you to the script.
   - Enter no longer removes an emergency account in the unlock window, and removing one asks first.
 - **Six more corrections in the console.**
   - Every tenant has a case of its own. Until now, signing in to another tenant in the same browser replaced the open case with an empty one.

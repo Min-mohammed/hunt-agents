@@ -15,7 +15,7 @@ Work from a clean computer and a clean administrator account. The attacker may r
 4. **Then change passwords and keys.** Earlier, the attacker may read the new ones as well.
 
 > [!IMPORTANT]
-> **You can't tell what they have, or you're losing control?** Skip the list and [choose a kill switch](#/kill). If they have your top administrator role (Global Administrator), go straight to [full lockdown](#/k10). If they control your Windows domain, go to the [on-premises lockdown](#/d10). If you already have a list of users, apps or resources, [turn it into a script](#/lists).
+> **You can't tell what they have, or you're losing control?** Skip the list and [choose a kill switch](#/kill). If they have the Global Administrator role, go straight to [full lockdown](#/k10). If they control your Windows domain, go to the [on-premises lockdown](#/d10). If you already have a list of users, apps or resources, [turn it into a script](#/lists).
 
 > [!TIP]
 > **Never done this before?** [How to run a script](#/how) starts at the sign-in. Every script also has a line above it, **Where to run it**, that opens the steps.
@@ -38,10 +38,10 @@ Seven moves, in this order, whatever the attack. Do moves 2 to 5 within the same
 | 3. Take rights away | Remove Azure roles, vault access policies and database users from every stolen identity | The cut that works on Azure tokens already stolen, wherever they are used from |
 | 4. Close the network | Turn off public access on vaults, storage and databases | Stops stolen tokens from outside, even if you missed a role |
 | 5. Stop new tokens | Remove credentials, detach identities, block metadata endpoints | Useless on its own, essential with move 3 |
-| 6. Wait and check | Try an old token, then wait until the longest-lived one has run out | See [Check that they're really out](#/prove) |
+| 6. Wait and check | Try an old token, then wait until the longest-lived one has run out | See [Verify containment](#/prove) |
 | 7. Change secrets | Change every password and key the attacker could read, at the system that issued it | Safe only once nobody can read the new ones |
 
-During moves 2 to 5, turn on the [emergency sign-in rules](#/policies). While you wait, [look for what they left behind](#/sweep).
+During moves 2 to 5, turn on the [emergency Conditional Access policies](#/policies). While you wait, [sweep for persistence](#/sweep).
 
 > [!IMPORTANT]
 > Do not wait for a full evidence export before urgent cuts. The FBI's ARTEX guidance says to preserve logs, and also not to delay urgent containment while exports run.[^fbi]

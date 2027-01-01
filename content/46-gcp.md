@@ -2,12 +2,16 @@
 id: gcp
 path: /kill-switches/google-cloud
 title: Google Cloud kill switches
-nav: All Google Cloud switches
+nav: Kill switches
+also: All Google Cloud switches
 group: "Google Cloud kill switches"
 desc: Five switches for a Google Cloud project, built on what ARTEX does in the other clouds, and one page that runs them in order.
 ---
 
 These act on Google Cloud projects. For Azure and Entra ID there are [other switches](#/cloud), and [others again for AWS](#/aws).
+
+:::switches gcp
+:::
 
 :::board gcp
 :::
@@ -58,7 +62,7 @@ rows:
       g4: [part, Secrets are off.]
       g5: ["no", It isn't an API key.]
   - id: usr
-    t: A person's sign-in
+    t: User sign-in
     s: "From a browser or the gcloud tool"
     icon: user
     v:
@@ -68,7 +72,7 @@ rows:
       g4: [part, Secrets are off.]
       g5: ["no", It isn't an API key.]
   - id: own
-    t: Owner of the project
+    t: Project Owner role
     s: Can undo what you do inside it
     icon: crown
     v:
@@ -88,8 +92,8 @@ rows:
       g4: ["no", The shell isn't in a bucket.]
       g5: ["no", The shell isn't an API key.]
   - id: pub
-    t: Data that anyone can read
-    s: A public bucket
+    t: Public Cloud Storage bucket
+    s: Data that anyone can read
     icon: db
     v:
       g1: ["no", Nobody needs an account for it.]

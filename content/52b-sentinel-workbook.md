@@ -1,8 +1,9 @@
 ---
 id: sentinel-workbook
 path: /sentinel-workbook
-title: "A dashboard for Sentinel: import the workbook"
-nav: A dashboard for Sentinel
+title: "Sentinel workbook: import the dashboard"
+nav: Sentinel workbook
+also: A dashboard for Sentinel
 group: Find the attacker
 env: [azure, aws, gcp]
 desc: One screen in Microsoft Sentinel with the hunts for Azure, AWS, Google Cloud, web servers and identities. Import it in about five minutes.

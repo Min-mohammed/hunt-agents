@@ -1,59 +1,22 @@
 import { useEffect, type ComponentProps, type FC, type ReactNode } from 'react';
-import type * as PageTree from 'fumadocs-core/page-tree';
 import { DocsLayout, useSpaciousLayout } from 'fumadocs-ui/layouts/spacious';
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/spacious/page';
 import { Sidebar, SidebarDrawer, SidebarProvider } from 'fumadocs-ui/layouts/spacious/slots/sidebar';
 import { SidebarTrigger } from 'fumadocs-ui/components/sidebar/base';
-import { ArrowLeft, ArrowRight, BookA, ChevronRight, Compass, House, Menu, Siren, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronRight, Menu, X } from 'lucide-react';
 import { HeaderDoor } from '#console';
-import { ENVS, envsOf, pageById, pathOf, placeOf, site, urgentOf, type Env, type PageData } from './data';
-import { MENU, ORDER, STEPS, entry, placeAt, split, stepById, type Entry, type Part, type Place, type StepId } from './menu';
+import { pageById, pathOf, placeOf, site, urgentOf, type PageData } from './data';
+import { ORDER, entry, listOf, placeAt, split, stepById, topicId, type Place } from './menu';
 import { CONSOLE } from './paths';
-import { forgetBack, goBack, toHref, useLoc, usePathname } from './router';
-import { setEnvChoice, useEnvChoice, useHydrated } from './state';
+import { forgetBack, goBack, toHref, useLoc } from './router';
+import { setEnvChoice, useHydrated } from './state';
 import { Brand, Tools } from './ui/chrome';
 import { Blocks, Html } from './ui/blocks';
 import { PageRate } from './ui/feedback';
-import { EnvTabs } from './ui/envs';
+import { EnvTabs, useEnv } from './ui/envs';
 import { Mark } from './ui/icons';
+import { MenuLines } from './ui/menu';
 import { PageWords } from './ui/words';
-
-// ---------- the menu ----------
-/** The name first. The code that other pages call it by stands at the end of the line. */
-const item = ({ t, u, code }: Entry): PageTree.Item => ({ type: 'page', url: u, name: code ? <><span className="min-w-0 flex-1">{t}</span>{' '}<span className="num shrink-0 font-mono text-xs">{code}</span></> : t });
-const parts = (list: Part[], id: string): PageTree.Node[] => list.flatMap((p) => [
-  ...(p.t ? [{ type: 'separator', name: p.t } satisfies PageTree.Separator] : []),
-  ...p.items.map(item),
-  // every folder needs an $id of its own, or two of them are taken for the same one
-  ...(p.folds ?? []).map((f): PageTree.Folder => ({ $id: `${id}/${f.t}`, type: 'folder', name: f.t, children: f.items.map(item) })),
-]);
-const Num = ({ n, on }: { n: number; on: boolean }) => <span className={`num grid size-5 shrink-0 place-items-center rounded-full text-xs font-semibold ${on ? 'bg-signal text-on-signal' : 'bg-fd-secondary text-fd-foreground'}`}>{n}</span>;
-const trees = new Map<string, PageTree.Root>();
-/** One menu for the whole site: where to start, then the five steps. It holds the pages of one environment, and only the step that the reader is in stands open. */
-function treeOf(e: Env, open?: StepId): PageTree.Root {
-  const $id = `${e}/${open ?? ''}`, made = trees.get($id), first = placeOf(e, 'first15'), urgent = urgentOf(e);
-  if (made) return made;
-  const tree: PageTree.Root = {
-    $id, // with a new one, the menu forgets which steps were unfolded before
-    name: site.name,
-    children: [
-      { type: 'page', name: 'Home', url: '/', icon: <House /> },
-      { type: 'page', name: 'New here? Start with this', url: pathOf('start'), icon: <Compass /> },
-      // a second way in to a page of step 4. The #top keeps this line from being marked as the open page
-      { type: 'page', name: first ? 'Under attack? First 15 minutes' : 'Under attack? What to shut', url: `${urgent.path}#top`, icon: <Siren className="text-attack" /> },
-      { type: 'page', name: 'Words explained', url: pathOf('words'), icon: <BookA /> },
-      { type: 'separator', name: `${e === 'other' ? 'Other systems' : ENVS[e].t}, in five steps` },
-      ...STEPS.map((x): PageTree.Folder => ({ $id: `${$id}/${x.id}`, type: 'folder', name: <span className="font-medium text-fd-foreground">{x.t}</span>, icon: x.n && <Num n={x.n} on={x.id === open} />, children: parts(MENU[e][x.id], `${$id}/${x.id}`) })),
-    ],
-  };
-  trees.set($id, tree);
-  return tree;
-}
-/** The page decides the environment. Where a page belongs to several, it's the one the reader came from. */
-export function useEnv(): Env {
-  const envs = envsOf(usePathname()), chosen = useEnvChoice() as Env;
-  return envs.includes(chosen) ? chosen : envs[0];
-}
 
 // ---------- frame ----------
 function Actions({ className }: ComponentProps<'div'>) {
@@ -84,9 +47,11 @@ export function MenuButton() {
 const SIDEBAR = { provider: SidebarProvider, main: () => <Sidebar className="lg:layout:[--fd-sidebar-width:300px]" />, drawer: SidebarDrawer };
 /** The home page has the whole menu on the page itself, so there it only opens on a phone */
 const NO_SIDEBAR = { ...SIDEBAR, main: () => null };
-export function Frame({ env, header, home, children }: { env: Env; header: FC<ComponentProps<'header'>>; home?: boolean; children: ReactNode }) {
+/** The layout would draw a menu from a tree of pages. This site has its own, which takes the place of the tree. */
+const NO_TREE = { name: site.name, children: [] }, LINES = [{ type: 'custom' as const, on: 'menu' as const, children: <MenuLines /> }];
+export function Frame({ header, home, children }: { header: FC<ComponentProps<'header'>>; home?: boolean; children: ReactNode }) {
   return (
-    <DocsLayout tree={treeOf(env, placeAt(env, usePathname())?.step)} tabs={false} nav={{ title: <Brand />, url: '/' }} slots={{ actions: Actions, header, sidebar: home ? NO_SIDEBAR : SIDEBAR }} sidebar={{ prefetch: false }}>
+    <DocsLayout tree={NO_TREE} links={LINES} tabs={false} nav={{ title: <Brand />, url: '/' }} slots={{ actions: Actions, header, sidebar: home ? NO_SIDEBAR : SIDEBAR }}>
       {children}
     </DocsLayout>
   );
@@ -94,7 +59,7 @@ export function Frame({ env, header, home, children }: { env: Env; header: FC<Co
 export function Docs({ children }: { children: ReactNode }) {
   const env = useEnv();
   useEffect(() => setEnvChoice(env), [env]);
-  return <Frame env={env} header={MobileHeader}>{children}</Frame>;
+  return <Frame header={MobileHeader}>{children}</Frame>;
 }
 
 // ---------- page ----------
@@ -164,14 +129,12 @@ function WayBack() {
 }
 /** Where this page is: the step, the page that lists its neighbors, and the number or code that other pages call it by. */
 function Where({ page }: { page: PageData }) {
-  const at = placeAt(useEnv(), page.path), step = at?.step && stepById[at.step], hub = at?.part?.hub && pageById[at.part.hub], code = at?.entry.code;
-  // a page that stands above its neighbors in the menu isn't one of them
-  const below = hub && (at.fold || at.part!.items.findIndex((x) => x.u === hub.path) < at.part!.items.indexOf(at.entry));
+  const at = placeAt(useEnv(), page.path), step = at?.step && stepById[at.step], up = at && listOf(at), code = at?.entry.code;
   const list: { t: string; u?: string; n?: number }[] = [
     { t: 'Home', u: '/' },
     step ? { t: step.t, n: step.n, u: step.n ? `/#${step.id}` : undefined } : { t: entry(pageById[page.id]).t },
-    ...(below ? [{ t: entry(hub).t, u: hub.path }] : []),
-    ...(isHunt(page) ? [{ t: page.group }] : code ? [{ t: /^\d/.test(code) ? `${/^s\d/.test(page.id) ? 'Scenario' : 'Attack'} ${code}` : code }] : []),
+    ...(up ? [{ t: up.t, u: up.u }] : []),
+    ...(isHunt(page) ? [{ t: page.group, u: pathOf('hunts', topicId(page.group)) }] : code ? [{ t: /^\d/.test(code) ? `${/^s\d/.test(page.id) ? 'Scenario' : 'Attack'} ${code}` : code }] : []),
   ];
   return (
     <nav aria-label="Where you are" className="not-prose -mb-2 text-sm text-fd-muted-foreground">

@@ -20,7 +20,7 @@ Switch off the account, and it gets no new badge. The ones that are already out 
 | **No new badges** | The attacker can't sign in again | Switch off the account, and end its sessions |
 | **The old badge opens nothing** | They still have it, but the doors refuse it | Take away the account's rights in Azure, and close the network of the key vault |
 
-Do only the first half, and the attacker can go on for up to a day. [What ends a stolen key or token](#/tokens) lists both halves for every kind.
+Do only the first half, and the attacker can go on for up to a day. [Revoke stolen tokens and keys](#/tokens) lists both halves for every kind.
 
 ## Where are you right now?
 
@@ -33,7 +33,7 @@ Do only the first half, and the attacker can go on for up to a day. [What ends a
 2. **Cut everything in one go.** ARTEX has a planner that hands short tasks to several workers.[^td-artex] Close one path, and the planner learns from it and tries another. Prepare every cut first, then make them all within the same few minutes.
 3. **Cut access first, change passwords and keys second.** In one real break-in the defenders changed the keys of a storage account. The attacker, who still had an app account, simply listed the new ones.[^td-rules]
 4. **Don't delete anything yet.** Azure accepts the tokens of a deleted managed identity until they run out, and you can't bring the identity back.[^mi-faq] Microsoft and the FBI both advise against deleting apps as a first step, because you lose their settings and the evidence.[^ms-storm0940][^fbi]
-5. **Check with an old token.** A cut counts when a token from before the cut is refused after it. [Check that they're really out](#/prove) shows how.
+5. **Check with an old token.** A cut counts when a token from before the cut is refused after it. [Verify containment](#/prove) shows how.
 
 ## Why speed changes the plan
 
@@ -44,7 +44,7 @@ The attacker's steps take seconds. Most of your controls need minutes or hours. 
 
 ## Attack scenarios
 
-[All attacks, step by step](#/scenarios) shows how each one works, how to find it and how to stop it. Do you only know which product was hit? Then [attacks by product](#/products) lists every way in.
+The [attack scenarios](#/scenarios) show how each attack works, how to find it and how to stop it. Do you only know which product was hit? Then [attacks by product](#/products) lists every way in.
 
 ## Kill switches
 

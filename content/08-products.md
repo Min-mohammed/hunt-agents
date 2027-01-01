@@ -9,7 +9,7 @@ desc: Pick a product, such as Key Vault or Storage. See how ARTEX gets in, what 
 
 When a customer asks "how are they getting into our Function Apps?", start here. Pick the product and you get each way in, what it leaves in the logs, and a link straight to the full walkthrough, the hunt and the containment.
 
-Each way in is written to be recognised, not run: the technique and the signal, not a payload. For the attack end to end, follow its scenario. For the whole target list with who reported each, see [What they go after](#/surface).
+Each way in is written to be recognised, not run: the technique and the signal, not a payload. For the attack end to end, follow its scenario. For the whole target list with who reported each, see [Attack surface](#/surface).
 
 ```products
 groups:

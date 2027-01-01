@@ -53,7 +53,7 @@ aws iam list-access-keys --user-name NAME
 | 4. Close what is public | [A5](#/a5/public) | Needs no credential, so no cut before this one touches it |
 | 5. Isolate machines | [A4](#/a4/isolate), theirs first | A shell doesn't care about IAM |
 | 6. Cut again | Moves 2 and 3, after 15 minutes | In one set of tests, single requests still got through about 11 minutes after the cut. AWS promises no limit[^aws-410] |
-| 7. Check, then change secrets | [Check that they're really out](#/aws-prove) | New values are safe only when nobody can read them |
+| 7. Check, then change secrets | [Verify containment](#/aws-prove) | New values are safe only when nobody can read them |
 
 Moves 2 to 5 belong in the same few minutes. ARTEX takes the next identity as soon as one is refused.
 

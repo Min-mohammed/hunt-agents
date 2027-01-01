@@ -2,7 +2,7 @@
 id: gcp-check
 path: /google-cloud/first-check
 title: "Was ARTEX here? A first check for Google Cloud"
-nav: Was ARTEX here?
+nav: "First check: was ARTEX here?"
 group: Find the attacker
 env: gcp
 slot: check

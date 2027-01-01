@@ -1,8 +1,9 @@
 ---
 id: aws-surface
 path: /aws/what-they-compromise
-title: Everything they go after in AWS
-nav: What they go after
+title: "Attack surface: what they go after in AWS"
+nav: Attack surface
+also: What they go after
 group: Learn how they attack
 env: aws
 slot: surface

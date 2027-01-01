@@ -1,8 +1,9 @@
 ---
 id: services
 path: /reference/services
-title: Close one Azure service at a time
-nav: Close one service at a time
+title: Contain one Azure service at a time
+nav: Contain one Azure service
+also: Close one service at a time
 group: Stop the attacker
 desc: Pick a service. See how to close its network, change its keys and stop it, and what keeps working afterwards.
 ---

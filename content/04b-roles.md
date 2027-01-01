@@ -29,7 +29,7 @@ Find your own part and leave the rest. Your ticks stay in this browser.
 - [ ] Install updates for flaws that are being attacked within hours, and first on what the internet reaches.[^q-countershift]
 - [ ] Limit where your servers may connect to. A web server rarely needs the whole internet.[^q-countershift]
 - [ ] Check that you can still get in when everything is locked: [Azure](#/prepare/check-your-way-back-in), [AWS](#/aws-prepare/check-your-way-back-in), [Google Cloud](#/gcp-prepare/check-your-way-back-in), [your own network](#/onprem-prepare/check-your-way-back-in).
-- [ ] Go through [Before an attack](#/before) once. It has the whole list.
+- [ ] Go through the [preparation checklist](#/before) once. It has the whole list.
 
 ## You watch the alerts
 

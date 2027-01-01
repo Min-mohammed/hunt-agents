@@ -123,4 +123,4 @@ The searches in SQL read the files that CloudTrail writes. Athena is the page fo
 3. Open **Athena** in the same region. If it asks for a place for the results, choose a bucket of your own.
 4. Select **+**, paste the search, put the name of your table into it, and select **Run**.
 
-[Automatic alerts](#/aws-detections) says what else the searches need.
+The page [Detection rules](#/aws-detections) says what else the searches need.

@@ -292,4 +292,4 @@ groups:
 
 ## What the products share
 
-Nearly every way in ends in one of two things: a key that starts with `AKIA`, or a role session whose key starts with `ASIA`. That's why containment in AWS is short. [A1](#/a1) cuts the first, [A2](#/a2) the second, and [A3](#/a3) everything at once. The rest is finding out which ones the attacker holds. [What ends a stolen key or token](#/aws-tokens) has the details.
+Nearly every way in ends in one of two things: a key that starts with `AKIA`, or a role session whose key starts with `ASIA`. That's why containment in AWS is short. [A1](#/a1) cuts the first, [A2](#/a2) the second, and [A3](#/a3) everything at once. The rest is finding out which ones the attacker holds. [Revoke stolen tokens and keys](#/aws-tokens) has the details.

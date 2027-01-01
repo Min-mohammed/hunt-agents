@@ -2,7 +2,7 @@
 id: aws-check
 path: /aws/first-check
 title: "Was ARTEX here? A first check for AWS"
-nav: Was ARTEX here?
+nav: "First check: was ARTEX here?"
 group: Find the attacker
 env: aws
 slot: check

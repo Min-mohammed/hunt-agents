@@ -1,28 +1,32 @@
 # Hunts of the pages on attacks on-premises and on other platforms. Same fields as data/hunts.yaml.
 onprem-roast:
-  cat: Windows domain and cloud sync
+  title: "Kerberoasting: one account collecting service tickets"
+  cat: Active Directory and Entra Connect
   s: onprem-roast
   x: x-onprem-roast
   look: An ordinary account that asks for tickets to many service accounts within minutes. The Defender version shows the step before, when somebody asks the directory which accounts those are.
   noise: Vulnerability scanners and monitoring tools ask for many services too, from the same address every day.
   next: "Treat every account under Names as cracked. Change those passwords, then look for [copied passwords](#/os1/copied)."
 onprem-laps:
-  cat: Windows domain and cloud sync
-  title: Somebody asked the directory for local administrator passwords
+  cat: Active Directory and Entra Connect
+  title: "LAPS passwords read from the directory"
+  also: "Somebody asked the directory for local administrator passwords"
   s: "Domain controllers write event 4662 for this only if you put an audit entry on the computer accounts. Without that, use the Defender XDR version."
   x: x-onprem-laps
   look: A person or server that isn't your help desk, or one account that asks about hundreds of computers.
   noise: Help desk tools read one password at a time. Directory explorers ask for every attribute there is, with no bad intent.
   next: "Take the account to [D1](#/d1), then [change the passwords it could read](#/os3/passwords)."
 onprem-delegation:
-  cat: Windows domain and cloud sync
+  title: "Delegation abuse: RBCD, shadow credentials and new computer accounts"
+  cat: Active Directory and Entra Connect
   s: onprem-delegation
   x: x-onprem-delegation
   look: A user who makes a computer account and, minutes later, a change to who may act for others on a server. The Defender version may show only the new computer account.
   noise: People who join computers to the domain make accounts all day. Windows Hello writes sign-in keys. Clusters and some web farms use delegation on purpose.
   next: "[Take the entry away](#/os3/entry) and switch off the account that made it."
 onprem-shares:
-  cat: Windows domain and cloud sync
+  title: "One account opening SMB shares on many servers"
+  cat: Active Directory and Entra Connect
   s: onprem-shares
   x: x-onprem-collect
   look: One account that opens shares on many servers in half an hour, above all shares that end in a dollar sign. In the Defender version, a machine with two or more kinds in its row.
@@ -30,13 +34,15 @@ onprem-shares:
   next: "Isolate the machine it came from with [X2](#/x2), and list [what it could read](#/os5/list)."
 onprem-app:
   cat: Web shells and servers
-  title: A business application on Linux made itself at home
+  title: "A business application on Linux that started shells and added a service"
+  also: "A business application on Linux made itself at home"
   s: "The table DeviceProcessEvents holds this. Run the Defender XDR version in Sentinel if you send that table there, with TimeGenerated in place of Timestamp."
   x: x-onprem-app
   look: "A server with two or more kinds in its row, such as a shell under `ruby` or `java`, then a new service."
   noise: Installing or updating an application does the same things. Compare with your change calendar.
   next: "[Cut the server off](#/os4/isolate) before you clean anything."
 other-github:
+  title: "GitHub runners, workflows and branch rules changed"
   cat: GitHub, Okta and hypervisors
   s: other-github
   x: "Run it in Sentinel, or in Defender with that workspace connected."
@@ -44,6 +50,7 @@ other-github:
   noise: Runners that live for one job register all day. The log has no name for a new runner, so look it up in GitHub's list of runners. A new workflow of your own shows up as well.
   next: "[Remove the runner](#/xs1/runner), then read every workflow file that changed in the same hour."
 other-okta:
+  title: "One Okta account changing users, passwords and MFA factors"
   cat: GitHub, Okta and hypervisors
   s: other-okta
   x: "Run it in Sentinel, or in Defender with that workspace connected."
@@ -51,6 +58,7 @@ other-okta:
   noise: The tool that feeds Okta from your personnel system makes and changes users too. It never reads client secrets. A help desk resets password and factors when somebody loses a phone.
   next: "[Revoke the token](#/xs2/token), then undo each change in the row."
 other-esxi:
+  title: "SSH enabled on a hypervisor, or many VMs powered off"
   cat: GitHub, Okta and hypervisors
   s: other-esxi
   x: "Run it in Sentinel, or in Defender with that workspace connected."

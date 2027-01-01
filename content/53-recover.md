@@ -1,8 +1,9 @@
 ---
 id: recover
 path: /reference/recover
-title: Get back to normal
-nav: Get back to normal
+title: Restore normal operations
+nav: Restore normal operations
+also: Get back to normal
 group: Check and recover
 desc: Change passwords and keys in the right order, bring people and services back in small groups, and take your own temporary changes out.
 ---
@@ -19,8 +20,8 @@ Whoever has one of these can read or replace the ones below it. So start at the 
 | 2 | Federation certificate and directory sync identity | Either one can create an administrator | [Scenario 15](#/s15) |
 | 3 | krbtgt and domain administrators, if a domain controller was reached | Forged tickets outlive password changes | [D3](#/d3) and [D1](#/d1) |
 | 4 | Deployment identities, pipeline secrets and access tokens | They write to production | [Scenario 16](#/s16/rotate) |
-| 5 | Secrets in Key Vault, at the system that issued them | A new version in the vault changes nothing on its own | [Everything in a key vault was read](#/vault) |
-| 6 | Storage keys, database passwords and service keys | They open one service each, so they come after everything that can open several | [Close one service at a time](#/services) |
+| 5 | Secrets in Key Vault, at the system that issued them | A new version in the vault changes nothing on its own | [Compromised key vault](#/vault) |
+| 6 | Storage keys, database passwords and service keys | They open one service each, so they come after everything that can open several | [Contain one Azure service](#/services) |
 | 7 | Machine keys of web servers | Whoever has them can run commands on the server again | [Scenario 21](#/s21/keys) |
 | 8 | User passwords and sign-in methods | After the systems that check them are clean | [Scenario 11](#/s11/reset) |
 
@@ -59,7 +60,7 @@ Don't let everybody in at once. The [full lockdown page](#/k10/coming-back) says
 ## Open the doors in this order
 
 1. Lift the lockdown: turn off the policies that start with **IR-01**, then the ones for AI agents that start with **IR-04**, then the one that starts with **IR-05**. If you shut out service providers with [K9](#/k9), **IR-09** goes last, once they have shown that they are clean. Watch sign-ins for an hour after each. The ones for agents need [their own script](#/k4/undo). On-premises there is [an order of its own](#/onprem/undo-in-the-opposite-order).
-2. Keep the [emergency sign-in rules](#/policies). Update the named locations, so that branch offices and people at home aren't refused. If you want to go back to security defaults instead, [K1](#/k1/undo) says what has to be off first.
+2. Keep the [emergency Conditional Access policies](#/policies). Update the named locations, so that branch offices and people at home aren't refused. If you want to go back to security defaults instead, [K1](#/k1/undo) says what has to be off first.
 3. Let people at high risk help themselves again, once their sign-in methods are clean. This replaces the block with a password change:
 
 ```powershell risk=reversible title="High user risk: from block to password change"
@@ -131,6 +132,6 @@ Before you call it finished, go through these too. They follow Microsoft's list.
 
 The list on [D1](#/d1/list) shows who can take over the domain directly. It doesn't show the way there in two or three steps: who may reset the password of an administrator's service account, or who runs a server that an administrator signs in to. Free tools draw those ways for you. BloodHound shows them as a map,[^bloodhound] and PingCastle writes a report with the worst ones on top.[^pingcastle] Run them from a clean machine, and keep the results to yourself, because an attacker uses the same map.
 
-For servers and the domain, go through [Before an attack](#/before). It has Microsoft's own list, with the setting behind each line.
+For servers and the domain, go through the [preparation checklist](#/before). It has Microsoft's own list, with the setting behind each line.
 
 Then rehearse. Pick one scenario, run its attack steps with a test identity, and time your team from the first alert to the last refused token.

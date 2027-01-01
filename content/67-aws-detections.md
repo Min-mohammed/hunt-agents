@@ -2,8 +2,9 @@
 # Written by scripts/detections.mjs. Change detections/aws.yaml or detections/pages/aws.md instead
 id: aws-detections
 path: /aws/detections
-title: "Automatic alerts for AWS (detections)"
-nav: Automatic alerts
+title: Detection rules for AWS
+nav: Detection rules
+also: Automatic alerts
 group: Find the attacker
 env: aws
 slot: detections
@@ -556,7 +557,7 @@ GROUP BY 1, 2, 3, 4
 
 1. Go to [the first 15 minutes for AWS](#/aws-first15). Keep the row, because it has the key and the role.
 2. Run the hunts of [attack 1](#/as1) for the same identity over 30 days.
-3. Cut, then [check that they're really out](#/aws-prove).
+3. Cut, then [verify the containment](#/aws-prove).
 
 ## What these rules miss
 

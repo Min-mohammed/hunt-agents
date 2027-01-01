@@ -1,8 +1,9 @@
 ---
 id: gcp-surface
 path: /google-cloud/what-they-compromise
-title: Everything they go after in Google Cloud
-nav: What they go after
+title: "Attack surface: what they go after in Google Cloud"
+nav: Attack surface
+also: What they go after
 group: Learn how they attack
 env: gcp
 slot: surface

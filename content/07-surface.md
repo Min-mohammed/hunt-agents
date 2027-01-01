@@ -1,8 +1,9 @@
 ---
 id: surface
 path: /playbook/what-they-compromise
-title: Everything they go after in Azure
-nav: What they go after
+title: "Attack surface: what they go after in Azure"
+nav: Attack surface
+also: What they go after
 group: Learn how they attack
 desc: Eighteen targets. What they take from each one, who has seen it happen, and where to look and what to shut.
 ---

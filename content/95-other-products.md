@@ -82,7 +82,7 @@ groups:
             scenario: xs2
             hunts: [other-okta]
           - t: Accounts where a password was enough
-            how: "**Reported.** Where a stolen password worked, the sign-in rules hadn't asked for a second factor.[^okta-artex]"
+            how: "**Reported.** Where a stolen password worked, the sign-on policy hadn't asked for MFA.[^okta-artex]"
             see: "Sign-ins of service accounts from a new network."
             mitre: [T1078.004]
             scenario: xs2

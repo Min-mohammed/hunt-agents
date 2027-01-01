@@ -1,7 +1,8 @@
 # id: {s: sentinel query id, x: xdr query id | lib:ID | none text, lib: [companion library IDs], look, noise, next}
 mint-ops:
-  title: "Somebody ran code on a machine in Azure, or attached an identity to one"
-  cat: Commands and changes in Azure
+  title: "Code run on Azure compute, or an identity attached to it"
+  also: "Somebody ran code on a machine in Azure, or attached an identity to one"
+  cat: Azure control plane
   s: mint-ops
   x: x-azure-code
   lib: [T2-04, T5-11]
@@ -9,7 +10,8 @@ mint-ops:
   noise: "Backup, monitoring and configuration agents install extensions all day, from the same few identities and addresses. Ordinary changes to machines are listed too, because attaching an identity is one. The Defender version also lists changes to web apps, and puts addresses that did nothing else last (`OnlyMachineWrites`)."
   next: "Every machine in `Hosts` (`Resources` in the Defender version) is exposed if you can't explain the change. [Throw out](#/s1/evict) each caller you can't explain, and run the next hunt for the script."
 run-endpoint:
-  title: "What commands from Azure did on the machine"
+  title: "What Run Command and script extensions did on the machine"
+  also: "What commands from Azure did on the machine"
   cat: Web shells and servers
   s: s-run-endpoint
   x: lib:AH-T2-04
@@ -18,7 +20,8 @@ run-endpoint:
   noise: Automation accounts and update tools use the same handlers. Compare the script text with your runbooks.
   next: Keep the script. It shows which identity and which resource the attacker asked for.
 imds-host:
-  title: "Somebody on a machine asked for the machine's own token"
+  title: "Managed identity tokens requested from the metadata service (IMDS)"
+  also: "Somebody on a machine asked for the machine's own token"
   cat: Managed identities
   s: s-imds-host
   x: lib:AH-T3-02
@@ -36,7 +39,7 @@ token-many-ips:
   next: "The Sentinel version covers Azure operations. The Defender version covers Microsoft Graph. Key Vault and Storage don't log the token ID, so check them by identity and address instead."
 kv-reads:
   title: "Everything the suspects read from Key Vault"
-  cat: Key vaults, files and databases
+  cat: Key Vault, storage, databases and AI
   s: kv-reads
   x: kv-xdr
   lib: [T3-04, T3-05]
@@ -44,8 +47,9 @@ kv-reads:
   noise: "Applications read the same few secrets at start-up. Rotation jobs read many, on a schedule. Rows from the attacker's address are listed for every identity, also for one you don't suspect yet."
   next: "This is your list of what has to be changed. Everything with `Reads` above zero is exposed, whether or not it looks important. In the Defender version, `Items` also holds what was refused."
 kv-scripted:
-  title: "A script read Key Vault from a public address"
-  cat: Key vaults, files and databases
+  title: "Key Vault called by curl, Python or Go from a public address"
+  also: "A script read Key Vault from a public address"
+  cat: Key Vault, storage, databases and AI
   s: kv-scripted
   x: x-kv-scripted
   lib: [T3-19]
@@ -54,7 +58,7 @@ kv-scripted:
   next: Any hit from an address you don't own means the identity is stolen. Start containing before you finish the hunt.
 kv-denied:
   title: "One identity refused by several key vaults"
-  cat: Key vaults, files and databases
+  cat: Key Vault, storage, databases and AI
   s: kv-denied
   x: x-kv-denied
   lib: [T3-06]
@@ -62,7 +66,7 @@ kv-denied:
   noise: A misconfigured app retrying after a policy change hits one vault, not five.
   next: "Put the identity in your parameters and run [the hunt for everything it read](#/s1/hunt-kv-reads). That shows the vaults that said yes."
 kv-bulk:
-  cat: Key vaults, files and databases
+  cat: Key Vault, storage, databases and AI
   s: kv-bulk
   x: x-kv-bulk
   lib: [T3-04]
@@ -70,7 +74,8 @@ kv-bulk:
   noise: Rotation and backup jobs. They run at the same time every day from the same place.
   next: Rotate everything in the vault list, and treat the identity as an active intruder.
 hold-end:
-  title: "When a managed identity's last token runs out"
+  title: "When a managed identity's last token expires"
+  also: "When a managed identity's last token runs out"
   cat: Managed identities
   s: hold-end
   x: x-hold-end
@@ -79,8 +84,9 @@ hold-end:
   noise: The attached workload keeps requesting tokens, which keeps moving the end time. Detach the identity first.
   next: Azure serves cached tokens without logging a new one, so count 25 hours from your cut if you detached the identity later than the last row.
 sp-fail-success:
-  title: "Wrong app passwords, then a right one, from the same address"
-  cat: Applications
+  title: "Failed client secrets, then a working one, from the same address"
+  also: "Wrong app passwords, then a right one, from the same address"
+  cat: Applications and service principals
   s: sp-fail-success
   x: sp-fail-success-xdr
   lib: [T3-08, T3-09, AH-T3-09, CD-08]
@@ -88,8 +94,9 @@ sp-fail-success:
   noise: A build server whose secrets expired together fails from its usual address and succeeds after redeployment.
   next: "In Sentinel, the credential key ID of the success tells you which secret leaked. The Defender table has no such column, so ask the owner of the app. Compare it with the app's [recorded credentials](#/s2/record)."
 sp-new-source:
-  title: "An app signed in from a network it never used before"
-  cat: Applications
+  title: "A service principal signing in from a new network"
+  also: "An app signed in from a network it never used before"
+  cat: Applications and service principals
   s: sp-new-source
   x: lib:AH-T4-01
   lib: [T4-01, AH-T4-01]
@@ -97,8 +104,9 @@ sp-new-source:
   noise: "New deployments and vendors that changed their outbound addresses. Ask the owner, by phone. The Defender version leaves out an app that was silent in the 14 days before, unless its address is a known bad one."
   next: Pull everything the app did with the footprint hunt, starting at `FirstSeen`.
 sp-many-resources:
-  title: "One app asked for many different services within minutes"
-  cat: Applications
+  title: "One application asking for many different APIs within minutes"
+  also: "One app asked for many different services within minutes"
+  cat: Applications and service principals
   s: sp-many-resources
   x: lib:AH-T4-02
   lib: [T4-03, AH-T4-02]
@@ -106,8 +114,9 @@ sp-many-resources:
   noise: "Deployment and management tools touch many services. They show the same pattern every week. The Defender version leaves out an app that asked for as many in the 14 days before."
   next: Check each service in the list. The attacker will have tried them all.
 list-keys:
-  title: "Who copied the keys and connection strings of Azure services"
-  cat: Commands and changes in Azure
+  title: "Keys and connection strings pulled through Resource Manager"
+  also: "Who copied the keys and connection strings of Azure services"
+  cat: Azure control plane
   s: list-keys
   x: x-azure-creds
   lib: [T3-10, T7-04]
@@ -115,32 +124,36 @@ list-keys:
   noise: The Azure portal lists storage keys when someone opens certain pages. That is one resource at a time.
   next: Being listed is enough. Rotate every key on every resource in the list.
 adf-changes:
-  title: "Who changed or started a data pipeline (Data Factory)"
-  cat: Commands and changes in Azure
+  title: "Data Factory pipelines, triggers and runtime keys changed or used"
+  also: "Who changed or started a data pipeline (Data Factory)"
+  cat: Azure control plane
   s: adf-changes
   x: x-adf-changes
   look: "One caller who adds a connection and a pipeline and starts it within the hour. `RuntimeKeys` above zero means that somebody fetched or renewed the key that lets a server join."
   noise: "Developers and release pipelines do this every working day. Look for a new caller, a new address, or a time when nobody works. Opening the studio alone doesn't show up here."
   next: "[Save the factory](#/s22/save), look at the addresses in it, then stop it."
 adf-runs:
-  title: "Data pipelines that sent data somewhere new"
-  cat: Key vaults, files and databases
+  title: "Data Factory pipelines that sent data somewhere new"
+  also: "Data pipelines that sent data somewhere new"
+  cat: Key Vault, storage, databases and AI
   s: adf-runs
   x: "Defender XDR has no table for Data Factory runs. In a workspace that is connected to the Defender portal, run the Sentinel version there. It needs a diagnostic setting on the factory."
   look: "A step that never ran in the 14 days before, with many gigabytes written, or one that calls an address you don't know. `SecretInLog` means that a secret from a key vault may stand in the log in plain text."
   noise: "New projects. The table shows the kind of destination of a copy and not its address, so look that up in the saved factory."
   next: "[Stop the runs](#/s22/stop), then find out who made the pipeline with the hunt for changes."
 adf-runtime:
-  title: "The data pipeline agent on your server started a shell or gave up its passwords"
-  cat: Commands and changes in Azure
+  title: "Data Factory integration runtime: shells, credential backups and new keys"
+  also: "The data pipeline agent on your server started a shell or gave up its passwords"
+  cat: Azure control plane
   s: "Sentinel gets this from Defender for Endpoint. If its tables are connected to your workspace, run the Defender version there and replace Timestamp with TimeGenerated."
   x: x-adf-runtime
   look: "A backup of the stored passwords that nobody planned, a server that joins with another key, or a shell under `diahost.exe` or `diawp.exe`."
   noise: "Setting up a second server uses the same program, `dmgcmd.exe`. Your data team knows when that was."
   next: "[Cut off the runtime](#/s22/runtime) and isolate the server, then change every password that the factory used."
 foreign-apps:
-  title: "Other companies' apps that sign in to your tenant"
-  cat: Applications
+  title: "Vendor and other third-party apps that sign in to your tenant"
+  also: "Other companies' apps that sign in to your tenant"
+  cat: Applications and service principals
   s: foreign-apps
   x: x-foreign-apps
   lib: [T4-01, AH-T6-03]
@@ -148,8 +161,9 @@ foreign-apps:
   noise: "Vendors run from many addresses. Compare with last month before you call it. In the Defender version, `OwnerUnknown` means that Defender's app list doesn't have the app or its owner. It can be your own, Microsoft's or a vendor's."
   next: "Disable the ones you can't explain. [One command](#/s3/disable), and it can be undone."
 app-self-change:
-  title: "Apps that changed their own rights, or anyone else's"
-  cat: Applications
+  title: "Applications that changed their own permissions, or anyone else's"
+  also: "Apps that changed their own rights, or anyone else's"
+  cat: Applications and service principals
   s: app-self-change
   x: lib:AH-T4-08
   lib: [T4-07, AH-T4-08]
@@ -157,8 +171,9 @@ app-self-change:
   noise: "Provisioning tools change other apps. They almost never change their own access. In Sentinel, an app registration is matched by its name, so check that no other app has it. In Defender, compare `Actor` with `Target` yourself."
   next: Treat the app and everything it changed as compromised.
 cred-and-role:
-  title: "Somebody added an app password and a role within an hour"
-  cat: Applications
+  title: "A credential and a role added by the same actor within one hour"
+  also: "Somebody added an app password and a role within an hour"
+  cat: Applications and service principals
   s: cred-and-role
   x: lib:AH-T4-04
   lib: [T4-06, T4-19, AH-T4-04]
@@ -166,8 +181,9 @@ cred-and-role:
   noise: "An administrator who sets up a new app does both, with a change ticket. The Defender version lists sensitive changes in Microsoft Graph, also refused ones, so look for both in `SamplePaths`. It adds tokens used from two addresses."
   next: Remove both, then look at what else that identity touched.
 graph-burst:
-  title: "An app sent many requests to Microsoft Graph in a few minutes"
-  cat: Applications
+  title: "Scripted bursts of Microsoft Graph calls by an application"
+  also: "An app sent many requests to Microsoft Graph in a few minutes"
+  cat: Applications and service principals
   s: graph-burst
   x: lib:AH-T4-03
   lib: [T4-04, T4-05, T4-23, AH-T4-03]
@@ -176,7 +192,7 @@ graph-burst:
   next: See which writes the same identity made straight after.
 graph-suspects:
   title: "What the suspects did in Microsoft Graph"
-  cat: Applications
+  cat: Applications and service principals
   s: s-graph-suspects
   x: graph-xdr
   lib: [T4-04, AH-T4-03]
@@ -184,8 +200,9 @@ graph-suspects:
   noise: The app's normal calls. Compare with the same query before the incident.
   next: "`Paths` is the start of your data exposure list for Microsoft 365. In Sentinel it holds up to 1,000 paths that were answered, and a higher number in `PathsRead` means that the list is cut. In the Defender version it stops at 100 paths and can hold requests that were refused. For the full list, take out the summary and export the rows."
 publish-creds:
-  title: "Somebody copied the passwords and settings of web apps"
-  cat: Commands and changes in Azure
+  title: "Publishing credentials and app settings pulled from App Service"
+  also: "Somebody copied the passwords and settings of web apps"
+  cat: Azure control plane
   s: publish-creds
   x: x-azure-creds
   lib: [T2-07, T3-10]
@@ -193,7 +210,8 @@ publish-creds:
   noise: Visual Studio and deployment tools download the profile for one app.
   next: Reset the password on every app in the list, not only the one you noticed.
 kudu-logins:
-  title: "Sign-ins to a web app's admin site (Kudu) or FTP from new addresses"
+  title: "Kudu and FTP sign-ins from addresses the app never saw before"
+  also: "Sign-ins to a web app's admin site (Kudu) or FTP from new addresses"
   cat: Web shells and servers
   s: kudu-logins
   x: "No Defender XDR table records Kudu sign-ins. If your Sentinel workspace is connected to the Defender portal, run the Sentinel version there. If not, use the publishing credential hunt above to see who could have signed in."
@@ -202,7 +220,8 @@ kudu-logins:
   noise: Developers working from home. Their sign-ins show a name, not the app-level account.
   next: "Close Kudu now with [these commands](#/s4/basic), then look for `/api/command` in the HTTP log. Microsoft doesn't say whether that log includes requests to Kudu, so finding nothing proves nothing."
 app-egress:
-  title: "A web app's output mentions a webhook or tunnel service"
+  title: "App output that mentions webhook or tunnel services, or the token endpoint"
+  also: "A web app's output mentions a webhook or tunnel service"
   cat: Web shells and servers
   s: app-egress
   x: lib:AH-T5-01
@@ -211,7 +230,8 @@ app-egress:
   noise: Some teams use webhook testers during development. Not in production.
   next: "This log holds only what the app prints, and on Windows only for Java apps. It doesn't record connections, so an empty result proves nothing. If there is a hit, block the destination, then check what was sent. The Defender version covers virtual machines, not App Service."
 webshell-appsvc:
-  title: "Script files changed inside a web app in Azure"
+  title: "Script files changed inside an App Service app"
+  also: "Script files changed inside a web app in Azure"
   cat: Web shells and servers
   s: webshell-appsvc
   x: x-cloud-alerts
@@ -220,7 +240,8 @@ webshell-appsvc:
   noise: Your own releases. Match the times with the deployment history.
   next: "Defender for Endpoint doesn't run on App Service, so the Defender tab lists Defender for Cloud alerts instead. Go to [remove the page](#/s18/remove)."
 ssrf-web:
-  title: "Web requests that try to make a server hand over its token"
+  title: "SSRF: web requests that try to reach a metadata or identity endpoint"
+  also: "Web requests that try to make a server hand over its token"
   cat: Web shells and servers
   s: ssrf-web
   x: web-to-imds
@@ -229,7 +250,8 @@ ssrf-web:
   noise: Vulnerability scanners send these requests all day. A connection from the web process can mean that one worked, but apps that use a managed identity on purpose connect too.
   next: "Requests are attempts. The Defender version shows web processes that connected. If a row fits the time of the requests, treat the host's identities as stolen."
 web-to-imds:
-  title: "A web server asked for the machine's own token"
+  title: "A web server or database process talking to the metadata service (IMDS)"
+  also: "A web server asked for the machine's own token"
   cat: Web shells and servers
   s: s-web-to-imds
   x: web-to-imds
@@ -238,7 +260,8 @@ web-to-imds:
   noise: Apps that use a managed identity on purpose. The SDK makes a call every few hours, not a burst.
   next: "Check which services got a token right after, in the managed identity sign-in log. The Sentinel version needs the Defender for Endpoint tables in your workspace. An empty result without them proves nothing."
 machine-speed-web:
-  title: "One visitor who tries a web app's pages faster than any person"
+  title: "One client sweeping an app at machine speed"
+  also: "One visitor who tries a web app's pages faster than any person"
   cat: Web shells and servers
   s: machine-speed-web
   x: x-web-burst
@@ -247,7 +270,8 @@ machine-speed-web:
   noise: Scanners and uptime monitors. They come from the same addresses every day.
   next: Requests show interest. Processes show success. Start with any host in the Defender result.
 webshell-exec:
-  title: "A web server or a database started system commands"
+  title: "A web server or database starting shells and system tools"
+  also: "A web server or a database started system commands"
   cat: Web shells and servers
   s: s-webshell-exec
   x: webshell-exec
@@ -256,8 +280,9 @@ webshell-exec:
   noise: "Some applications call a converter or a script on purpose, often with the same command every time. A PostgreSQL server that archives its log can start a shell for every log file: those count as one command. One command is enough for a row, so read the commands, not the number of rows."
   next: "Isolate the server and go to [contain a web shell](#/s18)."
 aks-control:
-  title: "Somebody took a cluster's admin file, or sent it commands through Azure"
-  cat: Kubernetes
+  title: "Admin kubeconfig pulls and commands sent to AKS clusters through Azure"
+  also: "Somebody took a cluster's admin file, or sent it commands through Azure"
+  cat: Kubernetes (AKS)
   s: aks-control
   x: x-aks-control
   lib: [T3-10]
@@ -265,8 +290,9 @@ aks-control:
   noise: Pipelines that still use the admin credential. Move them off it.
   next: "The certificate works until you rotate it. Go to [rotate](#/s6/certs)."
 aks-audit:
-  title: "A cluster's admin certificate in use, and new tokens made"
-  cat: Kubernetes
+  title: "Cluster-admin certificate use and new service account tokens"
+  also: "A cluster's admin certificate in use, and new tokens made"
+  cat: Kubernetes (AKS)
   s: aks-audit
   x: x-aks-audit
   lib: [T5-14, T5-15]
@@ -274,8 +300,9 @@ aks-audit:
   noise: Break-glass use by your own team.
   next: List what that session read. Every secret in it needs rotation.
 rogue-pods:
-  title: "New or changed pods that can reach the whole machine, or that carry the ARTEX name"
-  cat: Kubernetes
+  title: "Pods with host access, or with ARTEX in the name"
+  also: "New or changed pods that can reach the whole machine, or that carry the ARTEX name"
+  cat: Kubernetes (AKS)
   s: rogue-pods
   x: x-rogue-pods
   lib: [T5-14, T2-17, AH-T2-11]
@@ -283,7 +310,8 @@ rogue-pods:
   noise: "Security and storage agents need host access. They are the same few daemon sets everywhere. In the platform namespaces, the Sentinel version leaves out only the cluster's own controllers. The Defender version lists new pods, not changed ones."
   next: Find what created it before you delete it, or it comes back.
 mi-federated:
-  title: "Managed identity tokens given to something outside Azure"
+  title: "Managed identity tokens obtained through a federated credential"
+  also: "Managed identity tokens given to something outside Azure"
   cat: Managed identities
   s: mi-federated
   x: "Defender XDR's sign-in tables don't show which federated credential was used. Run the Sentinel version. In a connected workspace it runs in Advanced hunting as it is."
@@ -292,8 +320,9 @@ mi-federated:
   noise: Every normal workload identity pod.
   next: "Open the list of federated credentials on the identity. Every issuer and subject in it must be yours. The log names the credential by an ID, and Azure's list may not show the same ID."
 blob-write-test:
-  title: "A file written to storage and deleted within two seconds"
-  cat: Key vaults, files and databases
+  title: "A blob written and deleted within two seconds"
+  also: "A file written to storage and deleted within two seconds"
+  cat: Key Vault, storage, databases and AI
   s: blob-write-test
   x: x-storage-write-test
   lib: [T6-05]
@@ -301,8 +330,9 @@ blob-write-test:
   noise: "Health checks do this on one account, on a schedule. The Defender table holds summaries, so that version shows accounts where one source wrote and deleted a few times, not the seconds in between."
   next: "Match `AuthTypes`. `AccountKey` or `SAS` means the attacker holds a key, so removing roles won't help."
 state-read:
-  title: "Terraform's state files read by something else"
-  cat: Key vaults, files and databases
+  title: "Terraform state files read by something other than Terraform"
+  also: "Terraform's state files read by something else"
+  cat: Key Vault, storage, databases and AI
   s: state-read
   x: x-state-read
   lib: [T3-19]
@@ -310,8 +340,9 @@ state-read:
   noise: "Backup jobs that copy the whole container. The Defender table has no file names, so that version goes by the name of the account or container, such as `tfstate` or `terraform`."
   next: "List every secret in that file and [rotate it](#/s7/state)."
 blob-bulk-read:
-  title: "Many files read from storage, with a key, a link or a token"
-  cat: Key vaults, files and databases
+  title: "Bulk blob reads by key, SAS or token"
+  also: "Many files read from storage, with a key, a link or a token"
+  cat: Key Vault, storage, databases and AI
   s: blob-bulk-read
   x: storage-xdr
   lib: [T6-04]
@@ -319,8 +350,9 @@ blob-bulk-read:
   noise: Data pipelines and content delivery. Exclude them by address or identity.
   next: "`AccountName` says which accounts were read. For the containers and files, take out the summary and export the rows. The Defender version names the container, but looks for something else: storage access from the attacker's addresses, and from Tor or known bad addresses where the table marks them."
 validate-sweep:
-  title: "Somebody tested what an account may create, without creating it"
-  cat: Commands and changes in Azure
+  title: "Dry-run deployments that map what an identity can create"
+  also: "Somebody tested what an account may create, without creating it"
+  cat: Azure control plane
   s: validate-sweep
   x: x-validate-sweep
   lib: [T5-05]
@@ -329,7 +361,7 @@ validate-sweep:
   next: "Look for the first real write by the same caller. That is where the attack starts."
 retry:
   title: "A call that failed, was corrected, and was sent again within minutes"
-  cat: Commands and changes in Azure
+  cat: Azure control plane
   s: s-retry
   x: "Defender XDR keeps the raw event but has no documented field that pairs a failure with its retry. Run the Sentinel version."
   lib: [T5-04]
@@ -337,7 +369,7 @@ retry:
   noise: Pipelines retry after throttling. Those gaps are short and even.
   next: The operations list shows what the agent wanted badly enough to debug.
 run-fanout:
-  cat: Commands and changes in Azure
+  cat: Azure control plane
   s: run-fanout
   x: x-run-fanout
   lib: [T2-04, T5-03]
@@ -345,8 +377,9 @@ run-fanout:
   noise: Patch and inventory tools. You know their identity.
   next: "Every machine listed ran attacker code as SYSTEM. If one is a domain controller, go to [scenario 15](#/s15)."
 rbac-changes:
-  title: "New roles in Azure, and exceptions to your policies"
-  cat: Commands and changes in Azure
+  title: "New Azure role assignments, custom roles and policy exemptions"
+  also: "New roles in Azure, and exceptions to your policies"
+  cat: Azure control plane
   s: rbac-changes
   x: x-rbac-changes
   lib: [T5-06]
@@ -354,8 +387,9 @@ rbac-changes:
   noise: "Pipelines that assign roles during a deployment. People who turn on an eligible role: they come last in the Sentinel version. In the Defender version, a row where `NamesResponder` is true can be your own work or a change made to your account, so read who made it in `Caller`."
   next: "Remove the assignment, then treat the identity that received it as compromised too. A Global Administrator who took access to every subscription may not show here. Run [the hunt for that](#/s12/hunt-elevate-access)."
 vm-access:
-  title: "New local administrators and scripts, put on machines through Azure"
-  cat: Commands and changes in Azure
+  title: "Local admin accounts and scripts pushed through VM extensions and Run Command"
+  also: "New local administrators and scripts, put on machines through Azure"
+  cat: Azure control plane
   s: vm-access
   x: x-azure-code
   lib: [T2-04, AH-T2-04]
@@ -363,8 +397,9 @@ vm-access:
   noise: "Monitoring, backup and security agents. In the Defender version, the name of the extension is at the end of each line in `Resources`, and other changes to machines and apps are listed too."
   next: Check the machine for new local administrators.
 net-opened:
-  title: "An app changed a firewall or network rule"
-  cat: Commands and changes in Azure
+  title: "Firewall and network rules changed by an application identity"
+  also: "An app changed a firewall or network rule"
+  cat: Azure control plane
   s: net-opened
   x: x-net-opened
   lib: [T5-07]
@@ -372,8 +407,9 @@ net-opened:
   noise: "Pipelines that deploy network rules. Match the address in the rule with your own list. The Defender version also lists changes that people made."
   next: The address in the rule is a new indicator. Search for it everywhere.
 log-gap:
-  title: "Hours in which Azure's own log went quiet"
-  cat: Commands and changes in Azure
+  title: "Hours when the Activity Log went quiet"
+  also: "Hours in which Azure's own log went quiet"
+  cat: Azure control plane
   s: log-gap
   x: x-log-off
   lib: [T5-07, T0-09]
@@ -382,7 +418,7 @@ log-gap:
   next: Treat the gap as unknown, not as clean. Say so in the report.
 mass-delete:
   title: "Storage, key vaults, databases and backups deleted in a row"
-  cat: Commands and changes in Azure
+  cat: Azure control plane
   s: mass-delete
   x: x-mass-delete
   lib: [T5-09, T5-10]
@@ -390,7 +426,8 @@ mass-delete:
   noise: "Test environments torn down by a pipeline. The Defender version counts deletions of every kind, down to a network card."
   next: "Stop reading and go to [stop the deletion](#/s17/evict)."
 spray:
-  title: "Common passwords tried on many accounts (password spray)"
+  title: "Password spray at machine speed"
+  also: "Common passwords tried on many accounts (password spray)"
   cat: Users and administrators
   s: spray
   x: lib:AH-T4-06
@@ -399,7 +436,8 @@ spray:
   noise: "A shared office address after a password change. The gaps are long and uneven. The Defender version needs more for a row: 50 failures in ten minutes, or 20 accounts in quick succession. It also finds a spray that comes from many addresses."
   next: Run the next hunt straight away. A spray matters when someone answered.
 spray-success:
-  title: "A password spray that found a right password"
+  title: "Accounts that signed in from an address that was spraying passwords"
+  also: "A password spray that found a right password"
   cat: Users and administrators
   s: spray-success
   x: x-spray-success
@@ -408,7 +446,8 @@ spray-success:
   noise: "Real users behind the same address as the attacker. That is rare for hosting providers, and normal for an office or VPN address. `YourOwnAddress` marks the ones you filled in, and a slow spray hidden behind a busy office address isn't found."
   next: "Is the address yours? Then check each row with its owner before you disable anyone, and look for the machine that sent the spray. From any other address, disable and reset every account with `Yes`, and check the others by hand."
 scripted-signin:
-  title: "People's accounts that a script signed in to"
+  title: "Users signing in from Python, curl or the password grant (ROPC)"
+  also: "People's accounts that a script signed in to"
   cat: Users and administrators
   s: scripted-signin
   x: lib:AH-T4-05
@@ -425,7 +464,8 @@ session-replay:
   noise: "Phones moving between Wi-Fi and mobile data keep the same browser. VPN clients change address too. The Defender version can't compare networks, so it needs two countries or two client fingerprints."
   next: Copy the session ID. It ties the rest of the hunt together.
 device-code:
-  title: "Sign-ins with a device code, or moved over from another device"
+  title: "Device code and transferred sign-ins"
+  also: "Sign-ins with a device code, or moved over from another device"
   cat: Users and administrators
   s: device-code
   x: x-device-code
@@ -434,7 +474,8 @@ device-code:
   noise: "Developers, meeting-room devices and shared screens. In the Defender version, a row with `DeviceCodeNamed` at 0 can be another sign-in that asked the user to confirm the app. That version doesn't show sign-ins moved over from another device."
   next: Revoke the user's sessions. The attacker holds a refresh token.
 new-methods:
-  title: "New phones, passkeys and devices on people's accounts"
+  title: "New MFA methods, devices and Temporary Access Passes on any account"
+  also: "New phones, passkeys and devices on people's accounts"
   cat: Users and administrators
   s: new-methods
   x: x-new-methods
@@ -443,6 +484,7 @@ new-methods:
   noise: New starters and phone upgrades. Every account is listed, but only the newest 100 rows, so look for your suspects and shorten the window if you get 100.
   next: Remove the method, then ask the user on a known phone number whether it was theirs.
 elevate-access:
+  title: "Global Administrators who elevated their access to every subscription"
   cat: Users and administrators
   s: elevate-access
   x: x-elevate-access
@@ -451,6 +493,7 @@ elevate-access:
   noise: "Your own emergency work today. The Defender version needs the Azure connector in Defender for Cloud Apps, and may still miss this change, so an empty result there proves nothing."
   next: "Remove the [root assignment](#/s12/root). It stays after the directory role is gone."
 trust-changes:
+  title: "Conditional Access, federation and other trust settings changed"
   cat: Users and administrators
   s: trust-changes
   x: x-trust-changes
@@ -459,8 +502,9 @@ trust-changes:
   noise: Planned policy work.
   next: "Compare with your [saved state](#/prepare) and put it back."
 ai-keys:
-  title: "AI keys copied, models started, or stored passwords read"
-  cat: Key vaults, files and databases
+  title: "AI service keys pulled, models deployed, datastore secrets read"
+  also: "AI keys copied, models started, or stored passwords read"
+  cat: Key Vault, storage, databases and AI
   s: ai-keys
   x: x-ai-keys
   lib: [T10-05]
@@ -469,7 +513,7 @@ ai-keys:
   next: Regenerate both keys on every account listed.
 ai-usage:
   title: "Calls to your AI models, and from where"
-  cat: Key vaults, files and databases
+  cat: Key Vault, storage, databases and AI
   s: ai-usage
   x: x-cloud-alerts
   lib: [T10-06]
@@ -478,7 +522,7 @@ ai-usage:
   next: "[Close the network, regenerate both keys, then turn off key authentication](#/s13/network). The Defender tab lists Defender for Cloud alerts, which include AI threat protection."
 sql-firewall:
   title: "A database firewall opened, then closed again"
-  cat: Key vaults, files and databases
+  cat: Key Vault, storage, databases and AI
   s: sql-firewall
   x: x-net-opened
   lib: [T5-07]
@@ -486,8 +530,9 @@ sql-firewall:
   noise: The portal's own helper rule when a developer opens the query editor.
   next: Assume the data was copied unless database auditing proves otherwise.
 sync-account:
-  title: "The directory sync account or app signed in from somewhere new"
-  cat: Windows domain and cloud sync
+  title: "Entra Connect sync account or app signing in from somewhere new"
+  also: "The directory sync account or app signed in from somewhere new"
+  cat: Active Directory and Entra Connect
   s: sync-account
   x: x-sync-account
   lib: [T4-01, T4-12]
@@ -495,7 +540,8 @@ sync-account:
   noise: A planned server move.
   next: "[Stop the sync service and cut off its identity](#/s15/sync)."
 one-factor-admin:
-  title: "Administrators who signed in without a second factor"
+  title: "Administrators who signed in without MFA"
+  also: "Administrators who signed in without a second factor"
   cat: Users and administrators
   s: one-factor-admin
   x: x-one-factor
@@ -504,8 +550,9 @@ one-factor-admin:
   noise: "Emergency accounts, if you left them without a second factor. Fix that. The Defender version also lists other people who reached an admin tool, Azure, Microsoft Graph or Key Vault. An empty Sentinel result means little if UEBA is off, because the list of administrators comes from it."
   next: "Open the sign-in first: they may have used a second factor earlier in the same session. If not, find the policy that allowed it, or the gap between your policies."
 dcsync:
-  title: "Somebody copied passwords out of the domain (DCSync)"
-  cat: Windows domain and cloud sync
+  title: "DCSync: directory replication by something that isn't a domain controller"
+  also: "Somebody copied passwords out of the domain (DCSync)"
+  cat: Active Directory and Entra Connect
   s: dcsync
   x: lib:AH-T3-05
   lib: [T3-12, AH-T3-05]
@@ -513,7 +560,8 @@ dcsync:
   noise: "The Entra Connect account does this by design. Know its name. In the Sentinel version it must come from your sync server. If `SourceIp` shows another address that you can't explain, treat the account as stolen. An empty one means that the sign-in wasn't found in the log. Computer accounts are left out."
   next: "Every password hash is gone. Go to [scenario 15](#/s15/krbtgt)."
 certs:
-  cat: Windows domain and cloud sync
+  title: "AD CS certificates requested, and in whose name"
+  cat: Active Directory and Entra Connect
   s: s-certs
   x: lib:AH-T3-11
   lib: [T3-18, AH-T3-11]
@@ -521,8 +569,9 @@ certs:
   noise: "Enrollment agents request certificates for other people. There should be few of them. Where people's sign-in names differ from their account names, their own requests show under `NamesAsked` too. A display name in the subject, such as `CN=Bob Jones`, is normal and counts under `OtherSubject`. An attacker's other name can be missing from these events, so a row without a mark isn't cleared, and an empty answer proves nothing. Only [the authority's own list](#/d6/abuse) settles it."
   next: Revoke the certificate and fix the template before you reset the account.
 sp-federated:
-  title: "App tokens that an outside system got without a password"
-  cat: Applications
+  title: "App tokens obtained through a federated credential"
+  also: "App tokens that an outside system got without a password"
+  cat: Applications and service principals
   s: sp-federated
   x: lib:AH-T4-01
   lib: [T4-01, AH-T4-01]
@@ -530,8 +579,9 @@ sp-federated:
   noise: "Self-hosted build agents have your own addresses. The Defender table doesn't say how an app signed in. That version lists apps that came from a new address, whatever they used."
   next: Delete the federated credential, then check what the identity deployed.
 devops-audit:
-  title: "Tokens, connections and stored passwords touched in Azure DevOps"
-  cat: Applications
+  title: "Azure DevOps tokens, service connections, variable groups and pipelines changed"
+  also: "Tokens, connections and stored passwords touched in Azure DevOps"
+  cat: Applications and service principals
   s: devops-audit
   x: x-devops-signin
   lib: [T5-12]
@@ -539,8 +589,9 @@ devops-audit:
   noise: Project administrators doing their job.
   next: "The Defender version shows who signed in to Azure DevOps. Only the Sentinel version shows what they did there."
 ioc-sweep:
-  title: "Some known traces of ARTEX, in many logs at once"
-  cat: "How far they got, what's left"
+  title: "Known ARTEX indicators (IOCs), in many logs at once"
+  also: "Some known traces of ARTEX, in many logs at once"
+  cat: Scope and containment checks
   s: ioc-sweep
   x: lib:AH-T8-01
   lib: [T8-02, AH-T8-01, AH-T8-03]
@@ -549,7 +600,7 @@ ioc-sweep:
   next: "No match means little: the Sentinel list is short, and agents change address between bursts. The Defender version also knows other attack tools, so a match there doesn't prove ARTEX, and it lists what your suspects did. Run the behavior hunts too."
 footprint:
   title: "What the suspects did, in order"
-  cat: "How far they got, what's left"
+  cat: Scope and containment checks
   s: footprint
   x: x-footprint
   lib: [T8-04, AH-T8-01]
@@ -557,8 +608,9 @@ footprint:
   noise: The identity's normal work. Look for the first event that doesn't fit.
   next: Each new address, resource and identity in the result goes back into your parameters.
 after-cut:
-  title: "Anything the suspects did after the cut"
-  cat: "How far they got, what's left"
+  title: "Anything the suspects did after containment"
+  also: "Anything the suspects did after the cut"
+  cat: Scope and containment checks
   s: after-cut
   x: x-after-cut
   lib: [T7-03, AH-T6-04]
@@ -566,8 +618,9 @@ after-cut:
   noise: The workload itself, if it still runs. Expect it to be refused too.
   next: "Find the plane in the row, cut it there, and run this again. For `Started, no result yet`, run it again in a few minutes. In the Defender version, a refused storage call shows as `Failed, not refused`, because that table never says why a call failed. Storage rows there are summaries that arrive late, so run it again later too. One that began before the cut is left out for good: the comment in the query says how to see it. Storage calls with an account key or a SAS link name no identity and are missing in both versions, so change the keys."
 undo-azure:
-  title: "Changes in Azure that would undo your cuts"
-  cat: "How far they got, what's left"
+  title: "Azure changes that would undo your containment"
+  also: "Changes in Azure that would undo your cuts"
+  cat: Scope and containment checks
   s: undo-azure
   x: x-undo-azure
   lib: [T5-06, T5-07]
@@ -575,8 +628,9 @@ undo-azure:
   noise: "Pipelines that redeploy the old configuration. Pause them. The Defender version keeps rows that name the responder and marks them with `NamesResponder`. Each can be your own work or a change made to your account, so read who made it in `Caller`."
   next: Reverse the change and treat the actor as compromised. The hunt doesn't know every way back, so look at each resource on your cut list too.
 undo-entra:
-  title: "Changes in Entra ID that would undo your cuts"
-  cat: "How far they got, what's left"
+  title: "Entra ID changes that would undo your containment"
+  also: "Changes in Entra ID that would undo your cuts"
+  cat: Scope and containment checks
   s: undo-entra
   x: x-undo-entra
   lib: [T4-07, AH-T4-08]
@@ -584,8 +638,9 @@ undo-entra:
   noise: Your help desk, trying to be useful. Tell them what not to touch.
   next: Reverse it, then ask who asked them.
 containment-log:
-  title: "Your own cuts, as the logs recorded them"
-  cat: "How far they got, what's left"
+  title: "Containment actions that the logs recorded"
+  also: "Your own cuts, as the logs recorded them"
+  cat: Scope and containment checks
   s: s-containment-log
   x: x-containment-log
   lib: [T7-02]
@@ -593,8 +648,9 @@ containment-log:
   noise: "Rotations by automation, and ordinary changes: every write to a storage account, a key vault or a machine is listed, whoever made it. The Defender version doesn't leave out tries that failed, so a row there doesn't prove the cut."
   next: "A cut with no row failed, isn't logged, or is of a kind that this hunt doesn't look for. Check it by hand before you repeat it."
 client-timeline:
-  title: "A timeline of the attack, for a report"
-  cat: "How far they got, what's left"
+  title: "Timeline of the intrusion, for a report"
+  also: "A timeline of the attack, for a report"
+  cat: Scope and containment checks
   s: client-timeline
   x: x-client-timeline
   lib: [T8-04]
@@ -602,7 +658,8 @@ client-timeline:
   noise: "The identity's normal work, and duplicate rows for long-running operations."
   next: Delete the rows that are normal work. Read it once with the technical timeline beside you before it goes on a slide.
 webshell-write:
-  title: "A web server or a database wrote a script into a web folder"
+  title: "Script files written into a web folder by the web server or a database"
+  also: "A web server or a database wrote a script into a web folder"
   cat: Web shells and servers
   s: s-webshell-write
   x: webshell-write
@@ -611,7 +668,8 @@ webshell-write:
   noise: Content systems that install plugins write script files. They write many, once.
   next: Save the file and its hash before you delete anything.
 webshell-numbered:
-  title: "Numbered scripts made and deleted within minutes"
+  title: "Numbered scripts created and deleted within minutes"
+  also: "Numbered scripts made and deleted within minutes"
   cat: Web shells and servers
   s: s-webshell-numbered
   x: webshell-numbered
@@ -620,7 +678,8 @@ webshell-numbered:
   noise: Installers that write numbered temporary scripts.
   next: The files are gone, so get their names from the web log and their content from backups or memory.
 webshell-requests:
-  title: "Script pages that nobody asked for before the attack"
+  title: "Script paths that nobody requested before the attack"
+  also: "Script pages that nobody asked for before the attack"
   cat: Web shells and servers
   s: webshell-requests
   x: lib:AH-T2-06
@@ -629,7 +688,8 @@ webshell-requests:
   noise: A new release adds pages. Many clients request them.
   next: "The client addresses are your indicators. The Defender tab reads no web logs. It shows remote control tools that were used after a web server had started a shell."
 db-shell:
-  title: "A database command to write a file or run a program"
+  title: "Database statements that write files or run programs"
+  also: "A database command to write a file or run a program"
   cat: Web shells and servers
   s: s-db-shell
   x: lib:AH-T2-05
@@ -638,6 +698,7 @@ db-shell:
   noise: "Database administrators exporting to a data folder, not a web folder. The Defender version lists files instead: scripts and programs that a database or web server wrote, script pages that anything else put into a web folder, and names that attack tools use."
   next: Change the setting back, then find who holds that database login.
 footholds:
+  title: "New scheduled tasks, services and local accounts on servers"
   cat: Web shells and servers
   s: s-footholds
   x: footholds
@@ -646,7 +707,8 @@ footholds:
   noise: "Software updates create tasks and services with the vendor's name. If Sentinel collects only the Common set of Windows events, new scheduled tasks (event 4698) are missing. In Sentinel, tasks that the machine's own account changed stand last."
   next: Remove it only after you have saved its content and searched for the same name everywhere.
 tunnel-tools:
-  title: "Servers that talk to tunnel and callback services"
+  title: "Servers talking to callback and tunnel services"
+  also: "Servers that talk to tunnel and callback services"
   cat: Web shells and servers
   s: s-tunnels
   x: tunnel-tools
@@ -655,7 +717,7 @@ tunnel-tools:
   noise: Developers use the same tools on laptops. Servers shouldn't.
   next: Cut the server's outbound traffic, then look for the page or process that carries the tunnel.
 still-signing-in:
-  cat: "How far they got, what's left"
+  cat: Scope and containment checks
   s: still-signing-in
   x: x-still-signing-in
   lib: [T7-03, AH-T6-04]
@@ -663,7 +725,8 @@ still-signing-in:
   noise: Your emergency accounts and the response team. Rows in the first minutes can be sign-ins that finished before the policy landed.
   next: Find out how they got past. The usual reasons are a group exclusion, another tenant's guest, or a second policy that grants access by itself.
 gpo-change:
-  cat: Windows domain and cloud sync
+  title: "Group Policy objects created, changed or linked"
+  cat: Active Directory and Entra Connect
   s: gpo-change
   x: x-gpo-change
   lib: [T4-12]
@@ -671,7 +734,8 @@ gpo-change:
   noise: Administrators edit policies during the day. Software that manages policies writes many files at once.
   next: "[List what every policy starts](#/d5/find), then stop the delivery before you clean up."
 ad-admin-added:
-  cat: Windows domain and cloud sync
+  title: "New members in privileged Active Directory groups"
+  cat: Active Directory and Entra Connect
   s: ad-admin-added
   x: x-ad-admin-added
   lib: [T4-12, AH-T4-08]
@@ -679,27 +743,31 @@ ad-admin-added:
   noise: "Tools that grant administrator rights for an hour do exactly that. Know the account they use. The Defender version goes by the English names of the groups."
   next: "Take the member and the account that added it to [D1](#/d1). Removing the member alone leaves the other one free to do it again."
 dc-remote-exec:
-  cat: Windows domain and cloud sync
+  title: "Remote execution on a domain controller"
+  cat: Active Directory and Entra Connect
   s: dc-remote-exec
   x: x-dc-remote-exec
   look: A service with a random name, a task that runs once, or a shell under remote control, by an account that isn't one of yours.
   noise: Backup, monitoring and patching tools install services on domain controllers. They use the same names each time.
   next: "[Close remote control](#/d4), and treat that domain controller as taken."
 forged-ticket:
-  cat: Windows domain and cloud sync
+  title: "Forged Kerberos tickets (golden tickets)"
+  cat: Active Directory and Entra Connect
   s: forged-ticket
   x: "Defender XDR's tables don't show single Kerberos tickets. Defender for Identity watches for forged ones by itself and raises alerts named \"Suspected Golden Ticket usage\". Look for those, and run the Sentinel version."
   look: An account that asks for services all day but never signed in, from one address. Names of people who are on holiday, or who don't exist.
   noise: "A domain controller whose log doesn't reach Sentinel makes honest tickets look forged. So do computers behind one shared address. Check that first. A computer that changed network may show up with `TicketElsewhere` set. With the Common set of the Sentinel connector this hunt is always empty, because events 4769 and 4770 aren't in it."
   next: "[Change the key behind every ticket](#/d3), twice."
 remote-tools:
-  cat: "How far they got, what's left"
+  title: "Remote access tools (RMM), and where they run"
+  cat: Scope and containment checks
   s: remote-tools
   x: x-remote-tools
   look: A tool that your company doesn't use, a tool on one or two machines only, or one that runs from a user's folder or under another name.
   noise: Your help desk's own tool is on every machine. Developers use tunnels on their laptops.
   next: "[Block the ones you don't use](#/x1/support), and isolate the machines that have one."
 iis-compile:
+  title: "An IIS site that compiled a page, then started a program"
   cat: Web shells and servers
   s: iis-compile
   x: x-iis-compile
@@ -708,6 +776,7 @@ iis-compile:
   noise: Every ASP.NET site compiles pages after a restart or a release. It doesn't start other programs when it does.
   next: "Commands ran on that server. Start [scenario 21](#/s21/offline), and patch afterwards."
 iis-bypass:
+  title: "Requests that try to bypass IIS access rules"
   cat: Web shells and servers
   s: iis-bypass
   x: x-iis-detections
@@ -715,6 +784,7 @@ iis-bypass:
   noise: Old applications keep the session in the address, which looks like `/(S(...))/`. Scanners try these shapes everywhere and get errors.
   next: "The site may have given away its machine keys. [Replace them](#/s21/keys) after the patch."
 iis-worm:
+  title: "The worm that spreads through unpatched IIS servers"
   cat: Web shells and servers
   s: iis-worm
   x: x-iis-worm
@@ -722,6 +792,7 @@ iis-worm:
   noise: Security tools and researchers look these names up too.
   next: "Isolate the server now, because it attacks others. Then [scenario 21](#/s21)."
 iis-exposed:
+  title: "IIS servers that still miss the December updates"
   cat: Web shells and servers
   s: "Sentinel doesn't hold the list of missing updates. Run the Defender version. In a connected workspace it is on the same page."
   x: iis-exposed
@@ -729,6 +800,7 @@ iis-exposed:
   noise: A server that has the update but hasn't been restarted can still be listed, and that is correct. The old code runs until the restart.
   next: "[Patch, restart and check](#/s21/patch). Anything you can't patch today goes offline."
 machinekey-read:
+  title: "ASP.NET machine keys read, or old ones still in use"
   cat: Web shells and servers
   s: machinekey-read
   x: x-machinekey-read
@@ -736,28 +808,30 @@ machinekey-read:
   noise: Deployment tools write the keys. Browsers that were open during the change send the old page state for an hour or so.
   next: "If code ran on the server, treat the keys as read even without a row, because a read inside the web server leaves no command. [Replace the keys](#/s21/keys) if you haven't. If you have, the address in the last column of the Sentinel version is your attacker or an open browser."
 aws-artex:
-  cat: AWS
+  cat: IAM, roles and access keys
   s: aws-artex
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: Any row. AWS says that the agents give what they create a name that starts with `artex` or `artx`.
   noise: Your own security team, if it tests with the same tool. Changing the name takes an attacker one line, so no rows proves nothing.
   next: "[Cut the key](#/a1/cut) in that row, or [the role](#/a2/cut), and trace it."
 aws-burst:
-  cat: AWS
+  cat: IAM, roles and access keys
   s: aws-burst
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "Dry runs in a row, a key that is refused by one service after the other, or a key that touches ten services in five minutes. Google saw 27 calls in 23 seconds."
   noise: Security scanners, inventory tools and Terraform touch many services too. They come from addresses you know, every day.
   next: "Ask the owner of the key. If they can't explain it, [cut it](#/a1/cut)."
 aws-after:
-  cat: AWS
+  title: "Anything that still works after containment in AWS"
+  cat: IAM, roles and access keys
   s: aws-after
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "`LastWorked` more than 11 minutes after the cut. `Why` says if it is the key, the role, the same user with another key or session, or only the same address. `FailedNotRefused` stays open until you have looked at it."
   noise: "`GetCallerIdentity` is left out, because AWS answers it even when everything is refused. Your own calls, if you share an address with the attacker, and services that act for the role. `the same user` can be the key's owner at work with another key or in the console. New sessions of a role that you left open work too. The addresses of a role include those of the machine that normally uses it."
   next: "A new key or role from the same address means there was a second way in. [Trace it](#/a1/trace) and cut that too."
 gcp-after:
-  cat: Google Cloud
+  title: "Anything that still works after containment in Google Cloud"
+  cat: IAM and service accounts
   s: gcp-after
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "`LastWorked` more than 10 minutes after the cut, with `the account` under `Why`. `FailedNotRefused` stays open until you have looked at it."

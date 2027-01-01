@@ -74,7 +74,7 @@ In the cloud you can cut from above. In a domain nothing is above the domain adm
 1. **Never work with an account they could have seen.** If they copied the passwords, they have yours.
 2. **Do it on every controller.** A change made on one takes time to reach the others, and one that missed it still lets them in. The scripts ask each controller.
 3. **Look for power, not for names.** Many accounts can take over a domain without being in Domain Admins. [The list on D1](#/d1/list) finds them.
-4. **Don't restore a controller from a snapshot.** Save the memory, cut the network, and decide afterwards. [Cut off a tier 0 machine](#/tier0) says why.
+4. **Don't restore a controller from a snapshot.** Save the memory, cut the network, and decide afterwards. [Isolate a tier 0 machine](#/tier0) says why.
 5. **Assume that every password is known** once they had a controller or the right to copy passwords. No switch takes a hash back.
 
 ## What a cut doesn't reach
@@ -88,7 +88,7 @@ In the cloud you can cut from above. In a domain nothing is above the domain adm
 :::startbox onprem
 :::
 
-New to this attacker? [All attacks, step by step](#/scenarios) shows each one from the first step to the last, and [attacks by on-premises product](#/onprem-products) lists every way in.
+New to this attacker? The [attack scenarios](#/scenarios) show each attack from the first step to the last, and [attacks by on-premises product](#/onprem-products) lists every way in.
 
 > [!IMPORTANT]
 > The scripts ran on real Windows Servers in a domain that was built for this, and not in a real company. [Limits](#/limits) says what that proves and what it doesn't. Do a practice run in yours first.

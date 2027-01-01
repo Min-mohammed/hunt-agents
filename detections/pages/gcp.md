@@ -1,8 +1,9 @@
 ---
 id: gcp-detections
 path: /google-cloud/detections
-title: "Automatic alerts for Google Cloud (detections)"
-nav: Automatic alerts
+title: Detection rules for Google Cloud
+nav: Detection rules
+also: Automatic alerts
 group: Find the attacker
 env: gcp
 slot: detections
@@ -75,7 +76,7 @@ You can also [open the file in the Azure portal](@deploy@/detections/sentinel-gc
 
 1. Go to [the first 15 minutes for Google Cloud](#/gcp-first15). Keep the row, because it has the account and the project.
 2. Run the hunts of [attack 1](#/gs1) for the same account over 30 days.
-3. Cut, then [check that they're really out](#/gcp-prove).
+3. Cut, then [verify the containment](#/gcp-prove).
 
 ## What these rules miss
 

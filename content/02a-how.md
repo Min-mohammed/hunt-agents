@@ -13,7 +13,7 @@ The scripts for Azure and Entra ID need one of two windows. The line **Where to 
 | The script is for | It runs in | Do you have to install something? |
 | --- | --- | --- |
 | **Azure**: machines, vaults, storage, networks, Azure roles | [Azure Cloud Shell](#/how/open-the-command-window), a command window inside Microsoft's website | No |
-| **Entra ID**: users, apps, sign-in rules | [PowerShell 7](#/how/scripts-for-users-and-apps) on a clean computer | Yes, once. About ten minutes |
+| **Entra ID**: users, apps, Conditional Access | [PowerShell 7](#/how/scripts-for-users-and-apps) on a clean computer | Yes, once. About ten minutes |
 | **Mail, SharePoint, Teams** | [PowerShell 7](#/how/scripts-for-mail-files-and-teams) with a module of its own | Yes, once |
 | **A search** in the logs | [A page in the Defender portal or the Azure portal](#/how/run-a-search) | No |
 

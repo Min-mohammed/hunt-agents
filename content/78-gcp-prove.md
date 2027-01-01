@@ -1,8 +1,9 @@
 ---
 id: gcp-prove
 path: /google-cloud/prove-containment
-title: "Google Cloud: check that they're really out"
-nav: Check that they're really out
+title: "Google Cloud: verify containment, and check that they're really out"
+nav: Verify containment
+also: "Check that they're really out"
 group: Check and recover
 env: gcp
 slot: prove
