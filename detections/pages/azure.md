@@ -6,7 +6,7 @@ nav: Automatic alerts
 group: Find the attacker
 env: azure
 slot: detections
-desc: Nine rules that search your logs every hour and warn you, for Defender XDR and Microsoft Sentinel. Start here to see what each portal knows about AWS and Google Cloud too.
+desc: Ten rules that search your logs every hour and warn you, for Defender XDR and Microsoft Sentinel. Start here to see what each portal knows about AWS and Google Cloud too.
 ---
 
 A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule and calls you. Start with these rules in quiet times, because a rule sees little or nothing of what happened before you switched it on.
@@ -64,16 +64,16 @@ The **Microsoft Sentinel** version can be saved the same way if your workspace i
 
 #### [Microsoft Sentinel](#tab/sentinel)
 
-1. Download [sentinel-azure.json](@raw@/detections/sentinel-azure.json). It holds all nine rules.
+1. Download [sentinel-azure.json](@raw@/detections/sentinel-azure.json). It holds all ten rules.
 2. In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
 3. Every rule arrives **switched off**. Open one, run its query over 30 days, set the number, and exclude what you know.
 4. Switch it on. It runs every hour over the last two hours, because the logs can be late. So the same event can raise an alert in two runs.[^det-schedule] Compare the times in the row before you decide that it happened again.
 
-In the Azure portal, alerts for the same account join one incident for 24 hours. In the Defender portal, Defender decides how to group them, and may do it differently.[^det-grouping]
+In the Azure portal, alerts for the same account, or for websites the same address, join one incident for 24 hours. In the Defender portal, Defender decides how to group them, and may do it differently.[^det-grouping]
 
 The rules put the caller into the account's `FullName`, a field that Microsoft keeps only for old rules.[^det-entities] For an application the caller is an ID and not a name, so don't count on Sentinel to link it to the same application in other alerts. Search for the ID yourself.
 
-If the import complains about a table, connect that log first: **Azure Activity**, and the Key Vault diagnostic setting that writes to its own table.
+If the import complains about a table, connect that log first: **Azure Activity**, and the Key Vault diagnostic setting that writes to its own table. The rule for websites reads the logs of App Service, Application Gateway (in its own table) and IIS, whichever you have.
 
 You need Microsoft Sentinel Contributor. You can also [open the file in the Azure portal](@deploy@/detections/sentinel-azure.json) and enter the name of the workspace.
 

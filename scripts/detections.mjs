@@ -19,18 +19,23 @@ const CLOUD = { azure: 'Azure', aws: 'AWS', gcp: 'Google Cloud' };
 const TACTICS = {
   T1021: ['LateralMovement'], T1059: ['Execution'], T1078: ['InitialAccess', 'Persistence', 'PrivilegeEscalation', 'DefenseEvasion'], T1098: ['Persistence', 'PrivilegeEscalation'], T1136: ['Persistence'],
   T1485: ['Impact'], T1496: ['Impact'], T1537: ['Exfiltration'], T1548: ['PrivilegeEscalation', 'DefenseEvasion'], T1550: ['DefenseEvasion', 'LateralMovement'], T1552: ['CredentialAccess'], T1555: ['CredentialAccess'],
-  T1562: ['DefenseEvasion'], T1580: ['Discovery'], T1651: ['Execution'],
+  T1562: ['DefenseEvasion'], T1595: ['Reconnaissance'], T1580: ['Discovery'], T1651: ['Execution'],
 };
 // What a page shows for a technique that ATT&CK 19 withdrew (April 2026). The import files keep the old number, see TACTICS
 const NOW = { T1562: 'T1685' };
 const ENTITY = { Account: ['Account', 'FullName'], IP: ['IP', 'Address'], AzureResource: ['AzureResource', 'ResourceId'] };
-const KEYS = ['id', 'title', 'severity', 'tactics', 'techniques', 'data', 'why', 'look', 'noise', 'next', 'xdr', 'sentinel', 'entities', 'native', 'sql', 'filter'];
+const KEYS = ['id', 'title', 'severity', 'tactics', 'techniques', 'data', 'why', 'look', 'noise', 'next', 'xdr', 'sentinel', 'entities', 'from', 'native', 'sql', 'filter'];
 
 const problems = [], seen = new Set();
 const need = (good, ...what) => good || problems.push(what.join(' '));
 const plain = (s) => s.replace(/\s?\[\^[\w-]+\]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*]/g, '');
 /** The same rule keeps the same ID, so that a second import updates it and doesn't add a copy. */
 const guid = (id) => crypto.createHash('sha256').update('hunt-agents/' + id).digest('hex').replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*$/, '$1-$2-5$3-8$4-$5');
+
+// A rule with "from" searches for the same as that hunt. Only the time window, the hour and the order differ, because the schedule sets them
+const fromHunt = (id) => read('data/queries.txt').split(`### ${id} |`)[1]?.replace(/^.*\n/, '').split('\n### ')[0].trimEnd().split('\n')
+  .filter((l) => !/hunt_window_|^\| (sort|take) /.test(l)).join('\n')
+  .replace(', Hour = bin(TimeGenerated, 1h)', '').replace('| project Hour, ', '| project TimeGenerated = LastSeen, ').replace('within an hour', 'within the two hours of a run');
 
 function check(cloud, r) {
   need(!seen.has(r.id), r.id, 'is used twice');
@@ -46,7 +51,8 @@ function check(cloud, r) {
   need(r.sentinel.length < 10000, r.id, 'is too long for Sentinel');
   // the schedule sets the time, in both portals
   for (const q of [r.sentinel, r.xdr ?? '']) need(!/\bago\(|\bnow\(/.test(q), r.id, 'filters on time');
-  if (cloud === 'azure') need(/\bReportId\b/.test(r.xdr) && /\bTimestamp\b/.test(r.xdr), r.id, 'needs Timestamp and ReportId for Defender');
+  if (r.from) need(fromHunt(r.from) === r.sentinel.trimEnd(), r.id, 'is no longer the same as the hunt', r.from);
+  if (cloud === 'azure' && r.xdr) need(/\bReportId\b/.test(r.xdr) && /\bTimestamp\b/.test(r.xdr), r.id, 'needs Timestamp and ReportId for Defender');
   if (cloud === 'aws') need(r.native, r.id, 'has no Athena version');
   if (cloud === 'gcp') need(!!r.sql !== !!r.filter, r.id, 'needs either sql or filter');
 }
@@ -72,7 +78,7 @@ const rule = (r) => ({
     tactics: r.tactics,
     techniques: r.techniques,
     eventGroupingSettings: { aggregationKind: 'AlertPerResult' },
-    incidentConfiguration: { createIncident: true, groupingConfiguration: { enabled: true, reopenClosedIncident: false, lookbackDuration: 'PT24H', matchingMethod: 'Selected', groupByEntities: ['Account'], groupByAlertDetails: [], groupByCustomDetails: [] } },
+    incidentConfiguration: { createIncident: true, groupingConfiguration: { enabled: true, reopenClosedIncident: false, lookbackDuration: 'PT24H', matchingMethod: 'Selected', groupByEntities: [r.entities.Account ? 'Account' : 'IP'], groupByAlertDetails: [], groupByCustomDetails: [] } },
     entityMappings: Object.entries(r.entities).map(([k, columnName]) => ({ entityType: ENTITY[k][0], fieldMappings: [{ identifier: ENTITY[k][1], columnName }] })),
   },
 });
@@ -85,7 +91,7 @@ const template = (rules) => JSON.stringify({
 function section(cloud, r) {
   const code = (lang, body) => `\`\`\`${lang} title="${r.title}" risk=readonly\n${body.trimEnd()}\n\`\`\``;
   const tabs = {
-    azure: () => [['Defender XDR', 'xdr', code('kql', r.xdr)], ['Microsoft Sentinel', 'sentinel', code('kql', r.sentinel)]],
+    azure: () => [['Defender XDR', 'xdr', r.xdr ? code('kql', r.xdr) : 'Defender XDR has no log of web requests. Use the Microsoft Sentinel version. In a connected workspace you can run it from advanced hunting too.'], ['Microsoft Sentinel', 'sentinel', code('kql', r.sentinel)]],
     aws: () => [['Sentinel and Defender', 'sentinel', code('kql', r.sentinel)], ['Athena', 'athena', code('sql', r.native)]],
     gcp: () => [['Sentinel and Defender', 'sentinel', code('kql', r.sentinel)], ['Google Cloud', 'google', r.sql ? 'SQL for Observability Analytics.\n\n' + code('sql', r.sql) : 'Filter for the Logs Explorer.\n\n' + code('text', r.filter)]],
   }[cloud]();
