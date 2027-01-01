@@ -37,6 +37,8 @@ Upper and lower case vary, so ignore them in every search.
 | It numbers its work | File names, accounts, passwords and mail subjects with a number that goes up | Google[^gtig] |
 | It checks its own success | Something is written and read again one or two seconds later,[^u42-oct] or a small file is written and deleted in less than half a second[^gtig] | Unit 42, Google |
 | It learns from errors | Nearly the same script or request several times, each with the last mistake corrected | Unit 42,[^u42-oct] Google[^gtig] |
+| It invents an attacker | A test with a made-up server such as `evil.example`, or a password such as `wrongpass` | A lab with 393 recorded attacks[^det-adlab] |
+| It changes programs | curl, Python, a scanner and a bare connection, all from one address within minutes | The same lab[^det-adlab] |
 | It gets in its own way | Several agents overwrite each other's files | Google[^gtig] |
 | It reads the manual first | Your API description or source map is fetched, and seconds later exactly those addresses are called | Unit 42[^u42-oct] |
 
@@ -132,10 +134,59 @@ awk -F'"' '
 
 ### Windows servers, Azure, AWS and Google Cloud
 
-- **Microsoft Sentinel and Defender XDR:** [published traces of ARTEX in one search](#/hunts/hunt-ioc-sweep), and [visitors that are faster than any person](#/s5/hunt-machine-speed-web).
+- **Microsoft Sentinel and Defender XDR:** [published traces of ARTEX in one search](#/hunts/hunt-ioc-sweep), [visitors with several of the habits above](#/s5/hunt-web-agent-habits), and [visitors that are faster than any person](#/s5/hunt-machine-speed-web).
 - **AWS:** [ARTEX by name](#/aws-detections/artex-by-name-in-aws), for Sentinel and for Amazon Athena.
 - **Google Cloud:** [ARTEX by name](#/gcp-detections/artex-by-name-in-google-cloud).
 - **More rules:** ThreatDefence keeps a large free collection for Splunk, Elastic, Sigma, Suricata and Zeek, which also covers habits.[^td-artex]
+
+## What only your own proxy sees
+
+Some signs never reach an ordinary web log, because it doesn't keep the headers or how the encrypted connection began. In the lab, two of them showed up with the first request of an attack:[^det-adlab]
+
+- **The visitor says it is Chrome, but doesn't send what Chrome sends.** All 198 attacks by the second agent, ASTEROID, did this.
+- **The visitor says it is curl or Python, but it encrypts like a program written in Go.** All 90 attacks by ARTEX over HTTPS did this, because its traffic goes through a proxy of its own. Over plain HTTP, the same proxy adds a `Connection` header that curl doesn't send by itself. That showed in all 105 attacks.
+
+If nginx takes the encrypted connections from the internet, it can write these down. Behind a CDN or a load balancer it sees only that one, so there you need the product's own rules. Save this as `/etc/nginx/conf.d/hunt-habits.conf`:
+
+```text title="nginx: write down requests that don't fit their program" risk=reversible
+# Notes requests whose headers don't fit the program they name. Blocks nothing.
+map $http_user_agent $hunt_program {
+    default                                         "";
+    "~Chrome/"                                      chrome;
+    "~^curl/"                                       curl;
+    "~^(Python-urllib|python-requests|Wget)"        script;
+}
+# says Chrome, but sends neither of two headers that Chrome sends
+map "$hunt_program|$http_sec_ch_ua|$http_accept_language" $hunt_chrome {
+    default        "";
+    "chrome||"     "chrome-without-its-headers ";
+}
+# curl sends no Connection header by itself. ARTEX's proxy adds one
+map "$hunt_program|$http_connection" $hunt_curl {
+    default        "";
+    "~^curl\|."    "curl-behind-a-proxy ";
+}
+# says curl, Python or Wget, but opens the encrypted connection like a program written in Go
+map "$hunt_program|$ssl_ciphers" $hunt_tls {
+    default        "";
+    "~^(curl|script)\|ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384"    "script-with-go-encryption ";
+}
+# a browser that asks first (OPTIONS) always says what for. TRACE has no everyday use
+map "$request_method|$http_access_control_request_method" $hunt_method {
+    default        "";
+    "OPTIONS|"     "options-without-a-reason ";
+    "~^TRACE\|"    "trace ";
+}
+map "$hunt_chrome$hunt_curl$hunt_tls$hunt_method" $hunt_habits {
+    default        $hunt_chrome$hunt_curl$hunt_tls$hunt_method;
+}
+log_format hunt escape=json '{"time":"$time_iso8601","ip":"$remote_addr","habits":"$hunt_habits","method":"$request_method","site":"$host","uri":"$request_uri","status":"$status","agent":"$http_user_agent"}';
+access_log /var/log/nginx/hunt-habits.log hunt if=$hunt_habits;
+```
+
+Test it with `sudo nginx -t`, and load it with `sudo systemctl reload nginx`. If a site has an `access_log` line of its own, nginx ignores the one in this file for that site, so copy the last line into its `server` block too. To undo it, delete the file and reload.
+
+It only writes, and it blocks nothing. Leave it that way until you know who shows up: search engines and monitoring also call themselves Chrome, and a company proxy can change what curl sends. One line alone means little. The same address with other habits means more.
 
 ## You have a hit
 

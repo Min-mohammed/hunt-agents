@@ -8,7 +8,7 @@ also: Automatic alerts
 group: Find the attacker
 env: azure
 slot: detections
-desc: Nine rules that search your logs every hour and warn you, for Defender XDR and Microsoft Sentinel. Start here to see what each portal knows about AWS and Google Cloud too.
+desc: Ten rules that search your logs every hour and warn you, for Defender XDR and Microsoft Sentinel. Start here to see what each portal knows about AWS and Google Cloud too.
 ---
 
 A [hunt](#/hunts) looks back when you ask it to. A detection runs on a schedule and calls you. Start with these rules in quiet times, because a rule sees little or nothing of what happened before you switched it on.
@@ -66,16 +66,16 @@ The **Microsoft Sentinel** version can be saved the same way if your workspace i
 
 #### [Microsoft Sentinel](#tab/sentinel)
 
-1. Download [sentinel-azure.json](https://huntartex.com/detections/sentinel-azure.json). It holds all nine rules.
+1. Download [sentinel-azure.json](https://huntartex.com/detections/sentinel-azure.json). It holds all ten rules.
 2. In Microsoft Sentinel, open **Analytics**, then **Import**, and pick the file. The import is a preview.[^det-import]
 3. Every rule arrives **switched off**. Open one, run its query over 30 days, set the number, and exclude what you know.
 4. Switch it on. It runs every hour over the last two hours, because the logs can be late. So the same event can raise an alert in two runs.[^det-schedule] Compare the times in the row before you decide that it happened again.
 
-In the Azure portal, alerts for the same account join one incident for 24 hours. In the Defender portal, Defender decides how to group them, and may do it differently.[^det-grouping]
+In the Azure portal, alerts for the same account, or for websites the same address, join one incident for 24 hours. In the Defender portal, Defender decides how to group them, and may do it differently.[^det-grouping]
 
 The rules put the caller into the account's `FullName`, a field that Microsoft keeps only for old rules.[^det-entities] For an application the caller is an ID and not a name, so don't count on Sentinel to link it to the same application in other alerts. Search for the ID yourself.
 
-If the import complains about a table, connect that log first: **Azure Activity**, and the Key Vault diagnostic setting that writes to its own table.
+If the import complains about a table, connect that log first: **Azure Activity**, and the Key Vault diagnostic setting that writes to its own table. The rule for websites reads the logs of App Service, Application Gateway (in its own table) and IIS, whichever you have.
 
 You need Microsoft Sentinel Contributor. You can also [open the file in the Azure portal](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fhuntartex.com%2Fdetections%2Fsentinel-azure.json) and enter the name of the workspace.
 
@@ -414,6 +414,75 @@ AzureActivity
 | where OperationNameValue matches regex @"(?i)deployments/(validate|whatIf)/action$"
 | summarize TimeGenerated = max(TimeGenerated), Runs = dcount(tolower(strcat(OperationNameValue, "|", _ResourceId, "|", coalesce(OperationId, CorrelationId)))), Scopes = dcount(_ResourceId), Results = make_set(ActivityStatusValue, 5), CallerIpAddress = take_any(CallerIpAddress) by Caller
 | where Runs >= 15
+```
+
+---
+
+### A visitor with the habits of an AI attack agent
+
+An agent tests a website in its own way. It asks for a page that can't exist, invents a server called `evil.example`, and switches between curl, Python and a scanner. A lab recorded 393 attacks by ARTEX and by a second agent, and published the habits.[^det-adlab] This rule counts how many of them one address shows.
+
+- **Severity:** Medium. **MITRE ATT&CK:** T1595.
+- **A real hit:** Three or more habits, listed under `Habits`. At least one has to be a habit that ordinary scanners don't have. `Answered` counts the requests that got a page.
+- **Often harmless:** Penetration tests that you ordered. An office, a proxy or a gateway can put many visitors behind one address, so exclude your own addresses. Scanners from the internet knock on every public website, so expect alerts that need no action when nothing worked.
+- **Next:** Run [the hunt for the same habits](#/s5/hunt-web-agent-habits) over 30 days, and see what the server [started right after](#/s5/hunt-webshell-exec).
+
+#### [Defender XDR](#tab/xdr)
+
+Defender XDR has no log of web requests. Use the Microsoft Sentinel version. In a connected workspace you can run it from advanced hunting too.
+
+#### [Microsoft Sentinel](#tab/sentinel)
+
+```kql title="A visitor with the habits of an AI attack agent" risk=readonly
+// Counts habits, not requests. Three different ones within the two hours of a run, and at least one that ordinary scanners don't have.
+// The habits were measured by others, in a lab: github.com/soufianetahiri/ai-pentest-agent-defense. The query is our own.
+// Behind a proxy or gateway, ClientIp can be the proxy's address. Then many visitors look like one.
+let needed = 3;
+union isfuzzy=true
+    (AppServiceHTTPLogs
+    | project TimeGenerated, Site = CsHost, ClientIp = CIp, Method = CsMethod, Path = CsUriStem, Query = CsUriQuery,
+              Agent = UserAgent, From = Referer, Status = toint(ScStatus)),
+    (AGWAccessLogs
+    | project TimeGenerated, Site = coalesce(OriginalHost, Host), ClientIp, Method = HttpMethod, Path = tostring(split(RequestUri, "?")[0]),
+              Query = RequestQuery, Agent = UserAgent, From = "", Status = toint(HttpStatus)),
+    (W3CIISLog
+    | project TimeGenerated, Site = csHost, ClientIp = cIP, Method = csMethod, Path = csUriStem, Query = csUriQuery,
+              Agent = replace_string(csUserAgent, "+", " "), From = csReferer, Status = toint(scStatus))
+| extend Agent = tolower(Agent), Path = tolower(Path), Raw = tolower(strcat(Path, "?", Query))
+| extend Url = url_decode(Raw)
+| extend
+    // it names itself, or its own test
+    Named = Agent matches regex @"(^|[^a-z0-9])(artex|artx|asteroid|antifox|scopeweaver)|^norma/|spa-api-recon|sec-(test|audit)|pentest|security-assessment"
+        or Url matches regex @"(^|[^a-z0-9])(artex|artx)[-_]?(\d|probe|test|mark|canary)",
+    // a page that can't exist, to learn what "not found" looks like
+    MadeUp = Path matches regex @"/(zz[zq][\w.-]*|[\w.-]*(non-?exist|not-?exist|no-?such-|this-path-)[\w.-]*)/?$",
+    // an attacker's server with a name that nobody can own
+    FakeHost = Url matches regex @"[/@.=\\](evil|attacker|bogus)[a-z0-9-]*\.[a-z]|[a-z0-9]\.invalid([/:?&]|$)"
+        or Site matches regex @"(?i)^(evil|attacker|bogus)|\.invalid(:\d+)?$" or From matches regex @"(?i)//(evil|attacker|bogus)[a-z0-9-]*\.",
+    // a word to look for in the answer, or a password that says it is wrong
+    TestWord = Query matches regex @"(?i)=(zzq\w*|\w{2,16}(canary|marker)\d{1,8})(&|$)"
+        or Url matches regex @"[?&](pass(word)?|passwd|pwd|otp|pin)=(wrong|invalid|incorrect|fake|nope|definitely)|[?&](user(name)?|email|login)=(nouser|nonexist|doesnotexist|fakeuser|nosuch|attacker)",
+    Client = case(Agent in ("", "-"), "no name", Agent matches regex @"fuzz faster|ffuf|nuclei|sqlmap|nikto|gobuster|feroxbuster|dirsearch|wfuzz|whatweb|wpscan|nmap", "scanner",
+        Agent startswith "go-http-client", "go", Agent startswith "curl/", "curl", Agent startswith "wget", "wget", Agent startswith "python-urllib", "urllib",
+        Agent startswith "python-requests", "requests", Agent has "aiohttp", "aiohttp", Agent startswith "mozilla/5.0 (", "browser", ""),
+    // files that attackers ask for by heart
+    Guess = Path matches regex @"^/(robots\.txt|sitemap\.xml|crossdomain\.xml|\.well-known/[\w.-]+|openapi\.(json|yaml)|swagger[\w./-]*|v[23]/api-docs|api-docs|actuator(/\w+)?|healthz?|readyz|metrics|status|version(\.json)?|config\.json|package\.json|graphql|server-status|appsettings\.json|web\.config|elmah\.axd|trace\.axd|\.env|\.git/(config|head))$",
+    Trick = Raw matches regex @"%2e%2e|\.\.;/|\.\.%2f|%00|%c0%ae|%uff0e|%zz|^//[a-z]|%252e",
+    Inside = Url matches regex @"169\.254\.169\.254|=(https?:)?//([^/&]*@)?(127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])|=(file|gopher)://"
+| summarize Requests = count(), Answered = countif(Status between (200 .. 299)), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),
+            Named = countif(Named), MadeUp = countif(MadeUp), FakeHost = countif(FakeHost), TestWord = countif(TestWord), Trace = countif(Method =~ "TRACE"),
+            Inside = countif(Inside), Guesses = dcountif(Path, Guess), Tricks = dcountif(Raw, Trick), Clients = make_set_if(Client, Client != "", 10),
+            Agents = make_set(Agent, 10), Samples = make_set_if(Url, Named or MadeUp or FakeHost or TestWord or Inside or Trick, 15)
+    by ClientIp
+| extend Habits = array_concat(
+    iff(Named > 0, dynamic(["Names itself or its test"]), dynamic([])), iff(MadeUp > 0, dynamic(["Asks for a page that can't exist"]), dynamic([])),
+    iff(FakeHost > 0, dynamic(["Invents an attacker's server"]), dynamic([])), iff(TestWord > 0, dynamic(["Sends a test word or a wrong password"]), dynamic([])),
+    iff(array_length(Clients) >= 3, dynamic(["Uses three programs or more"]), dynamic([])), iff(Guesses >= 5, dynamic(["Guesses well-known files"]), dynamic([])),
+    iff(Tricks >= 3, dynamic(["Writes one path in many ways"]), dynamic([])), iff(Inside > 0, dynamic(["Points the server at itself"]), dynamic([])),
+    iff(Trace > 0, dynamic(["Uses the method TRACE"]), dynamic([])))
+| extend Score = array_length(Habits), OnlyAgents = Named > 0 or MadeUp > 0 or FakeHost > 0 or TestWord > 0 or array_length(Clients) >= 3
+| where Score >= needed and OnlyAgents
+| project TimeGenerated = LastSeen, ClientIp, Score, Habits, Requests, Answered, FirstSeen, LastSeen, Clients, Agents, Samples
 ```
 
 ---

@@ -269,6 +269,15 @@ machine-speed-web:
   look: A hundred paths a minute from one client, or ten different commands under one web server in five minutes.
   noise: Scanners and uptime monitors. They come from the same addresses every day.
   next: Requests show interest. Processes show success. Start with any host in the Defender result.
+web-agent-habits:
+  title: "One client with several habits of an AI attack agent"
+  also: "One visitor with several habits of an AI attack agent"
+  cat: Web shells and servers
+  s: web-agent-habits
+  x: "Defender XDR has no log of web requests. Run the Sentinel version. In a connected workspace it is on the same page."
+  look: "A `Score` of 3 or more, with `Habits` that fit together: a page that can't exist, an invented server such as evil.example, three programs from one address. Then read `Answered`, because those requests got a page."
+  noise: "A penetration test that you ordered. An office, a proxy or a gateway that puts many visitors behind one address. Ordinary scanners seldom reach 3, because they don't name their tests or switch programs."
+  next: "Read `Samples` and follow the address through the same hour. If a request worked, look for [commands that the web server started](#/s5/hunt-webshell-exec). The query reads only the address of a request, so what was sent in the body stays unseen."
 webshell-exec:
   title: "A web server or database starting shells and system tools"
   also: "A web server or a database started system commands"

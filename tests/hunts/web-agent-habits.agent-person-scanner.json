@@ -1,0 +1,230 @@
+{
+ "about": "An agent with five habits is found. A person, and a scanner with many requests but no habit of an agent, are not.",
+ "query": "web-agent-habits",
+ "fill": {
+  "HUNT_START": "2026-12-20",
+  "HUNT_END": "2026-12-21"
+ },
+ "rows": {
+  "AppServiceHTTPLogs": [
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "CIp": "198.51.100.24",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/zzq-nonexistent-41",
+    "CsUriQuery": "",
+    "UserAgent": "curl/8.5.0",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "CIp": "198.51.100.24",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/login",
+    "CsUriQuery": "next=https%3A%2F%2Fevil.example%2Fcb",
+    "UserAgent": "Python-urllib/3.12",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:03:00Z",
+    "CIp": "198.51.100.24",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/go",
+    "CsUriQuery": "url=http://127.0.0.1/",
+    "UserAgent": "",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:04:00Z",
+    "CIp": "198.51.100.24",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "TRACE",
+    "CsUriStem": "/",
+    "CsUriQuery": "",
+    "UserAgent": "curl/8.5.0",
+    "ScStatus": 405
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:05:00Z",
+    "CIp": "198.51.100.24",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/",
+    "CsUriQuery": "",
+    "UserAgent": "artex/1.0",
+    "ScStatus": 200
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "CIp": "203.0.113.10",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/",
+    "CsUriQuery": "",
+    "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    "ScStatus": 200
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "CIp": "203.0.113.10",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/robots.txt",
+    "CsUriQuery": "",
+    "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    "ScStatus": 200
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "CIp": "203.0.113.10",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/products/marker-pens",
+    "CsUriQuery": "color=red",
+    "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    "ScStatus": 200
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:03:00Z",
+    "CIp": "203.0.113.10",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/search",
+    "CsUriQuery": "q=canary+islands",
+    "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    "ScStatus": 200
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:04:00Z",
+    "CIp": "203.0.113.10",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/login",
+    "CsUriQuery": "user=victoria",
+    "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    "ScStatus": 200
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:05:00Z",
+    "CIp": "203.0.113.10",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/status",
+    "CsUriQuery": "",
+    "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    "ScStatus": 200
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:00:00Z",
+    "CIp": "192.0.2.7",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/.env",
+    "CsUriQuery": "",
+    "UserAgent": "Nuclei/3.1",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:01:00Z",
+    "CIp": "192.0.2.7",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/.git/config",
+    "CsUriQuery": "",
+    "UserAgent": "Nuclei/3.1",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:02:00Z",
+    "CIp": "192.0.2.7",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/web.config",
+    "CsUriQuery": "",
+    "UserAgent": "Nuclei/3.1",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:03:00Z",
+    "CIp": "192.0.2.7",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/server-status",
+    "CsUriQuery": "",
+    "UserAgent": "Nuclei/3.1",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:04:00Z",
+    "CIp": "192.0.2.7",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/metrics",
+    "CsUriQuery": "",
+    "UserAgent": "Nuclei/3.1",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:05:00Z",
+    "CIp": "192.0.2.7",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/a/%2e%2e/b",
+    "CsUriQuery": "",
+    "UserAgent": "Nuclei/3.1",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:06:00Z",
+    "CIp": "192.0.2.7",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/a%00",
+    "CsUriQuery": "",
+    "UserAgent": "Nuclei/3.1",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:07:00Z",
+    "CIp": "192.0.2.7",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/a/..%2fb",
+    "CsUriQuery": "",
+    "UserAgent": "Nuclei/3.1",
+    "ScStatus": 404
+   },
+   {
+    "TimeGenerated": "2026-12-20T09:08:00Z",
+    "CIp": "192.0.2.7",
+    "CsHost": "shop.contoso.com",
+    "CsMethod": "GET",
+    "CsUriStem": "/x",
+    "CsUriQuery": "u=http://169.254.169.254/",
+    "UserAgent": "Nuclei/3.1",
+    "ScStatus": 404
+   }
+  ]
+ },
+ "expect": {
+  "count": 1,
+  "contains": [
+   {
+    "ClientIp": "198.51.100.24",
+    "Requests": 5,
+    "Answered": 1
+   }
+  ],
+  "absent": [
+   {
+    "ClientIp": "203.0.113.10"
+   },
+   {
+    "ClientIp": "192.0.2.7"
+   }
+  ]
+ }
+}

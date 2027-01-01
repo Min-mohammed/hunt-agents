@@ -219,6 +219,13 @@ def azure():
     fill('AZKVAuditLogs', dict(TimeGenerated='datetime', _ResourceId='string', Id='string', RequestUri='string', CallerIpAddress='string', HttpStatusCode='int', Identity='dynamic', ClientInfo='string', OperationName='string'),
          [dict(TimeGenerated=r['t'], _ResourceId=SUB + VAULT + 'kv1', Id=r['uri'].split('?')[0], RequestUri=r['uri'], CallerIpAddress=r['ip'], HttpStatusCode=r['code'], Identity={'claim': {'appid': r['who'], 'http://schemas.microsoft.com/identity/claims/objectidentifier': r['who']}}, ClientInfo=r['agent'], OperationName=r['op']) for r in kv])
     for id, r in RULES['azure'].items():
+        if 'xdr' not in r:      # web logs, which Defender XDR doesn't have. The visitors are those of the hunt's own case
+            case = json.load(open(f'{HERE}/../hunts/{r["from"]}.agent-person-scanner.json'))
+            fill('AppServiceHTTPLogs', json.load(open(f'{HERE}/../hunts/schemas.json'))['sentinel']['AppServiceHTTPLogs'], case['rows']['AppServiceHTTPLogs'])
+            b = kusto('query', r['sentinel'])
+            ok([x['ClientIp'] for x in b] == [BAD], f'{id}, Sentinel: only the attacker', b)
+            entities(r, b)
+            continue
         ip = '198.51.100.31' if id == 'azure-named' else BAD
         a, b = kusto('query', r['xdr']), kusto('query', r['sentinel'])
         found, want = [{x.get(c) for x in rows} for rows, c in ((a, 'IPAddress'), (b, 'CallerIpAddress'))], [{ip, *(OTHER[k] for k in more)} for more in ALSO.get(id, ((), ()))]
