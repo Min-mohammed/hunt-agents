@@ -1,10 +1,11 @@
 ---
 id: words
 path: /words
-title: Words explained
-nav: Words explained
+title: Glossary
+nav: Glossary
+also: Words explained
 group: Start here
-desc: The words that experts use, the way you'd explain them to a friend. Type one to find it.
+desc: The terms on this site, each explained in a sentence or two. Type one to find it.
 ---
 
 :::words

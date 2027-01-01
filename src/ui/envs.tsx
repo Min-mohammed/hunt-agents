@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ENVS, ENV_IDS, envPath, type Env } from '../data';
+import { ENVS, ENV_IDS, envPath, envsOf, type Env } from '../data';
 import { toHref, usePathname } from '../router';
 import { setEnvChoice, useEnvChoice } from '../state';
 
@@ -7,6 +7,11 @@ import { setEnvChoice, useEnvChoice } from '../state';
 export function useChosen(): Env {
   const e = useEnvChoice() as Env;
   return e in ENVS ? e : 'azure';
+}
+/** The page decides the environment. Where a page belongs to several, it's the one the reader came from. */
+export function useEnv(): Env {
+  const envs = envsOf(usePathname()), chosen = useEnvChoice() as Env;
+  return envs.includes(chosen) ? chosen : envs[0];
 }
 const ROW = 'no-print not-prose relative flex min-w-0 gap-1 overflow-x-auto rounded-xl border bg-fd-card p-1 [scrollbar-width:none]';
 const TAB = (on: boolean) => `grid shrink-0 grow cursor-pointer place-items-center rounded-lg px-2 text-sm sm:px-3 font-medium whitespace-nowrap ${on ? 'bg-fd-foreground text-fd-background' : 'text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground'}`;

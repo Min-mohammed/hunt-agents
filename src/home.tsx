@@ -41,10 +41,10 @@ function Header({ className }: ComponentProps<'header'>) {
 function Needs() {
   const e = useChosen();
   const items = [
-    { icon: Siren, look: 'text-attack', t: 'We’re under attack', d: placeOf(e, 'first15') ? 'The first 15 minutes, in the right order' : 'What to shut, and with which switch', u: urgentOf(e).path },
-    { icon: Search, look: 'text-signal-ink', t: 'Something looks wrong', d: 'Check whether they were here', u: placeOf(e, 'check')?.path ?? pathOf('recognize') },
-    { icon: Eraser, look: 'text-signal-ink', t: 'They were here', d: 'What to take out, and in which order', u: pathOf('remove') },
-    { icon: ShieldCheck, look: 'text-signal-ink', t: 'Nothing has happened yet', d: 'Get ready, so that a bad day goes better', u: pathOf('before') },
+    { icon: Siren, look: 'text-attack', t: 'We’re under attack', d: placeOf(e, 'first15') ? 'The first 15 minutes, in order' : 'Choose a kill switch', u: urgentOf(e).path },
+    { icon: Search, look: 'text-signal-ink', t: 'Something looks wrong', d: placeOf(e, 'check') ? 'First check: was ARTEX here?' : 'How to recognize ARTEX', u: placeOf(e, 'check')?.path ?? pathOf('recognize') },
+    { icon: Eraser, look: 'text-signal-ink', t: 'They were here', d: 'Remove ARTEX, in the right order', u: pathOf('remove') },
+    { icon: ShieldCheck, look: 'text-signal-ink', t: 'Nothing has happened yet', d: 'Preparation checklist', u: pathOf('before') },
   ];
   return (
     <section className="mt-9">
@@ -109,7 +109,7 @@ function Maker() {
 export function Home() {
   const e = useChosen(), { t, say = t, d, area } = ENVS[e];
   return (
-    <Frame env={e} header={Header} home>
+    <Frame header={Header} home>
       <div className="bg-fd-background [grid-area:main]">
         <main id="nd-page" className={`pb-20 ${WIDTH}`}>
           <section aria-label="Where your systems are" className="mt-5 flex flex-col gap-x-4 gap-y-2 xl:flex-row xl:items-center">
@@ -120,7 +120,7 @@ export function Home() {
           <div className="grid items-center gap-x-14 gap-y-12 pt-10 sm:pt-14 min-[112.5rem]:gap-x-20 min-[137.5rem]:gap-x-28 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]">
             <div className="max-xl:max-w-2xl">
               <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.025em] text-balance sm:text-[3.25rem] min-[112.5rem]:text-[4.25rem] min-[137.5rem]:text-[5.25rem]">Stop the AI agents that break into your systems.</h1>
-              <p className="mt-5 max-w-[56ch] text-lg leading-relaxed min-[112.5rem]:text-xl min-[137.5rem]:text-2xl min-[137.5rem]:leading-relaxed text-pretty text-fd-muted-foreground">ARTEX is a hacking tool in which a team of AI agents does the break-in, and it works very fast. This site shows in plain steps how to get ready, how to find them, how to shut them out, and how to check that they stay out.</p>
+              <p className="mt-5 max-w-[56ch] text-lg leading-relaxed min-[112.5rem]:text-xl min-[137.5rem]:text-2xl min-[137.5rem]:leading-relaxed text-pretty text-fd-muted-foreground">ARTEX is an open-source penetration testing framework in which a team of AI agents runs the attack, and attackers use it in live intrusions. Here are the KQL queries to hunt it, the kill switches and scripts to contain it, and the steps to prepare, remove it and verify that it’s gone.</p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Door />
                 <a href={toHref(pathOf('start'))} className={`inline-flex h-12 items-center gap-2 rounded-xl px-5 font-semibold ${CONSOLE ? 'border bg-fd-card hover:bg-fd-accent' : 'bg-signal text-on-signal transition-transform active:scale-98'}`}><Compass aria-hidden className="size-4.5" />New here? Start with this</a>
@@ -142,7 +142,7 @@ export function Home() {
           <div className={`py-8 text-sm leading-relaxed text-fd-muted-foreground ${WIDTH}`}>
             <p className="max-w-[90ch] text-fd-foreground"><strong className="font-semibold">Use at your own risk.</strong> You and your organization are solely responsible for anything you run from this site, including every query, script and command. The author accepts no responsibility or liability. <a className="font-medium underline underline-offset-4" href={toHref(pathOf('disclaimer'))}>Read the disclaimer</a></p>
             <p className="mt-3 max-w-[90ch]">A personal project, and not a Microsoft publication. Log records in the diagrams are illustrations with made-up values. {CONSOLE ? 'What you type into the playbook stays in this browser, and feedback goes out only when you send it. The console talks to Microsoft as you, once you have signed in.' : 'Nothing you type leaves this browser, unless you send it as feedback.'}</p>
-            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><a className="underline underline-offset-4" href={toHref(pathOf('words'))}>Words explained</a><a className="underline underline-offset-4" href={toHref(pathOf('limits'))}>What was tested, and what wasn’t</a><a className="underline underline-offset-4" href={toHref(pathOf('references'))}>Sources</a><a className="underline underline-offset-4" href={site.library} target="_blank" rel="noreferrer noopener">Hunting query library</a>{pageById.source && <a className="underline underline-offset-4" href={toHref(pathOf('source'))}>Read the code</a>}<a className="underline underline-offset-4" href={toHref(pathOf('changes'))}>What changed</a><a className="underline underline-offset-4" href={toHref(pathOf('feedback'))}>Send feedback</a><span>Updated {site.built}</span></p>
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1"><a className="underline underline-offset-4" href={toHref(pathOf('words'))}>Glossary</a><a className="underline underline-offset-4" href={toHref(pathOf('limits'))}>What was tested, and what wasn’t</a><a className="underline underline-offset-4" href={toHref(pathOf('references'))}>Sources</a><a className="underline underline-offset-4" href={site.library} target="_blank" rel="noreferrer noopener">Hunting query library</a>{pageById.source && <a className="underline underline-offset-4" href={toHref(pathOf('source'))}>Read the code</a>}<a className="underline underline-offset-4" href={toHref(pathOf('changes'))}>What changed</a><a className="underline underline-offset-4" href={toHref(pathOf('feedback'))}>Send feedback</a><span>Updated {site.built}</span></p>
           </div>
         </footer>
       </div>

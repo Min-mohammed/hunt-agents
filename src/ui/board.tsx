@@ -44,7 +44,7 @@ function Reasons({ r, cols, pulled, id }: { r: MatrixRow; cols: string[]; pulled
     </div>
   );
 }
-/** One area's breakers and a readout. Flip one to see what it takes away from the attacker, and what it doesn't. On the home page (intro) it says what it is, and uses plain names. */
+/** One area's breakers and a readout. Flip one to see what it takes away from the attacker, and what it doesn't. On the home page (intro) it also says what it is. */
 export function Board({ a = 'cloud', intro }: { a?: Area; intro?: boolean }) {
   const { cols, rows } = site.boards[a], every = AREAS[a].all;
   const [pulled, setPulled] = useState(new Set<string>());
@@ -66,22 +66,22 @@ export function Board({ a = 'cloud', intro }: { a?: Area; intro?: boolean }) {
         {intro && (
           <div className="px-1 pt-1">
             <h2 className="text-lg font-semibold">Kill switches</h2>
-            <p className="mt-0.5 text-sm leading-relaxed text-(--engrave)">Each one shuts out a whole group at once. Flip one to see what it takes from the attacker. This is only a model, so nothing real happens.</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-(--engrave)">Each one contains a whole class of identities or resources at once. Flip one to see which credentials and footholds it stops. This is only a model, so nothing real happens.</p>
           </div>
         )}
         <div className="rounded-xl border border-black bg-[#070706] p-3.5 text-[#e8e6e0] shadow-[0_0_0_3px_#0d0d0c,0_10px_24px_-10px_#000_inset] sm:p-4">
           <div className="mb-2.5 flex items-baseline justify-between gap-3 border-b border-white/12 pb-2.5">
-            <p className="text-sm font-medium">What the attacker can use</p>
+            <p className="text-sm font-medium">What the attacker holds</p>
             <p aria-live="polite" className="num font-mono text-[0.8125rem] text-[#fff383]">{live === rows.length ? `all ${live} work` : live ? `${live} of ${rows.length} not fully stopped` : 'all stopped'}</p>
           </div>
           <ul className="grid grid-flow-row-dense items-start gap-x-6 sm:grid-cols-2">
             {state.map((r) => (
               <Fragment key={r.id}>
-                <li title={intro ? `${r.t}. ${r.s}` : r.s} className="flex min-h-7.5 items-center gap-2.5 text-[0.8125rem] leading-tight">
+                <li title={r.s} className="flex min-h-7.5 items-center gap-2.5 text-[0.8125rem] leading-tight">
                   <span aria-hidden className={`size-2 shrink-0 rounded-full transition-all duration-300 ${r.e === 'no' ? 'bg-[#ff8068] shadow-[0_0_9px_1px_#ff806888]' : r.e === 'new' ? 'bg-[#ff8068]/60' : r.e === 'part' ? 'bg-[#ffb56b]' : 'ring-1 ring-white/35 ring-inset'}`} />
-                  <span className={`min-w-0 flex-1 transition-opacity duration-300 ${r.e === 'stop' ? 'line-through decoration-[#fff383] decoration-2 opacity-55' : ''}`}>{intro ? r.p : r.t}</span>
+                  <span className={`min-w-0 flex-1 transition-opacity duration-300 ${r.e === 'stop' ? 'line-through decoration-[#fff383] decoration-2 opacity-55' : ''}`}>{r.t}</span>
                   <span className={`shrink-0 font-mono text-xs ${r.e === 'stop' ? 'text-[#fff383]' : r.e === 'part' ? 'text-[#ffb56b]' : 'text-[#ff9c88]'}`}>{WORD[r.e]}</span>
-                  {asks(r.e) && <button type="button" aria-expanded={open === r.id} aria-controls={open === r.id ? `${uid}-${r.id}` : undefined} aria-label={`Why? ${intro ? r.p : r.t}: ${WORD[r.e]}`} onClick={() => setOpen(open === r.id ? undefined : r.id)} className="-my-1 shrink-0 cursor-pointer py-2 text-xs font-medium underline decoration-white/40 underline-offset-4 hover:decoration-current">Why?</button>}
+                  {asks(r.e) && <button type="button" aria-expanded={open === r.id} aria-controls={open === r.id ? `${uid}-${r.id}` : undefined} aria-label={`Why? ${r.t}: ${WORD[r.e]}`} onClick={() => setOpen(open === r.id ? undefined : r.id)} className="-my-1 shrink-0 cursor-pointer py-2 text-xs font-medium underline decoration-white/40 underline-offset-4 hover:decoration-current">Why?</button>}
                 </li>
                 {/* across both columns: the next thing in the list moves up beside this one */}
                 {open === r.id && asks(r.e) && <li className="sm:col-span-2"><Reasons r={r} cols={cols} pulled={pulled} id={`${uid}-${r.id}`} /></li>}
@@ -99,7 +99,7 @@ export function Board({ a = 'cloud', intro }: { a?: Area; intro?: boolean }) {
           </button>
           {pulled.size > 0 && <button type="button" onClick={() => (setPulled(new Set()), setLast(undefined))} className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-sm font-medium text-(--engrave) hover:text-fd-foreground"><RotateCcw aria-hidden className="size-3.5" />Put them back</button>}
           <p className="min-w-0 basis-full text-sm leading-relaxed text-(--engrave) sm:basis-0 sm:grow sm:ps-2">
-            {all ? AREAS[a].left : last ? info.desc : intro ? 'What do these names mean, and which one do you need?' : 'Flip a switch to see what it stops. This is only a model, so nothing real happens.'}{' '}
+            {all ? AREAS[a].left : last ? info.desc : intro ? 'Not sure which one you need?' : 'Flip a switch to see what it stops. This is only a model, so nothing real happens.'}{' '}
             {last || (all && every) ? <a className="font-medium whitespace-nowrap text-signal-ink underline underline-offset-4" href={toHref(info.path)}>How to do it: {info.id.toUpperCase()}</a> : intro && <a className="font-medium whitespace-nowrap text-signal-ink underline underline-offset-4" href={toHref(pageById.kill.path)}>Choose a kill switch</a>}
           </p>
         </div>

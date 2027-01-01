@@ -35,7 +35,7 @@ Whichever one the attacker connects. It has none of its own. The copies that att
 
 ## How fast is it?
 
-In some break-ins it took less than three hours to reach accounts with special rights.[^fbi] In one case, five minutes passed between finding a password in public code and reading a key vault.[^ms-secrets] Decide beforehand who may shut things off. [Before an attack](#/before)
+In some break-ins it took less than three hours to reach accounts with special rights.[^fbi] In one case, five minutes passed between finding a password in public code and reading a key vault.[^ms-secrets] Decide beforehand who may shut things off. [Preparation checklist](#/before)
 
 ## How do I know whether it was in my systems?
 

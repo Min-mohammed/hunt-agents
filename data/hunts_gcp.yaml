@@ -1,103 +1,115 @@
 gcp-burst:
-  cat: Google Cloud
+  cat: IAM and service accounts
   s: gcp-burst
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "Many refusals across services that have nothing to do with each other, from one address, within minutes."
   noise: "Security scanners, inventory tools and Terraform do this every day, from addresses you know. Google may leave the name out of a refused read, so one row can hold several people behind the same address. An address that reads `gce-internal-ip` can stand for many machines inside Google Cloud."
   next: "Ask the owner of the account. If they can't explain it, [cut it](#/g1/cut)."
 gcp-new-address:
-  cat: Google Cloud
+  cat: IAM and service accounts
   s: gcp-new-address
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "An account that belongs to a server or a build, called from a hosting provider. The first calls ask what the account may do."
   noise: "A new office, a new build runner, or a laptop that uses the key as someone was told not to. Fourteen quiet days before the window make this list longer."
   next: "Look for the key's ID under KeyIds. No ID means a token from a machine, or a service that doesn't log it. Either way, [cut the account](#/g1/cut)."
 gcp-new-login:
-  cat: Google Cloud
+  title: "User credentials used from a new address or tool"
+  cat: IAM and service accounts
   s: gcp-new-login
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "A person who has never used the command line and now lists every project, or two addresses far apart in one hour. The column `New` says whether the address is new, or only the tool."
   noise: "Travel, home networks and phones change addresses all the time. Look at the tool and the calls, not at the address alone. `no tool named` is a call from the usual address that doesn't say which tool made it."
   next: "Suspending the person isn't enough. Follow all three steps in [If it's a person](#/g1/person)."
 gcp-act-as:
-  cat: Google Cloud
+  title: "Service account impersonation: who acted as which account"
+  cat: IAM and service accounts
   s: gcp-act-as
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "One account that tries many others, or a weak account that ends up as a strong one."
   noise: "Terraform and build systems act as another account all day. It's always the same pair."
   next: "Cut both: the one that borrowed and [the one that was borrowed](#/g1/cut)."
 gcp-secrets:
-  cat: Google Cloud
+  title: "Secret Manager secrets read in bulk"
+  cat: Storage, secrets, databases and logs
   s: gcp-secrets
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "Dozens of different secrets in a minute, or a list followed by reads of everything on it."
   noise: "Programs read the same few secrets when they start. A deployment can read many at once, from its own address."
   next: "The Secrets column is your list of what to [switch off](#/g4/secrets) and change."
 gcp-way-back:
-  cat: Google Cloud
+  title: "New service accounts, keys and strong roles"
+  cat: IAM and service accounts
   s: gcp-way-back
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "New keys, new accounts with a harmless name, Owner for an address outside your company."
   noise: "Terraform and administrators do the same in working hours. Compare with your change records."
   next: "Take each new member's roles [away](#/g2/one) before you cut the account that made them."
 gcp-public:
-  cat: Google Cloud
+  title: "Resources opened to everyone (allUsers)"
+  cat: IAM and service accounts
   s: gcp-public
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "A bucket or service that nobody meant to publish, opened by an account that was busy elsewhere minutes before."
   noise: "Public websites and public APIs are open on purpose. They have been for a long time. A later change to one of them, such as a new port on an open firewall rule, can show up here again."
   next: "[Close the bucket](#/g4/buckets). For a service or a firewall rule, take the change back, then cut the account."
 gcp-machine-access:
-  cat: Google Cloud
+  title: "SSH key or startup script added through VM metadata"
+  cat: Compute Engine, GKE, Cloud Run and AI
   s: gcp-machine-access
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "A change for every machine in the project, or by an account that never touched a machine before."
   noise: "Google's own command line adds a key when an administrator first connects with SSH. Terraform sets startup scripts. Tunnel connections show only if data access logs are on for Identity-Aware Proxy, and they are off by default."
   next: "Read the current metadata to see what went in. Then [isolate](#/g3/isolate) each machine it applies to."
 gcp-new-machine:
-  cat: Google Cloud
+  title: "New VM instances, disk snapshots and images"
+  cat: Compute Engine, GKE, Cloud Run and AI
   s: gcp-new-machine
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "Copies of many disks and a small new machine in the same hour, or a new machine that runs as a strong account."
   noise: "Backup schedules copy disks every night, under their own account. Instance groups start machines all day."
   next: "[Isolate the new machine](#/g3/isolate) and don't delete it. Its disks show what they were after."
 gcp-buckets:
-  cat: Google Cloud
+  title: "Cloud Storage buckets listed, tested and emptied"
+  cat: Storage, secrets, databases and logs
   s: gcp-buckets
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "A tiny file that is written and deleted at once, a state file read from outside, or hundreds of reads by an account that reads three a day."
   noise: "Backups and data pipelines read a lot, from the same address every night."
   next: "[Cut the account](#/g1/cut). Treat every secret in a state file as stolen."
 gcp-deploy:
-  cat: Google Cloud
+  cat: Compute Engine, GKE, Cloud Run and AI
   s: gcp-deploy
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "An image from an unknown place, or a deployment by an account that isn't your pipeline."
   noise: "Your pipeline deploys all day. Leave its account and address out once you know them."
   next: "Look at RunsAs. That account's token was in the attacker's hands, so [cut it](#/g1/cut) too."
 gcp-ai:
-  cat: Google Cloud
+  title: "AI services enabled, or used a lot (Vertex AI, Gemini)"
+  cat: Compute Engine, GKE, Cloud Run and AI
   s: gcp-ai
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "An AI service switched on in a project that has nothing to do with AI, then a request for more quota."
   noise: "Data teams try new models. They ask for quota as well."
   next: "[Take away the API keys](#/g5/cut) and [cut the account](#/g1/cut). Watch the bill until it's flat."
 gcp-cluster:
-  cat: Google Cloud
+  title: "Commands, secrets and role bindings in a GKE cluster"
+  cat: Compute Engine, GKE, Cloud Run and AI
   s: gcp-cluster
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "A service account of the build system that opens a shell, or a deployment that downloads something when it starts."
   noise: "Developers open shells in test clusters. Some security agents need to reach the machine itself."
   next: "[Cut the Google account behind the workload](#/g1/cut). Then remove the rights inside the cluster, which no switch here reaches."
 gcp-database:
-  cat: Google Cloud
+  title: "BigQuery and Cloud SQL opened, exported or searched for passwords"
+  cat: Storage, secrets, databases and logs
   s: gcp-database
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "A search for columns with password in their name, a database copied to a bucket, or a password changed by an account that isn't an administrator's."
   noise: "Reporting tools read the list of tables all day. Backups export on a schedule."
   next: "[Cut the account](#/g1/cut), and change the database passwords."
 gcp-destroy:
-  cat: Google Cloud
+  title: "Mass deletion, and log sinks turned off"
+  cat: Storage, secrets, databases and logs
   s: gcp-destroy
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "The export of your logs removed, and minutes later deletions in a row. Deleted objects show only with data access logs for Cloud Storage."

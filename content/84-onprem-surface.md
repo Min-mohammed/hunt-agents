@@ -1,8 +1,9 @@
 ---
 id: onprem-surface
 path: /on-premises/what-they-compromise
-title: Everything they go after on-premises
-nav: What they go after
+title: "Attack surface: what they go after on-premises"
+nav: Attack surface
+also: What they go after
 group: Learn how they attack
 env: onprem
 slot: surface

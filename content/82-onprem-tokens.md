@@ -1,8 +1,9 @@
 ---
 id: onprem-tokens
 path: /on-premises/credentials
-title: "On-premises: what ends each stolen credential"
-nav: What ends a stolen key or token
+title: "On-premises: revoke stolen credentials"
+nav: Revoke stolen credentials
+also: What ends a stolen key or token
 group: Stop the attacker
 env: onprem
 slot: tokens

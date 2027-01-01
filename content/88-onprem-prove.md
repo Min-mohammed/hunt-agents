@@ -1,8 +1,9 @@
 ---
 id: onprem-prove
 path: /on-premises/prove-containment
-title: "On-premises: check that they're really out"
-nav: Check that they're really out
+title: "On-premises: verify containment, and check that they're really out"
+nav: Verify containment
+also: "Check that they're really out"
 group: Check and recover
 env: onprem
 slot: prove

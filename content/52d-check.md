@@ -2,7 +2,7 @@
 id: check
 path: /playbook/first-check
 title: "Was ARTEX here? A first check for Azure and Microsoft 365"
-nav: Was ARTEX here?
+nav: "First check: was ARTEX here?"
 group: Find the attacker
 slot: check
 checked: 2026-12-31

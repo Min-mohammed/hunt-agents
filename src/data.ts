@@ -55,14 +55,15 @@ export interface PageData {
   meta: Partial<Record<'tech' | 'stolen' | 'cut' | 'seen' | 'mitre' | 'blast' | 'time' | 'undo' | 'who' | 'survives', string>>;
 }
 export interface PageInfo { id: string; path: string; title: string; nav: string; desc: string; tab: string; group: string; env: Env[]; slot?: string; short?: string; stolen?: string; cut?: string; seen?: string; mitre?: string; blast?: string; time?: string; undo?: string; who?: string; survives?: string; steps: number; hunts: number; waiting?: string[]; held?: boolean }
-export interface HuntInfo { id: string; path: string; t: string; cat: string; env: Env[]; m: string; s: boolean; x: boolean; look: string; tables: string; pages: string[] }
+/** k: the name inside the query, where it isn't t */
+export interface HuntInfo { id: string; path: string; t: string; k?: string; cat: string; env: Env[]; m: string; s: boolean; x: boolean; look: string; tables: string; pages: string[] }
 export type Effect = 'stop' | 'part' | 'new' | 'no';
 /** Where a kill switch acts */
 export type Area = 'cloud' | 'aws' | 'gcp' | 'onprem' | 'other';
 /** Where the reader works: the tabs above every page */
 export type Env = 'azure' | 'aws' | 'gcp' | 'onprem' | 'other';
-/** t and s are the expert's names for what an attacker holds, p is the plain one */
-export interface MatrixRow { id: string; t: string; s: string; p: string; icon: string; v: Record<string, [Effect, string]>; /** Only where no switch stops it in full: why that is, what does end it, and the page that shows how */ w?: { why: string; do: string; u: string; t: string } }
+/** t and s: what an attacker holds */
+export interface MatrixRow { id: string; t: string; s: string; icon: string; v: Record<string, [Effect, string]>; /** Only where no switch stops it in full: why that is, what does end it, and the page that shows how */ w?: { why: string; do: string; u: string; t: string } }
 export interface SiteData { name: string; url: string; title: string; tagline: string; description: string; library: string; repo: string; /** Without a name, the pages only say the role */ author: { role: string; name?: string; link?: string }; /** Where feedback goes: the address of the function in inbox/. Empty means GitHub */ feedback: string; built: string; pages: PageInfo[]; hunts: HuntInfo[]; boards: Record<Area, { cols: string[]; rows: MatrixRow[] }>; places: Record<string, PlaceToRun>; words: Record<string, { t: string; d: string }>; chart: Record<string, { o: string; t: string; u: string }> }
 
 export const site = siteJson as unknown as SiteData;
@@ -86,13 +87,13 @@ const idByPath = new Map<string, string>([
 export const pathOf = (id: string, anchor?: string) => pageById[id].path + (anchor ? '#' + anchor : '');
 export const allPaths = () => ['/', ...idByPath.keys()];
 
-/** s: the name on a narrow screen. say: the name in the middle of a sentence, where it isn't t. d: what it stands for, for somebody who doesn't know the name */
+/** s: the name on a narrow screen. say: the name in the middle of a sentence, where it isn't t. d: what it stands for */
 export const ENVS: Record<Env, { t: string; s?: string; say?: string; d: string; area: Area; scenarios: string[] }> = {
-  azure: { t: 'Azure', d: 'Microsoft’s cloud, Microsoft 365, and the sign-in for both (Entra ID)', area: 'cloud', scenarios: ['Azure attack scenarios', 'Entra ID attack scenarios', 'Web shells and footholds'] },
-  aws: { t: 'AWS', d: 'Amazon’s cloud', area: 'aws', scenarios: ['AWS attack scenarios'] },
-  gcp: { t: 'Google Cloud', s: 'Google', d: 'Google’s cloud', area: 'gcp', scenarios: ['Google Cloud attack scenarios'] },
-  onprem: { t: 'On-premises', s: 'On-prem', say: 'your own network', d: 'Servers and computers in your own building, with Active Directory', area: 'onprem', scenarios: ['On-premises attack scenarios', 'Entra ID attack scenarios', 'Web shells and footholds'] },
-  other: { t: 'Other', say: 'other systems', d: 'VPN, backups, hypervisors, GitHub, Okta and the rest', area: 'other', scenarios: ['Other attack scenarios'] },
+  azure: { t: 'Azure', d: 'Entra ID, Microsoft 365 and Azure subscriptions', area: 'cloud', scenarios: ['Azure attack scenarios', 'Entra ID attack scenarios', 'Web shells and footholds'] },
+  aws: { t: 'AWS', d: 'AWS accounts and organizations, with IAM', area: 'aws', scenarios: ['AWS attack scenarios'] },
+  gcp: { t: 'Google Cloud', s: 'Google', d: 'Google Cloud projects and organizations, with IAM', area: 'gcp', scenarios: ['Google Cloud attack scenarios'] },
+  onprem: { t: 'On-premises', s: 'On-prem', say: 'your own network', d: 'Active Directory, and Windows and Linux machines in your own network', area: 'onprem', scenarios: ['On-premises attack scenarios', 'Entra ID attack scenarios', 'Web shells and footholds'] },
+  other: { t: 'Other', say: 'other systems', d: 'VPN, backups, hypervisors, GitHub, Okta and Kubernetes', area: 'other', scenarios: ['Other attack scenarios'] },
 };
 export const ENV_IDS = Object.keys(ENVS) as Env[];
 const byPath = new Map<string, { env: Env[]; slot?: string }>([...site.pages, ...site.hunts].map((p) => [p.path, p]));

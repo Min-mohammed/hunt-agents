@@ -24,12 +24,12 @@ A kill switch stops people's work too. In return, you can be sure that the attac
 | Sign-ins, apps, roles or resources in Azure or Microsoft 365 that nobody recognizes | [Cloud, Microsoft](#/cloud) |
 | An access key, a role or a machine in AWS that does things its owner can't explain | [Cloud, AWS](#/aws) |
 | The same for a service account, a key or a machine in Google Cloud | [Cloud, Google](#/gcp) |
-| A new domain administrator, a password copy from a machine that isn't a controller, or a policy that nobody made | [On-premises](#/onprem) |
+| A new domain administrator, a DCSync from a machine that isn't a domain controller, or a policy that nobody made | [On-premises](#/onprem) |
 | File servers being encrypted, or the same program starting on many machines | [On-premises](#/onprem), with [D5](#/d5) and [D9](#/d9) first |
 | A shell, a tunnel or a strange service on one or two machines | [Isolate those machines](#/x2). It's quicker than any switch |
 | A web server that runs their commands | [Take the site offline](#/x3), then [scenario 21](#/s21) |
 | They came in through a VPN, a remote support tool, a backup console or a pipeline | [Other](#/other) |
-| Something that isn't in this table, or you can name everything they hold | [Stop a whole list at once](#/lists) for the cloud, or [the attack](#/scenarios) that fits |
+| Something that isn't in this table, or you can name everything they hold | [Bulk containment from a list](#/lists) for the cloud, or [the attack](#/scenarios) that fits |
 
 ## If they hold both sides
 

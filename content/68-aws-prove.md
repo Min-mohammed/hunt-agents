@@ -1,8 +1,9 @@
 ---
 id: aws-prove
 path: /aws/prove-containment
-title: "AWS: check that they're really out"
-nav: Check that they're really out
+title: "AWS: verify containment, and check that they're really out"
+nav: Verify containment
+also: "Check that they're really out"
 group: Check and recover
 env: aws
 slot: prove

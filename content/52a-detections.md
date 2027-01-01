@@ -2,8 +2,9 @@
 # Written by scripts/detections.mjs. Change detections/azure.yaml or detections/pages/azure.md instead
 id: detections
 path: /detections
-title: "Automatic alerts for Azure (detections)"
-nav: Automatic alerts
+title: Detection rules for Azure
+nav: Detection rules
+also: Automatic alerts
 group: Find the attacker
 env: azure
 slot: detections
@@ -490,7 +491,7 @@ union isfuzzy=true
 
 1. Go to [the first 15 minutes](#/first15). Keep the row, because it has the names you need.
 2. Run the [hunts](#/hunts) for the same caller over 30 days. A detection shows the loud step, not the first one.
-3. Cut, then [check that they're really out](#/prove).
+3. Cut, then [verify the containment](#/prove).
 
 ## What these rules miss
 

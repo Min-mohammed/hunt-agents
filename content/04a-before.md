@@ -1,8 +1,9 @@
 ---
 id: before
 path: /playbook/before-an-attack
-title: Before an attack
-nav: Before an attack
+title: "Preparation checklist: what to do before an attack"
+nav: Preparation checklist
+also: Before an attack
 group: Get ready
 desc: What to agree on, set up and practice while nobody is in your network. A list you can finish.
 ---
@@ -21,11 +22,11 @@ Your ticks stay in this browser.
 | 2. Rules for your own AI agents | It's written down what they may do alone, who approves the rest, and how to stop one | [How to stop an AI agent](#/k4/agents) |
 | 3. The smallest company that still works | The business has named the few things that must go on, and how they run without computers | |
 | 4. The systems behind it | You know what those things need, down to sign-in, name lookups, hypervisors and backup | [Machines that control the rest](#/tier0/which-device-is-it) |
-| 5. Those first | They have the strictest access, their own network, and somebody who watches them | [Cut off a tier 0 machine](#/tier0) |
+| 5. Those first | They have the strictest access, their own network, and somebody who watches them | [Isolate a tier 0 machine](#/tier0) |
 | 6. Backups that hold | A copy exists that no administrator can delete, and you've restored a whole system from it, the directory included | [X4](#/x4), [backups in Azure](#/s17/backups) |
 | 7. Help on call | A contract with an incident response company is signed, and your own people have roles and accounts for a long week | [Call for help early](#/first15) |
 | 8. Practice | Management took part in an exercise this year, and the gaps it found are closed | [Practice](#/before/practice-on-your-real-systems) |
-| 9. Sign-in that can't be phished | Everybody has it, administrators first, and the help desk checks who is calling | [Emergency sign-in rules](#/policies) |
+| 9. Sign-in that can't be phished | Everybody has it, administrators first, and the help desk checks who is calling | [Emergency Conditional Access policies](#/policies) |
 | 10. Money for repairs | Finding and closing holes is somebody's daily job, not a project | |
 
 ## Agree on it now
@@ -49,7 +50,7 @@ Your ticks stay in this browser.
 ## Everybody else
 
 - [ ] Everyone has a second factor, and codes by text message, call or mail are gone. (18, 19)
-- [ ] Old sign-in methods and device codes are blocked. (22) [Emergency sign-in rules](#/policies/flows) has both.
+- [ ] Old sign-in methods and device codes are blocked. (22) [Emergency Conditional Access policies](#/policies/flows) has both.
 - [ ] Sign-in that can't be phished is rolled out before a policy demands it. (20) Each new policy is tried without being enforced first, so that it doesn't lock out your own people. (3, 23)
 
 ## Applications and AI agents
@@ -84,7 +85,7 @@ Our scripts for your own domain only look, unless you change a setting. So you c
 | --- | --- |
 | [Whether the scripts work from your machine](#/onprem/will-they-work-from-here) | Missing tools and rights, and controllers that wouldn't follow |
 | [Who has power over the domain](#/d1/list) | Accounts that everybody has forgotten |
-| [Are all controllers alike](#/d3/check) | Whether you could change the master key today |
+| [Are all controllers alike](#/d3/check) | Whether you could reset krbtgt today |
 | [What else runs on the controllers](#/d4/agents) | Consoles that quietly control your domain |
 | [What the policies start](#/d5/find) | Old scripts that anybody might edit |
 | [Closing a controller, as a practice run](#/d4/close) | Whether your firewall rules would even count |

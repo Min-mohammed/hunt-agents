@@ -213,15 +213,17 @@ export function caseText(room: number, mark: string): string {
     `\n# Tenant-wide switches in the console (for suggest_cuts)\n${SWITCHES.map((w) => `- ${w.id}: ${w.t}. ${w.d} Who notices: ${w.feels}`).join('\n')}`,
     tight ? '\n# What stops what\nAsk search_playbook before you say what a cut stops.' : `\n# What stops what (from the playbook)\nK1 to K9 here are the playbook’s pages, which a person works through with scripts. The console’s own switches are listed above and do less.\n${matrix()}`,
   ].join('\n');
-  // results get what is left. The ones nobody has judged come first and keep the most rows
+  // results get what is left. The ones nobody has judged come first and keep the most rows. The last ones may get one line each, and the room for it is set aside first
+  const line = (f: Finding) => `${handle(f)} "${HUNTS[f.hunt].t}": ${f.n} rows${f.verdict ? `, ${VERDICT[f.verdict]}` : ''}. Use read_rows.`;
   const spare = Math.max(3000, room - head.length - tail.length), parts: string[] = [];
-  let used = 0;
+  let used = 0, rest = hits.reduce((n, f) => n + line(f).length + 2, 0);
   for (const f of hits) {
+    rest -= line(f).length + 2;
     const share = Math.max(700, (spare - used) / Math.max(1, hits.length - parts.length) * 1.6);
     let n = Math.min(f.table?.rows.length ?? 0, 8), t = resultText(f, mark, n);
     while (n > 0 && t.length > share) t = resultText(f, mark, (n = Math.floor(n / 2)));
-    if (used + t.length > spare && parts.length > 2) { parts.push(`${handle(f)} "${HUNTS[f.hunt].t}": ${f.n} rows${f.verdict ? `, ${VERDICT[f.verdict]}` : ''}. Use read_rows.`); continue; }
-    parts.push(t); used += t.length;
+    if (used + t.length + rest > spare && parts.length > 2) t = line(f);
+    parts.push(t); used += t.length + 2;
   }
   const scope = c.entities.filter(inScope).length;
   return `${head}\n\n# Results\n${parts.join('\n\n') || 'No hunt has found anything yet.'}\n${tail}${scope ? '' : '\n\nNobody is confirmed yet, so nothing can be cut so far.'}`;

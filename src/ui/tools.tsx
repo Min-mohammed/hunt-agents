@@ -1,11 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
 import { CodeBlock } from 'fumadocs-ui/components/codeblock';
 import { ArrowRight, Boxes, Check, Clipboard, Crosshair, Eye, FileUp, Power, Search, Server, ShieldBan, ShieldCheck, Siren, Swords, Target, X } from 'lucide-react';
 import { AREAS, ENVS, pageById, pathOf, placeOf, scenariosOf, site, type Area, type Env, type PageInfo, type ProductData, type Ref, type ServiceData, type TargetData } from '../data';
-import { toHref } from '../router';
+import { toHref, useLoc } from '../router';
 import { copyText } from '../copy';
-import { kindOf, split } from '../menu';
+import { huntsOf, kindOf, split, topicId } from '../menu';
 import { openPanel, setParam, setStolen, useHydrated, useParamInput, useStolen } from '../state';
 import { CodeLines, Html } from './blocks';
 import { useChosen } from './envs';
@@ -98,6 +98,18 @@ export function ScenarioTable({ a }: { a?: Env }) {
     </div>
   );
 }
+/** Every switch of an area by its name, right at the top of the page that lists them. The menu only names that page. */
+export function Switches({ a = 'cloud' }: { a?: Area }) {
+  const list = site.pages.filter((p) => p.group === AREAS[a].group && p.id !== AREAS[a].page);
+  return (
+    <div className="not-prose my-6 overflow-hidden rounded-2xl border bg-fd-card">
+      <ul className="grid gap-x-1 p-1.5 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(var(--rows),auto)]" style={{ '--rows': Math.ceil(list.length / 2) } as CSSProperties}>
+        {list.map((p) => { const { t, code } = split(p.nav); return <li key={p.id}><a href={toHref(p.path)} className="group flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 leading-snug transition-colors hover:bg-fd-accent"><span className="w-8 shrink-0 font-mono text-sm font-semibold text-signal-ink">{code}</span><span className="min-w-0 flex-1 font-medium">{t}</span><ArrowRight aria-hidden className="size-4 shrink-0 text-fd-muted-foreground transition-transform group-hover:translate-x-0.5" /></a></li>; })}
+      </ul>
+      <p className="border-t px-4.5 py-3 text-[0.9375rem] leading-relaxed text-fd-muted-foreground">Not sure which one, or where the attacker is? <a href={toHref(pageById.kill.path)} className="font-medium text-signal-ink underline underline-offset-4">{split(pageById.kill.nav).t}</a></p>
+    </div>
+  );
+}
 export function KillTable({ a = 'cloud' }: { a?: Area }) {
   const { cols } = site.boards[a], ids = [...cols, ...(AREAS[a].all ? [AREAS[a].all] : [])];
   return (
@@ -116,33 +128,39 @@ export function KillTable({ a = 'cloud' }: { a?: Area }) {
 }
 
 // ---------- hunt library ----------
+/** All the hunting queries of an environment, as a list of topics that open on a click. A word in the search opens every topic that has it. */
 export function HuntIndex() {
-  const [q, setQ] = useState(''), [cat, setCat] = useState('All');
-  const e = useChosen(), here = site.hunts.filter((h) => h.env.includes(e));
-  const cats = [...new Set(here.map((h) => h.cat))];
-  useEffect(() => setCat('All'), [e]);
-  const list = here.filter((h) => (cat === 'All' || h.cat === cat) && (!q || matches(q, h.t, h.m, h.tables, h.look, h.cat, h.id)));
+  const [q, setQ] = useState(''), [open, setOpen] = useState<string[]>([]);
+  const e = useChosen(), { anchor } = useLoc(), here = huntsOf(e), topics = [...new Set(here.map((h) => h.cat))], word = q.trim();
+  // an address can name a topic. The line above the title of every query has such a link
+  useEffect(() => { const t = topics.find((c) => topicId(c) === anchor); if (t) setOpen((o) => [...new Set([...o, t])]); }, [anchor, e]);
+  const list = word ? here.filter((h) => matches(word, h.t, h.k, h.m, h.tables, h.look, h.cat, h.id)) : here, shown = topics.filter((c) => list.some((h) => h.cat === c));
   return (
     <div className="not-prose my-6">
-      <Filter value={q} onChange={setQ} label="Type a word, for example key vault, cookie or T1552" />
-      <div className="mt-3"><Chips label="Show" items={['All', ...cats]} value={cat} onChange={setCat} /></div>
-      <p aria-live="polite" className="num mt-3 text-sm text-fd-muted-foreground">{list.length} of {here.length} hunts for {ENVS[e].say ?? ENVS[e].t}. The row at the top of the page switches to the others.</p>
-      {cats.filter((c) => list.some((h) => h.cat === c)).map((c) => (
-        <section key={c} className="mt-5">
-          <Group>{c}</Group>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-fd-card">
-            {list.filter((h) => h.cat === c).map((h) => (
-              <li key={h.id}>
-                <a href={toHref(h.path)} className="group flex flex-col gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-fd-accent sm:flex-row sm:items-baseline">
-                  <span className="flex-1 font-medium group-hover:underline group-hover:underline-offset-4">{h.t}</span>
-                  <span className="flex shrink-0 items-baseline gap-3 text-[0.8125rem] text-fd-muted-foreground"><span className="font-mono">{mitre(h.m).id}</span><span className="sm:w-28 sm:text-end">{[h.s && 'Sentinel', h.x && 'XDR'].filter(Boolean).join(' and ')}</span></span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {!list.length && <p className="mt-4 rounded-xl border border-dashed p-6 text-center text-fd-muted-foreground">No hunt matches. Try a table name such as AzureActivity, or a technique such as T1552.</p>}
+      <Filter value={q} onChange={setQ} label="Type a word, a table or a technique, for example key vault, SigninLogs or T1552" />
+      <p aria-live="polite" className="num mt-3 mb-3 text-sm text-fd-muted-foreground">{word ? `${list.length} of ${here.length} queries for ${ENVS[e].say ?? ENVS[e].t} match.` : `${here.length} queries for ${ENVS[e].say ?? ENVS[e].t}, by topic. The row at the top of the page switches to the others.`}</p>
+      {shown.length > 0 && (
+        <Accordions multiple value={word ? shown : open} onValueChange={(v) => { if (!word) setOpen(v as string[]); }}>
+          {shown.map((c) => {
+            const rows = list.filter((h) => h.cat === c);
+            return (
+              <Accordion key={c} value={c} title={<span id={topicId(c)} className="flex min-h-6 flex-1 scroll-mt-24 items-center justify-between gap-3">{c}<span className="num text-sm font-normal text-fd-muted-foreground"><span className="sr-only">: </span>{rows.length}<span className="sr-only"> queries</span></span></span>}>
+                <ul className="-mx-4 -mb-2 divide-y border-t bg-fd-background">
+                  {rows.map((h) => (
+                    <li key={h.id}>
+                      <a href={toHref(h.path)} className="group flex flex-col gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-fd-accent sm:flex-row sm:items-baseline">
+                        <span className="flex-1 font-medium group-hover:underline group-hover:underline-offset-4">{h.t}</span>
+                        <span className="flex shrink-0 items-baseline gap-3 text-[0.8125rem] text-fd-muted-foreground"><span className="font-mono">{mitre(h.m).id}</span><span className="sm:w-28 sm:text-end">{[h.s && 'Sentinel', h.x && 'XDR'].filter(Boolean).join(' and ')}</span></span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Accordion>
+            );
+          })}
+        </Accordions>
+      )}
+      {!list.length && <p className="rounded-xl border border-dashed p-6 text-center text-fd-muted-foreground">No query matches. Try a table name such as AzureActivity, or a technique such as T1552.</p>}
     </div>
   );
 }
@@ -207,11 +225,11 @@ const ASSETS: { g: string; items: { id: string; t: string; hold: number; cuts: C
   { g: 'People', items: [
     { id: 'cookie', t: 'Browser cookie or session', hold: 90, cuts: [c(2, 'Disable the user', 's11', 'disable', 'Immediate for new tokens'), c(2, 'End the user’s sessions', 's11', 'revoke', 'Minutes'), c(3, 'Remove the user’s Azure roles', 's11', 'azure', 'Up to 10 min'), c(5, 'Remove sign-in methods they added', 's11', 'methods', 'Minutes'), c(5, 'Disable the user’s devices', 's11', 'devices', 'Minutes'), c(5, 'End sessions in other apps', 's11', 'apps', 'Hours'), c(7, 'Reset, re-register, re-enable', 's11', 'reset', '30 min')] },
     { id: 'password', t: 'User password', hold: 90, cuts: [c(2, 'Disable accounts that answered', 's10', 'disable', 'Immediate for new tokens'), c(3, 'Remove the user’s Azure roles', 's11', 'azure', 'Up to 10 min'), c(4, 'Close trusted-network exceptions', 's10', 'mfa', 'Minutes'), c(4, 'Block older sign-in protocols', 's10', 'legacy', 'Minutes'), c(7, 'Reset passwords', 's10', 'reset', '30 min')] },
-    { id: 'admin', t: 'An administrator, or Global Administrator', hold: 90, cuts: [c(2, 'Remove every administrator you didn’t confirm', 's12', 'roles', 'Minutes'), c(3, 'Remove root access to Azure', 's12', 'root', 'Up to 10 min'), c(5, 'Restore domain trust', 's12', 'domains', 'Minutes'), c(5, 'Restore Conditional Access', 's12', 'policies', 'Minutes'), c(5, 'Remove passes and methods from administrators', 's12', 'passes', 'Minutes')] },
+    { id: 'admin', t: 'An administrator, or Global Administrator', hold: 90, cuts: [c(2, 'Remove every administrator you didn’t confirm', 's12', 'roles', 'Minutes'), c(3, 'Remove root access to Azure', 's12', 'root', 'Up to 10 min'), c(5, 'Restore domain trust', 's12', 'domains', 'Minutes'), c(5, 'Restore Conditional Access', 's12', 'policies', 'Minutes'), c(5, 'Remove Temporary Access Passes and sign-in methods from administrators', 's12', 'passes', 'Minutes')] },
     { id: 'guest', t: 'A guest or partner account', hold: 90, cuts: [c(2, 'Block other tenants', 'k9', 'xtap', 'Minutes'), c(2, 'Disable guests', 'k9', 'guests', 'Minutes'), c(3, 'Remove Azure delegations', 'k9', 'lighthouse', 'Minutes')] },
   ] },
   { g: 'Applications and pipelines', items: [
-    { id: 'secret', t: 'App secret or certificate', hold: 90, cuts: [c(1, 'Record the app’s credentials', 's2', 'record', '2 min'), c(2, 'Disable the service principal', 's2', 'disable', 'Immediate for new tokens'), c(3, 'Take away the app’s Azure roles', 's2', 'strip', 'Up to 10 min'), c(4, 'Close vault and storage networks', 's2', 'network', 'Minutes'), c(5, 'Remove every credential on the app', 's2', 'creds', 'Minutes'), c(7, 'Change what it could read', 's2', 'rotate', 'Hours')] },
+    { id: 'secret', t: 'Client secret or certificate', hold: 90, cuts: [c(1, 'Record the app’s credentials', 's2', 'record', '2 min'), c(2, 'Disable the service principal', 's2', 'disable', 'Immediate for new tokens'), c(3, 'Take away the app’s Azure roles', 's2', 'strip', 'Up to 10 min'), c(4, 'Close vault and storage networks', 's2', 'network', 'Minutes'), c(5, 'Remove every credential on the app', 's2', 'creds', 'Minutes'), c(7, 'Change what it could read', 's2', 'rotate', 'Hours')] },
     { id: 'vendor', t: 'A vendor’s application', hold: 90, cuts: [c(2, 'Disable the vendor app in your tenant', 's3', 'disable', 'Immediate for new tokens'), c(3, 'Remove its directory roles', 's3', 'role', 'Minutes'), c(3, 'Take away its Azure roles', 's3', 'strip', 'Up to 10 min'), c(5, 'Remove its consents', 's3', 'grants', 'Minutes'), c(5, 'Remove what it created', 's3', 'rogue', 'Hours'), c(7, 'Change what it could read', 's3', 'rotate', 'Hours')] },
     { id: 'pipeline', t: 'A pipeline or federated identity', hold: 90, cuts: [c(2, 'Revoke access tokens and sessions', 's16', 'tokens', 'Up to an hour'), c(3, 'Take away the deployment identity’s rights', 's16', 'strip', 'Up to 10 min'), c(5, 'Delete the federated credential', 's16', 'fic', 'Minutes'), c(5, 'Remove runners you don’t know', 's16', 'runners', 'Minutes'), c(7, 'Change pipeline secrets', 's16', 'rotate', 'Hours')] },
   ] },
@@ -219,7 +237,7 @@ const ASSETS: { g: string; items: { id: string; t: string; hold: number; cuts: C
     { id: 'mi', t: 'Managed identity token', hold: 1500, cuts: [c(2, 'Throw out the account that ran the command', 's1', 'evict', 'Up to 10 min'), c(3, 'Take away the managed identity’s rights', 's1', 'strip', 'Up to 10 min'), c(4, 'Close the vault’s network', 's1', 'network', 'Minutes'), c(5, 'Stop new tokens on the host', 's1', 'mint', 'Minutes'), c(7, 'Change what was read', 's1', 'rotate', 'Hours')] },
     { id: 'storage', t: 'Storage key or SAS token', hold: 0, cuts: [c(3, 'Remove the right to list keys', 's7', 'rights', 'Up to 10 min'), c(4, 'Close the storage network', 's7', 'network', 'About a minute'), c(5, 'Refuse shared keys', 's7', 'sharedkey', 'Minutes'), c(7, 'Renew both keys and delegation keys', 's7', 'rotate', 'Minutes'), c(7, 'Change what state files held', 's7', 'state', 'Hours')] },
     { id: 'vault', t: 'Secrets read from Key Vault', hold: 0, cuts: [c(4, 'Close the vault’s network', 's1', 'network', 'Minutes'), c(7, 'Change what was read', 's1', 'rotate', 'Hours')] },
-    { id: 'kudu', t: 'App Service publishing password', hold: 1500, cuts: [c(3, 'Remove the right to fetch it again', 's4', 'rights', 'Up to 10 min'), c(3, 'Take away the rights of the app’s identity', 's4', 'strip', 'Up to 10 min'), c(4, 'Close the admin site’s network', 's4', 'scm', 'Minutes'), c(5, 'Turn off basic authentication and reset it', 's4', 'basic', 'Minutes'), c(7, 'Change the secrets in the app’s settings', 's4', 'rotate', 'Hours')] },
+    { id: 'kudu', t: 'App Service publishing password', hold: 1500, cuts: [c(3, 'Remove the right to fetch it again', 's4', 'rights', 'Up to 10 min'), c(3, 'Take away the rights of the app’s identity', 's4', 'strip', 'Up to 10 min'), c(4, 'Close Kudu’s network', 's4', 'scm', 'Minutes'), c(5, 'Turn off basic authentication and reset it', 's4', 'basic', 'Minutes'), c(7, 'Change the secrets in the app’s settings', 's4', 'rotate', 'Hours')] },
     { id: 'kube', t: 'Kubernetes credentials', hold: 1500, cuts: [c(3, 'Cut the workload’s identity', 's6', 'identity', 'Up to 10 min'), c(4, 'Limit who reaches the API server', 's6', 'api', 'Minutes'), c(5, 'Renew the cluster’s certificates', 's6', 'certs', 'Up to an hour'), c(5, 'Stop automation, then remove pods', 's6', 'pods', 'Minutes'), c(7, 'Change the cluster’s secrets', 's6', 'rotate', 'Hours')] },
     { id: 'db', t: 'Database login or firewall rule', hold: 0, cuts: [c(3, 'Throw out the account that opened it', 's14', 'evict', 'Up to 10 min'), c(4, 'Turn off public access', 's14', 'close', 'Minutes'), c(5, 'End open sessions', 's14', 'sessions', 'Seconds'), c(7, 'Change the login’s password', 's14', 'login', 'Minutes')] },
     { id: 'ai', t: 'AI service keys', hold: 0, cuts: [c(3, 'Throw out the account that listed them', 's13', 'evict', 'Up to 10 min'), c(4, 'Turn off key authentication', 's13', 'localauth', 'Minutes'), c(7, 'Regenerate both keys', 's13', 'keys', 'Minutes')] },
@@ -231,7 +249,7 @@ const ASSETS: { g: string; items: { id: string; t: string; hold: number; cuts: C
     { id: 'delete', t: 'Resources are being deleted', hold: 90, cuts: [c(2, 'Take away the rights of every account involved', 's17', 'evict', 'Up to 10 min'), c(4, 'Lock what is left', 's17', 'lock', 'Seconds each'), c(4, 'Refuse deletes by policy', 's17', 'deny', 'About 5 min'), c(4, 'Protect the backups', 's17', 'backups', 'Minutes'), c(7, 'Recover in order', 's17', 'recover', 'Hours to days')] },
   ] },
   { g: 'Your own network', items: [
-    { id: 'domadmin', t: 'A domain administrator', hold: 600, cuts: [c(1, 'Make two accounts of your own', 'd1', 'way-in', '10 min'), c(4, 'Close remote control of domain controllers', 'd4', 'close', '1 min each'), c(2, 'Switch off every domain administrator', 'd1', 'cut', 'Minutes'), c(5, 'Close the policy share', 'd5', 'stop', 'Under a minute'), c(7, 'Reset krbtgt twice', 'd3', 'first', '10 hours apart')] },
+    { id: 'domadmin', t: 'A domain administrator', hold: 600, cuts: [c(1, 'Make two accounts of your own', 'd1', 'way-in', '10 min'), c(4, 'Block remote access to domain controllers', 'd4', 'close', '1 min each'), c(2, 'Disable every domain administrator', 'd1', 'cut', 'Minutes'), c(5, 'Close the policy share', 'd5', 'stop', 'Under a minute'), c(7, 'Reset krbtgt twice', 'd3', 'first', '10 hours apart')] },
     { id: 'dc', t: 'A domain controller or the sync server', hold: 600, cuts: [c(1, 'Save its memory', 'tier0', 'evidence', '10 min'), c(4, 'Cut its network', 'tier0', 'isolate', '5 min'), c(3, 'Cut Azure’s path to domain controllers', 's15', 'path', 'Up to 10 min'), c(3, 'Remove cloud roles from synced accounts', 's15', 'admins', 'Minutes'), c(5, 'Pause the sync, and change its password or certificate', 's15', 'sync', 'Minutes'), c(5, 'Replace the signing certificate', 's15', 'adfs', 'An hour'), c(7, 'Reset krbtgt twice', 'd3', 'first', '10 hours apart'), c(7, 'Build the controller new', 'tier0', 'rebuild', 'Days')] },
     { id: 'spread', t: 'Many workstations at once', hold: 600, cuts: [c(4, 'Block machine to machine', 'd9', 'close', 'Minutes to 2 hours'), c(5, 'Close the policy share', 'd5', 'stop', 'Under a minute'), c(4, 'Isolate the machines you know', 'x2', 'isolate', '5 min'), c(2, 'Switch off who was signed in there', 'x2', 'accounts', '15 min')] },
     { id: 'vpn', t: 'A VPN or remote support account', hold: 0, cuts: [c(4, 'Refuse new sessions and end open ones', 'x1', 'close', '10 min'), c(5, 'Switch off remote support', 'x1', 'support', '15 min')] },

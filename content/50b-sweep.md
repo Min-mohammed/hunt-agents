@@ -1,13 +1,14 @@
 ---
 id: sweep
 path: /reference/sweep
-title: Look for what they left behind
-nav: Look for what they left behind
+title: "Sweep for persistence: what they left behind"
+nav: Sweep for persistence
+also: Look for what they left behind
 group: Check and recover
 desc: "The places that nobody thinks of: remote access, data copies, device management, mail, sharing and billing. Check each one before you open up again."
 ---
 
-The attack pages follow the attacker. This page goes the other way: it visits every service that can bring them back, whether or not you saw them there. Start once they are [shut out](#/first15), and finish before you [go back to normal](#/recover). It follows the control phase of Microsoft's guidance.[^ms-contain]
+The attack pages follow the attacker. This page goes the other way: it visits every service that can bring them back, whether or not you saw them there. Start once they are [shut out](#/first15), and finish before you [restore normal operations](#/recover). It follows the control phase of Microsoft's guidance.[^ms-contain]
 
 If you disabled the command-line clients with [K4](#/k4/tools), turn on the ones you need for this page, or use the portals.
 

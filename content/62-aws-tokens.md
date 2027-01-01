@@ -1,8 +1,9 @@
 ---
 id: aws-tokens
 path: /aws/credentials
-title: "AWS: what ends each stolen credential"
-nav: What ends a stolen key or token
+title: "AWS: revoke stolen keys, sessions and tokens"
+nav: Revoke stolen tokens and keys
+also: What ends a stolen key or token
 group: Stop the attacker
 env: aws
 slot: tokens

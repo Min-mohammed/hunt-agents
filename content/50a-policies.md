@@ -1,8 +1,9 @@
 ---
 id: policies
 path: /reference/emergency-policies
-title: Emergency sign-in rules (Conditional Access)
-nav: Emergency sign-in rules
+title: Emergency Conditional Access policies
+nav: Emergency Conditional Access policies
+also: Emergency sign-in rules
 group: Stop the attacker
 desc: Rules that make it harder to get in while you shut the rest. Softer than a kill switch, and faster than finding every account.
 ---
@@ -158,7 +159,7 @@ New-MgIdentityConditionalAccessPolicy -BodyParameter @{
 } | Select-Object Id, DisplayName, State
 ```
 
-In normal times a user at high risk is asked for a new password. During an attack, block instead, as Microsoft's guidance does.[^ms-contain] An attacker who holds the session and has added a sign-in method could pass the password change. [Get back to normal](#/recover) turns it back.
+In normal times a user at high risk is asked for a new password. During an attack, block instead, as Microsoft's guidance does.[^ms-contain] An attacker who holds the session and has added a sign-in method could pass the password change. [Restore normal operations](#/recover) turns it back.
 
 > [!NOTE]
 > A clean risk score proves nothing. Keep hunting for accounts that ID Protection didn't notice.

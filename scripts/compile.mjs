@@ -152,7 +152,7 @@ function queryText(id) {
 }
 
 // ---------- words ----------
-/** data/words.yaml: the page "Words explained", and the words offered under the title of every page that uses them */
+/** data/words.yaml: the page "Glossary", and the words offered under the title of every page that uses them */
 const wordGroups = yaml(read('data/words.yaml'));
 const words = wordGroups.flatMap((g) => g.words);
 for (const [i, w] of words.entries()) {
@@ -219,6 +219,7 @@ const HEAD = {
   'Build your cut list': 'Tick what was stolen', 'When to stop scoping and use a kill switch': 'When to use a kill switch instead',
   "Things that look like containment but aren't": "Things that look like they help, but don't", '1. Replay a token you took before the cut': '1. Try a token from before the cut',
   '4. Match your cut list to the log': '4. Compare your cuts with the log', 'Rotate in this order': 'Change passwords and keys in this order', 'Bring people back in rings': 'Bring people back in small groups',
+  'All hunts': 'All hunting queries, by topic', 'Run a hunt': 'How to run a query',
   'Scope with Resource Graph': 'See what exists right now (Resource Graph)', 'If they hold both sides': "If they're in the cloud and in your own network", Independent: 'Not from Microsoft', 'Who can still get a token after each control': 'Who is stopped by what',
 };
 const slug = (s) => s.toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
@@ -247,10 +248,10 @@ function target(u) {
 const linkfix = (h) => h.replace(/<a href="([^"]+)"/g, (m, u) => (/^https?:/.test(u) ? `<a href="${u}" target="_blank" rel="noreferrer noopener"` : /^#ref-/.test(u) ? m : u === '#own' ? `<a href="${u}" data-panel="params" data-focus="iocs"` : u === '#params' || u === '#log' ? `<a href="${u}" data-panel="${u.slice(1)}"` : `<a href="${target(u)}"`));
 const params = (h) => h.replace(/\{\{([A-Z_0-9]+)\}\}/g, '\u0001$1\u0002');
 const tables = (h) => h.replace(/<table>/g, '<div class="tablewrap"><table>').replace(/<\/table>/g, '</table></div>');
-/** "K5. Cut every app off" and "12. They become the top administrator", without the code and ready for the middle of a sentence */
+/** "K5. Block every workload identity" and "2. Leaked client secret", without the code and ready for the middle of a sentence */
 const nameOf = Object.fromEntries(sources.filter(({ fm }) => /^[KADGX]?\d+\. /.test(fm.nav || '')).map(({ fm }) => {
   const t = (/^\d/.test(fm.nav) ? fm.title : fm.nav).replace(/^[KADGX]\d+\. /, '');
-  return [fm.id, /^(?:AWS|Azure|GitHub|Google|Kubernetes|Okta|[A-Z]{2,})\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1)];
+  return [fm.id, /^(?:App Service|Azure|GitHub|Global Administrator|Google|Kerberoasting|Kubernetes|Okta|PassRole|S3|[A-Z]{2,})\b/.test(t) ? t : t[0].toLowerCase() + t.slice(1)];
 }));
 /** A link that only gives a code or a number, such as "K5" or "scenario 12", says the name too. Once in every section is enough. */
 const named = (h) => h.replace(/(<td>)?(<a href="#\/(\w+)(?:\/[\w-]+)?">)([KADGX]\d+|(?:[Ss]cenario|[Aa]ttack) \d+)<\/a>(?=(<\/td>)?)/g, (m, td = '', a, id, code, end, at) => {
@@ -269,6 +270,8 @@ const huntDefs = merged('hunts');
 const huntUse = {};
 const huntTech = (id) => (Q[huntDefs[id].s] || Q[huntDefs[id].x] || { title: id }).title; // the name in the query itself, for people who know the terms
 const huntTitle = (id) => huntDefs[id].title || huntTech(id);
+/** Its other names: the one in the query, and the one that the page had before (also) */
+const huntAlso = (id) => [...new Set([huntTech(id), ...[huntDefs[id].also ?? []].flat()])].filter((x) => x !== huntTitle(id)).join('\n');
 const libId = (k) => k;
 function huntData(id) {
   const h = huntDefs[id];
@@ -511,8 +514,6 @@ function productsFix(d) {
     }
   return d;
 }
-/** data/plain.yaml: the home page's words for what an attacker can hold */
-const PLAIN = yaml(read('data/plain.yaml'));
 /** data/why.yaml: why no switch ends it in full, and what does. For exactly those rows where that is so */
 const WHY = yaml(read('data/why.yaml'));
 function matrixFix(d, a) {
@@ -527,10 +528,8 @@ function matrixFix(d, a) {
       links.push([`why:${a}/${r.id}`, id, anchor]);
       r.w = { why: w.why, do: w.do, u: target('#/' + w.to[0]), t: w.to[1] };
     }
-    r.p = PLAIN[a]?.[r.id] ?? warn('no plain name in data/plain.yaml for', a, r.id);
   }
   for (const id of Object.keys(WHY[a] ?? {})) if (!d.rows.some((r) => r.id === id)) warn('data/why.yaml has a row that is gone', a, id);
-  for (const id of Object.keys(PLAIN[a] ?? {})) if (!d.rows.some((r) => r.id === id)) warn('data/plain.yaml has a name for a row that is gone', a, id);
   return d;
 }
 /** data/iocs.json, which scripts/iocs/collect.py makes. Links and domains go into the page in a form that nothing can open, and that no virus scanner takes for the real thing */
@@ -560,8 +559,8 @@ const GROUP_ENV = {
   'Web shells and footholds': ['azure', 'onprem'], 'AWS kill switches': ['aws'], 'Google Cloud kill switches': ['gcp'], 'On-premises kill switches': ['onprem'], 'Other kill switches': ['other'],
   'AWS attack scenarios': ['aws'], 'Google Cloud attack scenarios': ['gcp'], 'On-premises attack scenarios': ['onprem'], 'Other attack scenarios': ['other'],
 };
-const PAGE_ENV = { s15: ['azure', 'onprem'], lists: ['azure', 'onprem'], ...Object.fromEntries(['start', 'words', 'scenarios', 'before', 'artex', 'kill', 'hunts', 'recover', 'limits', 'references', 'disclaimer', 'notices', 'source', 'changes', 'feedback'].map((id) => [id, ENVS])) };
-const CAT_ENV = { 'GitHub, Okta and hypervisors': ['other'], AWS: ['aws'], 'Google Cloud': ['gcp'], 'Windows domain and cloud sync': ['onprem', 'azure'], 'Web shells and servers': ['azure', 'onprem', 'other'], "How far they got, what's left": ENVS };
+const PAGE_ENV = { s15: ['azure', 'onprem'], lists: ['azure', 'onprem'], ...Object.fromEntries(['start', 'words', 'scenarios', 'before', 'artex', 'kill', 'hunts', 'recover', 'author', 'limits', 'references', 'disclaimer', 'notices', 'source', 'changes', 'feedback'].map((id) => [id, ENVS])) };
+const CAT_ENV = { 'GitHub, Okta and hypervisors': ['other'], 'IAM, roles and access keys': ['aws'], 'EC2, EKS, Lambda and AI': ['aws'], 'S3, secrets and logs': ['aws'], 'IAM and service accounts': ['gcp'], 'Compute Engine, GKE, Cloud Run and AI': ['gcp'], 'Storage, secrets, databases and logs': ['gcp'], 'Active Directory and Entra Connect': ['onprem', 'azure'], 'Web shells and servers': ['azure', 'onprem', 'other'], 'Scope and containment checks': ENVS };
 // The same place in every environment. Changing the tab on one of these pages opens its counterpart.
 const SLOT = { overview: 'works', first15: 'first15', tokens: 'tokens', prepare: 'prepare', prove: 'prove', surface: 'surface', products: 'products', kill: 'switches', cloud: 'switches', aws: 'switches', gcp: 'switches', onprem: 'switches', other: 'switches', k10: 'lockdown', a8: 'lockdown', g6: 'lockdown', d10: 'lockdown' };
 const pages = [];
@@ -726,7 +725,7 @@ for (const p of pages) {
 // the console runs the same queries, so it gets them as plain text
 write('kql.json', Object.fromEntries(Object.values(hunts).map((h) => [h.id, { t: h.t, cat: h.cat, m: h.m, look: plain(h.look), noise: plain(h.noise), next: plain(h.next), s: h.s.raw ?? null, x: h.x.raw ?? null, pages: h.pages }])));
 const cats = [...new Set(Object.values(huntDefs).map((h) => h.cat))];
-const ORDER = ['Commands and changes in Azure', 'Key vaults, files and databases', 'Managed identities', 'Applications', 'Users and administrators', 'Web shells and servers', 'Kubernetes', 'GitHub, Okta and hypervisors', 'Windows domain and cloud sync', 'AWS', 'Google Cloud', "How far they got, what's left"];
+const ORDER = ['Azure control plane', 'Key Vault, storage, databases and AI', 'Managed identities', 'Applications and service principals', 'Users and administrators', 'Web shells and servers', 'Kubernetes (AKS)', 'GitHub, Okta and hypervisors', 'Active Directory and Entra Connect', 'IAM, roles and access keys', 'EC2, EKS, Lambda and AI', 'S3, secrets and logs', 'IAM and service accounts', 'Compute Engine, GKE, Cloud Run and AI', 'Storage, secrets, databases and logs', 'Scope and containment checks'];
 for (const c of cats) if (!ORDER.includes(c)) warn('hunt category', c);
 for (const [id, h] of Object.entries(hunts)) {
   const related = Object.values(hunts).filter((x) => x.cat === h.cat && x.id !== id).slice(0, 6).map((x) => ({ u: huntUrl(x.id), t: x.t }));
@@ -745,7 +744,7 @@ write('site.json', {
   repo: open ? site.repo : '',
   built: site.updated, // a fixed date, so that the same source always gives the same file
   pages: pages.map((p) => ({ id: p.id, path: p.path, title: p.title, nav: p.nav, desc: p.descText, tab: p.tab, group: p.group, env: p.env, slot: p.slot, short: p.short, stolen: p.stolen, cut: p.cut, seen: p.seen, mitre: p.mitre, blast: p.blast, time: p.time, undo: p.undo, who: p.who, survives: p.survives, steps: p.steps.length, hunts: p.hunts.length, ...(p.waiting && { waiting: p.waiting }), ...(p.held && { held: true }) })),
-  hunts: ORDER.flatMap((c) => Object.values(hunts).filter((h) => h.cat === c)).map((h) => ({ id: h.id, path: huntUrl(h.id), t: h.t, cat: h.cat, env: CAT_ENV[h.cat] ?? ['azure'], m: h.m, s: !h.s.none, x: !h.x.none, look: plain(h.look), tables: [h.s.plat, h.x.plat].filter(Boolean).map((x) => (x.match(/\((.*)\)/) || [])[1]).filter(Boolean).join(', '), pages: h.pages.map((id) => byId[id].id) })),
+  hunts: ORDER.flatMap((c) => Object.values(hunts).filter((h) => h.cat === c)).map((h) => ({ id: h.id, path: huntUrl(h.id), t: h.t, ...(huntAlso(h.id) && { k: huntAlso(h.id) }), cat: h.cat, env: CAT_ENV[h.cat] ?? ['azure'], m: h.m, s: !h.s.none, x: !h.x.none, look: plain(h.look), tables: [h.s.plat, h.x.plat].filter(Boolean).map((x) => (x.match(/\((.*)\)/) || [])[1]).filter(Boolean).join(', '), pages: h.pages.map((id) => byId[id].id) })),
   boards: globals.boards,
   places: placeOut,
   words: Object.fromEntries(words.map((w) => [w.id, { t: w.t, d: w.d }])),
@@ -755,9 +754,9 @@ write('feedback.json', feedback);
 write('refs.json', usedList.map((k) => ({ ...refOut(k), pages: [...refPages[k]].map((id) => ({ u: urlOf[id], t: byId[id].nav })) })));
 write('kv.json', JSON.parse(read('data/kv-sample.json')));
 const search = [];
-// k: other names for the page, so that somebody who types the expert's word or the old name finds it too
-for (const p of pages) search.push({ u: p.path, t: p.title, k: [p.tech, p.nav, p.short].filter(Boolean).join('\n'), b: p.group, d: p.descText, s: p.sections.filter((s) => s.a || s.x).map((s) => [s.a, s.t, s.x.trim().slice(0, 700)]) });
-for (const h of Object.values(hunts)) search.push({ u: huntUrl(h.id), t: h.t, k: huntTech(h.id) === h.t ? '' : huntTech(h.id), b: 'Hunt', d: plain(h.look), s: [['', '', [h.m, h.s.plat, h.x.plat].filter(Boolean).join(' ')]] });
+// k: other names for the page, so that somebody who types the expert's word or the name it had before (also) finds it too
+for (const p of pages) search.push({ u: p.path, t: p.title, k: [p.tech, p.nav, p.short, ...[p.also ?? []].flat()].filter(Boolean).join('\n'), b: p.group, d: p.descText, s: p.sections.filter((s) => s.a || s.x).map((s) => [s.a, s.t, s.x.trim().slice(0, 700)]) });
+for (const h of Object.values(hunts)) search.push({ u: huntUrl(h.id), t: h.t, k: huntAlso(h.id), b: 'Hunt', d: plain(h.look), s: [['', '', [h.m, h.s.plat, h.x.plat].filter(Boolean).join(' ')]] });
 write('search.json', search);
 write('tokens.css', styles.map((k, i) => { const [a, b] = k.split('|'); return `.t${i}{--shiki-light:${a};--shiki-dark:${b}}`; }).join('\n') + '\n');
 for (const d of ['pages', 'md']) for (const f of fs.readdirSync(path.join(GEN, d))) if (!keep.has(path.join(GEN, d, f))) fs.unlinkSync(path.join(GEN, d, f));

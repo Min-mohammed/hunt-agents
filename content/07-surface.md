@@ -1,8 +1,9 @@
 ---
 id: surface
 path: /playbook/what-they-compromise
-title: Everything they go after in Azure
-nav: What they go after
+title: "Attack surface: what they go after in Azure"
+nav: Attack surface
+also: What they go after
 group: Learn how they attack
 desc: Eighteen targets. What they take from each one, who has seen it happen, and where to look and what to shut.
 ---
@@ -49,7 +50,7 @@ Most reported intrusions are the same loop, run several times:
 2. **Ask what it can do.** List subscriptions, dry-run deployments, write and delete a test blob, request a token for every API.
 3. **Turn it into more credentials.** Vault secrets, storage keys, publishing profiles, kubeconfigs, state files, managed identity tokens.
 4. **Go back to step 2 with each new credential**, in parallel.
-5. **Make access last.** New app secrets, directory roles, web shells, tunnels, local administrators.
+5. **Make access last.** New client secrets, directory roles, web shells, tunnels, local administrators.
 6. **Take data, or destroy it.**
 
 Containment works when it breaks step 4. That means every credential collected in step 3 has to stop working in the same window. The list on the page [The first 15 minutes](#/first15) is built from that idea.

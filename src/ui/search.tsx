@@ -33,7 +33,7 @@ export function Search(props: SharedProps) {
     const page = (id: string, t: string, a?: string): SearchItemType => ({ id: 'go-' + id + (a ?? ''), url: pathOf(id, a), type: 'page', content: t });
     const act = (id: string, t: string, icon: React.ReactNode, onSelect: () => void): SearchItemType => ({ id, type: 'action', node: <span className="inline-flex items-center gap-2 text-fd-muted-foreground [&_svg]:size-4">{icon}{t}</span>, onSelect });
     return [
-      page('start', 'New here? Start with this'), page(urgentOf(here).id, 'Under attack? What to do first'), page('hunts', 'Look for the attacker in your logs'), page('kill', 'Choose a kill switch'), page('scenarios', 'All attacks, step by step'), page('before', 'Get ready before an attack'), page('words', 'Words explained'),
+      page('start', 'New here? Start with this'), page(urgentOf(here).id, 'Under attack? What to do first'), page('hunts', 'Hunting queries'), page('iocs', 'Indicators (IOCs)'), page('kill', 'Choose a kill switch'), page('scenarios', 'Attack scenarios, step by step'), page('before', 'Preparation checklist'), page('words', 'Glossary'),
       act('a-params', 'Fill in the incident details', <SlidersHorizontal />, () => setTimeout(() => openPanel('params'), 120)),
       act('a-iocs', 'Upload or paste your own IOCs', <FileUp />, () => setTimeout(() => openPanel('params', 'iocs'), 120)),
       act('a-log', 'Show the steps that are done', <ClipboardList />, () => setTimeout(() => openPanel('log'), 120)),

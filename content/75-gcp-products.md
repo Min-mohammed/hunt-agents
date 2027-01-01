@@ -118,7 +118,7 @@ groups:
             scenario: gs9
             hunts: [gcp-public]
           - t: A state file gives away the next secret
-            how: "**Carried over.** Terraform keeps its state in a bucket, with secrets in clear text. In a real Azure intrusion, such a file gave the attacker a deployment app's secret.[^real-sp]"
+            how: "**Carried over.** Terraform keeps its state in a bucket, with secrets in clear text. In a real Azure intrusion, such a file gave the attacker a deployment app's client secret.[^real-sp]"
             see: "`storage.objects.get` for a `.tfstate` file from an address outside. **Needs data access logs.**"
             mitre: [T1552.001, T1530]
             scenario: gs9

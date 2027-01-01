@@ -87,7 +87,7 @@ This is the part that is easy to miss. Each item on the left has to be cut by it
 :::startbox aws
 :::
 
-New to this attacker? [All attacks, step by step](#/scenarios) shows each one from the first request to the last, and [attacks by AWS product](#/aws-products) lists every way in.
+New to this attacker? The [attack scenarios](#/scenarios) show each attack from the first request to the last, and [attacks by AWS product](#/aws-products) lists every way in.
 
 > [!IMPORTANT]
 > The scripts for AWS ran against a simulated AWS, and never in a real account. [This list](#/aws/what-only-a-real-account-can-show) says what that leaves open. Try them on an account that doesn't matter first.

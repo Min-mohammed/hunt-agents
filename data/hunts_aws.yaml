@@ -1,97 +1,110 @@
 # The hunts of the AWS attack pages. Same fields as hunts.yaml
 aws-log-search:
-  cat: AWS
+  title: "CloudWatch logs searched for passwords and keys"
+  cat: S3, secrets and logs
   s: aws-log-search
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: Search words such as password, AKIA or mongo, from a key that belongs to a program. Datadog saw a limit of 1,000 on every call.
   noise: Engineers who look for an error, and monitoring tools that read the same log group all day.
   next: "Read the patterns, if your events show them. Then [cut the key](#/a1/cut), and change every secret that those logs hold."
 aws-machine-creds:
-  cat: AWS
+  title: "EC2 instance role credentials used from somewhere else"
+  cat: IAM, roles and access keys
   s: aws-machine-creds
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: One machine with two addresses, where the second belongs to a hosting company or a home connection.
   noise: A machine whose public address changed, or that reaches some services through a private endpoint and others through a gateway. Both addresses are then yours.
   next: "[End the role's sessions](#/a2/cut), then [isolate the machine](#/a4/isolate) before it hands out new ones."
 aws-jump-host:
-  cat: AWS
+  title: "A key pair, a public address and a new EC2 instance, by one identity"
+  cat: EC2, EKS, Lambda and AI
   s: aws-jump-host
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: A key pair, a public address and a small machine within minutes, by an identity that never made any of them before. Refused steps in between fit too.
   noise: Terraform, CloudFormation and engineers who set up a test. They come from addresses you know, and use names you know.
   next: "[Isolate the machine](#/a4/isolate). Don't delete it. Then [cut the identity](#/a1/cut) that started it."
 aws-disk-copies:
-  cat: AWS
+  title: "EBS snapshots copied, mounted on a new instance or shared"
+  cat: EC2, EKS, Lambda and AI
   s: aws-disk-copies
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: A machine started with many copies of disks, or a copy shared with an account number or an organization you don't know. Google saw 17 on one machine.
   noise: Backup products make copies every night, always as the same role. Image pipelines share images with your other accounts.
   next: "[Isolate that machine](#/a4/isolate), and close the copies with [A5](#/a5/public). List what was on those disks."
 aws-pass-role:
-  cat: AWS
+  title: "PassRole: a role given to an instance or function"
+  cat: IAM, roles and access keys
   s: aws-pass-role
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: One identity that tries several roles, with errors about an invalid instance profile or a refused PassRole.
   noise: Deployment tools give a role to everything they start. It's the same few roles every time.
   next: "If one try worked, treat that role as stolen and [end its sessions](#/a2/cut)."
 aws-secrets:
-  cat: AWS
+  title: "Secrets Manager and Parameter Store listed, read and changed"
+  cat: S3, secrets and logs
   s: aws-secrets
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: A list followed by reads, refusals mixed with a few reads that worked, or one secret changed again and again.
   noise: An application reads its own secret all day, and never lists. One that needs five or more shows up too, always with the same names. Rotation changes a secret once.
   next: "[Close the secrets](#/a5/secrets). Names in this list go to the top of what you change."
 aws-user-data:
-  cat: AWS
+  title: "User data of many EC2 instances read at once"
+  cat: EC2, EKS, Lambda and AI
   s: aws-user-data
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: Dozens of machines within a second. Elastic counted 56 requests in 141 milliseconds.
   noise: Inventory and security scanners do this as well, on a schedule and from an address you know.
   next: "Read those scripts yourself, and change every password in them. Then [cut the role](#/a2/cut) that asked."
 aws-objects:
-  cat: AWS
+  cat: S3, secrets and logs
   s: aws-objects
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: Web pages or app files written by an identity that never deploys, many deletions, or requests for an object that is named as if it didn't exist.
   noise: Your deployment writes pages too, always as the same role. No rows at all often means that data events are off.
   next: "[Cut the key](#/a1/cut) first, then [put the objects back](#/a5/restore)."
 aws-sign-up:
-  cat: AWS
+  title: "Cognito sign-ups by strangers, and what they do next"
+  cat: IAM, roles and access keys
   s: aws-sign-up
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: Many sign-ups from one address, then calls to AWS services by a session called CognitoIdentityCredentials.
   noise: A school or an office shares one address. Those people sign up, and don't list your buckets.
   next: "[Close the sign-up](#/a6/close) and [cut the role](#/a6/role) that the identity pool hands out."
 aws-web-tokens:
-  cat: AWS
+  title: "OIDC token of a pipeline or pod used from an unusual address"
+  cat: IAM, roles and access keys
   s: aws-web-tokens
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: A role of a pod, taken from outside your network. Session names of one letter and three digits fit what Exaforce describes.
   noise: Hosted build runners get a new address on every run, and every new branch or pod account shows once, so those roles always show up. Judge them by the branch in `Subject`.
   next: "[End the role's sessions](#/a2/cut), and close the trust that let the token in."
 aws-cluster:
-  cat: AWS
+  title: "Secrets, shells and privileged pods in EKS"
+  cat: EC2, EKS, Lambda and AI
   s: aws-cluster
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: A service account of an application that makes a pod with rights on the node, directly or through a deployment or a job, or that reads secrets outside its own namespace.
   noise: Security agents and storage drivers run with rights on the node. Amazon's own add-on manager, `eks:addon-manager`, changes the network plugin `aws-node` and has a label of its own. Delivery tools such as Argo CD read many secrets, and make role bindings when they install something.
   next: "Take the node off the network with [A4](#/a4/isolate), and end the sessions of the node's role with [A2](#/a2/cut)."
 aws-new-identities:
-  cat: AWS
+  title: "New IAM users, keys, roles and trust policies"
+  cat: IAM, roles and access keys
   s: aws-new-identities
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: A user or role made by an identity that isn't an administrator, administrator rights right after it, or trust in an account number you don't know or in everyone.
   noise: Your own administrators and Terraform. Compare the names with a ticket.
   next: "Cut each new name with [A1](#/a1/cut) or [A2](#/a2/cut), and then the identity that made it."
 aws-run-code:
-  cat: AWS
+  title: "Commands through Systems Manager, and Lambda functions with new code"
+  cat: EC2, EKS, Lambda and AI
   s: aws-run-code
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: Commands or new function code from a role that belongs to a machine or a pod, or from an address you don't know.
   noise: Patching and deployment tools do this every day, with the same documents and the same role. An association runs again and again, so ask who made each one.
   next: "CloudTrail hides the command itself. Read it in the Systems Manager console, and [isolate the machines](#/a4/isolate) it reached."
 aws-models:
-  cat: AWS
+  title: "Bedrock models used by a new identity"
+  cat: EC2, EKS, Lambda and AI
   s: aws-models
   x: "Run it in Sentinel, or in Defender with that workspace connected."
   look: "An identity that lists the models and then uses one, in a region where you have no AI. Logging that is deleted or changed is worse, and shows for identities you know as well (`LoggingOff`, `LoggingChanged`)."

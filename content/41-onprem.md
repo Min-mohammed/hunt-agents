@@ -2,12 +2,16 @@
 id: onprem
 path: /kill-switches/on-premises
 title: On-premises kill switches
-nav: All on-premises switches
+nav: Kill switches
+also: All on-premises switches
 group: "On-premises kill switches"
 desc: Ten switches for your own network, which runs on Active Directory. What each one really stops, and what keeps working.
 ---
 
 These act on your own network: Active Directory, its domain controllers, and the machines that trust it. They don't end a session in Azure or Microsoft 365. For those, use the [cloud switches](#/cloud).
+
+:::switches onprem
+:::
 
 :::board onprem
 :::
@@ -23,7 +27,7 @@ Select the things the attacker holds. The column totals show which switch covers
 cols: [d1, d2, d3, d4, d5, d6, d7, d8, d9]
 rows:
   - id: pw
-    t: Password or hash of an ordinary user
+    t: User password or NT hash
     s: From a phish, a dump or a share
     icon: user
     v:
@@ -37,8 +41,8 @@ rows:
       d8: ["no", The account is in your own domain.]
       d9: [part, They can sign in to one workstation but not hop from there to the next.]
   - id: adm
-    t: Password or hash of an administrator
-    s: "Domain Admins, or the same power by another road"
+    t: Domain admin password or hash
+    s: "Or of an account with the same power by another road"
     icon: key
     v:
       d1: [stop, "Refused at the next sign-in. The list also finds hidden ones, such as accounts that may copy all passwords."]
@@ -65,8 +69,8 @@ rows:
       d8: ["no", The account is in your own domain.]
       d9: [part, It no longer opens the next workstation.]
   - id: gold
-    t: Forged ticket
-    s: "Golden ticket, made with the krbtgt key"
+    t: Golden ticket
+    s: "A forged ticket, made with the krbtgt key"
     icon: ticket
     v:
       d1: ["no", "It can name any account, and controllers don't check whether that account is on for the first 20 minutes. They make a fresh one each time."]
@@ -79,8 +83,8 @@ rows:
       d8: ["no", It was made in your own domain.]
       d9: [part, It no longer opens the next workstation.]
   - id: silver
-    t: Key of one server or service account
-    s: "Silver ticket"
+    t: Silver ticket
+    s: "Forged with the key of one server or service account"
     icon: server
     v:
       d1: ["no", "They make the ticket without a controller, and most servers accept it without asking one."]
@@ -93,8 +97,8 @@ rows:
       d8: ["no", The key is from your own domain.]
       d9: [part, It no longer opens the next workstation.]
   - id: dcs
-    t: The right to copy every password
-    s: DCSync
+    t: DCSync rights
+    s: The right to copy every password hash
     icon: branch
     v:
       d1: [stop, The list finds accounts that hold this right without being in any administrator group.]
@@ -121,8 +125,8 @@ rows:
       d8: ["no", It is trusted in your own domain.]
       d9: [part, They can't hop from one workstation to the next.]
   - id: gpo
-    t: A policy that runs their program
-    s: On every machine it is linked to
+    t: Malicious Group Policy
+    s: Runs their program on every machine it is linked to
     icon: gear
     v:
       d1: ["no", The policy is in place already. Machines keep fetching it.]
@@ -149,8 +153,8 @@ rows:
       d8: ["no", Local accounts aren't part of a trust.]
       d9: [stop, The password no longer works from one machine to another.]
   - id: sess
-    t: A program running on a machine
-    s: "Shell, beacon or tunnel"
+    t: Shell, beacon or tunnel
+    s: "A program that runs on a machine"
     icon: terminal
     v:
       d1: ["no", It needs no sign-in to keep running.]
@@ -163,8 +167,8 @@ rows:
       d8: ["no", It needs no sign-in.]
       d9: [part, "It can't spread from there, but it keeps running. Isolate the machine."]
   - id: sync
-    t: The sync server or its accounts
-    s: The road to and from the cloud
+    t: Entra Connect server or its accounts
+    s: The sync to and from the cloud
     icon: branch
     v:
       d1: [part, "The sync account is on the list, because it may copy passwords. The cloud side stays open."]
@@ -177,8 +181,8 @@ rows:
       d8: ["no", It isn't a trust.]
       d9: ["no", It talks to a controller and to the cloud.]
   - id: trust
-    t: An account from another domain
-    s: Through a trust
+    t: Account from a trusted domain
+    s: It comes in through a trust
     icon: building
     v:
       d1: [part, "Taken off the list by hand, because you can't switch off an account that lives elsewhere."]
@@ -197,7 +201,7 @@ rows:
 :::killtable onprem
 :::
 
-Is it one machine, such as a domain controller, a certificate authority or an administrator's workstation? [Cut off a tier 0 machine](#/tier0) shows how to cut off each kind, and what not to do to it.
+Is it one machine, such as a domain controller, a certificate authority or an administrator's workstation? [Isolate a tier 0 machine](#/tier0) shows how to cut off each kind, and what not to do to it.
 
 ## Before you pull one
 

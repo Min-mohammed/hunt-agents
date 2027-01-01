@@ -2,12 +2,16 @@
 id: cloud
 path: /kill-switches/cloud
 title: Azure and Entra ID kill switches
-nav: All Azure switches
+nav: Kill switches
+also: All Azure switches
 group: "Cloud kill switches"
 desc: Ten switches for Microsoft's cloud. What each one really stops, and what keeps working.
 ---
 
 These act on Entra ID, Microsoft 365 and Azure. They don't reach a domain controller or a server in your own building. For those, use the [on-premises switches](#/onprem). [AWS](#/aws) and [Google Cloud](#/gcp) have switches of their own.
+
+:::switches cloud
+:::
 
 :::board cloud
 :::
@@ -51,7 +55,7 @@ rows:
       k8: [part, "Changes are refused. Reads and deletes still work if the role is there."]
       k9: ["no", This person belongs to your own tenant.]
   - id: sec
-    t: App secret or certificate
+    t: Client secret or certificate
     s: "Or a federated credential"
     icon: app
     v:
@@ -107,7 +111,7 @@ rows:
       k8: [part, Writes stop. Reads still work.]
       k9: ["no", A key isn't a sign-in.]
   - id: cp
-    t: Secret copied from a vault
+    t: Secret copied from Key Vault
     s: Or from a file or an app setting
     icon: vault
     v:
@@ -135,7 +139,7 @@ rows:
       k8: [part, "The app is disabled with the subscription, but it isn't confirmed that Kudu is. Reset the password before you cancel, because you can't afterwards."]
       k9: ["no", It isn't an Entra ID sign-in.]
   - id: kc
-    t: Kubernetes admin config
+    t: Kubernetes admin kubeconfig
     s: A local cluster account
     icon: k8s
     v:
@@ -211,9 +215,9 @@ Start with the [checks that hold for every switch](#/kill/before-you-pull-one). 
 
 | What you see | Pull | Why |
 | --- | --- | --- |
-| You can name every user, app or resource, and there are many | [Stop a whole list at once](#/lists), not a switch | It contains exactly those, and everyone else keeps working |
+| You can name every user, app or resource, and there are many | [Bulk containment from a list](#/lists), not a switch | It contains exactly those, and everyone else keeps working |
 | Accounts keep getting taken over, and you can't tell which | [K1](#/k1), then [K2](#/k2) | The block refuses new tokens. Revocation ends the sessions the block doesn't reach |
-| Accounts are at risk, but the business has to keep running | The [emergency sign-in rules](#/policies), then [K2](#/k2) | They close the ways in that attackers like best, and most people keep working |
+| Accounts are at risk, but the business has to keep running | The [emergency Conditional Access policies](#/policies), then [K2](#/k2) | They close the ways in that attackers like best, and most people keep working |
 | No Conditional Access licence, or its policies can't be trusted | [K3](#/k3), then [K2](#/k2) | Disabling works in any tenant |
 | An application is acting for the attacker, and you can't name it | [K4](#/k4) | It covers vendor apps, which app policies in Conditional Access don't |
 | Stolen managed identity tokens, or many service principals | [K5](#/k5) and the data part of [K7](#/k7) | Only role removal and closed networks touch those tokens |
@@ -221,7 +225,7 @@ Start with the [checks that hold for every switch](#/kill/before-you-pull-one). 
 | Resources are being deleted right now | [Scenario 17, steps 1 and 2](#/s17/evict), then [K6](#/k6) | A delete lock takes seconds |
 | Web shells or tunnels on more machines than you can clean | [K7](#/k7) | Stopped machines can't be used |
 | One subscription is lost, and the business can live without it | [K5](#/k5), [K7](#/k7), then [K8](#/k8) | Cancelling first would take away your own ability to rotate and close |
-| The attacker has read a key vault | [Everything in a key vault was read](#/vault), not a switch | A closed vault doesn't take back a copy |
+| The attacker has read a key vault | [Compromised key vault](#/vault), not a switch | A closed vault doesn't take back a copy |
 | The access came through a partner or guest | [K9](#/k9) | Your session revocation doesn't reach users from other tenants[^revoke-api] |
 | The attacker holds Global Administrator or root access | [K10](#/k10) | Anything smaller can be undone by them |
 

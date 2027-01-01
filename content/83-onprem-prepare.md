@@ -18,9 +18,9 @@ Fill in your [incident details](#params) first. Then every command on every page
 
 | To do this | You need |
 | --- | --- |
-| Switch off accounts, close controllers, reset krbtgt | Domain Admins, with an [account of your own](#/d1/way-in) that nobody else has used |
-| Stop certificate sign-ins | Domain Admins of the first domain. With several domains, Enterprise Admins |
-| Cut the link to the cloud | Domain Admins here, and Hybrid Identity Administrator there. Also Global Administrator if you have Exchange hybrid, and Privileged Role Administrator to take cloud roles away |
+| Disable accounts, block remote access to domain controllers, reset krbtgt | Domain Admins, with an [account of your own](#/d1/way-in) that nobody else has used |
+| Block certificate authentication | Domain Admins of the first domain. With several domains, Enterprise Admins |
+| Separate Active Directory from Entra ID | Domain Admins here, and Hybrid Identity Administrator there. Also Global Administrator if you have Exchange hybrid, and Privileged Role Administrator to take cloud roles away |
 | Reach a controller's screen | An administrator of the hypervisor, or a key to the server room |
 | Isolate machines | Access to the console of your endpoint protection, or to the network switches |
 | Bring the domain back from nothing | The restore mode password (DSRM), and a backup made for Active Directory |

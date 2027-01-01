@@ -2,12 +2,16 @@
 id: other
 path: /kill-switches/other
 title: Other kill switches
-nav: All other switches
+nav: Kill switches
+also: All other switches
 group: "Other kill switches"
 desc: Five switches for what stands beside the cloud and your domain. Remote access, single machines, web sites, backups and hypervisors, and pipelines.
 ---
 
 Not everything signs in with Entra ID or Active Directory. These switches work on the thing itself, so they still hold when the attacker owns the accounts. For the accounts, use the [cloud](#/cloud) and [on-premises](#/onprem) switches.
+
+:::switches other
+:::
 
 :::board other
 :::
@@ -23,7 +27,7 @@ Select the things the attacker holds. The column totals show how many each switc
 cols: [x1, x2, x3, x4, x5]
 rows:
   - id: vpn
-    t: A VPN account or session
+    t: VPN account or session
     s: Inside your network from anywhere
     icon: tunnel
     v:
@@ -33,7 +37,7 @@ rows:
       x4: [part, It no longer reaches the backup system and the hypervisors.]
       x5: ["no", It isn't a build system.]
   - id: rmm
-    t: Your remote support tool
+    t: Remote management tool (RMM)
     s: Runs commands on every machine it manages
     icon: gear
     v:
@@ -43,8 +47,8 @@ rows:
       x4: [part, It is removed from the backup system and the hypervisors.]
       x5: ["no", It isn't a build system.]
   - id: prog
-    t: A program running on one machine
-    s: "Shell, beacon or tunnel"
+    t: Shell, beacon or tunnel
+    s: "A program that runs on one machine"
     icon: terminal
     v:
       x1: [part, "With the road out closed it can't hear its owner. It keeps running, and may act on its own."]
@@ -53,8 +57,8 @@ rows:
       x4: ["no", Other machines aren't touched.]
       x5: ["no", Other machines aren't touched.]
   - id: worm
-    t: Something that spreads by itself
-    s: From machine to machine
+    t: Worm
+    s: Spreads by itself from machine to machine
     icon: branch
     v:
       x1: ["no", It needs nobody from outside.]
@@ -63,7 +67,7 @@ rows:
       x4: [part, It no longer reaches the backup system and the hypervisors.]
       x5: ["no", It doesn't need a pipeline.]
   - id: site
-    t: "A web shell, or a flaw in a web site"
+    t: Web shell or web app flaw
     s: The site runs their commands
     icon: web
     v:
@@ -93,7 +97,7 @@ rows:
       x4: [stop, "Its console listens only to you, and the copies can't be deleted."]
       x5: ["no", It isn't a build system.]
   - id: repo
-    t: Access to your source code
+    t: Source code access
     s: "Developer token, SSH key or app"
     icon: file
     v:
@@ -103,7 +107,7 @@ rows:
       x4: ["no", Other systems aren't touched.]
       x5: [part, "Sign-in is blocked and people's tokens are revoked. Installed apps and deploy keys you have to remove by hand."]
   - id: runner
-    t: A build machine
+    t: CI/CD runner
     s: Holds the keys to production
     icon: box
     v:

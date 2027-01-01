@@ -1,9 +1,10 @@
 ---
 id: vault
 path: /key-vault-contents
-title: Everything in a key vault was read
+title: "Compromised key vault: contain everything that was in it"
 tech: Contain the secrets, certificates and keys of an Azure Key Vault
-nav: Everything in a key vault was read
+nav: Compromised key vault
+also: Everything in a key vault was read
 group: Stop the attacker
 checked: 2026-12-28
 desc: The attacker opened a key vault and copied the passwords, certificates and keys in it. This page lists what was inside, finds what each one opens, and makes the copies worthless.
@@ -143,7 +144,7 @@ Work from the top. The first rows give an attacker control of other things, so t
 | Kubernetes admin file | [Change the cluster's certificates](#/services), under Kubernetes |
 | Storage account key, or a link with a signature | [Renew both keys](#/s7/rotate). Renewing one leaves links signed with the other alive |
 | Database login | [End the open connections, then change the password](#/s14/sessions) |
-| Cosmos DB, Service Bus and Event Hubs keys | [Close one service at a time](#/services) has the command for each. Renew the second key too |
+| Cosmos DB, Service Bus and Event Hubs keys | [Contain one Azure service](#/services) has the command for each. Renew the second key too |
 | Key for an AI service | [Renew both keys](#/s13/keys) |
 | AWS access key | [Switch the key off](#/a1) |
 | Google Cloud key file | [Switch off the account behind it](#/g1) |
@@ -267,7 +268,7 @@ Try the **old** value at the place it opened, not at the vault:
 - [ ] The search in step 2 finds no new reads since you closed the vault.
 - [ ] No new vault has turned up in the subscription that you can't explain.
 
-[Check that they're really out](#/prove) has the checks for the rest.
+[Verify containment](#/prove) has the checks for the rest.
 
 ## Prevent
 

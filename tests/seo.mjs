@@ -34,12 +34,14 @@ none(paths((x) => x.html.length > 1.9e6 && x.html.indexOf('id="first"') < 0), 'n
 none(paths((x) => { try { return JSON.parse(x.facts)['@context'] !== 'https://schema.org'; } catch { return true; } }), 'the facts for machines can be read');
 none(paths((x) => /"@type":"Person"/.test(x.facts) !== !!site.author.name), 'they name a person only when site.config.json does');
 none(paths((x) => /noindex/.test(x.head)), 'no listed page asks to be left out');
+// the page with the hunting queries shows one environment at a time, and opens the right one for a link to a topic of another
+const topics = new Set(site.hunts.map((h) => 'topic-' + h.cat.toLowerCase().replace(/[^a-z]+/g, '-')));
 const wrong = [];
 for (const x of pages) for (const l of new Set(x.links)) {
   if ((/^https?:/.test(l) && !l.startsWith(site.url + '/')) || l === site.url + '/playbook/' || /\/detections\/sentinel-\w+\.json$/.test(l)) continue; // the playbook in one file, and the rules to import
   if ((withConsole && /^\/?#\/console/.test(l)) || /^#(params|log|own)$/.test(l)) continue; // the console, and the panel with its two sides and the box for indicators
   const u = new URL(l, site.url + x.p), to = by[u.pathname], a = decodeURIComponent(u.hash.slice(1));
-  if (held.includes(u.pathname) || waiting.has(u.pathname + u.hash)) continue;
+  if (held.includes(u.pathname) || waiting.has(u.pathname + u.hash) || (u.pathname === '/hunts/' && topics.has(a))) continue;
   if (!to || (a && a !== 'top' && !a.startsWith('/') && !to.ids.has(a))) wrong.push(`${x.p} -> ${l}`);
 }
 none(wrong, 'every link on every page leads to a page and a section that exist');

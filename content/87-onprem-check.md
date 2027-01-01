@@ -2,7 +2,7 @@
 id: onprem-check
 path: /on-premises/first-check
 title: "Was ARTEX here? A first check for Windows and Linux"
-nav: Was ARTEX here?
+nav: "First check: was ARTEX here?"
 group: Find the attacker
 env: onprem
 slot: check

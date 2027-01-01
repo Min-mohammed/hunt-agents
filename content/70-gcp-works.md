@@ -83,7 +83,7 @@ An organization can also have **deny policies**, which win over every role.[^gcp
 ## What a cut doesn't reach
 
 - **API keys.** A standard key belongs to the project and needs no account. A key that is bound to a service account works as that account.[^gcp-r-apikeys] [G5](#/g5) deletes both kinds.
-- **Public data and signed links.** Neither asks who you are. [What ends a stolen key or token](#/gcp-tokens) covers both.
+- **Public data and signed links.** Neither asks who you are. [Revoke stolen tokens and keys](#/gcp-tokens) covers both.
 - **Google Workspace.** Mail and Drive have their own administrators. Suspending a person there stops new sign-ins. A token that somebody already has can go on working in Google Cloud,[^gcp-creds] so take the roles away too.
 - **Other clouds.** If the same attacker is in Azure, AWS or your own network, use the tabs at the top.
 
@@ -92,7 +92,7 @@ An organization can also have **deny policies**, which win over every role.[^gcp
 :::startbox gcp
 :::
 
-New to this attacker? [All attacks, step by step](#/scenarios) shows each one from the first request to the last, and [attacks by Google Cloud product](#/gcp-products) lists every way in.
+New to this attacker? The [attack scenarios](#/scenarios) show each attack from the first request to the last, and [attacks by Google Cloud product](#/gcp-products) lists every way in.
 
 > [!IMPORTANT]
 > The scripts for Google Cloud ran against a simulated Google Cloud, and never in a real project. [This list](#/gcp/what-only-a-real-project-can-show) says what that leaves open. Try them on a project that doesn't matter first.

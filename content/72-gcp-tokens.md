@@ -1,8 +1,9 @@
 ---
 id: gcp-tokens
 path: /google-cloud/credentials
-title: "Google Cloud: what ends each stolen credential"
-nav: What ends a stolen key or token
+title: "Google Cloud: revoke stolen keys and tokens"
+nav: Revoke stolen tokens and keys
+also: What ends a stolen key or token
 group: Stop the attacker
 env: gcp
 slot: tokens

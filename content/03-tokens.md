@@ -1,8 +1,9 @@
 ---
 id: tokens
 path: /playbook/tokens
-title: "Azure: what ends each stolen token, cookie and key"
-nav: What ends a stolen key or token
+title: "Azure: revoke stolen tokens, cookies and keys"
+nav: Revoke stolen tokens and keys
+also: What ends a stolen key or token
 group: Stop the attacker
 desc: Find the thing that was stolen. See how long it keeps working, what stops it, and what doesn't.
 ---

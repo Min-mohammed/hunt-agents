@@ -4,49 +4,47 @@ path: /start
 title: New here? Start with this
 nav: New here? Start with this
 group: Start here
-desc: What this site is about, in plain words, and where to go next. It takes five minutes, and you don't need to know anything beforehand.
+desc: What this site is for, how it's organized, and where to go next. It takes five minutes.
 ---
 
 ## What is going on
 
-Since the summer of 2026, attackers use a program called **ARTEX**. In it, a team of AI agents does the break-in. One agent plans, and the others try the plans out, several at a time. They need seconds for what takes a person an hour, and they don't get tired. [What ARTEX is](#/artex) tells the whole story, with its sources.
+Since the summer of 2026, attackers use **ARTEX**, an open-source penetration testing framework in which a team of AI agents runs the attack. One agent plans, and the others try the plans out, several at a time. They need seconds for what takes a person an hour, and they don't get tired. [What ARTEX is](#/artex) tells the whole story, with its sources.
 
-Most of the time they don't break anything open. They **sign in**, with something they stole or found: a password, a key, or the proof of an earlier sign-in that a computer had kept.
+Most of the time they don't exploit anything. They **sign in**, with credentials that they stole or found: a password, an access key, a session cookie or a token.
 
 ## Why a new password isn't enough
 
-Think of an office with a reception desk. You show your ID once and get a visitor badge. From then on, the doors look at the badge and no longer ask for your ID.
-
-Computers work the same way. You sign in once and get a **token**, which is the badge. Somebody who copies your badge can walk around in your name. If you get a new ID, the copied badge still opens the doors. It stops when its time is up, or when the doors are told to refuse it.
+A sign-in hands out **tokens** and cookies. Whoever copies one is signed in, without the password and without MFA, and a password reset doesn't end every kind. An access token for Azure runs on until it expires, usually after 60 to 90 minutes. A managed identity token lasts about 24 hours. No password, session or Conditional Access change ends it, but removing the identity's Azure roles does.
 
 That is why every page here answers two questions:
 
-- What can they still open after you've locked the account?
-- How do you close that too?
+- What still works after you've reset the password or disabled the account?
+- How do you end that too?
 
 ## The whole site in five steps
 
-You don't have to read it all. Pick the step you're in. The menu has the same five steps, in the same order.
+You don't have to read it all. Pick the step you're in. The menu on every page has the same five steps, and each one opens a short list. A number behind a name says how many pages it leads to.
 
 :::steps
 :::
 
 ## Tell the site where your systems are
 
-The row at the top of every page does that. When you change it, the menu changes too, and the page opens for the place you chose.
+The row at the top of every page does that. When you change it, the menu changes too, and the page opens for the environment you chose.
 
-| Choose | If the trouble is in |
+| Choose | For |
 | --- | --- |
-| Azure | Microsoft's cloud, Microsoft 365, and the sign-in for both, which is called Entra ID |
-| AWS | Amazon's cloud |
-| Google Cloud | Google's cloud |
-| On-premises | Servers and computers in your own building that sign in with Active Directory |
-| Other | What stands beside those: the VPN, backups, the machines that run virtual machines, GitHub or Okta |
+| Azure | Entra ID, Microsoft 365 and Azure subscriptions |
+| AWS | AWS accounts and organizations |
+| Google Cloud | Google Cloud projects and organizations |
+| On-premises | Active Directory, and Windows and Linux machines in your own network |
+| Other | What stands beside those: VPN, backups, hypervisors, GitHub, Okta and Kubernetes |
 
 ## How to read a page
 
 - **The line at the top** says where you are. Click any part of it to go back there.
-- **Words on this page** explains the difficult ones. Click one to read what it means. [All of them](#/words) are on one page.
+- **Words on this page** explains its terms. Click one to read what it means. All of them are in the [glossary](#/words).
 - **The numbered circles** are steps. Click a circle when the step is done. The site notes the time for your report, under **Steps done** at the top of the screen.
 - **Values with a yellow mark**, such as the name of an account, are yours to fill in. Do it once, under [Incident details](#params), and every command on the site uses them.
 - **Small raised numbers** lead to the source.
@@ -90,9 +88,10 @@ The **console** is the second way, for Microsoft's cloud only. You sign in with 
 | Worried that somebody was here | The first check, for [Azure and Microsoft 365](#/check), [AWS](#/aws-check), [Google Cloud](#/gcp-check) or [Windows and Linux](#/onprem-check). You need no suspect |
 | Sure that they were here | [Remove ARTEX](#/remove) |
 | Running a small business, with nobody for IT | [What to do in your role](#/roles). It's a short list |
-| A manager | [Before an attack](#/before), then what to [tell management](#/first15/tell-management-now-not-later) during one |
-| Somebody who looks after the systems | [Before an attack](#/before), then **Set up your access and tools** in the menu |
-| Somebody who watches the alerts | [All hunts](#/hunts), then [all attacks, step by step](#/scenarios) |
+| A SOC analyst or threat hunter | [Hunting queries](#/hunts), [indicators (IOCs)](#/iocs) and **Detection rules** in the menu |
+| An incident responder | [Choose a kill switch](#/kill), and the [attack scenarios](#/scenarios) |
+| A cloud or identity administrator | [Preparation checklist](#/before), then **Set up your access and tools** in the menu |
+| A manager | [Preparation checklist](#/before), then what to [tell management](#/first15/tell-management-now-not-later) during an attack |
 | Curious | [What ARTEX is](#/artex), then [one attack, minute by minute](#/run) |
 
 > [!CAUTION]

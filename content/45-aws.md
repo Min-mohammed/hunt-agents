@@ -2,12 +2,16 @@
 id: aws
 path: /kill-switches/aws
 title: AWS kill switches
-nav: All AWS switches
+nav: Kill switches
+also: All AWS switches
 group: "AWS kill switches"
 desc: Seven switches for an AWS account, built around what ARTEX was seen doing there, and one page that runs them in order.
 ---
 
 These act on AWS accounts. If the same attacker is in Entra ID or Azure, those have [switches of their own](#/cloud).
+
+:::switches aws
+:::
 
 :::board aws
 :::
@@ -43,7 +47,7 @@ Select the things the attacker holds. Select a cell to see why.
 cols: [a1, a2, a3, a4, a5, a6, a7]
 rows:
   - id: akia
-    t: Access key of a user
+    t: IAM user access key
     s: "Starts with AKIA"
     icon: key
     v:
@@ -55,7 +59,7 @@ rows:
       a6: ["no", The key didn't come from Cognito.]
       a7: [part, Only the models are refused.]
   - id: asia
-    t: Role credentials
+    t: IAM role credentials
     s: "Starts with ASIA. From a machine, a pipeline or a pod"
     icon: tag
     v:
@@ -67,7 +71,7 @@ rows:
       a6: ["no", Unless they came through Cognito.]
       a7: [part, Only the models are refused.]
   - id: adm
-    t: Administrator in the account
+    t: Administrator access
     s: Can undo what you do inside it
     icon: crown
     v:
@@ -91,8 +95,8 @@ rows:
       a6: ["no", The shell needs no sign-up.]
       a7: ["no", The shell isn't a model.]
   - id: pub
-    t: Data that anyone can read
-    s: "Buckets, disk copies, images"
+    t: Public bucket, snapshot or AMI
+    s: "Data that anyone can read"
     icon: db
     v:
       a1: ["no", Nobody needs a key for it.]
@@ -115,8 +119,8 @@ rows:
       a6: ["no", Change it where it's used.]
       a7: ["no", Change it where it's used.]
   - id: cog
-    t: An account it registered itself
-    s: In a Cognito user pool
+    t: Self-registered Cognito user
+    s: An account that the attacker signed up for
     icon: user
     v:
       a1: ["no", It isn't an IAM user.]

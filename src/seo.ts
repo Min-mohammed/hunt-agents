@@ -1,8 +1,8 @@
 import { AREAS, ENVS, envsOf, pageById, site, type PageData } from './data';
-import { placeAt, split } from './menu';
+import { listOf, placeAt, split } from './menu';
 import { addressOf } from './paths';
 
-/** What people type into a search engine for these pages. On the page itself, the plain name stays the title. */
+/** What people type into a search engine for these pages. The page itself keeps its own title. */
 const SEARCHED: Record<string, string> = {
   artex: 'What is ARTEX? How the AI hacking tool attacks',
   questions: 'ARTEX questions and answers: malware, maker, detection, blocking',
@@ -41,7 +41,7 @@ const SEARCHED: Record<string, string> = {
   'onprem-prove': 'Is the attacker out? How to check Active Directory',
 };
 const SERIES: Record<string, string> = { Cloud: 'Azure', Other: 'Containment' };
-/** What a page is called in a list of search results: what people search for, or else the plain name first, then the expert's name or what kind of page it is.
+/** What a page is called in a list of search results: what people search for, or else its title, then the steps of the attack (tech) or what kind of page it is.
  * The name of the site stands behind it where there is room. Search engines show about 60 letters, and the name of the site above them. */
 export function titleOf(page: PageData): string {
   const { t } = split(page.title), kind = page.group.match(/^(.+) kill switches$/)?.[1], cloud = page.group.match(/^(AWS|Google Cloud) attack scenarios$/)?.[1], hub = Object.values(AREAS).some((a) => a.page === page.id);
@@ -74,8 +74,8 @@ const text = (h: string) => h.replace(/<sup class="cite">.*?<\/sup>/g, '').repla
 export function factsOf(page?: PageData): object {
   const web = { '@type': 'WebSite', '@id': absolute('/') + '#site', name: site.name, url: absolute('/'), description: site.description, inLanguage: 'en', publisher: { '@id': publisher['@id'] } };
   if (!page) return { '@context': 'https://schema.org', '@graph': [{ ...web, about }, publisher] };
-  const at = placeAt(envsOf(page.path)[0], page.path), hub = at?.part?.hub && at.part.hub !== page.id ? pageById[at.part.hub] : undefined;
-  const crumbs = [{ name: site.name, path: '/' }, ...(hub ? [{ name: split(hub.title).t, path: hub.path }] : []), { name: split(page.title).t, path: page.path }];
+  const at = placeAt(envsOf(page.path)[0], page.path), up = at && listOf(at);
+  const crumbs = [{ name: site.name, path: '/' }, ...(up ? [{ name: up.t, path: up.u }] : []), { name: split(page.title).t, path: page.path }];
   return { '@context': 'https://schema.org', '@graph': [
     { '@type': page.id === 'questions' ? 'FAQPage' : 'TechArticle', headline: split(page.title).t, ...(page.meta.tech && { alternativeHeadline: page.meta.tech }), description: descriptionOf(page), url: absolute(page.path), mainEntityOfPage: absolute(page.path), inLanguage: 'en', datePublished: page.dates[0], dateModified: page.dates[1], image: `${site.url}/preview.png`, isAccessibleForFree: true, author: maker, publisher: { '@id': publisher['@id'] }, ...(page.id === 'questions' ? { mainEntity: answersOf(page) } : { about }), isPartOf: { '@id': web['@id'] } },
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: absolute(c.path) })) },
