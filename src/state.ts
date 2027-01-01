@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { byParam, type Own } from './own';
 
 /** A small value kept in this browser only. Works without storage too, for private windows and file:// pages. */
 function persisted<T>(key: string, initial: T) {
@@ -117,6 +118,28 @@ export const harmless = (v: string) => v.replace(/["'`$\\;|&<>\u0000-\u001f\u007
 export const setParam = (k: string, v: string) => params.set({ ...params.get(), [k]: harmless(v) });
 export const clearParams = () => params.set({});
 export const useParamCount = () => Object.values(params.use()).filter(Boolean).length;
+
+// ---------- the reader's own indicators ----------
+const own = persisted<Own[]>('iocs', []);
+const isOwn = (i: Own) => typeof i?.o === 'string' && typeof i.k === 'string';
+/** What was pasted or read from a file, with the type of each value. Only searches use it: a script that changes something takes the one value from its own box */
+export const getOwn = () => { const v = own.get(); return Array.isArray(v) ? v.filter(isOwn) : []; };
+export const setOwn = own.set;
+let ownNow: { from?: Own[]; list: Own[]; by: Record<string, string[]> } = { list: [], by: {} };
+function useOwnNow() {
+  const from = own.use();
+  if (ownNow.from !== from) { const list = getOwn(); ownNow = { from, list, by: byParam(list) }; }
+  return ownNow;
+}
+/** Another case begins, so nothing of the last one may stay */
+export const clearDetails = () => (clearParams(), setOwn([]));
+export const useOwn = () => useOwnNow().list;
+const NO_LISTS: Record<string, string[]> = {};
+/** The addresses and IDs among them, by the name of the detail. Empty on the server and during the first render */
+export function useParamLists() {
+  const { by } = useOwnNow();
+  return useHydrated() ? by : NO_LISTS;
+}
 
 // ---------- containment log ----------
 export interface LogEntry { id: string; path: string; page: string; step: string; t: string }

@@ -72,7 +72,7 @@ export function lists(rows: Row[], d: IocData, shared: boolean): { lists: Picked
 export type Way = 'lists' | 'defender' | 'sentinel';
 export const RULE_LIMIT = 10_000;
 const nameOf = (tool: ToolId | '', k: KindId) => `${tool ? VAR[tool] : 'AIAgent'}_${KINDS[k].v}`;
-function dynamic(name: string, values: string[]) {
+export function dynamic(name: string, values: string[]) {
   const lines: string[] = [''];
   for (const v of values.map((x) => JSON.stringify(x))) {
     const last = lines[lines.length - 1];
@@ -81,12 +81,12 @@ function dynamic(name: string, values: string[]) {
   return `let ${name} = dynamic([\n${lines.map((l) => '  ' + l).join('\n').replace(/,$/, '')}\n]);`;
 }
 /** One search for each kind and table. Every one ends in the same columns, so that they fit together */
-type Ask = (n: string) => string[];
+export type Ask = (n: string) => string[];
 const out = (table: string, hit: string, who: string, what: string, time: string) => `project Time = ${time}, Table = "${table}", Hit = tostring(${hit}), Who = tostring(${who}), What = tostring(${what})`;
-const X = (table: string, where: string, hit: string, who: string, what: string) => `(${table} | where Timestamp > since | ${where} | ${out(table, hit, who, what, 'Timestamp')})`;
-const S = (table: string, where: string, hit: string, who: string, what: string) => `(${table} | where TimeGenerated > since | ${where} | ${out(table, hit, who, what, 'TimeGenerated')})`;
+export const X = (table: string, where: string, hit: string, who: string, what: string) => `(${table} | where Timestamp > since | ${where} | ${out(table, hit, who, what, 'Timestamp')})`;
+export const S = (table: string, where: string, hit: string, who: string, what: string) => `(${table} | where TimeGenerated > since | ${where} | ${out(table, hit, who, what, 'TimeGenerated')})`;
 const plainIp = (c: string) => `extend Ip = replace_string(${c}, "::ffff:", "")`;
-const DEFENDER: Record<KindId, Ask> = {
+export const DEFENDER: Record<KindId, Ask> = {
   ip: (n) => [X('DeviceNetworkEvents', `${plainIp('RemoteIP')} | where Ip in (${n})`, 'Ip', 'DeviceName', 'InitiatingProcessCommandLine'), X('CloudAppEvents', `where IPAddress in (${n})`, 'IPAddress', 'AccountDisplayName', 'ActionType'), X('EntraIdSignInEvents', `where IPAddress in (${n})`, 'IPAddress', 'AccountUpn', 'Application'), X('EntraIdSpnSignInEvents', `where IPAddress in (${n})`, 'IPAddress', 'ServicePrincipalName', 'ResourceDisplayName')],
   range: (n) => [X('DeviceNetworkEvents', `${plainIp('RemoteIP')} | where ipv4_is_in_any_range(Ip, ${n})`, 'Ip', 'DeviceName', 'InitiatingProcessCommandLine'), X('CloudAppEvents', `where ipv4_is_in_any_range(IPAddress, ${n})`, 'IPAddress', 'AccountDisplayName', 'ActionType'), X('EntraIdSignInEvents', `where ipv4_is_in_any_range(IPAddress, ${n})`, 'IPAddress', 'AccountUpn', 'Application')],
   domain: (n) => [X('DeviceNetworkEvents', `where RemoteUrl has_any (${n})`, 'RemoteUrl', 'DeviceName', 'InitiatingProcessCommandLine'), X('DeviceEvents', `where ActionType == "DnsQueryResponse" and tostring(AdditionalFields) has_any (${n})`, 'AdditionalFields', 'DeviceName', 'InitiatingProcessCommandLine')],
@@ -103,7 +103,7 @@ const DEFENDER: Record<KindId, Ask> = {
   image: (n) => [X('DeviceProcessEvents', `where ProcessCommandLine has_any (${n})`, 'ProcessCommandLine', 'DeviceName', 'InitiatingProcessFileName')],
   app: (n) => [X('EntraIdSpnSignInEvents', `where ApplicationId in~ (${n})`, 'ApplicationId', 'ServicePrincipalName', 'IPAddress'), X('EntraIdSignInEvents', `where ApplicationId in~ (${n})`, 'ApplicationId', 'AccountUpn', 'IPAddress')],
 };
-const SENTINEL: Record<KindId, Ask> = {
+export const SENTINEL: Record<KindId, Ask> = {
   ip: (n) => [S('SigninLogs', `where IPAddress in (${n})`, 'IPAddress', 'UserPrincipalName', 'AppDisplayName'), S('AADNonInteractiveUserSignInLogs', `where IPAddress in (${n})`, 'IPAddress', 'UserPrincipalName', 'AppDisplayName'), S('AADServicePrincipalSignInLogs', `where IPAddress in (${n})`, 'IPAddress', 'ServicePrincipalName', 'ResourceDisplayName'), S('AzureActivity', `where CallerIpAddress in (${n})`, 'CallerIpAddress', 'Caller', 'OperationNameValue'), S('AWSCloudTrail', `where SourceIpAddress in (${n})`, 'SourceIpAddress', 'UserIdentityArn', 'EventName'), S('CommonSecurityLog', `where SourceIP in (${n}) or DestinationIP in (${n})`, 'iff(SourceIP in (' + n + '), SourceIP, DestinationIP)', 'DeviceName', 'DeviceAction'), S('W3CIISLog', `where cIP in (${n})`, 'cIP', 'Computer', 'csUriStem')],
   range: (n) => [S('SigninLogs', `where ipv4_is_in_any_range(IPAddress, ${n})`, 'IPAddress', 'UserPrincipalName', 'AppDisplayName'), S('AADServicePrincipalSignInLogs', `where ipv4_is_in_any_range(IPAddress, ${n})`, 'IPAddress', 'ServicePrincipalName', 'ResourceDisplayName'), S('AzureActivity', `where ipv4_is_in_any_range(CallerIpAddress, ${n})`, 'CallerIpAddress', 'Caller', 'OperationNameValue'), S('AWSCloudTrail', `where ipv4_is_in_any_range(SourceIpAddress, ${n})`, 'SourceIpAddress', 'UserIdentityArn', 'EventName')],
   domain: (n) => [S('DnsEvents', `where Name has_any (${n})`, 'Name', 'Computer', 'ClientIP'), S('CommonSecurityLog', `where RequestURL has_any (${n}) or DestinationHostName has_any (${n})`, 'strcat(DestinationHostName, " ", RequestURL)', 'SourceIP', 'DeviceAction')],

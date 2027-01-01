@@ -465,16 +465,16 @@ union
 // If you get exactly 1000 rows, later events are missing: shorten the window and run it again.
 // Storage rows are summaries of several calls, with the time the summary starts. Calls with an account key or a SAS link may carry no account ID, and are then missing here.
 let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}", "{{USER_ID}}"]);
-let suspect_app = "{{APP_ID}}";
+let suspect_apps = dynamic(["{{APP_ID}}"]);
 union isfuzzy=true
     (EntraIdSpnSignInEvents
-    | where Timestamp between (hunt_window_start .. hunt_window_end) and (ServicePrincipalId in~ (suspects) or ApplicationId =~ suspect_app)
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and (ServicePrincipalId in~ (suspects) or ApplicationId in~ (suspect_apps))
     | project Timestamp, Plane = "App sign-in", Identity = ServicePrincipalId, Operation = "Token issued", Target = ResourceDisplayName, SourceIp = IPAddress, Outcome = tostring(ErrorCode)),
     (EntraIdSignInEvents
     | where Timestamp between (hunt_window_start .. hunt_window_end) and AccountObjectId in~ (suspects)
     | project Timestamp, Plane = "User sign-in", Identity = AccountObjectId, Operation = Application, Target = ResourceDisplayName, SourceIp = IPAddress, Outcome = tostring(ErrorCode)),
     (GraphAPIAuditEvents
-    | where Timestamp between (hunt_window_start .. hunt_window_end) and (ServicePrincipalId in~ (suspects) or AccountObjectId in~ (suspects) or ApplicationId =~ suspect_app)
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and (ServicePrincipalId in~ (suspects) or AccountObjectId in~ (suspects) or ApplicationId in~ (suspect_apps))
     | project Timestamp, Plane = "Microsoft Graph", Identity = coalesce(ServicePrincipalId, AccountObjectId), Operation = RequestMethod, Target = RequestUri, SourceIp = IpAddress, Outcome = ResponseStatusCode),
     (CloudKeyVaultEvents
     | where Timestamp between (hunt_window_start .. hunt_window_end) and AccountObjectId in~ (suspects)
@@ -490,7 +490,7 @@ union isfuzzy=true
              Caller = coalesce(AccountDisplayName, AccountObjectId, OAuthAppId, AccountId)
     | project Timestamp, Plane = "Resource Manager", Identity = Caller, Operation = OperationName, Target = ResourceId, SourceIp = IPAddress, Outcome = coalesce(tostring(RawEventData.status.value), tostring(RawEventData.status))),
     (CloudAppEvents
-    | where Timestamp between (hunt_window_start .. hunt_window_end) and Application != "Microsoft Azure" and (AccountObjectId in~ (suspects) or OAuthAppId =~ suspect_app)
+    | where Timestamp between (hunt_window_start .. hunt_window_end) and Application != "Microsoft Azure" and (AccountObjectId in~ (suspects) or OAuthAppId in~ (suspect_apps))
     | project Timestamp, Plane = Application, Identity = coalesce(AccountObjectId, OAuthAppId), Operation = ActionType, Target = ObjectName, SourceIp = IPAddress, Outcome = "")
 | sort by Timestamp asc
 | take 1000

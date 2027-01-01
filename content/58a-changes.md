@@ -13,6 +13,7 @@ Clouds change without notice. The older the date, the more reason to check a com
 
 ## 1 January 2027
 
+- **Your own indicators.** [Upload a .csv file or paste a mixed list](#own) under Incident details, in place of typing one address. The page finds the indicators in it, you can correct the type of each one, and the searches are filled with all of them.
 - **Indicators (IOCs).** [A new page](#/iocs) with the addresses, file hashes, domains, user agents and names that reports on attacks with ARTEX and other AI agents have published. Each one has its source, its age and how sure the source is. Copy them as lists for KQL, or with a ready search for Defender or Sentinel.
 
 ## 31 December 2026

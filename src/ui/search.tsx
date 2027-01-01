@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SearchDialog, SearchDialogClose, SearchDialogContent, SearchDialogHeader, SearchDialogIcon, SearchDialogInput, SearchDialogList, SearchDialogOverlay, type SearchItemType, type SharedProps } from 'fumadocs-ui/components/dialog/search';
-import { ClipboardList, SlidersHorizontal, SunMoon } from 'lucide-react';
+import { ClipboardList, FileUp, SlidersHorizontal, SunMoon } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { loadSearch } from '#pages';
 import { pathOf, urgentOf } from '../data';
@@ -35,6 +35,7 @@ export function Search(props: SharedProps) {
     return [
       page('start', 'New here? Start with this'), page(urgentOf(here).id, 'Under attack? What to do first'), page('hunts', 'Look for the attacker in your logs'), page('kill', 'Choose a kill switch'), page('scenarios', 'All attacks, step by step'), page('before', 'Get ready before an attack'), page('words', 'Words explained'),
       act('a-params', 'Fill in the incident details', <SlidersHorizontal />, () => setTimeout(() => openPanel('params'), 120)),
+      act('a-iocs', 'Upload or paste your own IOCs', <FileUp />, () => setTimeout(() => openPanel('params', 'iocs'), 120)),
       act('a-log', 'Show the steps that are done', <ClipboardList />, () => setTimeout(() => openPanel('log'), 120)),
       act('a-theme', resolvedTheme === 'dark' ? 'Use the light theme' : 'Use the dark theme', <SunMoon />, () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')),
     ];

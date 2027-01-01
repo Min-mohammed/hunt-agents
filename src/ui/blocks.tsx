@@ -6,7 +6,8 @@ import { Check, Clock, Download, FileCode2, Link2, ShieldBan, SquareTerminal, Ta
 import type { Block, CodeData, Hunt, PageData, Tokens } from '../data';
 import { copyText } from '../copy';
 import { toHref, toShare } from '../router';
-import { openPanel, setTabChoice, toggleCheck, toggleLog, useChecks, useHydrated, useLog, useParamValues, useTabChoice } from '../state';
+import { openPanel, setTabChoice, toggleCheck, toggleLog, useChecks, useHydrated, useLog, useParamLists, useParamValues, useTabChoice } from '../state';
+import { inList, spread } from '../own';
 import { RiskBadge } from './icons';
 import { HuntCard, HuntMeta } from './hunt';
 import { Scene } from './scene';
@@ -40,21 +41,29 @@ export function Html({ h, as: Tag = 'div', className }: { h: string; as?: 'div' 
   return <Tag className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-export function CodeLines({ c }: { c: Tokens }) {
-  const values = useParamValues();
+/** search: a query, which takes every address and ID that the reader brought. A script only gets the one from its box */
+export function CodeLines({ c, search }: { c: Tokens; search?: boolean }) {
+  const values = useParamValues(), lists = useParamLists();
+  const fill = (k: string, before: string) => (search && lists[k] && inList(before) ? spread(values[k], lists[k], before.slice(-1)) : values[k]);
   return (
     <Pre>
       <code translate="no">
         {c.map((line, i) => {
           const spans: ReactNode[] = [];
+          let before = '';
           for (let j = 0; j < line.length; j += 2) {
             const text = line[j + 1] as string;
             const parts = text.split(/\u0001([A-Z_0-9]+)\u0002/);
             spans.push(
               <span key={j} className={`t${line[j]}`}>
-                {parts.length === 1 ? text : parts.map((p, n) => (n % 2 ? <span key={n} className="param" data-param={p} data-unset={values[p] ? undefined : ''}>{values[p] || `<${p}>`}</span> : p))}
+                {parts.length === 1 ? text : parts.map((p, n) => {
+                  if (!(n % 2)) { before += p; return p; }
+                  const v = fill(p, before);
+                  return <span key={n} className="param" data-param={p} data-unset={v ? undefined : ''}>{v || `<${p}>`}</span>;
+                })}
               </span>,
             );
+            if (parts.length === 1) before += text;
           }
           return [<span key={i} className="line">{spans}</span>, i < c.length - 1 ? '\n' : null];
         })}
@@ -87,7 +96,7 @@ export function Code({ b }: { b: CodeData }) {
         </div>
       )}
     >
-      <CodeLines c={b.c} />
+      <CodeLines c={b.c} search={b.l === 'kql'} />
       {folded && <button type="button" aria-expanded={false} onClick={() => setOpen(true)} className="absolute inset-x-0 bottom-0 flex h-24 cursor-pointer items-end justify-center bg-linear-to-t from-fd-card from-40% to-transparent pb-3 text-[0.8125rem] font-medium text-signal-ink hover:underline print:hidden">Show all {b.c.length} lines</button>}
     </CodeBlock>
     {b.i && <Rate id={b.i} what={['kql', 'sql', 'text'].includes(b.l) ? 'query' : 'script'} className="-mt-2.5 mb-6 px-1" />}
@@ -108,7 +117,7 @@ export function HuntCode({ hunt }: { hunt: Hunt }) {
           {sides[k].c ? (<>
             <Where id={sides[k].plat?.startsWith('Azure Resource Graph') ? 'kql-graph' : k === 's' ? 'kql-sentinel' : 'kql-defender'} c={sides[k].c} inside />
             <CodeBlock viewportProps={{ className: 'max-h-[min(26rem,60dvh)]' }}>
-              <CodeLines c={sides[k].c} />
+              <CodeLines c={sides[k].c} search />
             </CodeBlock>
           </>) : (
             <Html h={sides[k].none ?? ''} className="px-4 py-4 text-sm text-fd-muted-foreground" />

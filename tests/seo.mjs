@@ -37,7 +37,7 @@ none(paths((x) => /noindex/.test(x.head)), 'no listed page asks to be left out')
 const wrong = [];
 for (const x of pages) for (const l of new Set(x.links)) {
   if ((/^https?:/.test(l) && !l.startsWith(site.url + '/')) || l === site.url + '/playbook/' || /\/detections\/sentinel-\w+\.json$/.test(l)) continue; // the playbook in one file, and the rules to import
-  if ((withConsole && /^\/?#\/console/.test(l)) || /^#(params|log)$/.test(l)) continue; // the console, and the two panels
+  if ((withConsole && /^\/?#\/console/.test(l)) || /^#(params|log|own)$/.test(l)) continue; // the console, and the panel with its two sides and the box for indicators
   const u = new URL(l, site.url + x.p), to = by[u.pathname], a = decodeURIComponent(u.hash.slice(1));
   if (held.includes(u.pathname) || waiting.has(u.pathname + u.hash)) continue;
   if (!to || (a && a !== 'top' && !a.startsWith('/') && !to.ids.has(a))) wrong.push(`${x.p} -> ${l}`);

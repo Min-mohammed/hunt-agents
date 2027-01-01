@@ -114,7 +114,7 @@ export function oldAddress(): string | undefined {
 
 let started = false;
 /** Turn plain links into in-app navigation. Called once, in the browser. */
-export function startRouter(openPanel: (name: string) => void) {
+export function startRouter(openPanel: (name: string, focus?: string) => void) {
   if (started) return;
   started = true;
   history.scrollRestoration = 'manual';
@@ -129,7 +129,7 @@ export function startRouter(openPanel: (name: string) => void) {
     if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
     if (a.dataset.panel) {
       e.preventDefault();
-      return openPanel(a.dataset.panel);
+      return openPanel(a.dataset.panel, a.dataset.focus);
     }
     const href = a.getAttribute('href') ?? '';
     if (href.startsWith('#') && !href.startsWith('#/')) {

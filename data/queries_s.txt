@@ -47,10 +47,11 @@ union isfuzzy=true
 ### s-graph-suspects | Microsoft Graph calls by suspect apps or from attacker addresses | Sentinel (MicrosoftGraphActivityLogs) | Discovery > Account Discovery: Cloud Account (T1087.004)
 // Paths holds up to 1000 that were answered. If PathsRead is higher, the list is cut.
 let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}"]);
+let suspect_apps = dynamic(["{{APP_ID}}"]);
 let attacker_ips = dynamic(["{{ATTACKER_IP}}"]);
 MicrosoftGraphActivityLogs
 | where TimeGenerated between (hunt_window_start .. hunt_window_end)
-| where ServicePrincipalId in~ (suspects) or AppId =~ "{{APP_ID}}" or IPAddress in (attacker_ips)
+| where ServicePrincipalId in~ (suspects) or AppId in~ (suspect_apps) or IPAddress in (attacker_ips)
 | extend Path = tostring(split(RequestUri, "?")[0])
 | summarize Requests = count(), Denied = countif(ResponseStatusCode in (401, 403)), Methods = make_set(RequestMethod, 6), PathsRead = count_distinctif(Path, ResponseStatusCode < 400), Paths = make_set_if(Path, ResponseStatusCode < 400, 1000),
             SourceIPs = make_set(IPAddress, 30), Agents = make_set(UserAgent, 10), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)

@@ -258,10 +258,11 @@ MicrosoftGraphActivityLogs
 
 ### graph-xdr | Microsoft Graph calls by suspect apps or from attacker addresses | Defender XDR (GraphAPIAuditEvents) | Discovery > Account Discovery: Cloud Account (T1087.004)
 let suspects = dynamic(["{{SP_ID}}", "{{MI_ID}}"]);
+let suspect_apps = dynamic(["{{APP_ID}}"]);
 let attacker_ips = dynamic(["{{ATTACKER_IP}}"]);
 GraphAPIAuditEvents
 | where Timestamp between (hunt_window_start .. hunt_window_end)
-| where ServicePrincipalId in~ (suspects) or ApplicationId =~ "{{APP_ID}}" or IpAddress in (attacker_ips)
+| where ServicePrincipalId in~ (suspects) or ApplicationId in~ (suspect_apps) or IpAddress in (attacker_ips)
 | extend Path = tostring(split(RequestUri, "?")[0])
 | summarize Requests = count(), Denied = countif(ResponseStatusCode in ("401", "403")),
             Methods = make_set(RequestMethod, 6), Paths = make_set(Path, 100), SourceIPs = make_set(IpAddress, 30),
