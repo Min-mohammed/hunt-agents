@@ -2,9 +2,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { useTheme } from 'next-themes';
 import { Dock, OpenAi } from '#ai';
-import { ArrowLeft, Crosshair, FileText, Fingerprint, Lock, LockOpen, LogOut, Menu, Moon, Radio, Scissors, ShieldCheck, Sun, Users, Waypoints, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Crosshair, FileText, Fingerprint, History, Lock, LockOpen, LogOut, Menu, Moon, Radio, Scissors, ShieldCheck, Sun, Target, Users, Waypoints, X, type LucideIcon } from 'lucide-react';
 import { pathOf } from '../../data';
-import { lastRead, toHref } from '../../router';
+import { lastRead, toHref, useLoc } from '../../router';
 import { Brand } from '../../ui/chrome';
 import { useCase } from '../case';
 import { loadSetup, signIn } from '../auth';
@@ -19,6 +19,7 @@ const TABS: { p: string; t: string; icon: LucideIcon }[] = [
 ];
 /** Lines of their own in the side bar. On a phone they open from Contain and from the start page. */
 const MI = { p: '/console/identities', t: 'Managed identities', icon: Fingerprint }, REACH = { p: '/console/reach', t: 'Who can reach what', icon: Waypoints };
+const LINE = { p: '/console/timeline', t: 'Attacker timeline', icon: History }, GOT = { p: '/console/reached', t: 'What they reached', icon: Target };
 const PROOF = { p: '/console/proof', t: 'Is it contained?', icon: ShieldCheck };
 
 function useCounts() {
@@ -75,7 +76,7 @@ function More({ onNav }: { onNav?: () => void }) {
   );
 }
 export function Shell({ path, children }: { path: string; children: ReactNode }) {
-  const counts = useCounts(), { api, lost } = useSession(), ro = useReadOnly(), [menu, setMenu] = useState(false);
+  const counts = useCounts(), { api, lost } = useSession(), ro = useReadOnly(), [menu, setMenu] = useState(false), { anchor } = useLoc(), wide = [REACH.p, LINE.p, GOT.p].includes(path) || (path === '/console/hunt' && !!anchor);
   useEffect(() => setMenu(false), [path]);
   const link = (t: (typeof TABS)[number]) => {
     const on = path === t.p;
@@ -90,7 +91,7 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
           <ToPlaybook className="mt-2 w-full" />
         </div>
         <CaseBox />
-        {(api || ro) && <nav aria-label="Console" className="flex flex-col gap-0.5">{[...TABS.slice(0, 3), REACH, TABS[3], MI, PROOF, ...TABS.slice(4)].map(link)}</nav>}
+        {(api || ro) && <nav aria-label="Console" className="flex flex-col gap-0.5">{[...TABS.slice(0, 2), LINE, GOT, TABS[2], REACH, TABS[3], MI, PROOF, ...TABS.slice(4)].map(link)}</nav>}
         <div className="mt-auto flex flex-col gap-1.5">
           <OpenAi wide />
           <LockButton wide />
@@ -118,14 +119,14 @@ export function Shell({ path, children }: { path: string; children: ReactNode })
         {api?.kind === 'demo' && <p className="hazard-strip flex items-center justify-center gap-2 border-b bg-signal px-4 py-1.5 text-center text-[0.8125rem] font-medium text-on-signal">Practice tenant. Nothing here is real, so press everything.</p>}
         {path !== '/console/connect' && <SignedOut />}
         {lost && <div role="alert" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-attack/50 bg-fd-card px-4 py-3 sm:px-8"><p className="min-w-0 flex-1 basis-64 leading-relaxed"><strong className="font-semibold">Sign in again to go on.</strong> Your session ended, or Microsoft wants another step such as MFA. The case is saved.</p><Button look="main" onClick={() => void signIn(loadSetup()!, lost.claims)}>Sign in</Button></div>}
-        <main id="nd-page" className={`mx-auto w-full flex-1 px-4 pt-6 pb-32 sm:px-8 md:pt-9 md:pb-16 ${path === REACH.p ? 'max-w-[92rem]' : 'max-w-[60rem]'}`}>
+        <main id="nd-page" className={`mx-auto w-full flex-1 px-4 pt-6 pb-32 sm:px-8 md:pt-9 md:pb-16 ${wide ? 'max-w-[92rem]' : 'max-w-[60rem]'}`}>
           {children}
           <p className="mt-16 border-t pt-5 text-sm leading-relaxed text-pretty text-fd-muted-foreground"><strong className="font-semibold text-fd-foreground">Use at your own risk.</strong> You and your organization are solely responsible for everything you do with this console. The author accepts no responsibility or liability. This is a personal project, and Microsoft isn’t responsible for it. <a href={toHref(pathOf('author'))} className="font-medium text-fd-foreground underline underline-offset-4">Who built this site</a> · <a href={toHref(pathOf('disclaimer'))} className="font-medium text-fd-foreground underline underline-offset-4">Read the disclaimer</a> · <a href={toHref(pathOf('source'))} className="font-medium text-fd-foreground underline underline-offset-4">Read the code</a></p>
         </main>
       </div>
       {(api || ro) && <nav aria-label="Console" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-fd-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden">
         {TABS.map((t) => {
-          const on = path === t.p || ([MI.p, PROOF.p].includes(path) && t.p === '/console/contain') || (path === REACH.p && t.p === '/console/board');
+          const on = path === t.p || ([MI.p, PROOF.p].includes(path) && t.p === '/console/contain') || (path === REACH.p && t.p === '/console/board') || ([LINE.p, GOT.p].includes(path) && t.p === '/console/hunt');
           return <a key={t.p} href={toHref(t.p)} aria-current={path === t.p ? 'page' : undefined} className={`relative flex min-h-15 flex-col items-center justify-center gap-1 text-xs font-medium ${on ? 'text-fd-foreground' : 'text-fd-muted-foreground'}`}><t.icon aria-hidden className={`size-5 ${on ? 'text-signal-ink' : ''}`} />{t.t}{(counts[t.p] ?? 0) > 0 && <span className="absolute top-1.5 start-1/2 ms-1.5"><Badge n={counts[t.p]} /></span>}</a>;
         })}
       </nav>}

@@ -2,7 +2,8 @@ import { actionById, switchById } from './actions';
 import { entityId, fullIds, getCase, halted, log, mergeCase, setCase } from './case';
 import { isGuid, isIp } from './clues';
 import { isKnown } from './safety';
-import type { Call, Case, Cut, Entity, Finding, Kind, LogEvent } from './types';
+import { STAGES } from './attacker';
+import type { Call, Case, Cut, Entity, Finding, Kind, LogEvent, Mark, Step } from './types';
 
 /** The case as a file. It holds names, results, changes and the timeline. It never holds the console's own tokens, or a secret that was pasted. The script of a deleted run command is in it, and that can hold a password. */
 export const caseFile = (c: Case) => JSON.stringify(c, null, 1);
@@ -24,6 +25,8 @@ const isKind = (k: unknown): k is Kind => typeof k === 'string' && Object.hasOwn
 const goodEntity = (e: Entity) => text(e, 'id', 'name', 'ref', 'added') && maybe(e, 'appId', 'checked') && isKind(e.kind) && REF[e.kind](e.ref) && e.id === entityId(e.kind, e.ref) && (!e.appId || isGuid(e.appId)) && ['confirmed', 'suspected', 'cleared'].includes(e.verdict)
   && arr(e.why) && e.why.every((x) => typeof x === 'string') && arr(e.facts) && e.facts.every((x) => arr(x) && x.length === 2 && x.every((y) => typeof y === 'string') && (x[0] !== 'Resource' || isResource(x[1])));
 const goodLog = (e: LogEvent) => text(e, 'id', 'at', 'k', 't', 'who') && maybe(e, 'd', 'call', 'rid') && ['case', 'hunt', 'finding', 'board', 'cut', 'change', 'check', 'undo', 'watch', 'note'].includes(e.k);
+const HASH = /^[0-9a-z]{1,16}$/, isMark = (x: unknown): x is Mark => x === 'mal' || x === 'sus';
+const goodStep = (s: Step) => text(s, 'id', 'from', 'to', 'stage', 'text', 'who', 'ip', 'by') && maybe(s, 'hunt', 'src', 'mark') && isTime(s.from) && isTime(s.to) && typeof s.n === 'number' && typeof s.bad === 'number' && (s.mark === undefined || isMark(s.mark)) && arr(s.rows) && s.rows.every((x) => typeof x === 'string' && HASH.test(x)) && (STAGES as readonly string[]).includes(s.stage);
 const goodFinding = (f: Finding) => text(f, 'hunt', 'at') && maybe(f, 'note', 'verdict') && ['sentinel', 'defender'].includes(f.src) && ['hit', 'none', 'blind', 'error'].includes(f.state) && typeof f.n === 'number' && arr(f.names) && f.names.every((x) => text(x, 'ref', 'name') && isKind(x.kind))
   && (f.table === undefined || (arr(f.table?.cols) && f.table.cols.every((x) => typeof x === 'string') && arr(f.table.rows) && f.table.rows.every((r) => !!r && typeof r === 'object')));
 const isAction = (a: unknown) => typeof a === 'string' && (a.startsWith('switch:') ? Object.hasOwn(switchById, a.slice(7)) : Object.hasOwn(actionById, a));
@@ -44,14 +47,15 @@ export function openFile(raw: string, name: string): string {
   if (c.tenant !== mine.tenant) return `This case belongs to another tenant (${String(c.tenantName).slice(0, 80)}), so it wasn’t merged.`;
   // names, results and events that aren't what they should be are left out, and the reader is told how many
   const entities = c.entities.filter(goodEntity), findings = c.findings.filter(goodFinding), events = c.log.filter(goodLog), cuts = c.cuts.filter((k) => k?.ran && isAction(k.action)), tasks = c.tasks.filter((x) => text(x, 'id', 't', 'who')).map((x) => ({ ...x, done: x.done === true }));
-  const odd = c.entities.length - entities.length + c.findings.length - findings.length + c.log.length - events.length + c.tasks.length - tasks.length + c.cuts.filter((k) => k?.ran).length - cuts.length;
+  const steps = arr(c.steps) ? c.steps!.filter(goodStep) : undefined, iocs = arr(c.iocs) ? c.iocs!.filter((x) => typeof x === 'string' && x.length < 400).slice(0, 2000) : undefined, marks = c.marks && typeof c.marks === 'object' ? Object.fromEntries(Object.entries(c.marks).filter(([k, m]) => HASH.test(k) && isMark(m))) : undefined;
+  const odd = (arr(c.steps) ? c.steps!.length - steps!.length : 0) + c.entities.length - entities.length + c.findings.length - findings.length + c.log.length - events.length + c.tasks.length - tasks.length + c.cuts.filter((k) => k?.ran).length - cuts.length;
   const known = new Set(mine.log.map((e) => e.id)), more = events.filter((e) => !known.has(e.id)).length;
   // emergency accounts protect people, so only the person at the keyboard names them
   const left = odd ? `${odd} ${odd === 1 ? 'entry wasn’t' : 'entries weren’t'} in order and ${odd === 1 ? 'was' : 'were'} left out.` : '';
   let all: Case;
   try {
     if (!cuts.every(goodCut)) throw new Error('A cut in it is damaged');
-    all = mergeCase(mine, fullIds({ ...c, ...ofProof(c), opened: isTime(c.opened) ? c.opened : mine.opened, cutAt: isTime(c.cutAt) ? c.cutAt : undefined, emergency: [], entities, findings, log: events, tasks, cuts: cuts.map(clean) }));
+    all = mergeCase(mine, fullIds({ ...c, ...ofProof(c), opened: isTime(c.opened) ? c.opened : mine.opened, cutAt: isTime(c.cutAt) ? c.cutAt : undefined, emergency: [], entities, findings, steps, iocs, marks, log: events, tasks, cuts: cuts.map(clean) }));
   } catch { return `${name} is damaged, so nothing was merged.`; }
   setCase(all);
   log('case', `Merged the case file ${name}`, { d: `${more} new event${more === 1 ? '' : 's'}${odd ? `. ${left}` : ''}` });

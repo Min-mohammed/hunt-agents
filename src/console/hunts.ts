@@ -1,14 +1,18 @@
 import kqlJson from '../gen/kql.json';
 import { ApiError, NoAnswer, explain, type Api } from './api';
+import { widen, takeOf } from './big';
+import { FROM_IP } from './from-ip';
 import { isGuid, isIp, kindOf, type Who } from './clues';
 import type { Case, Finding, Kind, Row, Table, Workspace } from './types';
 
 export interface HuntDef { t: string; cat: string; m: string; look: string; noise: string; next: string; s: string | null; x: string | null; pages: string[] }
-export const HUNTS = kqlJson as Record<string, HuntDef>;
+export const HUNTS: Record<string, HuntDef> = { ...(kqlJson as Record<string, HuntDef>), 'from-ip': FROM_IP };
+/** Hunts of the console that have no page in the playbook */
+export const OWN_HUNTS = new Set(['from-ip']);
 /** The first pass: what an attacker like this tends to leave behind. Everyday work shows up in some of them too. webshell-exec lists every server whose web application starts a shell, also on purpose. So a hit is worth a look, and proves nothing yet. */
 export const QUICK = ['ioc-sweep', 'kv-bulk', 'kv-scripted', 'run-fanout', 'mint-ops', 'token-many-ips', 'sp-new-source', 'sp-fail-success', 'cred-and-role', 'app-self-change', 'rbac-changes', 'elevate-access', 'trust-changes', 'spray-success', 'session-replay', 'device-code', 'list-keys', 'publish-creds', 'mass-delete', 'webshell-exec', 'webshell-write', 'footholds', 'tunnel-tools', 'imds-host'];
 /** These need to know who you suspect, or when you cut. They run after the board has names on it. */
-export const NEEDS: Record<string, 'suspects' | 'cut'> = { 'kv-reads': 'suspects', 'hold-end': 'suspects', 'graph-suspects': 'suspects', footprint: 'suspects', 'client-timeline': 'suspects', 'after-cut': 'cut', 'undo-azure': 'cut', 'undo-entra': 'cut', 'still-signing-in': 'cut' };
+export const NEEDS: Record<string, 'suspects' | 'cut'> = { 'kv-reads': 'suspects', 'hold-end': 'suspects', 'graph-suspects': 'suspects', 'from-ip': 'suspects', footprint: 'suspects', 'client-timeline': 'suspects', 'after-cut': 'cut', 'undo-azure': 'cut', 'undo-entra': 'cut', 'still-signing-in': 'cut' };
 
 export interface Sources { ws: Workspace[]; use?: Workspace; tables: Set<string>; defender: boolean; notes: string[]; /** why the list of tables couldn't be read. Then nobody knows what is collected */ unread?: string }
 interface WsRow extends Row { id: string; name: string; guid: string }
@@ -88,23 +92,40 @@ export const reads = (q: string, from: string) => new Date(Date.parse(from) - Ma
 export const viaGraph = (w: Workspace) => `Microsoft Graph answered this, because the browser couldn’t use the Log Analytics API. If Graph can’t open the workspace ${w.name}, it reads your primary workspace instead and doesn’t say so. Check in the portal that the rows are from ${w.name}.`;
 const KEEP = 30 * 864e5;
 const MAX = 100;
+/** How many rows a hunt may bring back. The ones that list every event get all that Defender XDR gives for one query. Log Analytics would give 500,000, but the browser has to hold them. */
+export const MOST = 100_000, OFTEN = 10_000;
+const mostOf = (q: string) => ((takeOf(q) ?? 0) >= 1000 ? MOST : OFTEN);
+const TOO_BIG = /size|too (large|many|big)|limit|exceed|memory|E_QUERY_RESULT_SET|E_RUNAWAY|truncat/i, NO_TABLE = /resolve (table|scalar|column|entity)|SEM0100|SEM0104|could not be found/i;
+/** Asks for many rows, and for as many as the query was written for when that is too much for Microsoft. */
+async function asMuch<T extends Table>(ask: (q: string) => Promise<T>, q: string, most: number, lines: string[] = []): Promise<T> {
+  const wide = widen(q, most, lines), less = widen(q, takeOf(q) ?? OFTEN, lines);
+  try { return await ask(wide); } catch (e) { if (wide === less || !(e instanceof ApiError) || NO_TABLE.test(e.message) || !TOO_BIG.test(`${e.code} ${e.message}`)) throw e; return { ...(await ask(less)), cut: true }; }
+}
+/** More rows of one result, or those that fit the filters of the table. */
+export async function askMore(api: Api, c: Case, src: Sources, id: string, side: 'sentinel' | 'defender', lines: string[]): Promise<Table> {
+  const q = fill((side === 'sentinel' ? HUNTS[id].s : HUNTS[id].x)!, c, api), start = reads(q, c.from), old = Date.now() - Date.parse(start) > KEEP, span = old ? `${start}/${Date.now() > Date.parse(c.to) ? new Date().toISOString() : c.to}` : undefined;
+  const t = await asMuch((k) => (side === 'sentinel' ? api.logs(src.use!, k, id, span) : api.xdr(k, id, span)), q, MOST, lines);
+  return { ...t, cut: t.cut || t.rows.length >= MOST };
+}
 export const CUT_SHORT = 'The query was cut short before it found anything, so this doesn’t say that nothing is there. Pick a shorter window and run it again.';
-export async function runHunt(api: Api, c: Case, src: Sources, id: string, side: 'sentinel' | 'defender'): Promise<Finding> {
+export async function runHunt(api: Api, c: Case, src: Sources, id: string, side: 'sentinel' | 'defender', all?: (f: Finding, t: Table) => void): Promise<Finding> {
   const h = HUNTS[id], raw = side === 'sentinel' ? h.s : h.x, base = { hunt: id, src: side, n: 0, names: [], at: new Date().toISOString() } as const;
   if (!raw) return { ...base, names: [], state: 'blind', note: 'There is no version of this hunt for this source.' };
   const need = tablesOf(raw), missing = side === 'sentinel' && !src.unread ? need.filter((t) => !src.tables.has(t)) : [];
   if (side === 'sentinel' && need.length && missing.length === need.length) return { ...base, names: [], state: 'blind', note: `Your workspace doesn’t collect ${missing.join(' or ')}.` };
   try {
     const start = reads(raw, c.from), old = Date.now() - Date.parse(start) > KEEP, span = old ? `${start}/${Date.now() > Date.parse(c.to) ? new Date().toISOString() : c.to}` : undefined;
-    const t: Table & { via?: 'graph' } = side === 'sentinel' ? await api.logs(src.use!, fill(raw, c, api), id, span) : await api.xdr(fill(raw, c, api), id, span);
+    const t: Table & { via?: 'graph' } = await asMuch<Table & { via?: 'graph' }>((q) => (side === 'sentinel' ? api.logs(src.use!, q, id, span) : api.xdr(q, id, span)), fill(raw, c, api), mostOf(raw));
     if (t.cut && !t.rows.length) return { ...base, names: [], state: 'error', note: CUT_SHORT };
     // Defender XDR normally keeps 30 days. When the days to compare with are gone, a new address no longer stands out
     const short = side === 'defender' && old && /Baseline/.test(raw) && start !== new Date(c.from).toISOString() ? 'This hunt compares your window with the days before it, and Defender XDR normally keeps only 30 days. So known things can look new, and new ones can be missed. Pick a window that starts less than two weeks ago.' : '';
     if (short && !t.rows.length && /AppHasBaseline == "Yes"/.test(raw)) return { ...base, names: [], state: 'blind', note: short };
     const note = [missing.length ? `Only part of the picture: ${missing.join(' and ')} ${missing.length > 1 ? 'aren’t' : 'isn’t'} collected.` : '', short, t.via ? viaGraph(src.use!) : ''].filter(Boolean).join(' ') || undefined;
-    return { ...base, state: t.rows.length ? 'hit' : 'none', n: t.rows.length, table: { cols: t.cols, rows: t.rows.slice(0, MAX), cut: t.cut || t.rows.length > MAX }, note, names: namesIn(t) };
+    const f: Finding = { ...base, state: t.rows.length ? 'hit' : 'none', n: t.rows.length, table: { cols: t.cols, rows: t.rows.slice(0, MAX), cut: t.cut || t.rows.length > MAX }, note, names: namesIn(t.rows.length > OFTEN ? { ...t, rows: t.rows.slice(0, OFTEN) } : t) };
+    all?.(f, { ...t, cut: t.cut || t.rows.length >= Math.max(mostOf(raw), takeOf(raw) ?? 0) });
+    return f;
   } catch (e) {
-    if (e instanceof ApiError && /resolve (table|scalar|column|entity)|SEM0100|SEM0104|could not be found/i.test(e.message)) return { ...base, names: [], state: 'blind', note: 'The table behind this hunt doesn’t exist here.' };
+    if (e instanceof ApiError && NO_TABLE.test(e.message)) return { ...base, names: [], state: 'blind', note: 'The table behind this hunt doesn’t exist here.' };
     return { ...base, names: [], state: 'error', note: whyNot(e) };
   }
 }

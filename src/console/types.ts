@@ -77,6 +77,9 @@ export interface Finding {
   verdict?: 'real' | 'harmless' | 'unsure';
   names: { kind: Kind; ref: string; name: string }[];
 }
+export type Mark = 'mal' | 'sus';
+/** One thing the attacker did, on the timeline. It stands for one or more rows of the logs, which are known by a hash */
+export interface Step { id: string; from: string; to: string; /** rows behind it, and how many of them were refused or failed */ n: number; bad: number; /** nothing in it worked */ no?: boolean; stage: string; text: string; who: string; ip: string; mark?: Mark; hunt?: string; src?: Finding['src']; rows: string[]; by: string }
 export type EventKind = 'case' | 'hunt' | 'finding' | 'board' | 'cut' | 'change' | 'check' | 'undo' | 'watch' | 'note';
 export interface LogEvent { id: string; at: string; k: EventKind; t: string; d?: string; who: string; bad?: boolean; call?: string; rid?: string }
 export interface Task { id: string; t: string; who: string; done: boolean }
@@ -106,6 +109,12 @@ export interface Case {
   proof?: Proof;
   answers?: Record<string, ProofAnswer>;
   lastUpdate?: string;
+  /** rows that a person marked, by their hash */
+  marks?: Record<string, Mark>;
+  /** the attacker's timeline */
+  steps?: Step[];
+  /** IOCs of the attacker that aren't a name on the board */
+  iocs?: string[];
   from: string;
   to: string;
   /** the hunt window follows the clock and covers this many days. Missing means from and to were typed in */

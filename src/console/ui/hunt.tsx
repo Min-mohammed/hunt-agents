@@ -5,11 +5,13 @@ import { currentLoc, router, toHref, useLoc } from '../../router';
 import { addEntity, edit, entityId, lastDays, log, useCase } from '../case';
 import { explain } from '../api';
 import { readClues, resolveClues, whoIs, type Who } from '../clues';
-import { HUNTS, NEEDS, QUICK, fill, foundNothing, idsIn, offer, type Offer } from '../hunts';
+import { HUNTS, NEEDS, OWN_HUNTS, QUICK, fill, foundNothing, idsIn, offer, type Offer } from '../hunts';
 import { decide as confirm, offLimits, pickWorkspace, stopSweep, sweep, useSession } from '../session';
-import type { Case, Finding, Table } from '../types';
+import type { Case, Finding } from '../types';
 import { Bar, Button, Card, Choice, CopyButton, KIND_ICON, Title, plural } from './bits';
+import { takeSee } from '../attacker';
 import { Connected } from './gate';
+import { Grid } from './grid';
 
 const SRC = { sentinel: 'Sentinel', defender: 'Defender XDR' } as const;
 const STATE = { confirmed: 'compromised', cleared: 'cleared', suspected: 'on the board' } as const;
@@ -24,48 +26,9 @@ export function groups(c: Case): Group[] {
 const undecided = (g: Group) => g.state === 'hit' && g.f.some((x) => x.state === 'hit' && !x.verdict);
 
 // ---------- one result, one decision ----------
-const show = (v: unknown): string => {
-  if (v === null || v === undefined || v === '') return '';
-  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
-  if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(2);
-  if (Array.isArray(v)) return v.map(show).filter(Boolean).join(', ');
-  if (typeof v === 'object') return Object.entries(v).map(([k, x]) => `${k}: ${show(x)}`).join(', ');
-  const s = String(v);
-  if (/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(s)) return s.slice(0, 19).replace('T', ' ');
-  if (/^\s*[[{]/.test(s)) try { return show(JSON.parse(s)); } catch {}
-  return s;
-};
-/** An ID with the name of what is behind it in front */
-const named = (v: string, who: Map<string, Who>) => (who.size ? v.replace(/(^|[\s,])([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})(?=$|[\s,])/gi, (all, before: string, id: string) => { const w = who.get(id.toLowerCase()); return w ? `${before}${w.name} (${id})` : all; }) : v);
-function Rows({ t, who }: { t: Table; who: Map<string, Who> }) {
-  const [all, setAll] = useState(false), rows = all ? t.rows : t.rows.slice(0, 8), more = t.rows.length > 3, cell = 'font-mono text-[0.8125rem] leading-relaxed [overflow-wrap:anywhere]';
-  return (
-    <>
-      <ul className="space-y-2.5 md:hidden">
-        {rows.map((r, i) => {
-          const full = t.cols.map((c) => [c, named(show(r[c]), who)] as const).filter(([, v]) => v), row = ([c, v]: readonly [string, string]) => <div key={c} className="grid grid-cols-[6.5rem_1fr] gap-x-3 py-1"><dt className="pt-px text-xs leading-relaxed text-fd-muted-foreground [overflow-wrap:anywhere]">{c}</dt><dd className={cell}>{v}</dd></div>;
-          return (
-            <li key={i} className={`rounded-xl border bg-fd-background px-3.5 py-2.5 ${!all && i > 2 ? 'hidden' : ''}`}>
-              <dl>{full.slice(0, 4).map(row)}</dl>
-              {full.length > 4 && <details><summary className="min-h-11 cursor-pointer py-2.5 text-sm font-medium underline underline-offset-4">{full.length - 4} more fields</summary><dl>{full.slice(4).map(row)}</dl></details>}
-            </li>
-          );
-        })}
-      </ul>
-      <div className="overflow-x-auto rounded-xl border bg-fd-background max-md:hidden">
-        <table className="w-full text-start">
-          <thead><tr>{t.cols.map((c) => <th key={c} scope="col" className="border-b px-3 py-2.5 text-start text-xs font-medium whitespace-nowrap text-fd-muted-foreground">{c}</th>)}</tr></thead>
-          <tbody>{rows.map((r, i) => <tr key={i} className="align-top not-last:border-b">{t.cols.map((c) => { const v = named(show(r[c]), who); return <td key={c} className={`max-w-sm px-3 py-2.5 ${cell}`} style={{ minWidth: Math.min(17, v.length * 0.5 + 1.75) + 'rem' }}><span className="line-clamp-6">{v}</span></td>; })}</tr>)}</tbody>
-        </table>
-      </div>
-      {more && <Button look="quiet" className={`mt-2 -ms-4 ${t.rows.length > 8 ? '' : 'md:hidden'}`} onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${t.rows.length}`}</Button>}
-      {t.cut && <p className="mt-2 text-sm text-amber">There are more rows than shown here. Run the query in the portal to see all of them.</p>}
-    </>
-  );
-}
 function One({ g, open }: { g: Group; open: Group[] }) {
   const c = useCase()!, s = useSession(), ro = !s.api, h = HUNTS[g.id], hits = g.f.filter((x) => x.state === 'hit');
-  const [side, setSide] = useState<Finding['src']>(hits[0]?.src ?? g.f[0].src), [picked, setPicked] = useState(new Set<string>()), [busy, setBusy] = useState(''), [notes, setNotes] = useState<string[]>([]), [asked, setAsked] = useState(false), pick = useRef<HTMLElement>(null);
+  const [side, setSide] = useState<Finding['src']>(takeSee(g.id)?.src ?? hits[0]?.src ?? g.f[0].src), [picked, setPicked] = useState(new Set<string>()), [busy, setBusy] = useState(''), [notes, setNotes] = useState<string[]>([]), [asked, setAsked] = useState(false), pick = useRef<HTMLElement>(null);
   const f = g.f.find((x) => x.src === side) ?? g.f[0], [who, setWho] = useState<Map<string, Who>>(new Map()), all = useMemo(() => offer(hits.flatMap((x) => x.names), who), [g.f, who]);
   const at = open.findIndex((x) => x.id === g.id), next = open.find((x, i) => i > at && x.id !== g.id) ?? open.find((x) => x.id !== g.id);
   // the directory says who is behind every ID in the result, in any column, with one look-up
@@ -99,7 +62,7 @@ function One({ g, open }: { g: Group; open: Group[] }) {
     if (at.path === '/console/hunt' && at.anchor === g.id) void router.push(next ? `/console/hunt#${next.id}` : '/console/hunt');
   };
   return (
-    <article>
+    <article className="[&>*:not(.wide):not(.sticky)]:max-w-[56rem]">
       <div className="flex items-center justify-between gap-4">
         <a href={toHref('/console/hunt')} className="-ms-2 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground"><ArrowLeft aria-hidden className="size-4" />All results</a>
         {at >= 0 && <p className="num text-sm text-fd-muted-foreground">{open.length === 1 ? 'The last one' : `${open.length} left to look at`}</p>}
@@ -111,9 +74,9 @@ function One({ g, open }: { g: Group; open: Group[] }) {
       </dl>
       <Hint at="result" hunt={g.id} />
       <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-3">
-        {g.f.length > 1 ? <Choice label="Source" value={side} onChange={setSide} items={g.f.map((x) => ({ v: x.src, t: `${SRC[x.src]}${x.state === 'hit' ? `, ${x.n}` : ''}` }))} /> : <p className="font-medium">{SRC[f.src]}{f.state === 'hit' && <span className="text-fd-muted-foreground">, {plural(f.n, 'row')}</span>}</p>}
+        {g.f.length > 1 ? <Choice label="Source" value={side} onChange={setSide} items={g.f.map((x) => ({ v: x.src, t: `${SRC[x.src]}${x.state === 'hit' ? `, ${x.n.toLocaleString('en')}` : ''}` }))} /> : <p className="font-medium">{SRC[f.src]}{f.state === 'hit' && <span className="text-fd-muted-foreground">, {plural(f.n, 'row')}</span>}</p>}
       </div>
-      {f.table && f.table.rows.length > 0 ? <Rows t={f.table} who={who} /> : <p className="rounded-xl border bg-fd-card px-4 py-3 text-fd-muted-foreground">{f.state === 'none' ? foundNothing([f]) : f.note}</p>}
+      {f.table && f.table.rows.length > 0 ? <div className={`wide ${!ro && hits.length ? '[--under:calc(9.9rem+env(safe-area-inset-bottom))] md:[--under:6.2rem]' : ''}`}><Grid f={f} who={who} /></div> : <p className="rounded-xl border bg-fd-card px-4 py-3 text-fd-muted-foreground">{f.state === 'none' ? foundNothing([f]) : f.note}</p>}
       {f.state === 'hit' && f.note && <p className="mt-2 text-sm text-amber">{f.note}</p>}
       {all.length > 0 && (
         <section ref={pick} className={`mt-8 ${asked && nameless ? '-mx-3 rounded-2xl p-3 ring-2 ring-signal-ink' : ''}`}>
@@ -133,7 +96,7 @@ function One({ g, open }: { g: Group; open: Group[] }) {
       <div className="mt-4 flex flex-wrap gap-2">
         {!ro && ([['sentinel', h.s], ['defender', h.x]] as const).filter(([, q]) => q).map(([k, q]) => <CopyButton key={k} look="quiet" label={`Copy the ${SRC[k]} query`} text={() => fill(q!, c, s.api!)} />)}
         {!ro && <Button look="quiet" disabled={!!s.sweep} onClick={() => void sweep([g.id], h.t)}><RotateCw aria-hidden className={`size-4 ${s.sweep ? 'animate-spin' : ''}`} />Run it again</Button>}
-        <a href={toHref(`/hunts/${g.id}`)} className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-medium text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground sm:min-h-10">Open it in the playbook</a>
+        {!OWN_HUNTS.has(g.id) && <a href={toHref(`/hunts/${g.id}`)} className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-medium text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground sm:min-h-10">Open it in the playbook</a>}
       </div>
       <div aria-live="polite">{notes.map((x) => <p key={x} className="mt-4 rounded-xl bg-fd-muted px-3.5 py-2.5 text-sm leading-relaxed">{x}</p>)}{notes.length > 0 && next && <Button className="mt-3" onClick={() => void router.push(`/console/hunt#${next.id}`)}>Next result<ArrowRight aria-hidden className="size-4" /></Button>}</div>
       {!ro && hits.length > 0 && (
@@ -211,6 +174,7 @@ function Results() {
       {!ro && !all.length && !s.sweep && <Card className="p-5 sm:p-6">{controls}</Card>}
       {!ro && !s.sweep && <Hint at="hunt" />}
       {!ro && done && <details className="group mt-4 rounded-2xl border bg-fd-card"><summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 px-4 font-medium sm:px-5 [&::-webkit-details-marker]:hidden"><Play aria-hidden className="size-4 text-fd-muted-foreground" /><span className="flex-1">Hunt some more</span><ChevronDown aria-hidden className="size-4 text-fd-muted-foreground transition-transform group-open:rotate-180" /></summary><div className="border-t p-4 sm:p-5">{controls}</div></details>}
+      {all.some((g) => g.state === 'hit') && <div className="mt-4 flex flex-wrap gap-x-6 text-sm font-medium">{([['/console/timeline', `Attacker timeline${c.steps?.length ? `, ${plural(c.steps.length, 'step')}` : ''}`], ['/console/reached', 'What they reached']] as const).map(([p, t]) => <a key={p} href={toHref(p)} className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4">{t}<ArrowRight aria-hidden className="size-4" /></a>)}</div>}
       <List title="Needs a look" sub="Each one tells you what a real hit looks like, and what is often harmless." icon={CircleAlert} tone="text-attack" items={look} />
       <List title="The attacker" icon={Crosshair} tone="text-attack" items={by('real')} />
       <List title="Not sure" icon={CircleAlert} tone="text-amber" items={by('unsure')} />

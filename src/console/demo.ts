@@ -1,5 +1,6 @@
 import data from './demo-data.json';
 import { ApiError, type Answer, type Api } from './api';
+import { bigTable } from './demo-big';
 import { guard } from './safety';
 import type { Call, Me, Mode, Row, Table } from './types';
 
@@ -248,12 +249,14 @@ export class DemoApi implements Api {
     const by = Date.now() - 4 * 3600e3 - Date.parse('2026-12-18T02:30:00Z');
     return JSON.parse(JSON.stringify(x).replace(/2026-12-(\d\d)([T ])(\d\d:\d\d:\d\d)(\.\d+)?(Z?)/g, (_, d: string, s: string, t: string, ms = '', z: string) => { const n = new Date(Math.min(Date.parse(`2026-12-${d}T${t}Z`) + by, Date.now() - 6e5)).toISOString(); return n.slice(0, 10) + s + n.slice(11, 19) + ms + z; }));
   }
-  private async canned(hunt: string, side: 's' | 'x'): Promise<Table> {
+  private async canned(hunt: string, side: 's' | 'x', kql: string): Promise<Table> {
     await this.wait(420);
+    const big = bigTable(`${hunt}.${side}`, kql);
+    if (big) return big;
     if (hunt === 'tables' || hunt === 'fresh') return { cols: ['DataType'], rows: TABLES.map((t) => ({ DataType: t })) };
     const t = (data as unknown as Record<string, Table>)[`${hunt}.${side}`];
     return t ? this.shift(t) : { cols: [], rows: [] };
   }
-  logs = (_ws: unknown, _kql: string, hunt: string) => this.canned(hunt, 's');
-  xdr = (_kql: string, hunt: string) => this.canned(hunt, 'x');
+  logs = (_ws: unknown, kql: string, hunt: string) => this.canned(hunt, 's', kql);
+  xdr = (kql: string, hunt: string) => this.canned(hunt, 'x', kql);
 }

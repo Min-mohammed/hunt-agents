@@ -4,6 +4,7 @@ import { router } from '../router';
 import { clearDetails } from '../state';
 import { cameFrom, finishSignIn, loadSetup, returning, token } from './auth';
 import { addEntity, edit, entityId, getCase, lastDays, leavePractice, loadCase, log, newCase, openCase, putFinding, setCase, setVerdict, setWho } from './case';
+import { forgetRows, keepRows } from './big';
 import { follow } from './clues';
 import { DEMO_ME, DemoApi } from './demo';
 import { readBack, stopGuard } from './engine';
@@ -133,6 +134,7 @@ export function disconnect() {
   stopGuard();
   disarm();
   setSession({ api: null, own: undefined, src: null, state: 'off', sweep: undefined, planning: undefined, can: undefined, lost: undefined, mi: undefined, miError: undefined });
+  forgetRows();
   if (getCase()?.demo) clearDetails(), void leavePractice();
 }
 export const hasSetup = () => loadSetup();
@@ -157,7 +159,7 @@ export async function sweep(ids: string[], label: string) {
   setSession({ sweep: { done, all: jobs.length, label } });
   log('hunt', `${label} started`, { d: `${ids.length} hunt${ids.length === 1 ? '' : 's'}, ${days ? `last ${days} day${days === 1 ? '' : 's'}` : 'custom window'}` });
   await pool(jobs, 4, async ({ id, side }) => {
-    const old = getCase()?.findings.find((x) => x.hunt === id && x.src === side), f = await runHunt(api, getCase()!, src, id, side);
+    const old = getCase()?.findings.find((x) => x.hunt === id && x.src === side), f = await runHunt(api, getCase()!, src, id, side, (x, t) => { const c = getCase(); if (c) keepRows(c, x, t); });
     got.set(id, [...(got.get(id) ?? []), f.state]);
     // the way through Graph can also start halfway, and then the list of sources says so, once
     if (via && f.note?.includes(via) && s.src && !s.src.notes.includes(via)) setSession({ src: { ...s.src, notes: [...s.src.notes, via] } });

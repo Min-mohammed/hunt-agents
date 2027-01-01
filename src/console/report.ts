@@ -1,3 +1,4 @@
+import { cell } from './big';
 import { HUNTS } from './hunts';
 import { MANY } from './actions';
 import { live } from './case';
@@ -5,8 +6,6 @@ import { GROUPS, answerTo, linesOf, target, verdict, word } from './proof';
 import type { Case, Cut } from './types';
 
 const t = (iso: string) => iso.slice(0, 16).replace('T', ' ');
-/** A spreadsheet runs a cell that begins like a formula, also behind a space or a tab, or written with the wide signs of an Asian keyboard. */
-const cell = (s: string) => `"${String(s).replace(/"/g, '""').replace(/^(?=\s*[=+\-@\uff1d\uff0b\uff0d\uff20]|[\t\r\n])/, "'")}"`;
 const KIND = { user: 'user account', app: 'app', mi: 'managed identity', ip: 'address', vm: 'virtual machine', vault: 'key vault', storage: 'storage account', webapp: 'web app', resource: 'Azure resource' } as const;
 export const kindName = (k: keyof typeof KIND) => KIND[k];
 const join = (l: string[]) => (l.length < 2 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
@@ -53,6 +52,7 @@ export function reportMarkdown(c: Case): string {
     '## Compromised or suspected', '', '| Kind | Name | Verdict | Why |', '| --- | --- | --- | --- |', ...c.entities.map((e) => `| ${KIND[e.kind]} | ${md(e.name)} | ${e.caution && e.verdict === 'suspected' ? 'cut to be safe' : e.verdict} | ${md(e.why.join('; '))} |`), '',
     '## What the hunts showed', '', ...(hits.length ? hits.map((f) => `- **${HUNTS[f.hunt].t}** (${f.src === 'sentinel' ? 'Sentinel' : 'Defender XDR'}): ${f.n} rows`) : ['Nothing marked as real.']), '',
     ...(blind.length ? ['Not checked, because the data isn’t there or the query failed:', '', ...blind.map((f) => `- ${HUNTS[f.hunt].t} (${f.src === 'sentinel' ? 'Sentinel' : 'Defender XDR'}): ${md(f.note ?? '')}`), ''] : []),
+    ...(c.steps?.length ? ['## What the attacker did', '', '| Time (UTC) | Stage | What happened | Identity | Address | Mark | Log rows |', '| --- | --- | --- | --- | --- | --- | --- |', ...c.steps.map((s) => `| ${s.from.slice(0, 19).replace('T', ' ')} | ${s.stage} | ${md(s.text)} | ${md(s.who)} | ${md(s.ip)} | ${s.mark === 'mal' ? 'Malicious' : s.mark === 'sus' ? 'Suspicious' : ''} | ${s.n || 'Added by hand'} |`), ''] : []),
     '## What was changed', '', '| Cut | State | Changes | Checked |', '| --- | --- | --- | --- |', ...c.cuts.filter((x) => x.ran).map((x) => `| ${md(x.t)} | ${x.state} | ${live(x).length} | ${checked(x)} |`), '',
     ...proofMd(c),
     '## Timeline', '', '| Time (UTC) | Who | What | Detail |', '| --- | --- | --- | --- |', ...c.log.map((e) => `| ${e.at.slice(0, 19).replace('T', ' ')} | ${md(e.who)} | ${md(e.t)} | ${md(e.d ?? '')} |`), '',

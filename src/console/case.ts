@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { HUNTS } from './hunts';
-import type { Case, Cut, Entity, EventKind, Finding, LogEvent, Me, Verdict } from './types';
+import type { Case, Cut, Entity, EventKind, Finding, LogEvent, Me, Step, Verdict } from './types';
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 export const now = () => new Date().toISOString();
@@ -83,6 +83,13 @@ const save = (k: Case, c: Case | null) => {
   // edits that keep coming don't push the save back, and a big case is saved less often
   timer ??= setTimeout(() => void flush(), Math.min(3000, Math.max(250, cost * 8)));
 };
+/** The rows of long results, each in a place of its own, because a case with all of them in it would take seconds to save. They go when the case goes. */
+const ROWS = 'rows:';
+export const rowStore = {
+  put: (k: string, v: unknown) => idb('readwrite', (s) => { s.put(v, ROWS + k); return () => true; }),
+  get: <T,>(k: string) => idb('readonly', (s) => { const r = s.get(ROWS + k); return () => r.result as T | undefined; }),
+  drop: (k: string) => idb('readwrite', (s) => { s.delete(ROWS + k); return () => true; }),
+};
 const RUN = 'run:', AT = 'tenant:', LAST = 'last', OLDKEY = 'open', noted = new Set<string>(), every = (p: string) => IDBKeyRange.bound(p, p + '\uffff');
 /** Saves now what is waiting to be saved. The notes that the saved copy holds by then are thrown away with it. */
 async function flush(): Promise<void> {
@@ -93,7 +100,7 @@ async function flush(): Promise<void> {
   waiting.clear();
   for (const k of old) noted.delete(k);
   const done = await idb('readwrite', (s) => {
-    for (const { tenant, id, text } of all) if (text) s.put(text, AT + tenant); else s.delete(AT + tenant), s.delete(every(`${RUN}${id}:`));
+    for (const { tenant, id, text } of all) if (text) s.put(text, AT + tenant); else s.delete(AT + tenant), s.delete(every(`${RUN}${id}:`)), s.delete(every(`${ROWS}${id}:`));
     for (const k of old) s.delete(k);
     if (last) s.put(last, LAST);
     return () => true;
@@ -176,7 +183,7 @@ export async function keptCases(): Promise<Kept[]> {
   const l = (await idb('readonly', (s) => { const r = s.getAll(every(AT)); return () => r.result as unknown[]; })) ?? [], here = current?.demo ? undefined : current?.tenant;
   return l.map(read).filter((c) => c !== null).filter((c) => c.tenant !== here).map(({ tenant, id, name, tenantName, opened }) => ({ tenant, id, name, tenantName, opened })).sort((a, b) => (a.opened < b.opened ? 1 : -1));
 }
-export const dropCase = (k: Kept) => idb('readwrite', (s) => { s.delete(AT + k.tenant); s.delete(every(`${RUN}${k.id}:`)); return () => true; });
+export const dropCase = (k: Kept) => idb('readwrite', (s) => { s.delete(AT + k.tenant); s.delete(every(`${RUN}${k.id}:`)); s.delete(every(`${ROWS}${k.id}:`)); return () => true; });
 /** Puts the practice case away and brings back the real one, if there is one. */
 export async function leavePractice() {
   await flush();
@@ -218,6 +225,11 @@ export const removeEntity = (id: string) => edit((c) => ({ entities: c.entities.
 export const putFinding = (f: Finding) => edit((c) => ({ findings: [...c.findings.filter((x) => !(x.hunt === f.hunt && x.src === f.src)), f] }));
 export const patchCut = (id: string, p: Partial<Cut> | ((c: Cut) => Partial<Cut>)) => edit((c) => ({ cuts: c.cuts.map((x) => (x.id === id ? { ...x, ...(typeof p === 'function' ? p(x) : p) } : x)) }));
 
+/** The other timeline's steps come in between ours. A step whose rows are all on ours already is the same thing, found twice. */
+function joinSteps(a: Step[], b: Step[]): Step[] {
+  const ids = new Set(a.map((x) => x.id)), rows = new Set(a.flatMap((x) => x.rows));
+  return [...a, ...b.filter((x) => !ids.has(x.id) && !(x.rows.length && x.rows.every((r) => rows.has(r))))].sort((x, y) => (x.from < y.from ? -1 : x.from > y.from ? 1 : 0));
+}
 /** Two responders can work on their own copies. Merging keeps the later decision and every log entry. */
 export function mergeCase(a: Case, b: Case): Case {
   const by = <T,>(l: T[], m: T[], key: (x: T) => string, pick: (x: T, y: T) => T) => {
@@ -237,6 +249,10 @@ export function mergeCase(a: Case, b: Case): Case {
     log: by(a.log, b.log, (x) => x.id, (x) => x).sort((x, y) => (x.at < y.at ? -1 : 1)),
     proof: [a.proof, b.proof].filter((x) => x !== undefined).sort((x, y) => (x.at < y.at ? 1 : -1))[0],
     answers: Object.fromEntries([...Object.entries(a.answers ?? {}), ...Object.entries(b.answers ?? {})].sort(([, x], [, y]) => (x.at < y.at ? -1 : 1))),
+    // what one of them called malicious stays malicious
+    ...(a.marks || b.marks ? { marks: { ...a.marks, ...b.marks, ...Object.fromEntries(Object.entries(a.marks ?? {}).filter(([, m]) => m === 'mal')) } } : {}),
+    ...(a.steps || b.steps ? { steps: joinSteps(a.steps ?? [], b.steps ?? []) } : {}),
+    ...(a.iocs || b.iocs ? { iocs: [...new Set([...(a.iocs ?? []), ...(b.iocs ?? [])])] } : {}),
     tasks: by(a.tasks, b.tasks, (x) => x.id, (x, y) => ({ ...x, done: x.done || y.done })),
   };
 }
