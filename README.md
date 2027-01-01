@@ -63,6 +63,7 @@ npm run dev        # live reload at http://localhost:8400/
 | `inbox/`, `scripts/inbox.sh` | The inbox for feedback: a small Azure function, and the script that sets it up and shows what people sent. Its address stands under `feedback` in `site.config.json`. Without one, the feedback links lead to GitHub |
 | `src/menu.ts` | The menu. A new page needs a place in it, and `npm test` says so if it has none |
 | `shell/` | The scripts for AWS and Google Cloud, one file each. How to test them is in [`tests/cloud/README.md`](tests/cloud/README.md) |
+| `scripts/iocs/`, `data/iocs.json` | The published indicators. `collect.py` puts them together from clones of the public collections, `by-hand.csv` holds what was read on a page, and `checked.csv` what was compared with its original. [`tests/iocs/run.py`](tests/iocs/run.py) runs the KQL of that page on the emulator |
 | `tests/hunts/` | Cases for the hunts, which run on Microsoft's Kusto emulator. How to run them is in [`tests/hunts/README.md`](tests/hunts/README.md) |
 | `powershell/` | The scripts for Active Directory, Windows servers and IIS, one file each. The pages show these very files |
 | `src/console/`, `src/ai/` | Not part of the site. `npm test` still checks them |

@@ -363,6 +363,7 @@ function parse(src) {
         cur.sec = was;
       } else if (m[1] === 'services') continue; // the data block that follows renders it
       else if (m[1] === 'words') out.push(wordList());
+      else if (m[1] === 'iocs') out.push({ k: 'iocs', d: iocList() });
       else out.push({ k: 'comp', n: m[1], ...(m[2].trim() && { a: m[2].trim() }) });
       continue;
     }
@@ -532,6 +533,12 @@ function matrixFix(d, a) {
   for (const id of Object.keys(PLAIN[a] ?? {})) if (!d.rows.some((r) => r.id === id)) warn('data/plain.yaml has a name for a row that is gone', a, id);
   return d;
 }
+/** data/iocs.json, which scripts/iocs/collect.py makes. Links and domains go into the page in a form that nothing can open, and that no virus scanner takes for the real thing */
+function iocList() {
+  const d = JSON.parse(read('data/iocs.json'));
+  for (const g of d.groups) if (['domain', 'url'].includes(g.k)) g.v = g.v.map((v) => v.replace(/^http/, 'hxxp').replaceAll('.', '[.]'));
+  return d;
+}
 function servicesFix(list) {
   return list.map((s) => ({
     n: s.n, icon: s.icon, cat: s.cat, page: s.page ? { u: target('#/' + s.page), t: sources.find((x) => x.fm.id === s.page).fm.nav } : undefined,
@@ -614,6 +621,7 @@ for (const p of pages) {
       if (b.k === 'code' && (b.l !== 'text' || b.r || /^Logs Explorer/.test(b.t))) b.i = rated(`${p.id}/${name(b.f ?? (b.t || b.l))}`, `${p.title}: ${b.t || b.f || b.l}`, p.path);
       else if (b.k === 'services') for (const s of b.d) for (const c of s.code) c.i = rated(`${p.id}/${name(`${s.n} ${c.k}`)}`, `${s.n}: ${c.t}`, p.path);
       else if (b.k === 'comp' && b.n === 'fromlist') for (const [k, t] of [['paste', 'the script to paste'], ['file', 'the .csv script'], ['undo', 'the undo']]) rated(`${p.id}/from-list-${k}`, `${p.title}: ${t}`, p.path);
+      else if (b.k === 'iocs') rated(`${p.id}/kql`, `${p.title}: the KQL`, p.path);
       else if (b.k === 'tabs') b.i.forEach((x) => walk(x.b));
       else if (b.b) walk(b.b);
     }

@@ -11,6 +11,10 @@ The date at the end of a page says when it was last compared with its sources: t
 
 Clouds change without notice. The older the date, the more reason to check a command before you rely on it.
 
+## 1 January 2027
+
+- **Indicators (IOCs).** [A new page](#/iocs) with the addresses, file hashes, domains, user agents and names that reports on attacks with ARTEX and other AI agents have published. Each one has its source, its age and how sure the source is. Copy them as lists for KQL, or with a ready search for Defender or Sentinel.
+
 ## 31 December 2026
 
 - **Was ARTEX here?** A first check for people without a suspect and without a security product: for [Azure and Microsoft 365](#/check) in the browser, and one script each for [AWS](#/aws-check), [Google Cloud](#/gcp-check), and [Windows and Linux](#/onprem-check). There is nothing to fill in, and nothing changes.
