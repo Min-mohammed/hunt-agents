@@ -337,6 +337,62 @@ AppServiceHTTPLogs
 | where Paths >= 100 and ClientErrors >= 50
 | sort by Paths desc
 
+### web-agent-habits | One visitor with several habits of an AI attack agent | Sentinel (AppServiceHTTPLogs, AGWAccessLogs, W3CIISLog) | Reconnaissance > Active Scanning (T1595)
+// Counts habits, not requests. Three different ones within an hour, and at least one that ordinary scanners don't have.
+// The habits were measured by others, in a lab: github.com/soufianetahiri/ai-pentest-agent-defense. The query is our own.
+// Behind a proxy or gateway, ClientIp can be the proxy's address. Then many visitors look like one.
+let needed = 3;
+union isfuzzy=true
+    (AppServiceHTTPLogs
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | project TimeGenerated, Site = CsHost, ClientIp = CIp, Method = CsMethod, Path = CsUriStem, Query = CsUriQuery,
+              Agent = UserAgent, From = Referer, Status = toint(ScStatus)),
+    (AGWAccessLogs
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | project TimeGenerated, Site = coalesce(OriginalHost, Host), ClientIp, Method = HttpMethod, Path = tostring(split(RequestUri, "?")[0]),
+              Query = RequestQuery, Agent = UserAgent, From = "", Status = toint(HttpStatus)),
+    (W3CIISLog
+    | where TimeGenerated between (hunt_window_start .. hunt_window_end)
+    | project TimeGenerated, Site = csHost, ClientIp = cIP, Method = csMethod, Path = csUriStem, Query = csUriQuery,
+              Agent = replace_string(csUserAgent, "+", " "), From = csReferer, Status = toint(scStatus))
+| extend Agent = tolower(Agent), Path = tolower(Path), Raw = tolower(strcat(Path, "?", Query))
+| extend Url = url_decode(Raw)
+| extend
+    // it names itself, or its own test
+    Named = Agent matches regex @"(^|[^a-z0-9])(artex|artx|asteroid|antifox|scopeweaver)|^norma/|spa-api-recon|sec-(test|audit)|pentest|security-assessment"
+        or Url matches regex @"(^|[^a-z0-9])(artex|artx)[-_]?(\d|probe|test|mark|canary)",
+    // a page that can't exist, to learn what "not found" looks like
+    MadeUp = Path matches regex @"/(zz[zq][\w.-]*|[\w.-]*(non-?exist|not-?exist|no-?such-|this-path-)[\w.-]*)/?$",
+    // an attacker's server with a name that nobody can own
+    FakeHost = Url matches regex @"[/@.=\\](evil|attacker|bogus)[a-z0-9-]*\.[a-z]|[a-z0-9]\.invalid([/:?&]|$)"
+        or Site matches regex @"(?i)^(evil|attacker|bogus)|\.invalid(:\d+)?$" or From matches regex @"(?i)//(evil|attacker|bogus)[a-z0-9-]*\.",
+    // a word to look for in the answer, or a password that says it is wrong
+    TestWord = Query matches regex @"(?i)=(zzq\w*|\w{2,16}(canary|marker)\d{1,8})(&|$)"
+        or Url matches regex @"[?&](pass(word)?|passwd|pwd|otp|pin)=(wrong|invalid|incorrect|fake|nope|definitely)|[?&](user(name)?|email|login)=(nouser|nonexist|doesnotexist|fakeuser|nosuch|attacker)",
+    Client = case(Agent in ("", "-"), "no name", Agent matches regex @"fuzz faster|ffuf|nuclei|sqlmap|nikto|gobuster|feroxbuster|dirsearch|wfuzz|whatweb|wpscan|nmap", "scanner",
+        Agent startswith "go-http-client", "go", Agent startswith "curl/", "curl", Agent startswith "wget", "wget", Agent startswith "python-urllib", "urllib",
+        Agent startswith "python-requests", "requests", Agent has "aiohttp", "aiohttp", Agent startswith "mozilla/5.0 (", "browser", ""),
+    // files that attackers ask for by heart
+    Guess = Path matches regex @"^/(robots\.txt|sitemap\.xml|crossdomain\.xml|\.well-known/[\w.-]+|openapi\.(json|yaml)|swagger[\w./-]*|v[23]/api-docs|api-docs|actuator(/\w+)?|healthz?|readyz|metrics|status|version(\.json)?|config\.json|package\.json|graphql|server-status|appsettings\.json|web\.config|elmah\.axd|trace\.axd|\.env|\.git/(config|head))$",
+    Trick = Raw matches regex @"%2e%2e|\.\.;/|\.\.%2f|%00|%c0%ae|%uff0e|%zz|^//[a-z]|%252e",
+    Inside = Url matches regex @"169\.254\.169\.254|=(https?:)?//([^/&]*@)?(127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])|=(file|gopher)://"
+| summarize Requests = count(), Answered = countif(Status between (200 .. 299)), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),
+            Named = countif(Named), MadeUp = countif(MadeUp), FakeHost = countif(FakeHost), TestWord = countif(TestWord), Trace = countif(Method =~ "TRACE"),
+            Inside = countif(Inside), Guesses = dcountif(Path, Guess), Tricks = dcountif(Raw, Trick), Clients = make_set_if(Client, Client != "", 10),
+            Agents = make_set(Agent, 10), Samples = make_set_if(Url, Named or MadeUp or FakeHost or TestWord or Inside or Trick, 15)
+    by ClientIp, Hour = bin(TimeGenerated, 1h)
+| extend Habits = array_concat(
+    iff(Named > 0, dynamic(["Names itself or its test"]), dynamic([])), iff(MadeUp > 0, dynamic(["Asks for a page that can't exist"]), dynamic([])),
+    iff(FakeHost > 0, dynamic(["Invents an attacker's server"]), dynamic([])), iff(TestWord > 0, dynamic(["Sends a test word or a wrong password"]), dynamic([])),
+    iff(array_length(Clients) >= 3, dynamic(["Uses three programs or more"]), dynamic([])), iff(Guesses >= 5, dynamic(["Guesses well-known files"]), dynamic([])),
+    iff(Tricks >= 3, dynamic(["Writes one path in many ways"]), dynamic([])), iff(Inside > 0, dynamic(["Points the server at itself"]), dynamic([])),
+    iff(Trace > 0, dynamic(["Uses the method TRACE"]), dynamic([])))
+| extend Score = array_length(Habits), OnlyAgents = Named > 0 or MadeUp > 0 or FakeHost > 0 or TestWord > 0 or array_length(Clients) >= 3
+| where Score >= needed and OnlyAgents
+| project Hour, ClientIp, Score, Habits, Requests, Answered, FirstSeen, LastSeen, Clients, Agents, Samples
+| sort by Score desc, FirstSeen asc
+| take 100
+
 ### web-to-imds | A web or database process, or a command it started directly, talking to the metadata service | Defender XDR (DeviceNetworkEvents) | Credential Access > Cloud Instance Metadata API (T1552.005)
 // A command started through a shell (web server > cmd.exe > curl) isn't seen here, because this table names only the direct parent.
 // Azure's own agent on Linux can show up as python3 with "waagent" in the command line. That is usually normal.

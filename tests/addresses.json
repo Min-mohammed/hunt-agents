@@ -14,7 +14,7 @@
     "/scenarios/leaked-client-secret": "how-the-attack-works hunt hunt-sp-fail-success hunt-sp-new-source hunt-sp-many-resources hunt-list-keys contain record disable strip network creds hold rotate return prove-it prevent",
     "/scenarios/vendor-app": "how-the-attack-works hunt hunt-foreign-apps hunt-app-self-change hunt-kv-bulk hunt-graph-suspects contain disable role strip grants rogue rotate if-you-are-the-vendor prove-it prevent",
     "/scenarios/kudu": "how-the-attack-works hunt hunt-publish-creds hunt-kudu-logins hunt-app-egress hunt-webshell-appsvc contain basic rights scm strip stop rotate prove-it prevent",
-    "/scenarios/web-flaw-to-token": "how-the-attack-works hunt hunt-ssrf-web hunt-web-to-imds hunt-machine-speed-web hunt-webshell-exec contain offline mint strip network rotate prove-it prevent",
+    "/scenarios/web-flaw-to-token": "how-the-attack-works hunt hunt-ssrf-web hunt-web-to-imds hunt-machine-speed-web hunt-web-agent-habits hunt-webshell-exec contain offline mint strip network rotate prove-it prevent",
     "/scenarios/kubernetes": "how-the-attack-works hunt hunt-aks-control hunt-aks-audit hunt-rogue-pods hunt-mi-federated contain api pods certs identity imds rotate prove-it prevent",
     "/scenarios/storage-and-state-files": "how-the-attack-works hunt hunt-list-keys hunt-blob-write-test hunt-state-read hunt-blob-bulk-read contain rights network sharedkey rotate state data prove-it prevent",
     "/scenarios/control-plane": "how-the-attack-works hunt hunt-validate-sweep hunt-retry hunt-run-fanout hunt-rbac-changes hunt-vm-access hunt-net-opened hunt-log-gap contain evict roles net machines domain others prove-it prevent",

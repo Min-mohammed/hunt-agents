@@ -13,6 +13,7 @@ Clouds change without notice. The older the date, the more reason to check a com
 
 ## 1 January 2027
 
+- **Habits of an AI agent on your website.** A [new hunt](#/s5/hunt-web-agent-habits) and a [scheduled alert](#/detections/a-visitor-with-the-habits-of-an-ai-attack-agent) for the web logs of App Service, Application Gateway and IIS, and a [log for nginx](#/recognize/what-only-your-own-proxy-sees). They build on 393 attacks that a researcher recorded in a lab.
 - **Your own indicators.** [Upload a .csv file or paste a mixed list](#own) under Incident details, in place of typing one address. The page finds the indicators in it, you can correct the type of each one, and the searches are filled with all of them.
 - **Indicators (IOCs).** [A new page](#/iocs) with the addresses, file hashes, domains, user agents and names that reports on attacks with ARTEX and other AI agents have published. Each one has its source, its age and how sure the source is. Copy them as lists for KQL, or with a ready search for Defender or Sentinel.
 

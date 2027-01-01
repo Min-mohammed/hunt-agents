@@ -613,6 +613,60 @@
           }
         ]
       }
+    },
+    {
+      "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/fdb9afdb-ee97-5007-8389-5b139c3d083f')]",
+      "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/fdb9afdb-ee97-5007-8389-5b139c3d083f')]",
+      "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+      "apiVersion": "2024-09-01",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Hunt ARTEX: A visitor with the habits of an AI attack agent",
+        "description": "An agent tests a website in its own way. It asks for a page that can't exist, invents a server called evil.example, and switches between curl, Python and a scanner. A lab recorded 393 attacks by ARTEX and by a second agent, and published the habits. This rule counts how many of them one address shows.\n\nA real hit: Three or more habits, listed under Habits. At least one has to be a habit that ordinary scanners don't have. Answered counts the requests that got a page.\n\nOften harmless: Penetration tests that you ordered. An office, a proxy or a gateway can put many visitors behind one address, so exclude your own addresses. Scanners from the internet knock on every public website, so expect alerts that need no action when nothing worked.\n\nNext: Run the hunt for the same habits over 30 days, and see what the server started right after.",
+        "severity": "Medium",
+        "enabled": false,
+        "query": "// Counts habits, not requests. Three different ones within the two hours of a run, and at least one that ordinary scanners don't have.\n// The habits were measured by others, in a lab: github.com/soufianetahiri/ai-pentest-agent-defense. The query is our own.\n// Behind a proxy or gateway, ClientIp can be the proxy's address. Then many visitors look like one.\nlet needed = 3;\nunion isfuzzy=true\n    (AppServiceHTTPLogs\n    | project TimeGenerated, Site = CsHost, ClientIp = CIp, Method = CsMethod, Path = CsUriStem, Query = CsUriQuery,\n              Agent = UserAgent, From = Referer, Status = toint(ScStatus)),\n    (AGWAccessLogs\n    | project TimeGenerated, Site = coalesce(OriginalHost, Host), ClientIp, Method = HttpMethod, Path = tostring(split(RequestUri, \"?\")[0]),\n              Query = RequestQuery, Agent = UserAgent, From = \"\", Status = toint(HttpStatus)),\n    (W3CIISLog\n    | project TimeGenerated, Site = csHost, ClientIp = cIP, Method = csMethod, Path = csUriStem, Query = csUriQuery,\n              Agent = replace_string(csUserAgent, \"+\", \" \"), From = csReferer, Status = toint(scStatus))\n| extend Agent = tolower(Agent), Path = tolower(Path), Raw = tolower(strcat(Path, \"?\", Query))\n| extend Url = url_decode(Raw)\n| extend\n    // it names itself, or its own test\n    Named = Agent matches regex @\"(^|[^a-z0-9])(artex|artx|asteroid|antifox|scopeweaver)|^norma/|spa-api-recon|sec-(test|audit)|pentest|security-assessment\"\n        or Url matches regex @\"(^|[^a-z0-9])(artex|artx)[-_]?(\\d|probe|test|mark|canary)\",\n    // a page that can't exist, to learn what \"not found\" looks like\n    MadeUp = Path matches regex @\"/(zz[zq][\\w.-]*|[\\w.-]*(non-?exist|not-?exist|no-?such-|this-path-)[\\w.-]*)/?$\",\n    // an attacker's server with a name that nobody can own\n    FakeHost = Url matches regex @\"[/@.=\\\\](evil|attacker|bogus)[a-z0-9-]*\\.[a-z]|[a-z0-9]\\.invalid([/:?&]|$)\"\n        or Site matches regex @\"(?i)^(evil|attacker|bogus)|\\.invalid(:\\d+)?$\" or From matches regex @\"(?i)//(evil|attacker|bogus)[a-z0-9-]*\\.\",\n    // a word to look for in the answer, or a password that says it is wrong\n    TestWord = Query matches regex @\"(?i)=(zzq\\w*|\\w{2,16}(canary|marker)\\d{1,8})(&|$)\"\n        or Url matches regex @\"[?&](pass(word)?|passwd|pwd|otp|pin)=(wrong|invalid|incorrect|fake|nope|definitely)|[?&](user(name)?|email|login)=(nouser|nonexist|doesnotexist|fakeuser|nosuch|attacker)\",\n    Client = case(Agent in (\"\", \"-\"), \"no name\", Agent matches regex @\"fuzz faster|ffuf|nuclei|sqlmap|nikto|gobuster|feroxbuster|dirsearch|wfuzz|whatweb|wpscan|nmap\", \"scanner\",\n        Agent startswith \"go-http-client\", \"go\", Agent startswith \"curl/\", \"curl\", Agent startswith \"wget\", \"wget\", Agent startswith \"python-urllib\", \"urllib\",\n        Agent startswith \"python-requests\", \"requests\", Agent has \"aiohttp\", \"aiohttp\", Agent startswith \"mozilla/5.0 (\", \"browser\", \"\"),\n    // files that attackers ask for by heart\n    Guess = Path matches regex @\"^/(robots\\.txt|sitemap\\.xml|crossdomain\\.xml|\\.well-known/[\\w.-]+|openapi\\.(json|yaml)|swagger[\\w./-]*|v[23]/api-docs|api-docs|actuator(/\\w+)?|healthz?|readyz|metrics|status|version(\\.json)?|config\\.json|package\\.json|graphql|server-status|appsettings\\.json|web\\.config|elmah\\.axd|trace\\.axd|\\.env|\\.git/(config|head))$\",\n    Trick = Raw matches regex @\"%2e%2e|\\.\\.;/|\\.\\.%2f|%00|%c0%ae|%uff0e|%zz|^//[a-z]|%252e\",\n    Inside = Url matches regex @\"169\\.254\\.169\\.254|=(https?:)?//([^/&]*@)?(127\\.0\\.0\\.1|localhost|0\\.0\\.0\\.0|\\[::1\\])|=(file|gopher)://\"\n| summarize Requests = count(), Answered = countif(Status between (200 .. 299)), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),\n            Named = countif(Named), MadeUp = countif(MadeUp), FakeHost = countif(FakeHost), TestWord = countif(TestWord), Trace = countif(Method =~ \"TRACE\"),\n            Inside = countif(Inside), Guesses = dcountif(Path, Guess), Tricks = dcountif(Raw, Trick), Clients = make_set_if(Client, Client != \"\", 10),\n            Agents = make_set(Agent, 10), Samples = make_set_if(Url, Named or MadeUp or FakeHost or TestWord or Inside or Trick, 15)\n    by ClientIp\n| extend Habits = array_concat(\n    iff(Named > 0, dynamic([\"Names itself or its test\"]), dynamic([])), iff(MadeUp > 0, dynamic([\"Asks for a page that can't exist\"]), dynamic([])),\n    iff(FakeHost > 0, dynamic([\"Invents an attacker's server\"]), dynamic([])), iff(TestWord > 0, dynamic([\"Sends a test word or a wrong password\"]), dynamic([])),\n    iff(array_length(Clients) >= 3, dynamic([\"Uses three programs or more\"]), dynamic([])), iff(Guesses >= 5, dynamic([\"Guesses well-known files\"]), dynamic([])),\n    iff(Tricks >= 3, dynamic([\"Writes one path in many ways\"]), dynamic([])), iff(Inside > 0, dynamic([\"Points the server at itself\"]), dynamic([])),\n    iff(Trace > 0, dynamic([\"Uses the method TRACE\"]), dynamic([])))\n| extend Score = array_length(Habits), OnlyAgents = Named > 0 or MadeUp > 0 or FakeHost > 0 or TestWord > 0 or array_length(Clients) >= 3\n| where Score >= needed and OnlyAgents\n| project TimeGenerated = LastSeen, ClientIp, Score, Habits, Requests, Answered, FirstSeen, LastSeen, Clients, Agents, Samples",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionDuration": "PT5H",
+        "suppressionEnabled": false,
+        "tactics": [
+          "Reconnaissance"
+        ],
+        "techniques": [
+          "T1595"
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": true,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT24H",
+            "matchingMethod": "Selected",
+            "groupByEntities": [
+              "IP"
+            ],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        },
+        "entityMappings": [
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "ClientIp"
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
