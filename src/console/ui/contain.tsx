@@ -77,8 +77,13 @@ function State({ c }: { c: Cut }) {
   if (c.state === 'undone') return tag(Undo2, 'text-fd-muted-foreground', 'Put back');
   if (c.state === 'failed') return tag(CircleAlert, 'text-attack', c.ran ? 'Failed' : 'Couldn’t read');
   if (c.state === 'partly') return tag(CircleAlert, 'text-attack', `${done} of ${n.length} done`);
-  if (c.state === 'done') return !c.checks.length ? (ro ? tag(CircleHelp, 'text-amber', 'Not checked yet') : tag(Loader, '', 'Checking', true)) : c.checks.every((x) => x.ok === null) ? tag(CircleHelp, 'text-amber', 'Couldn’t be checked') : held(c) ? tag(CircleCheck, 'text-ok', 'In place') : tag(CircleAlert, 'text-attack', 'Didn’t hold');
+  if (c.state === 'done') return !c.checks.length ? (ro ? tag(CircleHelp, 'text-amber', 'Not checked yet') : tag(Loader, '', 'Checking', true)) : c.checks.some((x) => x.soon) ? tag(Hourglass, 'text-amber', 'On its way') : c.checks.every((x) => x.ok === null) ? tag(CircleHelp, 'text-amber', 'Couldn’t be checked') : held(c) ? tag(CircleCheck, 'text-ok', 'In place') : tag(CircleAlert, 'text-attack', 'Didn’t hold');
   return <span className="text-sm whitespace-nowrap text-fd-muted-foreground">{plural(n.length, 'change')}</span>;
+}
+/** The order is out and the device hasn't taken it yet: a way to look without waiting for the next round */
+function LookAgain({ c }: { c: Cut }) {
+  const { api } = useSession(), [wait, setWait] = useState(false);
+  return <button type="button" disabled={wait} onClick={() => { setWait(true); void verify(api!, c.id, [0]).finally(() => setWait(false)); }} className="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-sm font-semibold hover:underline disabled:opacity-45 sm:min-h-9">{wait ? 'Reading' : 'Check again'}</button>;
 }
 function CutRow({ c }: { c: Cut }) {
   const s = useSession(), ro = !s.api, { run, dialog } = useUnlocked(), [ask, setAsk] = useState(false), ran = !!c.ran && c.state !== 'undone', [open, setOpen] = useState(false), can = undoable(c).length > 0, name = c.t;
@@ -99,6 +104,7 @@ function CutRow({ c }: { c: Cut }) {
           {c.changes.length > 0 && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground sm:min-h-9"><ChevronDown aria-hidden className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />{open ? 'Hide' : ran ? 'What was changed' : 'What will change'}</button>}
           <StepLink page={pageOf(c)} target={c.target} className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground sm:min-h-9">Playbook</StepLink>
           {!ro && broken(c) && c.changes.length > 0 && <button type="button" disabled={s.cutting} onClick={() => run(() => void busy((sent) => retry(s.api!, c.id, sent)))} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-semibold hover:underline sm:min-h-9"><RotateCcw aria-hidden className="size-4" />Try again</button>}
+          {!ro && ran && !open && c.checks.some((x) => x.soon) && <LookAgain c={c} />}
           {!ro && ran && can && c.state !== 'running' && (ask
             ? <span className="inline-flex flex-wrap items-center gap-1 text-sm"><span className="ps-2 text-amber">This lets them back in.</span><button type="button" onClick={() => (setAsk(false), run(() => void busy(() => undo(s.api!, c.id))))} className="min-h-11 cursor-pointer rounded-lg px-2 font-semibold hover:underline sm:min-h-9">Put it back</button><button type="button" onClick={() => setAsk(false)} className="min-h-11 cursor-pointer rounded-lg px-2 text-fd-muted-foreground hover:underline sm:min-h-9">Leave it</button></span>
             : <button type="button" disabled={s.cutting} onClick={() => (setAsk(true), c.file && setOpen(true))} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground sm:min-h-9"><Undo2 aria-hidden className="size-4" />{c.stopped ? 'Undo what was sent' : 'Undo'}</button>)}

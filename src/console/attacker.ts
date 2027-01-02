@@ -280,7 +280,9 @@ export function extract(c: Case, who: Map<string, Who>, scope: Set<Scope>, only?
   return { names, rows, bare, deployments: dep.size, directory: dir.size, part };
 }
 /** The name on the board that stands for this one */
-export const onBoard = (c: Case, e: Reached): Entity | undefined => c.entities.find((x) => (x.kind === e.k || (e.k === 'app' && x.kind === 'mi')) && (x.ref.toLowerCase() === e.ref.toLowerCase() || x.name.toLowerCase() === e.name.toLowerCase()));
+const host = (n: string) => n.split('.')[0].toLowerCase();
+/** A device can stand on the board as itself or as the virtual machine it is */
+export const onBoard = (c: Case, e: Reached): Entity | undefined => c.entities.find((x) => e.k === 'device' ? (x.kind === 'device' || x.kind === 'vm') && host(x.name) === host(e.name) : (x.kind === e.k || (e.k === 'app' && x.kind === 'mi')) && (x.ref.toLowerCase() === e.ref.toLowerCase() || x.name.toLowerCase() === e.name.toLowerCase()));
 
 // ---------- from one page to another ----------
 /** Rows that another page wants to have shown: the hunt's table opens with just these */

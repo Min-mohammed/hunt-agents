@@ -1,5 +1,5 @@
 import data from './demo-data.json';
-import { ApiError, type Answer, type Api } from './api';
+import { ApiError, type Answer, type Api, type Door } from './api';
 import { bigTable } from './demo-big';
 import { guard } from './safety';
 import type { Call, Me, Mode, Row, Table } from './types';
@@ -75,7 +75,11 @@ function world() {
     { id: UAMI, name: 'id-app', type: 'microsoft.managedidentity/userassignedidentities', location: 'westeurope', properties: { principalId: MI, clientId: MIAPP }, fics: [{ name: 'gh', properties: { issuer: 'https://token.actions.githubusercontent.com', subject: 'repo:x9k2/tools:ref:refs/heads/main', audiences: ['api://AzureADTokenExchange'] } }] },
     ...OTHERS.filter(([, , rid]) => /userAssigned/.test(rid)).map(([n, name, rid]): J => ({ id: rid, name, type: 'microsoft.managedidentity/userassignedidentities', location: 'westeurope', properties: { principalId: id(n), clientId: id(n + 1) }, fics: [] })),
   ];
+  // what Defender for Endpoint knows: a server in the office, the responder's own laptop, a domain controller and one machine in Azure
+  const dev = (n: number, name: string, os: string, more: J = {}): J => ({ DeviceId: n.toString(16).repeat(40).slice(0, 40), DeviceName: name, OSPlatform: os, DeviceType: /Server/.test(os) ? 'Server' : 'Workstation', OnboardingStatus: 'Onboarded', SensorHealthState: 'Active', MitigationStatus: '', LoggedOnUsers: '[]', Azure: '', Roles: '', ...more });
+  const mde = [dev(0xb1, 'build01.corp.contoso.com', 'WindowsServer2022'), dev(0xa2, 'you-laptop.corp.contoso.com', 'Windows11', { LoggedOnUsers: '[{"UserName":"you","DomainName":"CONTOSO"}]' }), dev(0xdc, 'dc01.corp.contoso.com', 'WindowsServer2022', { Roles: '[{"RoleName":"DomainController"}]' }), dev(0xe5, 'printer-3f', '', { OnboardingStatus: 'Can be onboarded', SensorHealthState: '' }), dev(0xf0, 'vm-db01', 'WindowsServer2022', { Azure: `${RG}/providers/Microsoft.Compute/virtualMachines/vm-db01`.toLowerCase() })];
   return {
+    mde, orders: [] as J[], detections: [] as J[],
     users, sps, apps, ras, res, locks: new Map<string, J>(), groups: [{ '@odata.type': '#microsoft.graph.group', id: id(4001), displayName: 'app-storage-writers', members: [MI, APP] }, { '@odata.type': '#microsoft.graph.group', id: HELPDESK, displayName: 'helpdesk-tier2', members: [id(233), id(306), id(307)], owners: [id(233)] }, { '@odata.type': '#microsoft.graph.group', id: PLATFORM, displayName: 'cloud-platform', members: [id(302), id(303)] }] as J[],
     azEligible: [{ id: `/subscriptions/${DEV}/providers/Microsoft.Authorization/roleEligibilityScheduleInstances/${id(6500)}`, properties: { principalId: id(300), principalType: 'User', roleDefinitionId: `/subscriptions/${DEV}/providers/Microsoft.Authorization/roleDefinitions/${ROLE.owner[0]}`, scope: `/subscriptions/${DEV}`, memberType: 'Direct', status: 'Provisioned' } }] as J[],
     dir: [{ id: 'dr-1', principalId: APP, roleDefinitionId: '158c047a-c907-4556-b7ef-446551a6b5f7', directoryScopeId: '/' }, { id: 'dr-2', principalId: id(235), roleDefinitionId: '62e90394-69f5-4237-9190-012177145e10', directoryScopeId: '/' }] as J[],
@@ -104,8 +108,26 @@ export class DemoApi implements Api {
   async send<T>(c: Call, who?: string): Promise<Answer<T>> {
     guard(c, who);
     await this.wait(c.m === 'GET' ? 90 : 260);
-    const [path, qs = ''] = c.u.split('?'), out = c.plane === 'graph' ? this.graph(c, decodeURIComponent(path), new URLSearchParams(qs)) : this.arm(c, path);
+    const [path, qs = ''] = c.u.split('?'), out = c.plane === 'graph' ? this.graph(c, decodeURIComponent(path), new URLSearchParams(qs)) : c.plane === 'mde' ? this.mde(c, path, new URLSearchParams(qs)) : this.arm(c, path);
     return { body: clone(out ?? {}) as T, status: out === undefined ? 204 : 200, rid: 'practice' };
+  }
+  /** The practice tenant takes both ways. Tests set this to try the second one */
+  way: Door = { way: 'api' };
+  door = async () => this.way;
+  /** Defender for Endpoint: an order is pending at first, and a device takes it the next time somebody looks */
+  private mde(c: Call, path: string, q: URLSearchParams): unknown {
+    const w = this.w, m = /^\/api\/machines\/([0-9a-f]{40})\/(un)?isolate$/i.exec(path);
+    if (path === '/api/machineactions') {
+      const who = /machineId eq '([^']+)'/.exec(q.get('$filter') ?? '')?.[1], l = w.orders.filter((x) => !who || x.machineId === who), was = clone(l);
+      for (const x of l) if (x.status !== 'Succeeded') x.status = x.status === 'Pending' ? 'InProgress' : 'Succeeded';
+      return { value: was };
+    }
+    const d = m && w.mde.find((x) => x.DeviceId === m[1]);
+    if (!d) return this.none('The machine was not found.');
+    if (w.orders.some((x) => x.machineId === d.DeviceId && x.status !== 'Succeeded')) throw new ApiError(400, 'ActiveRequestAlreadyExists', 'Action is already in progress');
+    const o = { id: id(7000 + w.orders.length), type: m[2] ? 'Unisolate' : 'Isolate', status: 'Pending', machineId: d.DeviceId, requestor: DEMO_ME.upn, requestorComment: (c.b as J).Comment, creationDateTimeUtc: new Date(Date.now() + w.orders.length).toISOString() };
+    w.orders.push(o);
+    return o;
   }
   private none(t = 'The resource was not found.'): never { throw new ApiError(404, 'NotFound', t); }
 
@@ -170,6 +192,7 @@ export class DemoApi implements Api {
     if (p[0] === 'policies' && p[1] === 'authorizationPolicy') return c.m === 'PATCH' ? void Object.assign(w.authz, b) : w.authz;
     if (p[0] === 'policies' && p[2] === 'partners') return page([{ tenantId: id(72) }]);
     if (p[0] === 'policies') return c.m === 'PATCH' ? void Object.assign(w.xtap, b) : w.xtap;
+    if (p[0] === 'security' && p[1] === 'rules') { if (c.m === 'POST') { w.detections.push(b); return b; } return page(w.detections); }
     if (p[0] === 'organization') return page([{ id: TENANT, displayName: DEMO_ME.tenantName, verifiedDomains: [{ name: DEMO_ME.domain, isDefault: true }] }]);
     return this.none(`The practice tenant doesn’t know ${path}`);
   }
@@ -251,6 +274,10 @@ export class DemoApi implements Api {
   }
   private async canned(hunt: string, side: 's' | 'x', kql: string): Promise<Table> {
     await this.wait(420);
+    if (hunt === 'devices') {
+      const [names, ids, vms] = [...kql.matchAll(/= dynamic\((\[.*?\])\);/g)].map((m) => JSON.parse(m[1]) as string[]), rows = this.w.mde.filter((d) => ids.includes(d.DeviceId) || names.includes(d.DeviceName) || names.includes(d.DeviceName.split('.')[0]) || vms.includes(d.Azure)).map((d) => ({ ...d, Timestamp: new Date().toISOString() }));
+      return { cols: Object.keys(rows[0] ?? { DeviceId: 1 }), rows };
+    }
     const big = bigTable(`${hunt}.${side}`, kql);
     if (big) return big;
     if (hunt === 'tables' || hunt === 'fresh') return { cols: ['DataType'], rows: TABLES.map((t) => ({ DataType: t })) };

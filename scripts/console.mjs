@@ -39,7 +39,7 @@ if (ai) {
 // Only the scripts in this file may run, and the page may talk to Microsoft and to nobody else. The browser enforces both.
 // The AI build may also reach the addresses in src/ai/hosts.json, and what you add with AI_HOSTS="https://ai.example.com".
 const scripts = [...new Set(hashesOf(html))];
-const MICROSOFT = ['https://login.microsoftonline.com', 'https://graph.microsoft.com', 'https://management.azure.com', 'https://api.loganalytics.azure.com'];
+const MICROSOFT = ['https://login.microsoftonline.com', 'https://graph.microsoft.com', 'https://management.azure.com', 'https://api.loganalytics.azure.com', 'https://api.security.microsoft.com'];
 const own = (process.env.AI_HOSTS ?? '').split(/[\s,]+/).filter(Boolean);
 for (const h of own) if (!/^https?:\/\/(\*\.)?[a-z0-9.-]+(:(\d+|\*))?$/i.test(h)) throw new Error(`AI_HOSTS: ${h} isn't an address such as https://ai.example.com`);
 const HOSTS = [...MICROSOFT, ...(ai ? [...JSON.parse(fs.readFileSync(path.join(root, 'src/ai/hosts.json'), 'utf8')), ...own] : [])];

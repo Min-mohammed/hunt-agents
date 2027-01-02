@@ -1,5 +1,5 @@
 import { azureRoles, groupsOf, myReach } from './actions';
-import { ApiError, list, subNames, type Api } from './api';
+import { ApiError, explain, list, subNames, type Api, type Door } from './api';
 
 /** One thing a responder has to be able to do, and whether this account can. null means we couldn't tell. */
 export interface Can { t: string; ok: boolean | null; d: string }
@@ -24,7 +24,8 @@ interface Member { '@odata.type'?: string; roleTemplateId?: string }
 
 export async function checkReady(api: Api): Promise<Can[]> {
   const soft = <T,>(p: Promise<T>, other: T) => p.catch((e) => { if (e instanceof ApiError && [400, 403, 404].includes(e.status)) return other; throw e; });
-  const [mine, eligible, groups, subs] = await Promise.all([
+  const [door, mine, eligible, groups, subs] = await Promise.all([
+    api.mode === 'hunt' ? undefined : api.door(true).catch((e): Door => ({ way: 'none', why: explain(e) })),
     soft(list<Member>(api, 'graph', '/v1.0/me/transitiveMemberOf?$top=999'), null),
     soft(list<{ roleDefinitionId: string }>(api, 'graph', `/v1.0/roleManagement/directory/roleEligibilityScheduleInstances?$filter=${encodeURIComponent(`principalId eq '${api.me.id}'`)}`), null),
     groupsOf(api, api.me.id),
@@ -48,5 +49,11 @@ export async function checkReady(api: Api): Promise<Can[]> {
   }
   const root = await soft(myReach(api, true), []);
   out.push({ t: 'Remove Azure roles set above the subscriptions', ok: root.includes('/'), d: root.includes('/') ? 'You have access at the root' : 'Switch on elevated access as a Global Administrator: Entra ID, Properties, “Access management for Azure resources”' });
+  if (door) out.push({
+    t: 'Isolate devices in Defender for Endpoint', ok: door.way !== 'none',
+    d: door.way === 'api' ? 'The console reaches Defender, and can isolate devices and release them. It also takes the permission “Active remediation actions” there, which can’t be looked up from here'
+      : door.way === 'rule' ? `Through a detection rule in Microsoft Graph, because ${door.why ? `Defender’s own interface refused. ${door.why}` : 'Defender’s own interface doesn’t answer a browser.'} Releasing a device is done in the Defender portal`
+      : `${door.why} Skip this if you don’t use Defender for Endpoint`,
+  });
   return out;
 }

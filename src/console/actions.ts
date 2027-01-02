@@ -1,10 +1,12 @@
 import { ApiError, explain, get, list, subNames, type Api } from './api';
 import { isGuid } from './clues';
+import { deviceIfAny, deviceOf, whereIs, type Device } from './devices';
 import { readIdentities } from './identities';
+import { byRule, isolate, release } from './isolate';
 import type { Call, Case, Change, Check, Cut, Entity, Kind, Row } from './types';
 
 /** What an action works out before anything happens. The reader approves this, not a promise. */
-export interface Plan { t: string; feels: string; lands: string; leaves?: string; warn?: string[]; changes: Change[]; /** what couldn’t be read, so nobody knows whether it is still open */ gaps?: string[]; /** what was found open and has no change here, because it has to be closed by hand */ hand?: string[] }
+export interface Plan { t: string; feels: string; lands: string; leaves?: string; warn?: string[]; changes: Change[]; /** what couldn’t be read, so nobody knows whether it is still open */ gaps?: string[]; /** what was found open and has no change here, because it has to be closed by hand */ hand?: string[]; /** not suggested this time, because another cut does the same and better */ pass?: boolean }
 export interface Action {
   id: string;
   kinds: Kind[];
@@ -476,10 +478,50 @@ const storageKeys: Action = {
 };
 
 // ---------- machines and web apps ----------
+const PORTAL = 'https://security.microsoft.com/machines/';
+const mine = (api: Api, d: Device) => d.users.includes(api.me.upn.split('@')[0].toLowerCase());
+const deviceIsolate: Action = {
+  id: 'device-isolate', kinds: ['device', 'vm'], phase: 3, t: 'Isolate it in Defender for Endpoint', auto: true, page: ['x2', 'isolate'],
+  async plan(api, e, c) {
+    const peers = c.entities.filter((x) => x.verdict === 'confirmed' || x.caution), t = `Isolate ${e.name} in Defender`, none = (w: string, gaps?: string[]): Plan => ({ t, feels: '', lands: '', changes: [], warn: [w], gaps });
+    // a virtual machine without Defender has another cut, so a tenant that doesn't have it isn't an error there
+    const d = await (e.kind === 'vm' ? deviceIfAny(api, e, peers) : deviceOf(api, e, peers));
+    if (!d) return none(e.kind === 'vm' ? 'Defender for Endpoint doesn’t know this machine, so its network card is closed instead.' : 'Defender hasn’t heard from it in 30 days, so it can’t be isolated from there.', e.kind === 'vm' ? undefined : ['Defender hasn’t heard from it in 30 days']);
+    if (!d.on) return none('Defender for Endpoint only saw this device from others and doesn’t run on it, so it can’t be isolated. Use “Contain device” in the Defender portal, or move its port to a network that leads nowhere.', ['Defender for Endpoint doesn’t run on it']);
+    const door = await api.door(), at = await whereIs(api, d);
+    if (at.s === 'on') return none('It is isolated already.');
+    if (at.s === 'going') return none('Somebody has ordered it already, and the device hasn’t answered yet.', ['It was ordered, and the device hasn’t answered yet']);
+    if (door.way === 'none') throw new Error(`${door.why} Until then, isolate it on its page in the Defender portal: ${PORTAL}${d.id}`);
+    const rule = door.way === 'rule', call = rule ? byRule(d.id) : isolate(d.id), risky = d.dc || mine(api, d);
+    return {
+      t, feels: 'Everybody who uses this device, and everything it serves. Only Defender still reaches it.', lands: d.awake ? (rule ? 'Some minutes. Microsoft runs the rule once it is saved' : 'A minute or two') : 'When the device is back online. Defender tries for three days',
+      leaves: 'What already runs on the device goes on running, and passwords and tokens that were on it still work elsewhere. Isolation ends by itself after seven days. A device that sends everything through a VPN tunnel can’t reach Defender either once it is isolated.',
+      changes: [{ id: 'isolate', t: `${d.name}${d.os ? `, ${d.os}` : ''}`, was: at.s === 'leaving' ? 'About to be released' : 'On the network', now: 'Isolated. Only Defender reaches it', call, ...(rule ? {} : { undo: [release(d.id)] }), ...(risky ? { off: true } : {}) }],
+      warn: [
+        ...(d.dc ? ['This is a domain controller, so it is switched off in this plan. Don’t isolate the last clean one: nobody could sign in any more.'] : []),
+        ...(mine(api, d) ? ['You are signed in on this device, so it is switched off in this plan. Isolate it, and this console goes dark.'] : []),
+        ...(!risky && /server|linux|ubuntu|redhat|debian/i.test(d.os + d.type) ? ['Don’t isolate the backup server or a Hyper-V host. Every machine on a Hyper-V host goes dark with it.'] : []),
+        ...(d.awake ? [] : ['The device isn’t talking to Defender right now.']),
+        ...(rule ? [`Defender’s own interface ${door.why ? `refused this console. ${door.why}` : 'doesn’t answer a browser here.'} So this makes a detection rule in Microsoft Graph that finds this one device and isolates it. It also makes an alert, and stops working after 20 hours. Release the device on its page in the Defender portal: ${PORTAL}${d.id}`] : []),
+      ],
+    };
+  },
+  async check(api, e, cut) {
+    const t = 'The device is isolated', d = await deviceOf(api, e, [], 15_000), sent = doneIds(cut).find((x) => x.id === 'isolate');
+    if (!d) return [{ t, ok: null, d: 'Defender hasn’t heard from it in 30 days' }];
+    const at = await whereIs(api, d);
+    if (at.s === 'on') return [{ t, ok: true, d: at.d }];
+    if (at.s === 'going') return [{ t, ok: null, soon: true, d: d.awake ? 'The order is out, and the device hasn’t confirmed it yet' : 'The device is offline. Defender tries for three days' }];
+    // the table that stands in for Defender's own answer is some hours behind
+    if ((await api.door()).way !== 'api') return [{ t, ok: null, d: sent?.call.plane === 'graph' ? `The rule was saved. Whether the device took it shows here hours later, and at once on its page in the Defender portal: ${PORTAL}${d.id}` : `Look on its page in the Defender portal: ${PORTAL}${d.id}` }];
+    return [{ t, ok: false, d: at.s === 'leaving' ? 'Somebody has ordered its release' : at.d }];
+  },
+};
 interface Vm { location: string; properties: { networkProfile?: { networkInterfaces?: { id: string }[] } } }
 const vmFence: Action = {
   id: 'vm-fence', seq: true, kinds: ['vm'], phase: 3, t: 'Cut the machine off the network', auto: true, page: ['s18', 'isolate'],
-  async plan(api, e) {
+  async plan(api, e, c) {
+    const d = await deviceIfAny(api, e, c.entities.filter((x) => x.verdict === 'confirmed' || x.caution)), better = !!d?.on && d.awake;
     const vm = await get<Vm>(api, 'arm', `${e.ref}?api-version=${V.vm}`), rg = e.ref.split('/').slice(0, 5).join('/'), nsg = `${rg}/providers/Microsoft.Network/networkSecurityGroups/ir-isolate-${e.name}`.slice(0, 400);
     const deny = (direction: string) => ({ name: `ir-deny-${direction.toLowerCase()}`, properties: { priority: 200, direction, access: 'Deny', protocol: '*', sourceAddressPrefix: '*', sourcePortRange: '*', destinationAddressPrefix: '*', destinationPortRange: '*' } });
     const changes: Change[] = [{ id: 'nsg', always: true, t: 'New rule set that denies all traffic, in and out', was: 'Not there', now: 'Ready', call: { plane: 'arm', m: 'PUT', u: `${nsg}?api-version=${V.net}`, b: { location: vm.location, properties: { securityRules: [deny('Inbound'), deny('Outbound')] } } }, undo: [] }];
@@ -489,7 +531,7 @@ const vmFence: Action = {
       const put = (id?: string) => ({ plane: 'arm' as const, m: 'PUT' as const, u, b: { location: nic.location, ...(nic.tags ? { tags: nic.tags } : {}), ...(nic.extendedLocation ? { extendedLocation: nic.extendedLocation } : {}), properties: { ...nic.properties, networkSecurityGroup: id ? { id } : undefined } } });
       changes.push({ id: n.id.toLowerCase(), t: `Network card ${last(n.id)}`, was: nic.properties.networkSecurityGroup ? `Rules from ${last(nic.properties.networkSecurityGroup.id)}` : 'No rules of its own', now: 'All traffic denied', call: put(nsg), undo: [put(nic.properties.networkSecurityGroup?.id)] });
     }
-    return { t: `Cut ${e.name} off the network`, changes, feels: 'Everything the machine serves.', lands: 'Minutes', leaves: 'Connections that are already open, DNS, and the metadata service. The machine can still ask for tokens, so detach its identity or remove the identity’s roles. Azure closes DNS and the metadata service only through rules of their own, for the service tags AzurePlatformDNS and AzurePlatformIMDS, which this doesn’t add.', warn: [...(changes.length > 1 ? ['This writes each network card back as it was when this plan was made, and so does the undo. Changes that somebody made to the card in between, such as a removed public address, are lost.', 'If a network card is refused because the new rule set isn’t ready yet, press “Try again”.'] : []), 'If Defender for Endpoint is on the machine, isolate it there instead. That keeps the sensor connected, and this doesn’t.'] };
+    return { t: `Cut ${e.name} off the network`, pass: better, changes, feels: 'Everything the machine serves.', lands: 'Minutes', leaves: 'Connections that are already open, DNS, and the metadata service. The machine can still ask for tokens, so detach its identity or remove the identity’s roles. Azure closes DNS and the metadata service only through rules of their own, for the service tags AzurePlatformDNS and AzurePlatformIMDS, which this doesn’t add.', warn: [...(changes.length > 1 ? ['This writes each network card back as it was when this plan was made, and so does the undo. Changes that somebody made to the card in between, such as a removed public address, are lost.', 'If a network card is refused because the new rule set isn’t ready yet, press “Try again”.'] : []), better ? 'Defender for Endpoint runs on this machine, so it is isolated there instead, and this is left alone. That ends open connections as well, and keeps the sensor connected. This would cut the sensor off too, and the order to isolate might never arrive.' : 'If Defender for Endpoint is on the machine, isolate it there instead. That keeps the sensor connected, and this doesn’t.'] };
   },
   check: async (api, _e, cut) => Promise.all(doneIds(cut).filter((c) => c.id !== 'nsg').map(async (c) => ({ t: c.t, ok: /\/ir-isolate-/.test((await get<{ properties: { networkSecurityGroup?: { id: string } } }>(api, 'arm', c.call.u)).properties.networkSecurityGroup?.id ?? '') }))),
 };
@@ -541,11 +583,11 @@ const webStop: Action = {
   },
 };
 
-export const ACTIONS: Action[] = [userStop, appStop, azure, vaults, directory, appGrants, vaultClose, storageClose, vmFence, miTrusts, miDetach, vmScripts, userGrants, appCreds, storageKeys, webStop, vmStop];
+export const ACTIONS: Action[] = [userStop, appStop, azure, vaults, directory, appGrants, vaultClose, storageClose, deviceIsolate, vmFence, miTrusts, miDetach, vmScripts, userGrants, appCreds, storageKeys, webStop, vmStop];
 /** The same cut for several targets, in one line */
 export const MANY: Record<string, (n: number) => string> = {
   'user-stop': (n) => `Lock out ${n} people`, 'app-stop': (n) => `Disable ${n} apps`, azure: (n) => `Remove the Azure roles of ${n} names`, vaults: (n) => `Take ${n} names off vault access lists`, directory: (n) => `Remove the administrator roles of ${n} names`,
-  'app-grants': (n) => `Remove the API permissions of ${n} names`, 'vault-close': (n) => `Close ${n} vaults`, 'storage-close': (n) => `Close ${n} storage accounts`, 'vm-fence': (n) => `Cut ${n} machines off the network`, 'mi-detach': (n) => `Stop new tokens for ${n} identities`, 'mi-trusts': (n) => `Stop outsiders signing in as ${n} identities`,
+  'app-grants': (n) => `Remove the API permissions of ${n} names`, 'vault-close': (n) => `Close ${n} vaults`, 'storage-close': (n) => `Close ${n} storage accounts`, 'device-isolate': (n) => `Isolate ${n} devices in Defender`, 'vm-fence': (n) => `Cut ${n} machines off the network`, 'mi-detach': (n) => `Stop new tokens for ${n} identities`, 'mi-trusts': (n) => `Stop outsiders signing in as ${n} identities`,
   'vm-scripts': (n) => `Delete run commands on ${n} machines`, 'user-grants': (n) => `Withdraw the apps that ${n} people allowed`, 'app-creds': (n) => `Delete every way ${n} apps can sign in`, 'storage-keys': (n) => `Replace the keys of ${n} storage accounts`,
   'web-stop': (n) => `Stop ${n} web apps`, 'vm-stop': (n) => `Shut down ${n} machines`,
 };

@@ -7,7 +7,7 @@ import { guard, withoutProtected } from './safety';
 import type { Call, Change, Check, Cut, Entity } from './types';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-export const say = (c: Call) => `${c.m} ${c.plane === 'arm' ? 'management.azure.com' : 'graph.microsoft.com'}${c.u}`;
+export const say = (c: Call) => `${c.m} ${{ arm: 'management.azure.com', graph: 'graph.microsoft.com', mde: 'api.security.microsoft.com' }[c.plane]}${c.u}`;
 export { live };
 /** A change without an answer may have gone through, so it can be put back too. */
 export const undoable = (c: Cut) => c.changes.filter((x) => x.undo?.length && ['done', 'unknown'].includes(c.results[x.id]?.s ?? ''));
@@ -31,8 +31,9 @@ export async function makePlans(api: Api, onStep?: (done: number, all: number) =
     if (!old?.ran || old.state === 'undone') {
       let cut: Cut;
       try {
-        cut = toCut(id, a.id, e.id, await a.plan(api, e, getCase()!), old);
-        if (!old) cut.on = a.auto;
+        const p = await a.plan(api, e, getCase()!);
+        cut = toCut(id, a.id, e.id, p, old);
+        if (!old) cut.on = a.auto && !p.pass;
       } catch (err) {
         cut = { id, action: a.id, target: e.id, t: `${a.t}: ${e.name}`, feels: '', lands: '', changes: [], on: false, state: 'failed', results: {}, checks: [], planned: now(), warn: [`Couldn’t read the current state. ${explain(err)}`] };
       }
@@ -148,7 +149,7 @@ export async function verify(api: Api, id: string, tries = [0, 3, 8, 15, 30]): P
     checks = await look(api, c).catch((e) => [{ t: 'Couldn’t read the state back', ok: null, d: explain(e) }]);
     patchCut(id, { checks });
     // waiting helps when a change needs a moment to show. It doesn't help when a change was refused
-    if (c.state !== 'done' || checks.every((x) => x.ok !== false)) break;
+    if (c.state !== 'done' || checks.every((x) => x.ok !== false && !x.soon)) break;
   }
   // an answer that got lost on the way doesn't matter any more once the change can be seen in the tenant: all of the cut, or this one by its name
   const all = checks.length > 0 && checks.every((x) => x.ok), own = new Set(checks.filter((x) => x.ok).map((x) => x.t));

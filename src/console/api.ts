@@ -1,3 +1,4 @@
+import { RULES } from './isolate';
 import { guard, isRead } from './safety';
 import type { Call, Me, Method, Mode, Row, Table, Workspace } from './types';
 
@@ -36,7 +37,11 @@ export interface Api {
   /** `span` is needed for a query that reads further back than 30 days, which Microsoft Graph would cut short, and for one that somebody wrote here (`hunt` is 'custom'), which has no window of its own. The tested hunts have one, and some read what came before it, so the workspace doesn't get a second window for them. `via` says that Graph answered instead of the workspace itself */
   logs(ws: Workspace, kql: string, hunt: string, span?: string): Promise<Table & { via?: 'graph' }>;
   xdr(kql: string, hunt: string, span?: string): Promise<Table>;
+  /** How devices can be isolated here. `fresh` asks again instead of remembering */
+  door(fresh?: boolean): Promise<Door>;
 }
+/** api: Defender's own interface. rule: a detection rule through Microsoft Graph, because the browser doesn't get to the first one. none: neither works, and `why` says what is missing */
+export interface Door { way: 'api' | 'rule' | 'none'; why?: string }
 
 export const get = async <T>(api: Api, plane: Call['plane'], u: string) => (await api.send<T>({ plane, m: 'GET', u })).body;
 /** Follows every page of a list. */
@@ -52,11 +57,13 @@ export async function list<T>(api: Api, plane: Call['plane'], u: string, max = 5
 
 /** Subscription IDs and what people call them */
 export const subNames = new Map<string, string>();
-const HOST = { graph: 'https://graph.microsoft.com', arm: 'https://management.azure.com' } as const;
+const HOST = { graph: 'https://graph.microsoft.com', arm: 'https://management.azure.com', mde: 'https://api.security.microsoft.com' } as const;
 export const SCOPE = {
   graph: 'https://graph.microsoft.com/.default',
   arm: 'https://management.azure.com/user_impersonation',
   logs: 'https://api.loganalytics.io/Data.Read',
+  /** The address is the new one, and tokens still have to be made out to the old one */
+  mde: 'https://api.securitycenter.microsoft.com/.default',
 } as const;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const BUSY = new Set([429, 500, 502, 503, 504]);
@@ -69,11 +76,12 @@ export class LiveApi implements Api {
   kind = 'live' as const;
   private subs?: Promise<string[]>;
   private logsDown = false;
+  private way?: Door;
   /** told when the person has to sign in again */
   lost?: (claims?: string) => void;
   constructor(public me: Me, public mode: Mode, private token: Token) {}
-  /** Without a sign-in for Log Analytics, Microsoft Graph reads the workspace. So nobody is asked to sign in again for that. If the whole session has ended, the request to Graph notices. */
-  private ended(scope: string, claims?: string) { if (scope !== SCOPE.logs) this.lost?.(claims); }
+  /** Without a sign-in for Log Analytics, Microsoft Graph reads the workspace. So nobody is asked to sign in again for that. If the whole session has ended, the request to Graph notices. Signing in again doesn't help with Defender either, unless Microsoft asks for one more step: what is missing there is an approval. */
+  private ended(scope: string, claims?: string) { if (scope !== SCOPE.logs && (scope !== SCOPE.mde || claims)) this.lost?.(claims); }
 
   private async raw(url: string, scope: string, m: Method, b: unknown, h: Record<string, string> = {}, retries = 5, twice = true): Promise<{ r: Response; text: string; again: boolean }> {
     for (let n = 0, again = false; ; n++) {
@@ -117,9 +125,39 @@ export class LiveApi implements Api {
     guard(c, who);
     if (!isRead(c) && this.mode !== 'contain') throw new ApiError(403, 'HuntOnly', 'You signed in for hunting only.');
     if (c.u === '/v1.0/$batch') return this.batch(c) as Promise<Answer<T>>;
-    const { r, text, again } = await this.raw(HOST[c.plane] + c.u, SCOPE[c.plane], c.m, c.b, c.h, 5, !makesPolicy(c));
+    const { r, text, again } = await this.raw(HOST[c.plane] + c.u, SCOPE[c.plane], c.m, c.b, c.h, 5, !makesPolicy(c)).catch((e) => {
+      if (c.plane !== 'mde') throw e;
+      // the browser let the question through and not the order, so the next plan takes the other way
+      if (e instanceof NoAnswer && !isRead(c)) this.way = undefined, this.shut = true;
+      if (e instanceof SignInNeeded && !e.claims) throw new ApiError(403, 'NoDefenderAccess', `This app has no approval for Defender for Endpoint. Run the setup script again. It adds what is missing and keeps the rest.${/AADSTS\d+/.exec(e.message) ? ` (${/AADSTS\d+/.exec(e.message)![0]})` : ''}`);
+      throw e;
+    });
     if (!r.ok) this.fail(r, text, again);
     return { body: (text ? JSON.parse(text) : {}) as T, status: r.status, rid: r.headers.get('request-id') ?? r.headers.get('x-ms-request-id') ?? '' };
+  }
+
+  private shut = false;
+  /** Asks Defender's own interface for something harmless. An answer, whatever it says, means that the browser may talk to it. */
+  async door(fresh = false): Promise<Door> {
+    if (fresh) this.way = undefined;
+    if (this.way) return this.way;
+    let why = '';
+    if (!this.shut || fresh) try {
+      await this.send({ plane: 'mde', m: 'GET', u: '/api/machineactions?$top=1' });
+      this.shut = false;
+      return (this.way = { way: 'api' });
+    } catch (e) {
+      if (!(e instanceof NoAnswer) && !(e instanceof ApiError)) throw e;
+      if (e instanceof NoAnswer) this.shut = true; else why = explain(e);
+    }
+    try {
+      await this.send({ plane: 'graph', m: 'GET', u: `${RULES}?$top=1` });
+      // an answer that says no can be put right, so it isn't remembered
+      return why ? { way: 'rule', why } : (this.way = { way: 'rule' });
+    } catch (e) {
+      if (!(e instanceof NoAnswer) && !(e instanceof ApiError)) throw e;
+      return { way: 'none', why: why || `Defender’s own interface doesn’t answer a browser here, and the way through Microsoft Graph was refused. ${explain(e)}` };
+    }
   }
 
   /** In a batch, Microsoft slows down single requests while the batch itself succeeds. Only those are sent again. */

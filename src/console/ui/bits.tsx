@@ -1,9 +1,9 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { AppWindow, Boxes, Check, Copy, Database, Fingerprint, Globe, HardDrive, Monitor, UserRound, Vault, type LucideIcon } from 'lucide-react';
+import { AppWindow, Boxes, Check, Copy, Database, Fingerprint, Globe, HardDrive, Laptop, Monitor, UserRound, Vault, type LucideIcon } from 'lucide-react';
 import { copyText } from '../../copy';
 import type { Entity, Kind, Verdict } from '../types';
 
-export const KIND_ICON: Record<Kind, LucideIcon> = { user: UserRound, app: AppWindow, mi: Fingerprint, ip: Globe, vm: Monitor, vault: Vault, storage: HardDrive, webapp: Boxes, resource: Database };
+export const KIND_ICON: Record<Kind, LucideIcon> = { user: UserRound, app: AppWindow, mi: Fingerprint, ip: Globe, device: Laptop, vm: Monitor, vault: Vault, storage: HardDrive, webapp: Boxes, resource: Database };
 const LOOK = {
   main: 'bg-signal text-on-signal font-semibold shadow-[0_1px_0_rgb(0_0_0/0.25)] hover:brightness-105',
   plain: 'border bg-fd-card font-medium hover:bg-fd-accent',

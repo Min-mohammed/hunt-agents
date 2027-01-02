@@ -1,4 +1,5 @@
 import { ApiError, explain, get, list, type Api } from './api';
+import { findDevices, type Device } from './devices';
 import type { Entity, Kind, Row } from './types';
 
 /** What a pasted value turned out to be. Secrets are recognized, explained and dropped. They are never stored. */
@@ -92,6 +93,9 @@ export const kindOf = (type: string): Kind => KIND[type.toLowerCase()] ?? 'resou
 interface Res extends Row { id: string; name: string; type: string; location: string; pid?: string }
 const COLS = 'id, name, type, location, pid = tostring(properties.principalId)', isMi = (r: Res) => /userAssignedIdentities$/i.test(r.type) && isGuid(r.pid ?? '');
 export const fromResource = (r: Res): Found => ({ kind: kindOf(r.type), ref: r.id, name: r.name, facts: [['Type', r.type.split('/').pop()!], ['Resource group', r.id.split('/')[4] ?? ''], ['Region', r.location]] });
+export const fromDevice = (d: Device): Found => ({ kind: 'device', ref: d.id, name: d.name, facts: [['Type', d.type || 'Device'], ['System', d.os || 'Not known'], ['Defender for Endpoint', d.on ? (d.awake ? 'Runs on it' : 'Runs on it, but is silent') : 'Doesn’t run on it']] });
+/** Devices that Defender for Endpoint knows by these names or IDs. A tenant without Defender simply has none. */
+const devices = (api: Api, names: string[]) => (names.length ? findDevices(api, names.slice(0, 300)).catch((e) => { if (e instanceof ApiError) return []; throw e; }) : Promise.resolve([]));
 const safe = (s: string) => s.replace(/['"\\\n]/g, '');
 const SP = '$select=id,appId,displayName,servicePrincipalType,alternativeNames,accountEnabled,appOwnerOrganizationId';
 
@@ -153,7 +157,9 @@ export async function resolveClues(api: Api, clues: Clue[]): Promise<{ found: { 
       const [u, sp, r] = await Promise.all([list<DirObj>(api, 'graph', `/v1.0/users?$filter=${f}&$select=id,displayName,userPrincipalName,accountEnabled&$top=5`, 5), list<DirObj>(api, 'graph', `/v1.0/servicePrincipals?$filter=${f}&${SP}&$top=5`, 5), api.rg<Res>(`resources | where name =~ '${s}' | project ${COLS} | take 5`)]);
       const all = [...u, ...sp].map((x) => fromDirectory(x, home)).filter((x) => x !== null);
       [...all, ...r.filter((x) => !(isMi(x) && sp.some((y) => y.id === x.pid))).map(fromResource)].forEach((e) => found.push({ e, why: `You searched for “${c.v}”` }));
-      if (!all.length && !r.length) notes.push(`Nothing here is called “${c.v}”.`);
+      const d = !all.length && !r.length && /^[\w.-]+$/.test(c.v) ? await devices(api, [c.v]) : [];
+      d.forEach((x) => found.push({ e: fromDevice(x), why: `You searched for “${c.v}”` }));
+      if (!all.length && !r.length && !d.length) notes.push(`Nothing here is called “${c.v}”.`);
     }
   }
   const words = clues.flatMap((c) => (c.k === 'word' ? [c.v] : [])), maybe = clues.flatMap((c) => (c.k === 'maybe' ? [c.v] : [])), asked = maybe.slice(0, 300);
@@ -168,6 +174,8 @@ export async function resolveClues(api: Api, clues: Clue[]): Promise<{ found: { 
     const dir = [...sp, ...u].map((x) => fromDirectory(x, home)).filter((x) => x !== null), own = r.filter((x) => !(isMi(x) && sp.some((y) => y.id === x.pid)));
     [...dir, ...(await Promise.all(own.map(place)))].forEach((e) => found.push({ e, why: 'You pasted the name' }));
     const hit = new Set([...r.map((x) => x.name), ...sp.map((x) => x.displayName), ...u.map((x) => x.userPrincipalName!.split('@')[0])].map((x) => x.toLowerCase())), miss = (l: string[]) => l.filter((w) => !hit.has(w.toLowerCase()));
+    const d = await devices(api, miss(words));
+    d.forEach((x) => { found.push({ e: fromDevice(x), why: 'You pasted the name' }); [x.id, x.name.toLowerCase(), x.name.split('.')[0].toLowerCase()].forEach((k) => hit.add(k)); });
     const none = miss(words), odd = miss(asked), some = (l: string[]) => (l.length > 12 ? `${l.slice(0, 12).join(', ')} and ${l.length - 12} more` : l.join(', '));
     if (none.length) notes.push(`Nothing here is called ${some(none)}.`);
     if (odd.length) notes.push(`These look like ordinary words, so they were only looked up as the exact names of Azure resources, and none matched: ${some(odd)}. If one of them is a person or an app, paste it on its own.`);

@@ -4,11 +4,12 @@ import { download } from '../../copy';
 import { pathOf } from '../../data';
 import { router, toHref } from '../../router';
 import { ACTIONS } from '../actions';
-import { explain } from '../api';
+import { ApiError, explain } from '../api';
 import { MARK, NAMES, ORDER, SCOPES, extract, few, getPick, knownIocs, onBoard, setPick, setSee, story, type Known, type Reached, type Scope } from '../attacker';
 import { cell, isWhole, loadRows, onRows, rowsVersion, span } from '../big';
 import { addEntity, setVerdict, useCase } from '../case';
-import { isGuid, readClues, resolveClues, whoIs, type Who } from '../clues';
+import { fromDevice, isGuid, readClues, resolveClues, whoIs, type Who } from '../clues';
+import { findDevices, oneDevice, type Device } from '../devices';
 import { HUNTS } from '../hunts';
 import { decide, offLimits, useSession } from '../session';
 import type { Case, Entity } from '../types';
@@ -19,10 +20,10 @@ import { Pane } from './send';
 
 const nf = (n: number) => n.toLocaleString('en'), cap = (s: string) => s[0].toUpperCase() + s.slice(1), when = (t: number) => (t ? utc(new Date(t).toISOString()) : '');
 /** What this console has no button for, and the page that says how */
-const HAND: Record<string, [string, string]> = { device: ['Isolate the device in Defender', 'x2'], ip: ['Block the address in Conditional Access and on your firewall', 'policies'], 'Kubernetes cluster': ['Replace the cluster credentials', 's6'], 'Backup vault': ['Check which backups are left, and protect them', 'x4'] };
+const HAND: Record<string, [string, string]> = { device: ['Find the device in Defender, and isolate it there', 'x2'], ip: ['Block the address in Conditional Access and on your firewall', 'policies'], 'Kubernetes cluster': ['Replace the cluster credentials', 's6'], 'Backup vault': ['Check which backups are left, and protect them', 'x4'] };
 const OWN: Record<string, string> = { 'Disk snapshot': 'Take back the download link, then delete the copy', Disk: 'Take back the download link', 'Role assignment': 'Remove this role' };
 const byHand = (e: Reached) => HAND[e.type || e.k] ?? (OWN[e.type] ? ([OWN[e.type], ''] as [string, string]) : undefined);
-/** A device that runs in Azure is a virtual machine as well, so it is looked up before anybody is sent to do it by hand */
+/** A device is looked up as a virtual machine in Azure and in Defender for Endpoint, before anybody is sent to do it by hand */
 const canCut = (e: Reached) => e.k === 'device' || ACTIONS.some((a) => (a.kinds as string[]).includes(e.k));
 const auto = (e: Reached) => e.k === 'device' || ACTIONS.some((a) => a.auto && (a.kinds as string[]).includes(e.k));
 /** An account that only stands beside the attacker's address in some list may be a victim of a failed try, so a person ticks it */
@@ -40,10 +41,11 @@ function ContainDialog({ l, hand, onClose }: { l: Reached[]; hand: Reached[]; on
       const people = l.filter((e) => e.k === 'user' || e.k === 'app' || e.k === 'mi'), sure = people.filter((e) => isGuid(e.ref) || e.ref.includes('@')), named = people.filter((e) => !sure.includes(e)), things = l.filter((e) => !people.includes(e) && e.k !== 'device'), devices = l.filter((e) => e.k === 'device');
       const ask = async (v: string[]) => (v.length ? (await resolveClues(api, readClues(v.join('\n')))).found.map((x) => x.e) : []), q = (v: string) => v.replace(/[^\w.-]/g, '');
       const host = (e: Reached) => q(e.name.split('.')[0]).toLowerCase();
-      const [a, b, t, vms] = await Promise.all([ask(sure.map((e) => e.ref)), ask(named.map((e) => e.ref)).then((f) => f.filter((x) => x.kind === 'user')), ask(things.map((e) => e.ref)), devices.length ? api.rg<{ id: string; name: string }>(`resources | where type =~ 'microsoft.compute/virtualmachines' and name in~ (${devices.map((e) => `'${host(e)}'`).join(', ')}) | project id, name`) : []]);
+      const [a, b, t, vms, known] = await Promise.all([ask(sure.map((e) => e.ref)), ask(named.map((e) => e.ref)).then((f) => f.filter((x) => x.kind === 'user')), ask(things.map((e) => e.ref)), devices.length ? api.rg<{ id: string; name: string }>(`resources | where type =~ 'microsoft.compute/virtualmachines' and name in~ (${devices.map((e) => `'${host(e)}'`).join(', ')}) | project id, name`) : [], devices.length ? findDevices(api, devices.map((e) => e.name)).catch((x): Device[] => { if (x instanceof ApiError) return []; throw x; }) : []]);
       const vm = vms.length ? await ask(vms.map((x) => x.id)) : [];
       const same = (e: Reached, x: { kind: string; ref: string; name: string; appId?: string }) => { const r = e.ref.toLowerCase(), n = e.name.toLowerCase(); return [x.ref, x.name, x.appId ?? ''].some((v) => v && (v.toLowerCase() === r || v.toLowerCase() === n)) || (x.kind === 'user' && !r.includes('@') && x.name.toLowerCase().split('@')[0] === r); };
-      for (const e of l) { const f = (e.k === 'device' ? vm.filter((x) => x.name.toLowerCase() === host(e)) : people.includes(e) ? [...a, ...b].filter((x) => same(e, x)) : t.filter((x) => x.kind === e.k && same(e, x))).filter((x) => !offLimits(x)); if (f.length) f.forEach(put); else lost.push(e); }
+      const asDevice = (e: Reached) => { const v = vm.filter((x) => x.name.toLowerCase() === host(e)), d = v.length ? undefined : oneDevice(known, e.name); return v.length ? v : d ? [fromDevice(d)] : []; };
+      for (const e of l) { const f = (e.k === 'device' ? asDevice(e) : people.includes(e) ? [...a, ...b].filter((x) => same(e, x)) : t.filter((x) => x.kind === e.k && same(e, x))).filter((x) => !offLimits(x)); if (f.length) f.forEach(put); else lost.push(e); }
       for (const id of ids) setVerdict(id, 'confirmed');
       // what each name leads to is looked up one after the other, while the person goes on
       void (async () => { for (const id of new Set(ids)) await decide(id, 'confirmed'); })();
@@ -57,7 +59,7 @@ function ContainDialog({ l, hand, onClose }: { l: Reached[]; hand: Reached[]; on
   if (left) { const gone = left.filter((e) => e.k !== 'device'), dev = left.filter((e) => e.k === 'device'), n = l.length - left.length; return (
     <Pane title={n ? `${plural(n, 'name')} on the board` : 'None of them can be cut from here'} no="Close" onClose={onClose} end={n > 0 && <Button look="main" onClick={() => { onClose(); void router.push('/console/contain'); }}>Plan the cuts<ArrowRight aria-hidden className="size-4" /></Button>}>
       {gone.length > 0 && <p className="note"><strong className="font-semibold text-fd-foreground">{few(gone.map((e) => e.name), 6)}</strong> couldn’t be found in this tenant, may be gone, or must not be cut. Look at {gone.length === 1 ? 'it' : 'them'} by hand.</p>}
-      {dev.length > 0 && <p className="note"><strong className="font-semibold text-fd-foreground">{few(dev.map((e) => e.name), 6)}</strong> {dev.length === 1 ? 'isn’t an Azure machine' : 'aren’t Azure machines'} that you can see, so isolate {dev.length === 1 ? 'it' : 'them'} in Defender.</p>}
+      {dev.length > 0 && <p className="note"><strong className="font-semibold text-fd-foreground">{few(dev.map((e) => e.name), 6)}</strong> couldn’t be found in Defender for Endpoint or among the Azure machines you can see, or more than one device has that name.</p>}
       {list}
     </Pane>
   ); }

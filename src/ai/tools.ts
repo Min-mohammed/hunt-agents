@@ -33,7 +33,7 @@ export interface Desk {
 /** The AI's view of the tenant. A change is refused here, whatever has been unlocked on the page. */
 export const reader = (api: Api): Api => ({
   kind: api.kind, me: api.me, mode: 'hunt',
-  rg: (q) => api.rg(q), logs: (w, q, h, s) => api.logs(w, q, h, s), xdr: (q, h, s) => api.xdr(q, h, s),
+  rg: (q) => api.rg(q), logs: (w, q, h, s) => api.logs(w, q, h, s), xdr: (q, h, s) => api.xdr(q, h, s), door: () => api.door(),
   send: (c, who) => (isRead(c) ? api.send(c, who) : Promise.reject(new Error('The AI guide can only read.'))),
 });
 

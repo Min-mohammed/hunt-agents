@@ -1,3 +1,4 @@
+import { NOTE, ruleEnds } from './isolate';
 import type { Call, Change } from './types';
 
 /**
@@ -53,6 +54,8 @@ const WRITES: [Call['plane'], string, string, ((b: unknown) => boolean)?][] = [
   ['graph', 'DELETE|POST', `/servicePrincipals/${G}/appRoleAssignments(?:/[^/]+)?`], ['graph', 'DELETE|POST', `/applications/${G}/federatedIdentityCredentials(?:/[^/]+)?`, (b) => b === undefined || only('name', 'issuer', 'subject', 'audiences', 'description')(b)], ['graph', 'DELETE|POST', '/oauth2PermissionGrants(?:/[^/]+)?'],
   ['graph', 'DELETE|POST', '/roleManagement/directory/roleAssignments(?:/[^/]+)?'], ['graph', 'POST', '/roleManagement/directory/roleEligibilityScheduleRequests', (b) => ['adminRemove', 'adminAssign'].includes((b as { action?: string } | undefined)?.action ?? '')],
   ['graph', 'POST|PATCH', `/identity/conditionalAccess/policies(?:/${G})?`, caBody], ['graph', 'PATCH', '/policies/(?:authorizationPolicy|crossTenantAccessPolicy/default)'], ['graph', 'POST', '/\\$batch', signOuts],
+  ['graph', 'POST', '/security/rules/detectionRules', (b) => ruleEnds(b) !== undefined],
+  ['mde', 'POST', '/machines/[0-9a-f]{40}/isolate', (b) => only('Comment', 'IsolationType')(b) && (b as { Comment: unknown }).Comment === NOTE.on && (b as { IsolationType: unknown }).IsolationType === 'Full'], ['mde', 'POST', '/machines/[0-9a-f]{40}/unisolate', (b) => only('Comment')(b) && (b as { Comment: unknown }).Comment === NOTE.off],
   ['arm', 'PUT|DELETE', `(?:/.+)?/providers/Microsoft\\.Authorization/roleAssignments/${G}`], ['arm', 'PUT|DELETE', `${SUB}/providers/Microsoft\\.Authorization/locks/ir-[^/]+`],
   ['arm', 'PATCH', `${RG}/Microsoft\\.KeyVault/vaults/[^/]+`, props('publicNetworkAccess', 'networkAcls', 'enabledForTemplateDeployment')], ['arm', 'PUT', `${RG}/Microsoft\\.KeyVault/vaults/[^/]+/accessPolicies/(?:add|remove)`],
   ['arm', 'PATCH', `${RG}/Microsoft\\.Storage/storageAccounts/[^/]+`, props('publicNetworkAccess', 'allowBlobPublicAccess', 'allowSharedKeyAccess', 'networkAcls')], ['arm', 'POST', `${RG}/Microsoft\\.Storage/storageAccounts/[^/]+/(?:regenerateKey|revokeUserDelegationKeys)`],
@@ -61,7 +64,7 @@ const WRITES: [Call['plane'], string, string, ((b: unknown) => boolean)?][] = [
   ['arm', 'POST', `${RG}/Microsoft\\.Compute/virtualMachines/[^/]+/(?:deallocate|start)`], ['arm', 'DELETE', `${RG}/Microsoft\\.Compute/virtualMachines/[^/]+/runCommands/[^/]+`],
   ['arm', 'POST', `${RG}/Microsoft\\.Web/sites/[^/]+(?:/slots/[^/]+)?/(?:stop|start|newpassword)`], ['arm', 'PUT', `${RG}/Microsoft\\.Web/sites/[^/]+(?:/slots/[^/]+)?/basicPublishingCredentialsPolicies/(?:scm|ftp)`],
 ];
-const RULES = WRITES.map(([plane, m, u, body]) => ({ plane, m: new Set(m.split('|')), u: new RegExp(`^${plane === 'graph' ? '/v1\\.0' : ''}${u}$`, 'i'), body }));
+const RULES = WRITES.map(([plane, m, u, body]) => ({ plane, m: new Set(m.split('|')), u: new RegExp(`^${plane === 'graph' ? '/v1\\.0' : plane === 'mde' ? '/api' : ''}${u}$`, 'i'), body }));
 export const isKnown = (c: Call) => { if (!straight(c) || !plain(c) || !once(c.b)) return false; const path = c.u.split('?')[0]; return RULES.some((r) => r.plane === c.plane && r.m.has(c.m) && r.u.test(path) && (!r.body || r.body(c.b))); };
 /** The address is put right behind Microsoft's host name, so without a "/" in front it could name another host. */
 export const isRead = (c: Call) => (c.m === 'GET' && c.u.startsWith('/') && (!c.h || only('ConsistencyLevel')(c.h))) || (c.m === 'POST' && straight(c) && READS.some((r) => r.test(c.u)));
@@ -98,6 +101,8 @@ export function guard(c: Call, who?: string) {
   const back = (c.m === 'POST' && GIVES.test(path)) || (c.m === 'PATCH' && (c.b as { accountEnabled?: unknown } | undefined)?.accountEnabled === true);
   const name = isProtected(who) ?? [...state.protect].find(([id]) => (!back && parts.has(id)) || text.includes(id))?.[1].name;
   if (name) throw new Blocked(`${name} is protected, so this was not sent.`);
+  const ends = ruleEnds(c.b);
+  if (ends !== undefined && ends - Date.now() < 3600_000) throw new Blocked('This plan is too old, and the rule in it would find nothing. Nothing was sent. “Read it again” or “Try again” plans it anew.');
   const left = shutOut(c, path);
   if (left) throw new Blocked(`${left} isn’t left out of this block, so it was not sent. “Try again” plans it anew.`);
 }

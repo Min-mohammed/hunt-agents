@@ -7,8 +7,10 @@ export function byHand(c: Case): Hand[] {
   for (const e of c.entities.filter((x) => x.verdict === 'confirmed')) {
     const add = (id: string, t: string, why: string, page: string, step: string) => out.push({ id: `${id}:${e.id}`, t, why, page: [page, step], target: e.id });
     if (e.kind === 'vault') add('secrets', `Replace every secret in ${e.name}`, 'Copies the attacker took still work. No cut reaches them.', 's1', 'rotate');
+    const isolated = c.cuts.some((k) => k.id === `device-isolate:${e.id}` && k.ran && k.state !== 'undone' && k.checks.length > 0 && k.checks.every((x) => x.ok));
+    if (e.kind === 'device') add('foot', `Look for what they left on ${e.name}`, 'Tunnels, tasks, keys and services that let them back in, once the device is released.', 's20', 'hosts');
     if (e.kind === 'vm') {
-      add('isolate', `Isolate ${e.name} in Defender for Endpoint`, 'It cuts connections that are already open, which a network rule doesn’t.', 's18', 'isolate');
+      if (!isolated) add('isolate', `Isolate ${e.name} in Defender for Endpoint`, 'It cuts connections that are already open, which a network rule doesn’t.', 's18', 'isolate');
       add('disk', `Copy the disk of ${e.name}`, 'Do this before anyone rebuilds or cleans it.', 's18', 'evidence');
       add('foot', `Look for what they left on ${e.name}`, 'Tunnels, tasks, keys and services that let them back in.', 's20', 'hosts');
     }

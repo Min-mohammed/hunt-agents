@@ -2,6 +2,7 @@ import { ACTIONS, actionById, azureRoles, groupsOf, roleName, place, type Action
 import { ApiError, explain, get, list, subNames, type Api } from './api';
 import { byHand } from './byhand';
 import { edit, getCase, log, now, putFinding } from './case';
+import { deviceIfAny, whereIs } from './devices';
 import { inScope, look } from './engine';
 import { HUNTS, findSources, runHunt, type Sources } from './hunts';
 import { pool } from './pool';
@@ -31,6 +32,7 @@ const SAYS: Record<string, [string, string, string]> = {
   'mi-trusts': ['Nothing outside Azure is trusted to sign in as it', 'Something outside Azure can still sign in as it', 'Who outside Azure is trusted to sign in as it'],
   'vault-close': ['The vault is closed to the internet', 'The vault is still open to the internet or to trusted Microsoft services', 'The vault’s network settings'],
   'storage-close': ['The storage account is closed to the internet', 'The storage account is still open to the internet or to other Azure services', 'The storage account’s network settings'],
+  'device-isolate': ['The device is isolated in Defender for Endpoint', 'The device isn’t isolated in Defender for Endpoint', 'Whether the device is isolated in Defender for Endpoint'],
   'vm-fence': ['The machine is cut off the network', 'The machine isn’t cut off by this console’s network rule', 'The machine’s network rules'],
   'vm-scripts': ['No run command is left on the machine', 'Run commands are still stored on the machine', 'Run commands on the machine'],
   'web-stop': ['The app is stopped, and refuses publishing passwords', 'The app still runs, or accepts publishing passwords', 'Whether the app runs'],
@@ -77,7 +79,11 @@ async function oneAction(api: Api, e: Entity, a: Action, c: Case, since: string,
   // a machine that is shut down can't be reached either
   const off = a.id === 'vm-fence' && left.length ? await actionById['vm-stop'].check(api, e, {} as Cut).catch(() => []) : [];
   if (off.length && off.every((x) => x.ok)) return [{ id, s: 'shut', t: 'The machine is shut down' }];
-  if (left.length) out.push({ id, s: 'open', t: open, d: a.id === 'vm-fence' ? `${some(left)}. If it is isolated in Defender for Endpoint or by a rule of your own, this can’t see it. Look there, and say so below` : `${some(left)}${left.some((x) => /(held by|through) the group /.test(x)) ? '. Take it out of the group, or take the right from the group' : ''}` });
+  if (a.id === 'vm-fence' && left.length) {
+    const d = await deviceIfAny(api, e, c.entities.filter((x) => x.verdict === 'confirmed')).catch(() => undefined), at = d?.on ? await whereIs(api, d).catch(() => undefined) : undefined;
+    if (at?.s === 'on') return [{ id, s: 'shut', t: 'The machine is isolated in Defender for Endpoint' }];
+  }
+  if (left.length) out.push({ id, s: 'open', t: open, d: a.id === 'vm-fence' ? `${some(left)}. If it is isolated by a rule of your own, this can’t see it. Look there, and say so below` : `${some(left)}${left.some((x) => /(held by|through) the group /.test(x)) ? '. Take it out of the group, or take the right from the group' : ''}` });
   else if (!gaps.length) out.push({ id, s: 'shut', t: shut });
   if (gaps.length) out.push({ id: `${id}:gap`, s: 'blind', t: left.length ? `${what}: there may be more` : what, d: gaps.join('. ') });
   if (a.id === 'user-stop' && p.changes.some((x) => x.id === 'sessions')) {
@@ -112,7 +118,7 @@ async function storageKeys(api: Api, e: Entity, c: Case, since: string): Promise
   } catch (err) { return [{ id, s: 'blind', t: 'Whether its keys were replaced', d: explain(err) }, links]; }
 }
 async function oneName(api: Api, e: Entity, c: Case, since: string, subs: { id: string; name: string }[]): Promise<ProofLine[]> {
-  const acts = ACTIONS.filter((a) => a.kinds.includes(e.kind) && SAYS[a.id]), out: Out[][] = Array.from({ length: acts.length }, () => []);
+  const acts = ACTIONS.filter((a) => a.kinds.includes(e.kind) && SAYS[a.id] && !(a.id === 'device-isolate' && e.kind === 'vm')), out: Out[][] = Array.from({ length: acts.length }, () => []);
   await pool(acts.map((a, i) => ({ a, i })), 4, async ({ a, i }) => { out[i] = await oneAction(api, e, a, c, since, subs.length).catch((err): Out[] => [{ id: `${a.id}:${e.id}`, s: 'blind', t: SAYS[a.id][2], d: explain(err) }]); });
   if (e.kind === 'user') out.push(await azureEligible(api, e, subs).catch((err): Out[] => [{ id: `azure-pim:${e.id}`, s: 'blind', t: 'Azure roles that this person can switch on (PIM)', d: explain(err) }]));
   if (e.kind === 'storage') out.push(await storageKeys(api, e, c, since));

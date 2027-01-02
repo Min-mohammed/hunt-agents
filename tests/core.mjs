@@ -312,7 +312,7 @@ ok(R.timelineCsv({ ...mine, log: [{ id: '1', at: '2026-01-01T00:00:00Z', k: 'not
   const row = (who) => R.timelineCsv({ ...mine, log: [{ id: '1', at: mine.opened, k: 'note', t: 'x', who }] }).split('\r\n').slice(1).join('\r\n'); ok(['\t=1+1', ' =1+1', '\r=1+1', '＝1+1', '@x', '-1'].every((x) => row(x).includes(`,"'${x}"`)) && row('Kim = Lee').includes(',"Kim = Lee"'), 'nor a formula into a spreadsheet, however it is written');
   const { harmless } = await v.ssrLoadModule('/src/state.ts'); ok(harmless('vm” (calc) “x') === 'vm (calc) x' && harmless('a’b‘c‚d‛e„f‟g\u2028h\u202ei\u0085j') === 'abcdefghij' && harmless('vm-web01 (köln)') === 'vm-web01 (köln)', 'curly quotes, which PowerShell takes for real ones, don’t get into a script');
 }
-const can = await checkReady(api); ok(can.length === 9 && can.every((x) => x.ok), 'the practice account can do everything', can);
+const can = await checkReady(api); ok(can.length === 10 && can.every((x) => x.ok), 'the practice account can do everything', can);
 
 console.log('\nwhat failed is never called clean');
 {

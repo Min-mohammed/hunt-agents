@@ -37,7 +37,7 @@ function Steps() {
         <li><Card className="p-5 sm:p-6">
           <h2 className="text-lg font-semibold">1. Choose what it may do</h2>
           <div className="mt-3"><Choice label="What the console may do" value={mode} onChange={setMode} items={[{ v: 'contain', t: 'Hunt and contain' }, { v: 'hunt', t: 'Hunt only' }]} /></div>
-          <p className="mt-3 leading-relaxed text-fd-muted-foreground">{mode === 'hunt' ? 'It can read logs, accounts, apps and policies. It can’t change anything, even by mistake.' : 'It can also disable accounts and apps, remove roles, close networks and block sign-ins. Every change waits for your approval.'}</p>
+          <p className="mt-3 leading-relaxed text-fd-muted-foreground">{mode === 'hunt' ? 'It can read logs, accounts, apps and policies. It can’t change anything, even by mistake.' : 'It can also disable accounts and apps, remove roles, close networks, isolate devices in Defender and block sign-ins. Every change waits for your approval.'}</p>
         </Card></li>
         <li><Card className="p-5 sm:p-6">
           <h2 className="text-lg font-semibold">2. Register it in your tenant</h2>

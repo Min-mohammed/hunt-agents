@@ -185,7 +185,7 @@ console.log('\nwhat the console says about the tenant');
 {
   const [I, L, A, Y, U] = await Promise.all(['console/identities', 'console/clues', 'console/api', 'console/ready', 'console/setup'].map(load)), G = (n) => `cccccccc-0000-4000-8000-${String(n).padStart(12, '0')}`, err = (status) => { throw new A.ApiError(status, String(status), 'no'); };
   /** Answers like Microsoft, one request at a time */
-  const fake = (on, rg = () => []) => { const sent = []; return { sent, kind: 'live', me: { id: G(1), tenant: G(2) }, mode: 'contain', send: async (x) => { sent.push(x); return { body: await on(decodeURIComponent(x.u), x) }; }, rg: async (k) => rg(k) }; };
+  const fake = (on, rg = () => []) => { const sent = []; return { sent, kind: 'live', me: { id: G(1), tenant: G(2) }, mode: 'contain', send: async (x) => { sent.push(x); return { body: await on(decodeURIComponent(x.u), x) }; }, rg: async (k) => rg(k), xdr: async () => ({ cols: [], rows: [] }), door: async () => ({ way: 'api' }) }; };
   const say = async (on, text) => L.resolveClues(fake(on), L.readClues(text)), user = { '@odata.type': '#microsoft.graph.user', id: G(5), displayName: 'Dana', userPrincipalName: 'dana@contoso.com' };
   // roles and permissions
   const S1 = `/subscriptions/${G(9)}`, lv = (r) => I.weigh(r, S1)[0];

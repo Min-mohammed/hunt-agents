@@ -1,6 +1,7 @@
 import { actionById, switchById } from './actions';
 import { entityId, fullIds, getCase, halted, log, mergeCase, setCase } from './case';
 import { isGuid, isIp } from './clues';
+import { isDeviceId } from './isolate';
 import { isKnown } from './safety';
 import { STAGES } from './attacker';
 import type { Call, Case, Cut, Entity, Finding, Kind, LogEvent, Mark, Step } from './types';
@@ -20,7 +21,7 @@ const isTime = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d\
 const RESOURCE = /^\/subscriptions\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\/(?!\.+(?:\/|$))[^/'"\\?#%<>\u0000-\u001f\u007f-\u009f]+)+$/i;
 const isId = (x: string) => isGuid(x), isResource = (x: string) => RESOURCE.test(x);
 /** What each kind of name is known by. This goes into queries and addresses, so it has to be exactly that. */
-const REF: Record<Kind, (x: string) => boolean> = { user: isId, app: isId, mi: isId, ip: isIp, vm: isResource, vault: isResource, storage: isResource, webapp: isResource, resource: isResource };
+const REF: Record<Kind, (x: string) => boolean> = { user: isId, app: isId, mi: isId, ip: isIp, device: isDeviceId, vm: isResource, vault: isResource, storage: isResource, webapp: isResource, resource: isResource };
 const isKind = (k: unknown): k is Kind => typeof k === 'string' && Object.hasOwn(REF, k);
 const goodEntity = (e: Entity) => text(e, 'id', 'name', 'ref', 'added') && maybe(e, 'appId', 'checked') && isKind(e.kind) && REF[e.kind](e.ref) && e.id === entityId(e.kind, e.ref) && (!e.appId || isGuid(e.appId)) && ['confirmed', 'suspected', 'cleared'].includes(e.verdict)
   && arr(e.why) && e.why.every((x) => typeof x === 'string') && arr(e.facts) && e.facts.every((x) => arr(x) && x.length === 2 && x.every((y) => typeof y === 'string') && (x[0] !== 'Resource' || isResource(x[1])));

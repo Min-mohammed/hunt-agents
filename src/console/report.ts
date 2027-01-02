@@ -6,7 +6,7 @@ import { GROUPS, answerTo, linesOf, target, verdict, word } from './proof';
 import type { Case, Cut } from './types';
 
 const t = (iso: string) => iso.slice(0, 16).replace('T', ' ');
-const KIND = { user: 'user account', app: 'app', mi: 'managed identity', ip: 'address', vm: 'virtual machine', vault: 'key vault', storage: 'storage account', webapp: 'web app', resource: 'Azure resource' } as const;
+const KIND = { user: 'user account', app: 'app', mi: 'managed identity', ip: 'address', device: 'device', vm: 'virtual machine', vault: 'key vault', storage: 'storage account', webapp: 'web app', resource: 'Azure resource' } as const;
 export const kindName = (k: keyof typeof KIND) => KIND[k];
 const join = (l: string[]) => (l.length < 2 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
 const held = (c: Cut) => c.state === 'done' && c.checks.length > 0 && c.checks.every((x) => x.ok !== false);

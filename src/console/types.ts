@@ -1,12 +1,12 @@
 /** Everything the console keeps about one incident. It is plain data, so a case can be saved, shared and merged. */
-export type Kind = 'user' | 'app' | 'mi' | 'ip' | 'vm' | 'vault' | 'storage' | 'webapp' | 'resource';
+export type Kind = 'user' | 'app' | 'mi' | 'ip' | 'device' | 'vm' | 'vault' | 'storage' | 'webapp' | 'resource';
 export type Verdict = 'confirmed' | 'suspected' | 'cleared';
 export interface Entity {
   /** kind plus reference, so the same thing found twice is one entry */
   id: string;
   kind: Kind;
   name: string;
-  /** object ID for identities, resource ID for Azure resources, the address for an IP */
+  /** object ID for identities, resource ID for Azure resources, the address for an IP, the ID in Defender for Endpoint for a device */
   ref: string;
   /** application (client) ID, for apps and managed identities */
   appId?: string;
@@ -20,7 +20,8 @@ export interface Entity {
 }
 
 export type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
-export interface Call { plane: 'graph' | 'arm'; m: Method; u: string; b?: unknown; h?: Record<string, string> }
+/** graph is Microsoft Graph, arm is Azure, mde is Microsoft Defender for Endpoint */
+export interface Call { plane: 'graph' | 'arm' | 'mde'; m: Method; u: string; b?: unknown; h?: Record<string, string> }
 /** One thing that will change. `was` and `now` are what the reader sees, `call` is what is sent. */
 export interface Change {
   id: string;
@@ -38,7 +39,7 @@ export interface Change {
   always?: boolean;
 }
 export type ChangeState = 'waiting' | 'running' | 'done' | 'gone' | 'failed' | 'unknown';
-export interface Check { t: string; ok: boolean | null; d?: string }
+export interface Check { t: string; ok: boolean | null; d?: string; /** the order is on its way, so it is worth looking again in a moment */ soon?: boolean }
 export interface Cut {
   id: string;
   action: string;
